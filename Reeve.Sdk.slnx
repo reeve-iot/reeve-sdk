@@ -12,7 +12,11 @@
     <Project Path="src/Reeve.PluginObservation/Reeve.PluginObservation.csproj" />
     <Project Path="src/Reeve.PluginPackaging/Reeve.PluginPackaging.csproj" />
   </Folder>
+  <Folder Name="/analyzers/">
+    <Project Path="analyzers/Reeve.CommentAnalyzer/Reeve.CommentAnalyzer.csproj" />
+  </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Reeve.CommentAnalyzer.Tests/Reeve.CommentAnalyzer.Tests.csproj" />
     <Project Path="tests/Reeve.Adapters.Protocol.ReflectionFree.Tests/Reeve.Adapters.Protocol.ReflectionFree.Tests.csproj" />
     <Project Path="tests/Reeve.Adapters.Protocol.Tests/Reeve.Adapters.Protocol.Tests.csproj" />
     <Project Path="tests/Reeve.PluginAuthoring.TestKit.Tests/Reeve.PluginAuthoring.TestKit.Tests.csproj" />

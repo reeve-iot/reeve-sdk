@@ -37,4 +37,9 @@
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Reeve.CommentAnalyzer'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)analyzers/Reeve.CommentAnalyzer/Reeve.CommentAnalyzer.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
 </Project>

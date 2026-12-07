@@ -47,7 +47,8 @@ jobs:
           retention-days: 7
       - name: Tests
         run: |
-          for project in tests/Reeve.Adapters.Protocol.Tests \
+          for project in tests/Reeve.CommentAnalyzer.Tests \
+                         tests/Reeve.Adapters.Protocol.Tests \
                          tests/Reeve.Adapters.Protocol.ReflectionFree.Tests \
                          tests/Reeve.PluginAuthoring.Tests \
                          tests/Reeve.PluginAuthoring.TestKit.Tests \

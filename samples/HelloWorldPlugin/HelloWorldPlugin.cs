@@ -59,7 +59,6 @@ public sealed class HelloWorldPlugin : INotificationSink
         return Task.FromResult<IReadOnlyCollection<NotificationChannelResult>>([result]);
     }
 
-    // Keeps one log entry on one line: escapes CR/LF in caller-supplied text so it cannot forge extra entries.
     private static string OneLine(string value) => value.Replace("\r", "\\r").Replace("\n", "\\n");
 
     public ValueTask DisposeAsync()
