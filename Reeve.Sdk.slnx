@@ -25,6 +25,7 @@
   <Folder Name="/tests/Fixtures/">
     <Project Path="tests/Fixtures/PluginForPool/PluginForPool.csproj" />
     <Project Path="tests/Fixtures/PluginForPreflight/PluginForPreflight.csproj" />
+    <Project Path="tests/Fixtures/PluginWithBareFactory/PluginWithBareFactory.csproj" />
     <Project Path="tests/Fixtures/PluginWithBlocksOnly/PluginWithBlocksOnly.csproj" />
     <Project Path="tests/Fixtures/PluginWithConfigSchema/PluginWithConfigSchema.csproj" />
     <Project Path="tests/Fixtures/PluginWithEveryDeclaredPart/PluginWithEveryDeclaredPart.csproj" />
