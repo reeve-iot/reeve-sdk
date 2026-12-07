@@ -1,0 +1,87 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    ":separateMultipleMajorReleases",
+    "helpers:pinGitHubActionDigests",
+    "github>reeve-iot/reeve:renovate-licenses"
+  ],
+  "dependencyDashboard": false,
+  "enabledManagers": [
+    "nuget",
+    "github-actions",
+    "npm",
+    "cargo",
+    "gomod",
+    "pep621",
+    "pip_requirements"
+  ],
+  "packageRules": [
+    {
+      "description": "One pull request per run for the .NET stack instead of one per package.",
+      "matchManagers": [
+        "nuget"
+      ],
+      "groupName": ".NET dependencies"
+    },
+    {
+      "description": "GitHub Actions versions land in one pull request.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "The Node.js client's dependencies land in one pull request.",
+      "matchManagers": [
+        "npm"
+      ],
+      "groupName": "Node dependencies"
+    },
+    {
+      "description": "The Rust guest SDK's crates land in one pull request.",
+      "matchManagers": [
+        "cargo"
+      ],
+      "groupName": "Rust dependencies"
+    },
+    {
+      "description": "The Go guest SDK's modules land in one pull request.",
+      "matchManagers": [
+        "gomod"
+      ],
+      "groupName": "Go dependencies"
+    },
+    {
+      "description": "The Python guest SDK's packages land in one pull request.",
+      "matchManagers": [
+        "pep621",
+        "pip_requirements"
+      ],
+      "groupName": "Python dependencies"
+    },
+    {
+      "description": "Major versions of the .NET release train are bumped by hand together with the target framework.",
+      "matchPackageNames": [
+        "Microsoft.Extensions.*"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "The .NET SDK major in the workflows moves by hand together with the target framework.",
+      "matchDatasources": [
+        "dotnet-version"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    }
+  ],
+  "prConcurrentLimit": 3,
+  "prHourlyLimit": 2
+}

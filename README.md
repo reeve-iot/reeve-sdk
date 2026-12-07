@@ -1,0 +1,61 @@
+# Reeve SDK
+
+The plugin SDK of [Reeve](https://reeve-iot.dev), a self-hosted home-automation platform. It holds everything a plugin
+author compiles against or runs while building a plugin, and nothing of the host: the plugin ABI, the wire protocols
+between a plugin's sidecar and the host, the packaging contract, the `reeve-plugindev` tool, the plugin template, the
+WebAssembly guest SDKs and the testing helpers. The platform is in [reeve-iot/reeve](https://github.com/reeve-iot/reeve),
+and it takes the SDK as NuGet packages like any plugin does.
+
+## Packages
+
+| Package | What it is |
+|---|---|
+| [`Reeve.PluginAbstractions`](src/Reeve.PluginAbstractions) | The plugin ABI: the interfaces, attributes and base types a plugin is built on |
+| [`Reeve.Contracts`](src/Reeve.Contracts) | The canonical device model, device events and the records the plugin facades take and return |
+| [`Reeve.PluginAuthoring`](src/Reeve.PluginAuthoring) | Authoring helpers: canonical value maps, unit converters and typed device builders |
+| [`Reeve.Adapters.Protocol`](src/Reeve.Adapters.Protocol) | The wire protocol between an adapter sidecar and the host's workload gateway |
+| [`Reeve.Adapters.Protocol.MockGateway`](src/Reeve.Adapters.Protocol.MockGateway) | A test double of the host's gateway for plugin test projects |
+| [`Reeve.Discovery.Contracts`](src/Reeve.Discovery.Contracts) | The protocol between discovery sidecars and the host |
+| [`Reeve.PluginAuthoring.TestKit`](src/Reeve.PluginAuthoring.TestKit) | An in-process harness and recording fakes for plugin unit tests |
+| [`Reeve.PluginDev`](src/Reeve.PluginDev) | The `reeve-plugindev` dotnet tool: `pack`, `declare`, `validate`, `test`, `watch`, `deploy`, `observe replay` |
+
+`Reeve.PluginPackaging`, `Reeve.PluginDeployment` and `Reeve.PluginObservation` are libraries of the tool and of the
+host. They are not published as packages of their own.
+
+All packages share one version, set in [`Directory.Build.props`](Directory.Build.props).
+
+## Repository layout
+
+| Path | Contains |
+|---|---|
+| `src/` | The packages above and the libraries behind the tool |
+| `tests/` | Unit tests, the plugin fixtures they build and the helpers they share |
+| `samples/` | `HelloWorldPlugin` and the sample plugins the TestKit tests load |
+| `templates/` | The `dotnet new` plugin template |
+| `wit/` | The WebAssembly plugin ABI (`reeve:plugin`) |
+| `languages/` | The Rust, Go and Python guest SDKs for the WebAssembly lane |
+| `node/` | `@reeve-iot/workload-client`, a TypeScript port of the adapter session client |
+| `schemas/` | JSON schemas of the sidecar deployment section and the Reeve extension |
+| `docs/` | The tool and TestKit references |
+
+## Build and test
+
+You need the .NET 11 SDK.
+
+```bash
+dotnet build Reeve.Sdk.slnx -c Release
+dotnet pack Reeve.Sdk.slnx -c Release -o artifacts/nupkg --no-build
+dotnet test tests/Reeve.PluginPackaging.Tests -c Release --no-build
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) lists every test project and how a release is made.
+
+## Documentation
+
+- [docs/README.md](docs/README.md) indexes the references kept here.
+- The authoring guide, the plugin architecture and the host's rules are in the
+  [platform documentation](https://github.com/reeve-iot/reeve/tree/main/docs).
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).

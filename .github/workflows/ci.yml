@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet build Reeve.Sdk.slnx -c Release
+      - run: dotnet pack Reeve.Sdk.slnx -c Release -o artifacts/nupkg --no-build
+      - name: Tests
+        run: |
+          for project in tests/Reeve.Adapters.Protocol.Tests \
+                         tests/Reeve.Adapters.Protocol.ReflectionFree.Tests \
+                         tests/Reeve.PluginAuthoring.Tests \
+                         tests/Reeve.PluginAuthoring.TestKit.Tests \
+                         tests/Reeve.PluginDeployment.Tests \
+                         tests/Reeve.PluginPackaging.Tests \
+                         tests/Reeve.PluginDev.Tests \
+                         tests/Reeve.PluginDev.IntegrationTests \
+                         samples/HelloWorldPlugin.Tests; do
+            dotnet test "$project" -c Release --no-build
+          done
