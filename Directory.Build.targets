@@ -4,4 +4,19 @@
     <EditorConfigFiles Include="$(MSBuildThisFileDirectory)analyzers/published-library.globalconfig" />
   </ItemGroup>
 
+  <Target Name="ReeveCollectWorkloadsClosure" Returns="@(ReeveWorkloadsHit)">
+    <ItemGroup>
+      <ReeveWorkloadsHit Include="$(MSBuildProjectName)" Condition="'$(ReeveSdkWorkloads)' == 'true'" />
+      <ReeveWorkloadsHit Include="@(PackageReference)" Condition="$([System.String]::Copy('%(Identity)').StartsWith('Reeve.Workloads.'))" />
+    </ItemGroup>
+    <MSBuild Projects="@(ProjectReference)" Targets="ReeveCollectWorkloadsClosure" SkipNonexistentTargets="true" Condition="'@(ProjectReference)' != ''">
+      <Output TaskParameter="TargetOutputs" ItemName="ReeveWorkloadsHit" />
+    </MSBuild>
+  </Target>
+
+  <Target Name="ReeveRefuseWorkloadsInPluginFacingPackage" BeforeTargets="CoreCompile" Condition="'$(ReevePluginFacing)' == 'true'" DependsOnTargets="ReeveCollectWorkloadsClosure">
+    <Error Code="REEVE0101" Condition="'@(ReeveWorkloadsHit)' != ''"
+           Text="$(MSBuildProjectName) is plugin-facing and must not depend on Reeve.PluginDeployment, Reeve.PluginObservation or a Reeve.Workloads package, directly or through a project reference (found: @(ReeveWorkloadsHit, ', ')). Remove the reference, or move the code to a host-side project that sets ReeveSdkWorkloads=true." />
+  </Target>
+
 </Project>

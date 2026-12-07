@@ -9,6 +9,7 @@
     <IsPackable>true</IsPackable>
     <ReevePublishedLibrary>true</ReevePublishedLibrary>
     <ReeveSdkProject>true</ReeveSdkProject>
+    <ReevePluginFacing>true</ReevePluginFacing>
     <PackageId>Reeve.PluginAbstractions</PackageId>
     <Description>Plugin authoring SDK for Reeve: the interfaces, attributes and base types a first- or third-party plugin is built on.</Description>
     <PackageTags>reeve plugin sdk home-automation iot</PackageTags>

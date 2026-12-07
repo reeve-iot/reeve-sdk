@@ -3,7 +3,7 @@ namespace Reeve.PluginAbstractions;
 /// <summary>How the host reads the value the owner typed into the config field a <c>config:</c> host token names.</summary>
 public enum PluginConfigHostMode
 {
-    /// <summary>An absolute URL such as <c>http://192.168.1.20:8899/onvif</c>: its host is allowed on the URL's port,
+    /// <summary>An absolute URL such as <c>http://192.0.2.20:8899/onvif</c>: its host is allowed on the URL's port,
     /// or on the scheme's default port when the URL names none.</summary>
     Url,
 

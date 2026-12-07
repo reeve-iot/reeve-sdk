@@ -6,8 +6,12 @@
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591;1573</NoWarn>
-    <IsPackable>false</IsPackable>
+    <IsPackable>true</IsPackable>
     <ReeveSdkProject>true</ReeveSdkProject>
+    <PackageId>Reeve.PluginPackaging</PackageId>
+    <Description>The plugin packaging contract of Reeve: the build digest, the signed layer format and the manifest checks the host and the reeve-plugindev tool share.</Description>
+    <PackageTags>reeve plugin sdk</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsAotCompatible>true</IsAotCompatible>
     <WarningsAsErrors>$(WarningsAsErrors);$(ReeveAotAnalyzerErrors)</WarningsAsErrors>
   </PropertyGroup>
@@ -18,6 +22,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Reeve.PluginAbstractions\Reeve.PluginAbstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>

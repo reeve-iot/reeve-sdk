@@ -4,8 +4,12 @@
     <TargetFramework>$(ReeveSdkTargetFramework)</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <IsPackable>false</IsPackable>
+    <IsPackable>true</IsPackable>
     <ReeveSdkProject>true</ReeveSdkProject>
+    <PackageId>Reeve.PluginDeployment</PackageId>
+    <Description>Sidecar deployment declarations of Reeve plugins: parsing, validation and rendering of the deployment section for the Docker, Kubernetes and manual workload providers.</Description>
+    <PackageTags>reeve plugin sdk</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <ReeveSdkWorkloads>true</ReeveSdkWorkloads>
   </PropertyGroup>
 
@@ -19,6 +23,10 @@
     <PackageReference Include="Reeve.Workloads.Providers.Docker" />
     <PackageReference Include="Reeve.Workloads.Providers.Kubernetes" />
     <PackageReference Include="Reeve.Workloads.Providers.Manual" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>
