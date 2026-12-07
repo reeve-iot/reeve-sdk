@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Reeve.PluginPackaging;
 
 public sealed record PluginBuildDeclaration(
-    string? TargetFramework, string? Sha256, string? Signature, CompatibilityRange Compatibility)
+    string? TargetFramework, string? Sha256, string? Signature, SemVer? SdkFloor, bool DeclaresLegacyFloor = false)
 {
     public int? FrameworkMajor => TargetFramework is null ? null : PluginBuildsReader.FrameworkMajor(TargetFramework);
 }
@@ -66,7 +66,7 @@ public static partial class PluginBuildsReader
         var sha = root.TryGetProperty("sha256", out var s) && s.ValueKind == JsonValueKind.String ? s.GetString() : null;
         var signature = root.TryGetProperty("signature", out var g) && g.ValueKind == JsonValueKind.String ? g.GetString() : null;
         return new PluginBuildsReading(
-            [new PluginBuildDeclaration(null, sha is null ? null : NormalizeSha256(sha), signature, CompatibilityManifest.FromElement(root))],
+            [new PluginBuildDeclaration(null, sha is null ? null : NormalizeSha256(sha), signature, null)],
             IsList: false, null);
     }
 
@@ -112,7 +112,7 @@ public static partial class PluginBuildsReader
 
             result.Add(new PluginBuildDeclaration(
                 framework, NormalizeSha256(sha), string.IsNullOrWhiteSpace(signature) ? null : signature,
-                CompatibilityRange.Parse(floor, null)));
+                null));
         }
 
         if (result.Any(b => b.Signature is null) && result.Any(b => b.Signature is not null))
@@ -120,17 +120,17 @@ public static partial class PluginBuildsReader
         return new PluginBuildsReading(result, IsList: true, null);
     }
 
-    public static CompatibilityRange LowestFloor(IReadOnlyList<PluginBuildDeclaration> builds)
+    public static SemVer? LowestFloor(IReadOnlyList<PluginBuildDeclaration> builds)
     {
         SemVer? lowest = null;
         foreach (var build in builds)
         {
-            if (build.Compatibility.MinInclusive is not { } floor)
-                return new CompatibilityRange(null, null);
+            if (build.SdkFloor is not { } floor)
+                return null;
             if (lowest is null || floor < lowest.Value)
                 lowest = floor;
         }
-        return new CompatibilityRange(lowest, null);
+        return lowest;
     }
 
     private static string? Text(JsonElement element, string name, out string? error)

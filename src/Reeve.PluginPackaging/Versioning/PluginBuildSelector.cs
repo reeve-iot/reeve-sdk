@@ -13,7 +13,7 @@ public abstract record PluginBuildSelection
 
     public sealed record Selected(PluginBuildDeclaration Build, SemVer? UnmetFloor = null) : PluginBuildSelection;
 
-    public sealed record Refused(PluginBuildRefusal Reason, int? RequiredRuntimeMajor, SemVer? RequiredSdkVersion) : PluginBuildSelection;
+    public sealed record Refused(PluginBuildRefusal Reason, int? RequiredRuntimeMajor, SemVer? RequiredSdkVersion, SdkCompatibilityVerdict? Verdict = null) : PluginBuildSelection;
 }
 
 public static class PluginBuildSelector
@@ -33,18 +33,18 @@ public static class PluginBuildSelector
         if (meeting.Count > 0)
             return new PluginBuildSelection.Selected(Highest(meeting));
 
-        var lowestFloor = candidates.Min(build => build.Compatibility.MinInclusive)!.Value;
+        var lowestFloor = candidates.Min(build => build.SdkFloor)!.Value;
         if (!warnOnFloor)
             return new PluginBuildSelection.Refused(PluginBuildRefusal.SdkFloorUnmet, null, lowestFloor);
 
         var highest = Highest(candidates);
-        return new PluginBuildSelection.Selected(highest, highest.Compatibility.MinInclusive);
+        return new PluginBuildSelection.Selected(highest, highest.SdkFloor);
     }
 
     private static bool MeetsFloor(PluginBuildDeclaration build, SemVer? sdkVersion) =>
         sdkVersion is not { } sdk
         || build.TargetFramework is null
-        || build.Compatibility.MinInclusive is not { } floor
+        || build.SdkFloor is not { } floor
         || floor <= sdk;
 
     private static PluginBuildDeclaration Highest(IReadOnlyList<PluginBuildDeclaration> builds) =>

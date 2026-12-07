@@ -161,7 +161,7 @@ public static partial class PluginManifestReader
                 dllAssetName,
                 sha256,
                 capabilities,
-                ReadOptionalString("minBackendVersion"),
+                null,
                 signature,
                 signedBy,
                 permissions,

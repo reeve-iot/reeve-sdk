@@ -297,12 +297,14 @@ Reeve.PluginPackaging.Loading.PluginTypeDescriber.ExportedTypeIds(string! assemb
 Reeve.PluginPackaging.Loading.PluginTypeDescriber.PluginTypeDescriber(Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Reeve.PluginPackaging.PluginBuildDeclaration
 Reeve.PluginPackaging.PluginBuildDeclaration.<Clone>$() -> Reeve.PluginPackaging.PluginBuildDeclaration!
-Reeve.PluginPackaging.PluginBuildDeclaration.Compatibility.get -> Reeve.PluginPackaging.CompatibilityRange
-Reeve.PluginPackaging.PluginBuildDeclaration.Compatibility.init -> void
-Reeve.PluginPackaging.PluginBuildDeclaration.Deconstruct(out string? TargetFramework, out string? Sha256, out string? Signature, out Reeve.PluginPackaging.CompatibilityRange Compatibility) -> void
+Reeve.PluginPackaging.PluginBuildDeclaration.DeclaresLegacyFloor.get -> bool
+Reeve.PluginPackaging.PluginBuildDeclaration.DeclaresLegacyFloor.init -> void
+Reeve.PluginPackaging.PluginBuildDeclaration.Deconstruct(out string? TargetFramework, out string? Sha256, out string? Signature, out Reeve.PluginPackaging.SemVer? SdkFloor, out bool DeclaresLegacyFloor) -> void
 Reeve.PluginPackaging.PluginBuildDeclaration.Equals(Reeve.PluginPackaging.PluginBuildDeclaration? other) -> bool
 Reeve.PluginPackaging.PluginBuildDeclaration.FrameworkMajor.get -> int?
-Reeve.PluginPackaging.PluginBuildDeclaration.PluginBuildDeclaration(string? TargetFramework, string? Sha256, string? Signature, Reeve.PluginPackaging.CompatibilityRange Compatibility) -> void
+Reeve.PluginPackaging.PluginBuildDeclaration.PluginBuildDeclaration(string? TargetFramework, string? Sha256, string? Signature, Reeve.PluginPackaging.SemVer? SdkFloor, bool DeclaresLegacyFloor = false) -> void
+Reeve.PluginPackaging.PluginBuildDeclaration.SdkFloor.get -> Reeve.PluginPackaging.SemVer?
+Reeve.PluginPackaging.PluginBuildDeclaration.SdkFloor.init -> void
 Reeve.PluginPackaging.PluginBuildDeclaration.Sha256.get -> string?
 Reeve.PluginPackaging.PluginBuildDeclaration.Sha256.init -> void
 Reeve.PluginPackaging.PluginBuildDeclaration.Signature.get -> string?
@@ -347,7 +349,7 @@ Reeve.PluginPackaging.PluginManifestDocument.Declared.get -> Reeve.PluginPackagi
 Reeve.PluginPackaging.PluginManifestDocument.Declared.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.DeclaredProblem.get -> string?
 Reeve.PluginPackaging.PluginManifestDocument.DeclaredProblem.init -> void
-Reeve.PluginPackaging.PluginManifestDocument.Deconstruct(out string! PluginTypeId, out string! Version, out string! DisplayName, out string? DllAssetName, out string! Sha256, out System.Collections.Generic.IReadOnlyList<string!>! Capabilities, out string? MinBackendVersion, out string? Signature, out string? SignedBy, out Reeve.PluginAbstractions.PluginManifestPermissions! Permissions, out Reeve.PluginAbstractions.PluginLoaderKind Loader, out string? ModuleAssetName, out string? AbiVersion, out System.Text.Json.JsonElement? Deployment, out bool PluginTypeIdWasPadded, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>? Builds, out Reeve.PluginPackaging.Declarations.PluginDeclaration? Declared, out string? DeclaredProblem) -> void
+Reeve.PluginPackaging.PluginManifestDocument.Deconstruct(out string! PluginTypeId, out string! Version, out string! DisplayName, out string? DllAssetName, out string! Sha256, out System.Collections.Generic.IReadOnlyList<string!>! Capabilities, out Reeve.PluginPackaging.SemVer? SdkFloor, out string? Signature, out string? SignedBy, out Reeve.PluginAbstractions.PluginManifestPermissions! Permissions, out Reeve.PluginAbstractions.PluginLoaderKind Loader, out string? ModuleAssetName, out string? AbiVersion, out System.Text.Json.JsonElement? Deployment, out bool PluginTypeIdWasPadded, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>? Builds, out Reeve.PluginPackaging.Declarations.PluginDeclaration? Declared, out string? DeclaredProblem) -> void
 Reeve.PluginPackaging.PluginManifestDocument.Deployment.get -> System.Text.Json.JsonElement?
 Reeve.PluginPackaging.PluginManifestDocument.Deployment.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.DisplayName.get -> string!
@@ -357,17 +359,17 @@ Reeve.PluginPackaging.PluginManifestDocument.DllAssetName.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.Equals(Reeve.PluginPackaging.PluginManifestDocument? other) -> bool
 Reeve.PluginPackaging.PluginManifestDocument.Loader.get -> Reeve.PluginAbstractions.PluginLoaderKind
 Reeve.PluginPackaging.PluginManifestDocument.Loader.init -> void
-Reeve.PluginPackaging.PluginManifestDocument.MinBackendVersion.get -> string?
-Reeve.PluginPackaging.PluginManifestDocument.MinBackendVersion.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.ModuleAssetName.get -> string?
 Reeve.PluginPackaging.PluginManifestDocument.ModuleAssetName.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.Permissions.get -> Reeve.PluginAbstractions.PluginManifestPermissions!
 Reeve.PluginPackaging.PluginManifestDocument.Permissions.init -> void
-Reeve.PluginPackaging.PluginManifestDocument.PluginManifestDocument(string! PluginTypeId, string! Version, string! DisplayName, string? DllAssetName, string! Sha256, System.Collections.Generic.IReadOnlyList<string!>! Capabilities, string? MinBackendVersion, string? Signature, string? SignedBy, Reeve.PluginAbstractions.PluginManifestPermissions! Permissions, Reeve.PluginAbstractions.PluginLoaderKind Loader, string? ModuleAssetName, string? AbiVersion, System.Text.Json.JsonElement? Deployment, bool PluginTypeIdWasPadded, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>? Builds, Reeve.PluginPackaging.Declarations.PluginDeclaration? Declared, string? DeclaredProblem) -> void
+Reeve.PluginPackaging.PluginManifestDocument.PluginManifestDocument(string! PluginTypeId, string! Version, string! DisplayName, string? DllAssetName, string! Sha256, System.Collections.Generic.IReadOnlyList<string!>! Capabilities, Reeve.PluginPackaging.SemVer? SdkFloor, string? Signature, string? SignedBy, Reeve.PluginAbstractions.PluginManifestPermissions! Permissions, Reeve.PluginAbstractions.PluginLoaderKind Loader, string? ModuleAssetName, string? AbiVersion, System.Text.Json.JsonElement? Deployment, bool PluginTypeIdWasPadded, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>? Builds, Reeve.PluginPackaging.Declarations.PluginDeclaration? Declared, string? DeclaredProblem) -> void
 Reeve.PluginPackaging.PluginManifestDocument.PluginTypeId.get -> string!
 Reeve.PluginPackaging.PluginManifestDocument.PluginTypeId.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.PluginTypeIdWasPadded.get -> bool
 Reeve.PluginPackaging.PluginManifestDocument.PluginTypeIdWasPadded.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.SdkFloor.get -> Reeve.PluginPackaging.SemVer?
+Reeve.PluginPackaging.PluginManifestDocument.SdkFloor.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.Sha256.get -> string!
 Reeve.PluginPackaging.PluginManifestDocument.Sha256.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.Signature.get -> string?
@@ -387,6 +389,25 @@ Reeve.PluginPackaging.PluginReleaseFiles
 Reeve.PluginPackaging.PluginTargetFrameworkReader
 Reeve.PluginPackaging.PluginTypeIdRule
 Reeve.PluginPackaging.PluginWasmAbi
+Reeve.PluginPackaging.SdkCompatibility
+Reeve.PluginPackaging.SdkCompatibilityOutcome
+Reeve.PluginPackaging.SdkCompatibilityOutcome.Compatible = 0 -> Reeve.PluginPackaging.SdkCompatibilityOutcome
+Reeve.PluginPackaging.SdkCompatibilityOutcome.FloorMissing = 3 -> Reeve.PluginPackaging.SdkCompatibilityOutcome
+Reeve.PluginPackaging.SdkCompatibilityOutcome.MajorMismatch = 2 -> Reeve.PluginPackaging.SdkCompatibilityOutcome
+Reeve.PluginPackaging.SdkCompatibilityOutcome.TooOld = 1 -> Reeve.PluginPackaging.SdkCompatibilityOutcome
+Reeve.PluginPackaging.SdkCompatibilityVerdict
+Reeve.PluginPackaging.SdkCompatibilityVerdict.<Clone>$() -> Reeve.PluginPackaging.SdkCompatibilityVerdict!
+Reeve.PluginPackaging.SdkCompatibilityVerdict.Deconstruct(out Reeve.PluginPackaging.SdkCompatibilityOutcome Outcome, out string? ReasonCode, out string? Message) -> void
+Reeve.PluginPackaging.SdkCompatibilityVerdict.Equals(Reeve.PluginPackaging.SdkCompatibilityVerdict? other) -> bool
+Reeve.PluginPackaging.SdkCompatibilityVerdict.IsCompatible.get -> bool
+Reeve.PluginPackaging.SdkCompatibilityVerdict.IsWarnable.get -> bool
+Reeve.PluginPackaging.SdkCompatibilityVerdict.Message.get -> string?
+Reeve.PluginPackaging.SdkCompatibilityVerdict.Message.init -> void
+Reeve.PluginPackaging.SdkCompatibilityVerdict.Outcome.get -> Reeve.PluginPackaging.SdkCompatibilityOutcome
+Reeve.PluginPackaging.SdkCompatibilityVerdict.Outcome.init -> void
+Reeve.PluginPackaging.SdkCompatibilityVerdict.ReasonCode.get -> string?
+Reeve.PluginPackaging.SdkCompatibilityVerdict.ReasonCode.init -> void
+Reeve.PluginPackaging.SdkCompatibilityVerdict.SdkCompatibilityVerdict(Reeve.PluginPackaging.SdkCompatibilityOutcome Outcome, string? ReasonCode, string? Message) -> void
 Reeve.PluginPackaging.SemVer
 Reeve.PluginPackaging.SemVer.CompareTo(Reeve.PluginPackaging.SemVer other) -> int
 Reeve.PluginPackaging.SemVer.Deconstruct(out int Major, out int Minor, out int Patch, out string? Prerelease) -> void
@@ -408,15 +429,17 @@ Reeve.PluginPackaging.Versioning.PluginBuildRefusal.TargetFrameworkUnsupported =
 Reeve.PluginPackaging.Versioning.PluginBuildSelection
 Reeve.PluginPackaging.Versioning.PluginBuildSelection.PluginBuildSelection(Reeve.PluginPackaging.Versioning.PluginBuildSelection! original) -> void
 Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused
-Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Deconstruct(out Reeve.PluginPackaging.Versioning.PluginBuildRefusal Reason, out int? RequiredRuntimeMajor, out Reeve.PluginPackaging.SemVer? RequiredSdkVersion) -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Deconstruct(out Reeve.PluginPackaging.Versioning.PluginBuildRefusal Reason, out int? RequiredRuntimeMajor, out Reeve.PluginPackaging.SemVer? RequiredSdkVersion, out Reeve.PluginPackaging.SdkCompatibilityVerdict? Verdict) -> void
 Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Equals(Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused? other) -> bool
 Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Reason.get -> Reeve.PluginPackaging.Versioning.PluginBuildRefusal
 Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Reason.init -> void
-Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Refused(Reeve.PluginPackaging.Versioning.PluginBuildRefusal Reason, int? RequiredRuntimeMajor, Reeve.PluginPackaging.SemVer? RequiredSdkVersion) -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Refused(Reeve.PluginPackaging.Versioning.PluginBuildRefusal Reason, int? RequiredRuntimeMajor, Reeve.PluginPackaging.SemVer? RequiredSdkVersion, Reeve.PluginPackaging.SdkCompatibilityVerdict? Verdict = null) -> void
 Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.RequiredRuntimeMajor.get -> int?
 Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.RequiredRuntimeMajor.init -> void
 Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.RequiredSdkVersion.get -> Reeve.PluginPackaging.SemVer?
 Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.RequiredSdkVersion.init -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Verdict.get -> Reeve.PluginPackaging.SdkCompatibilityVerdict?
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Verdict.init -> void
 Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected
 Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.Build.get -> Reeve.PluginPackaging.PluginBuildDeclaration!
 Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.Build.init -> void
@@ -453,6 +476,9 @@ const Reeve.PluginPackaging.PluginManifestReasons.ManifestTooLarge = "manifest_t
 const Reeve.PluginPackaging.PluginManifestReasons.UnsupportedAbi = "unsupported_abi" -> string!
 const Reeve.PluginPackaging.PluginWasmAbi.CurrentAbiMajor = 1 -> int
 const Reeve.PluginPackaging.PluginWasmAbi.CurrentAbiVersion = "1.0.0" -> string!
+const Reeve.PluginPackaging.SdkCompatibility.FloorMissingCode = "sdk_floor_missing" -> string!
+const Reeve.PluginPackaging.SdkCompatibility.MajorMismatchCode = "sdk_major_mismatch" -> string!
+const Reeve.PluginPackaging.SdkCompatibility.TooOldCode = "sdk_too_old" -> string!
 override Reeve.PluginPackaging.CompatibilityRange.GetHashCode() -> int
 override Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor.Equals(object? obj) -> bool
 override Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor.GetHashCode() -> int
@@ -520,6 +546,9 @@ override Reeve.PluginPackaging.PluginBuildsReading.ToString() -> string!
 override Reeve.PluginPackaging.PluginManifestDocument.Equals(object? obj) -> bool
 override Reeve.PluginPackaging.PluginManifestDocument.GetHashCode() -> int
 override Reeve.PluginPackaging.PluginManifestDocument.ToString() -> string!
+override Reeve.PluginPackaging.SdkCompatibilityVerdict.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.SdkCompatibilityVerdict.GetHashCode() -> int
+override Reeve.PluginPackaging.SdkCompatibilityVerdict.ToString() -> string!
 override Reeve.PluginPackaging.SemVer.GetHashCode() -> int
 override Reeve.PluginPackaging.SemVer.ToString() -> string!
 override Reeve.PluginPackaging.Versioning.PluginBuildSelection.Equals(object? obj) -> bool
@@ -621,7 +650,7 @@ static Reeve.PluginPackaging.PluginBuildDigest.Payload(string! digest) -> byte[]
 static Reeve.PluginPackaging.PluginBuildListing.operator !=(Reeve.PluginPackaging.PluginBuildListing? left, Reeve.PluginPackaging.PluginBuildListing? right) -> bool
 static Reeve.PluginPackaging.PluginBuildListing.operator ==(Reeve.PluginPackaging.PluginBuildListing? left, Reeve.PluginPackaging.PluginBuildListing? right) -> bool
 static Reeve.PluginPackaging.PluginBuildsReader.FrameworkMajor(string! framework) -> int
-static Reeve.PluginPackaging.PluginBuildsReader.LowestFloor(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>! builds) -> Reeve.PluginPackaging.CompatibilityRange
+static Reeve.PluginPackaging.PluginBuildsReader.LowestFloor(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>! builds) -> Reeve.PluginPackaging.SemVer?
 static Reeve.PluginPackaging.PluginBuildsReader.NormalizeSha256(string! value) -> string!
 static Reeve.PluginPackaging.PluginBuildsReader.Read(string? manifestJson) -> Reeve.PluginPackaging.PluginBuildsReading!
 static Reeve.PluginPackaging.PluginBuildsReading.Unreadable.get -> Reeve.PluginPackaging.PluginBuildsReading!
@@ -641,6 +670,10 @@ static Reeve.PluginPackaging.PluginTypeIdRule.ClaimsReservedStorageNamespace(str
 static Reeve.PluginPackaging.PluginTypeIdRule.IsPadded(string? pluginTypeId) -> bool
 static Reeve.PluginPackaging.PluginTypeIdRule.IsUnroutable(string? pluginTypeId) -> bool
 static Reeve.PluginPackaging.PluginWasmAbi.IsSupportedAbiVersion(string? abiVersion) -> bool
+static Reeve.PluginPackaging.SdkCompatibility.Judge(Reeve.PluginPackaging.SemVer provided, Reeve.PluginPackaging.SemVer? floor) -> Reeve.PluginPackaging.SdkCompatibilityVerdict!
+static Reeve.PluginPackaging.SdkCompatibility.JudgeBuild(Reeve.PluginPackaging.SemVer provided, Reeve.PluginPackaging.PluginBuildDeclaration! build) -> Reeve.PluginPackaging.SdkCompatibilityVerdict!
+static Reeve.PluginPackaging.SdkCompatibilityVerdict.operator !=(Reeve.PluginPackaging.SdkCompatibilityVerdict? left, Reeve.PluginPackaging.SdkCompatibilityVerdict? right) -> bool
+static Reeve.PluginPackaging.SdkCompatibilityVerdict.operator ==(Reeve.PluginPackaging.SdkCompatibilityVerdict? left, Reeve.PluginPackaging.SdkCompatibilityVerdict? right) -> bool
 static Reeve.PluginPackaging.SemVer.TryParse(string? value, out Reeve.PluginPackaging.SemVer version) -> bool
 static Reeve.PluginPackaging.SemVer.operator !=(Reeve.PluginPackaging.SemVer left, Reeve.PluginPackaging.SemVer right) -> bool
 static Reeve.PluginPackaging.SemVer.operator <(Reeve.PluginPackaging.SemVer left, Reeve.PluginPackaging.SemVer right) -> bool

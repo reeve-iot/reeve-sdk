@@ -28,11 +28,11 @@ internal sealed record NativeBuildChoice(PluginBuildRefusal? Refusal, int? Requi
     public static string? LowestFloorOf(JsonElement root)
     {
         if (!root.TryGetProperty("builds", out _))
-            return CompatibilityManifest.FromElement(root).MinInclusive?.ToString();
+            return null;
         var reading = PluginBuildsReader.Read(root.GetRawText());
         return reading.InvalidDetail is not null || reading.Builds.Count == 0
             ? null
-            : PluginBuildsReader.LowestFloor(reading.Builds).MinInclusive?.ToString();
+            : PluginBuildsReader.LowestFloor(reading.Builds)?.ToString();
     }
 
     private static string? Text(JsonElement element, string name) =>

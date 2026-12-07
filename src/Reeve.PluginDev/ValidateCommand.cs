@@ -99,7 +99,7 @@ public static class ValidateCommand
             }
             var typeId = root.TryGetProperty("pluginTypeId", out var t) ? (t.GetString() ?? "") : "";
             var min = choice.Build is { TargetFramework: not null } selectedBuild
-                ? selectedBuild.Compatibility.MinInclusive?.ToString()
+                ? selectedBuild.SdkFloor?.ToString()
                 : NativeBuildChoice.LowestFloorOf(root);
             var caps = new List<string>();
             if (root.TryGetProperty("capabilities", out var capsEl) && capsEl.ValueKind == JsonValueKind.Array)
