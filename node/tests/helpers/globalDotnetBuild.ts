@@ -1,22 +1,16 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { existsSync } from 'node:fs';
+import { requireDotnet } from './dotnet.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TOOL_DIR = resolve(here, '../../tools/dotnet-wire-conformance');
-const PROTOCOL_CSPROJ = resolve(
-  here,
-  '../../../src/Reeve.Adapters.Protocol/Reeve.Adapters.Protocol.csproj',
-);
 
 /** Builds the dotnet harness ONCE so per-file helpers can use `--no-build`: two concurrent cold builds
- * in the same obj/bin corrupt each other. A no-op when dotnet or the project is absent. */
+ * in the same obj/bin corrupt each other. Fails the run when dotnet or the project is absent. */
 export default function setup(): void {
   if (process.env.RUN_DOTNET_CONFORMANCE !== '1') return;
-  if (!existsSync(PROTOCOL_CSPROJ)) return;
-  const which = spawnSync('dotnet', ['--version'], { encoding: 'utf-8' });
-  if (which.status !== 0) return;
+  requireDotnet();
 
   const build = spawnSync('dotnet', ['build', '-c', 'Release', '--nologo', '-v', 'q'], {
     cwd: TOOL_DIR,

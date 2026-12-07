@@ -21,7 +21,7 @@ separate `languages/go/vX.Y.Z` tag. To pin a release, use the pseudo-version of 
 
 You also need the TinyGo toolchain to compile to WASM:
 
-- TinyGo with `//go:wasmexport` support (CI builds the examples with 0.44.0)
+- TinyGo with `//go:wasmexport` support (CI builds the examples with 0.45.0)
 - Go ≥ 1.24 in your plugin's `go.mod` (the language version that introduced `//go:wasmexport`)
 
 ## Build

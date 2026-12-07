@@ -48,6 +48,14 @@ different thing: it is for adapter processes that connect to the backend's workl
 
 See each SDK's `README.md` for the exact build commands and the capability API.
 
+## Continuous integration
+
+The CI workflow builds and tests each SDK on every push and pull request. Rust builds with the stable toolchain and the
+`wasm32-unknown-unknown` target. Go builds in the `tinygo/tinygo:0.45.0` image. Python builds in the image from
+[`python/tools/Dockerfile.extism-py`](python/tools/Dockerfile.extism-py). Every example is compiled to a `.wasm`, and
+[`tools/wasm-export-check.pl`](../tools/wasm-export-check.pl) checks that the module exports the entry points its
+descriptor's kind requires.
+
 ## Peer RPC (`plugins.invoke`)
 
 One plugin can call another at runtime through the host. The call is an **opaque string RPC**: you pass a

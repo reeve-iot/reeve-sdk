@@ -14,7 +14,10 @@
 //! Build:
 //!   cargo build --release --target wasm32-unknown-unknown
 //! → target/wasm32-unknown-unknown/release/reeve_example_peer_service.wasm
-//! (copy to backend/tests/Fixtures/wasm/peer-service.wasm to enable the peer-RPC e2e fixture.)
+//!
+//! This repository's CI builds this example for wasm32-unknown-unknown and checks its exports. The platform
+//! keeps a peer-call test fixture, backend/tests/Fixtures/wasm/peer-service.wasm in
+//! https://github.com/reeve-iot/reeve, which is built from this crate.
 
 use extism_pdk::{plugin_fn, FnResult};
 use reeve_plugin_sdk::{

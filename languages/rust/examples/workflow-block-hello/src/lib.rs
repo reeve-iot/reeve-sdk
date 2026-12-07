@@ -1,9 +1,9 @@
 //! Reeve WASM plugin SDK example — Rust workflow-block "Hello".
 //!
 //! The simplest plugin kind: a pure `inputs → outputs` transform with no host
-//! capabilities. This is the reference source for the committed test fixture
-//! `backend/tests/Fixtures/wasm/workflow-block-hello.wasm`. The committed fixture is a pre-built binary; rebuilding from
-//! this crate emits the same contract at the current ABI version.
+//! capabilities. This repository's CI builds this example for wasm32-unknown-unknown and checks its exports. The
+//! platform keeps a pre-built test fixture, `backend/tests/Fixtures/wasm/workflow-block-hello.wasm` in
+//! https://github.com/reeve-iot/reeve, which is built from this crate.
 //!
 //! Wire contract (the `reeve:plugin@1.0.0` workflow-block world):
 //!

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { SessionProtocol } from '../src/session/SessionProtocol.js';
-import { dotnetAvailable, runDotnet } from './helpers/dotnet.js';
+import { requireDotnet, runDotnet } from './helpers/dotnet.js';
 
-const available = dotnetAvailable();
+requireDotnet();
 
 function stripMessageId(o: Record<string, unknown>): Record<string, unknown> {
   const { messageId: _drop, ...rest } = o;
@@ -10,7 +10,7 @@ function stripMessageId(o: Record<string, unknown>): Record<string, unknown> {
   return rest;
 }
 
-(available ? describe : describe.skip)('wire-compat vs the real .NET SessionProtocol serializer', () => {
+describe('wire-compat vs the real .NET SessionProtocol serializer', () => {
   let fixtures: Record<string, Record<string, unknown>>;
 
   it(
