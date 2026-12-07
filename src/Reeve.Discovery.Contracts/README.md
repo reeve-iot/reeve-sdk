@@ -10,7 +10,7 @@ dotnet add package Reeve.Discovery.Contracts
 
 Adapters and sidecar plugins use it to report discovered devices over the adapter protocol.
 
-Documentation: https://github.com/reeve-iot/reeve-sdk/tree/main/docs
+Documentation: https://github.com/reeve-iot/reeve/tree/main/docs
 
 Source and issues: https://github.com/reeve-iot/reeve-sdk
 

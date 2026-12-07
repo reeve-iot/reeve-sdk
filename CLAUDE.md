@@ -25,8 +25,12 @@ of them. Restore uses nuget.org only.
 ## Rules to read before changing code
 
 - A project in this repository references only other projects here and NuGet packages. It never references host code.
-- The packages keep their ids. A public member is added without changing an existing signature; a record that plugins
-  construct grows by `init` properties, never by a positional parameter.
+- The packages keep their ids. A public member is added without changing an existing signature.
+- A record that plugins construct (`DeviceEventPayload`, `CameraMediaOrigin` and their kind) grows by `init`
+  properties, never by a new positional parameter: a positional widening makes every older plugin throw
+  `MissingMethodException`. The canonical device records in `Reeve.Contracts` are the exception and grow in their
+  primary constructor.
+- A public member added to `Reeve.PluginAbstractions` goes into its `PublicAPI.Unshipped.txt`.
 - Generated files are never edited by hand.
 
 ## Engineering principles

@@ -269,7 +269,7 @@ oras push "$IMAGE:$VERSION" \
 `pack` signs inside, so nothing edits the manifest after it. The size check against the 50 MB extraction cap is also
 inside `pack`. Plugins without a sidecar skip step 1 and pass `--manifest reeve-plugin.json`.
 
-`tools/sign-plugin.sh <build-directory> <private-key.pem>` in the repository prints the base64 Ed25519 signature
+[`tools/sign-plugin.sh <build-directory> <private-key.pem>`](https://github.com/reeve-iot/reeve/blob/main/tools/sign-plugin.sh) in the platform repository prints the base64 Ed25519 signature
 `pack` writes for a build: the one over the listing of the directory's files. It refuses a directory that holds a
 `.pdb`, because the host does not extract debug symbols and such a signature never verifies. Given a single file
 (`<plugin.dll>` or `<module.wasm>`) it signs the file's lowercase-hex SHA-256 instead, the `signature` of a

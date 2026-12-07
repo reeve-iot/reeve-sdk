@@ -7,6 +7,7 @@
     <PackageId>Reeve.PluginAuthoring.TestKit</PackageId>
     <Description>In-process test harness and recording fakes for Reeve plugins. Loads a plugin DLL into its own load context, creates it through its factory, and records what it does through fakes of IPluginHostServices, the issue registry, the audit sink and the device event sink.</Description>
     <PackageTags>reeve;plugin;testing;test-harness;fakes</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     <EnableAotAnalyzer>true</EnableAotAnalyzer>
     <WarningsAsErrors>$(WarningsAsErrors);$(ReeveAotAnalyzerErrors)</WarningsAsErrors>
@@ -14,6 +15,10 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>

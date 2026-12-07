@@ -25,12 +25,11 @@ the lane has no MQTT: a plugin that talks to a broker is a native plugin with it
 Rust is the reference SDK. The Python SDK keeps its `@extism.import_fn` host stubs and `@extism.plugin_fn` exports in a
 generated entry file, because extism-py scans only that file. See [`python/README.md`](python/README.md).
 
-CI builds each SDK when `sdk/` or `wit/` changes. It builds every directory under `examples/` and runs
-`tools/wasm-export-check.pl` on each module. That check reads the kind the example's descriptor declares and fails when
-the module's export section lacks one of that kind's entry points, plus `handle_peer_call` when the descriptor opts
-into peer calls (`ExposePeerCall()`, `expose_peer_call()`, or the `ExposesPeerCall` and `exposes_peer_call` fields).
+The module's descriptor declares its kind, and a module must export that kind's entry points, plus `handle_peer_call` when
+the descriptor opts into peer calls (`ExposePeerCall()`, `expose_peer_call()`, or the `ExposesPeerCall` and
+`exposes_peer_call` fields).
 
-There is also a Node.js client for sidecar workloads, [`node-workload-client/`](node-workload-client/), which is a
+There is also a Node.js client for sidecar workloads, [`node/`](../node/), which is a
 different thing: it is for adapter processes that connect to the backend's workload gateway, not for sandboxed plugins.
 
 ## What a plugin needs (end to end)
@@ -41,7 +40,7 @@ different thing: it is for adapter processes that connect to the backend's workl
 2. Write the manifest, `reeve-plugin.json`. It declares `loader: "wasm"`, `moduleAssetName`, `abiVersion: "1.0.0"`, the
    requested `permissions` and the `sha256` of the `.wasm`.
 3. Publish the `.wasm` and the manifest as an OCI artifact (`oras push`) to any registry, or attach them to a GitHub or GitLab
-   release (see [Plugin distribution](../docs/reference/plugin-distribution.md)).
+   release (see [Plugin distribution](https://github.com/reeve-iot/reeve/blob/main/docs/reference/plugin-distribution.md)).
 4. The operator adds the repository in the Reeve admin UI. The plugin appears in the marketplace and the operator grants
    the requested permissions at install.
 5. At run time a granted capability is a live host import. A capability that was not granted returns

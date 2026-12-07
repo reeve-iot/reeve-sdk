@@ -10,7 +10,7 @@ dotnet add package Reeve.Adapters.Protocol
 
 Adapter and sidecar plugins use it to talk to the host.
 
-Documentation: https://github.com/reeve-iot/reeve-sdk/tree/main/docs
+Documentation: https://github.com/reeve-iot/reeve/tree/main/docs
 
 Source and issues: https://github.com/reeve-iot/reeve-sdk
 

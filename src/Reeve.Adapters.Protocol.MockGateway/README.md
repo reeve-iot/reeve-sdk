@@ -10,7 +10,7 @@ dotnet add package Reeve.Adapters.Protocol.MockGateway
 
 Reference it from the test project of an adapter or a sidecar plugin.
 
-Documentation: https://github.com/reeve-iot/reeve-sdk/tree/main/docs
+Documentation: https://github.com/reeve-iot/reeve/tree/main/docs
 
 Source and issues: https://github.com/reeve-iot/reeve-sdk
 

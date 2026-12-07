@@ -42,19 +42,6 @@ hand together with the target framework.
    `Directory.Build.props` to the same version.
 2. Merge to `main`, then push the tag `vX.Y.Z`.
 
-The Release workflow (`.github/workflows/release.yml`) runs in three jobs:
-
-- `build` has a read-only token. It refuses a tag that is not `v` followed by a SemVer version equal to
-  `<Version>` in `Directory.Build.props`, and a tagged commit that is not on `main`. It then builds, packs and
-  tests (the version comes from `Directory.Build.props`, never from the tag), extracts that version's
-  `CHANGELOG.md` section, and uploads the packages and notes as an artifact.
-- `publish` runs in the `nuget` environment and is the only job with `id-token: write`. It checks out no code:
-  it downloads the artifact and pushes it to nuget.org using trusted publishing.
-- `github-release` is the only job with `contents: write`, and creates the GitHub Release for the tag with
-  the extracted notes.
+The release workflow is not present in this repository yet; releases will follow the procedure above once it is added.
 
 A stable version is published once; to correct a bad release, publish the next version.
-
-Publishing needs the `NUGET_USER` Actions variable (the nuget.org account name), a `nuget` environment
-(with required reviewers, and deployments restricted to `v*` tags), and a nuget.org trusted publishing policy
-for each package id and for this repository's `release.yml` (and the `nuget` environment, if the policy names one).

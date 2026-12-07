@@ -35,6 +35,7 @@ All packages share one version, set in [`Directory.Build.props`](Directory.Build
 | `wit/` | The WebAssembly plugin ABI (`reeve:plugin`) |
 | `languages/` | The Rust, Go and Python guest SDKs for the WebAssembly lane |
 | `node/` | `@reeve-iot/workload-client`, a TypeScript port of the adapter session client |
+| `analyzers/` | Roslyn analyzers shipped with the packages |
 | `schemas/` | JSON schemas of the sidecar deployment section and the Reeve extension |
 | `docs/` | The tool and TestKit references |
 
