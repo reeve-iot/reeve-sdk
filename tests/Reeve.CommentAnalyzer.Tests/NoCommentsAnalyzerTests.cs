@@ -79,6 +79,62 @@ public sealed class NoCommentsAnalyzerTests
         diagnostics.Should().ContainSingle();
     }
 
+    [Theory]
+    [InlineData("#nullable enable // why\nclass C { }\n")]
+    [InlineData("#pragma warning disable CS0169 // unused\nclass C { }\n")]
+    [InlineData("class C\n{\n#if DEBUG\n    int f;\n#endif // debug only\n}\n")]
+    public async Task A_comment_that_trails_a_directive_is_reported(string source)
+    {
+        foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse, DocumentationMode.Diagnose })
+        {
+            var diagnostics = await Analyze(source, documentationMode: mode);
+
+            diagnostics.Should().ContainSingle($"the comment sits in a directive in {mode} mode");
+        }
+    }
+
+    [Theory]
+    [InlineData("public class C\n{\n    public void F()\n    {\n        /// explains the hack\n        var x = 1;\n    }\n}\n")]
+    [InlineData("public class C\n{\n    public void F()\n    {\n        /** explains the hack */\n        var x = 1;\n    }\n}\n")]
+    [InlineData("public class C\n{\n    /// <summary>Hidden.</summary>\n    private int f;\n}\n")]
+    [InlineData("public class C\n{\n    /// <summary>Hidden.</summary>\n    internal int F() => 1;\n}\n")]
+    [InlineData("public class C\n{\n    /// <summary>Hidden.</summary>\n    int F() => 1;\n}\n")]
+    [InlineData("/// <summary>Hidden.</summary>\ninternal class C { }\n")]
+    [InlineData("/// <summary>Hidden.</summary>\nclass C { }\n")]
+    [InlineData("internal class C\n{\n    /// <summary>Hidden.</summary>\n    public int F() => 1;\n}\n")]
+    [InlineData("public class C\n{\n    private class N\n    {\n        /// <summary>Hidden.</summary>\n        public int F() => 1;\n    }\n}\n")]
+    [InlineData("public class C\n{\n    /// <summary>Hidden.</summary>\n    private protected int F() => 1;\n}\n")]
+    [InlineData("public class C\n{\n    /*** banner ***/\n    public int F() => 1;\n}\n")]
+    [InlineData("public class C\n{\n    //// banner\n    public int F() => 1;\n}\n")]
+    [InlineData("public class C\n{\n    public int F() => 1; /// trailing\n}\n")]
+    public async Task A_documentation_comment_that_is_not_on_an_externally_visible_declaration_is_reported(string source)
+    {
+        foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse })
+        {
+            var diagnostics = await Analyze(source, documentationMode: mode);
+
+            diagnostics.Should().NotBeEmpty($"the comment is not documentation of visible API in {mode} mode");
+        }
+    }
+
+    [Theory]
+    [InlineData("/// <summary>T.</summary>\npublic class C\n{\n    /// <summary>F.</summary>\n    public int F() => 1;\n}\n")]
+    [InlineData("public class C\n{\n    /// <summary>F.</summary>\n    protected int F() => 1;\n    /// <summary>G.</summary>\n    protected internal int G() => 1;\n}\n")]
+    [InlineData("public class C\n{\n    /// <summary>N.</summary>\n    public class N\n    {\n        /// <summary>F.</summary>\n        [System.Obsolete]\n        public int F() => 1;\n    }\n}\n")]
+    [InlineData("/// <summary>E.</summary>\npublic enum E\n{\n    /// <summary>A.</summary>\n    A,\n}\n")]
+    [InlineData("public class C\n{\n    /// <summary>F.</summary>\n    public int F;\n    /// <summary>P.</summary>\n    public int P { get; }\n}\n")]
+    [InlineData("/// <summary>I.</summary>\npublic interface I\n{\n    /// <summary>M.</summary>\n    int M();\n}\n")]
+    [InlineData("/// <summary>R.</summary>\npublic sealed record R(int A);\n")]
+    public async Task A_documentation_comment_on_an_externally_visible_declaration_is_not_reported(string source)
+    {
+        foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse })
+        {
+            var diagnostics = await Analyze(source, documentationMode: mode);
+
+            diagnostics.Should().BeEmpty($"the declaration is visible outside the assembly in {mode} mode");
+        }
+    }
+
     [Fact]
     public async Task Preprocessor_and_pragma_directives_are_not_reported()
     {

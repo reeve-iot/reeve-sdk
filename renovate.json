@@ -94,6 +94,16 @@
       "enabled": false
     },
     {
+      "description": "The comment analyzer compiles against an old Microsoft.CodeAnalysis so that every compiler the .NET 11 SDK ships loads it. A newer reference would make the compiler skip the analyzer with a warning.",
+      "matchFileNames": [
+        "analyzers/**"
+      ],
+      "matchPackageNames": [
+        "Microsoft.CodeAnalysis.CSharp"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Dockerfile base images are pinned by digest, so a moved tag cannot change what CI builds from.",
       "matchManagers": [
         "dockerfile"

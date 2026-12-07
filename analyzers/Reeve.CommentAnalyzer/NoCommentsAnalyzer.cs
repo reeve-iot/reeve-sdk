@@ -2,6 +2,7 @@ using System;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Reeve.CommentAnalyzer;
@@ -14,7 +15,7 @@ public sealed class NoCommentsAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Source code carries no comments",
-        "Remove this comment, because names, types and tests carry the meaning and only documentation comments are allowed",
+        "Remove this comment, because names, types and tests carry the meaning and only documentation comments on externally visible declarations are allowed",
         "Reeve.Style",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -25,26 +26,77 @@ public sealed class NoCommentsAnalyzer : DiagnosticAnalyzer
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterSyntaxTreeAction(Analyze);
+        context.RegisterSemanticModelAction(Analyze);
     }
 
-    private static void Analyze(SyntaxTreeAnalysisContext context)
+    private static void Analyze(SemanticModelAnalysisContext context)
     {
-        var root = context.Tree.GetRoot(context.CancellationToken);
-        foreach (var trivia in root.DescendantTrivia(descendIntoTrivia: false))
+        var root = context.SemanticModel.SyntaxTree.GetRoot(context.CancellationToken);
+        foreach (var trivia in root.DescendantTrivia(descendIntoTrivia: true))
         {
-            if (IsComment(trivia))
-            {
-                context.ReportDiagnostic(Diagnostic.Create(Rule, trivia.GetLocation()));
-            }
+            var kind = Classify(trivia);
+            if (kind == TriviaKind.Other) continue;
+            if (kind == TriviaKind.Documentation && IsOnVisibleDeclaration(trivia, context.SemanticModel, context.CancellationToken)) continue;
+            context.ReportDiagnostic(Diagnostic.Create(Rule, trivia.GetLocation()));
         }
     }
 
-    private static bool IsComment(SyntaxTrivia trivia)
+    private enum TriviaKind
+    {
+        Other,
+        Comment,
+        Documentation,
+    }
+
+    private static TriviaKind Classify(SyntaxTrivia trivia)
     {
         var text = trivia.ToString();
-        if (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)) return !text.StartsWith("///", StringComparison.Ordinal);
-        if (trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)) return !(text.StartsWith("/**", StringComparison.Ordinal) && !text.StartsWith("/**/", StringComparison.Ordinal));
+        switch (trivia.Kind())
+        {
+            case SyntaxKind.SingleLineCommentTrivia:
+                return text.StartsWith("///", StringComparison.Ordinal) && !text.StartsWith("////", StringComparison.Ordinal)
+                    ? TriviaKind.Documentation
+                    : TriviaKind.Comment;
+            case SyntaxKind.MultiLineCommentTrivia:
+                return text.StartsWith("/**", StringComparison.Ordinal) && !text.StartsWith("/**/", StringComparison.Ordinal) && !text.StartsWith("/***", StringComparison.Ordinal)
+                    ? TriviaKind.Documentation
+                    : TriviaKind.Comment;
+            case SyntaxKind.SingleLineDocumentationCommentTrivia:
+            case SyntaxKind.MultiLineDocumentationCommentTrivia:
+                return TriviaKind.Documentation;
+            default:
+                return TriviaKind.Other;
+        }
+    }
+
+    private static bool IsOnVisibleDeclaration(SyntaxTrivia trivia, SemanticModel model, System.Threading.CancellationToken cancellationToken)
+    {
+        var token = trivia.Token;
+        if (token.LeadingTrivia.IndexOf(trivia) < 0) return false;
+        for (var node = token.Parent; node is not null; node = node.Parent)
+        {
+            if (node.GetFirstToken(includeZeroWidth: true) != token) return false;
+            if (node is MemberDeclarationSyntax or EnumMemberDeclarationSyntax)
+            {
+                return node is not BaseNamespaceDeclarationSyntax && IsVisible(DeclaredSymbol(node, model, cancellationToken));
+            }
+        }
+
         return false;
+    }
+
+    private static ISymbol? DeclaredSymbol(SyntaxNode node, SemanticModel model, System.Threading.CancellationToken cancellationToken) =>
+        node is BaseFieldDeclarationSyntax field
+            ? model.GetDeclaredSymbol(field.Declaration.Variables[0], cancellationToken)
+            : model.GetDeclaredSymbol(node, cancellationToken);
+
+    private static bool IsVisible(ISymbol? symbol)
+    {
+        for (var current = symbol; current is not null && current is not INamespaceSymbol; current = current.ContainingSymbol)
+        {
+            if (current.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal)) return false;
+        }
+
+        return symbol is not null;
     }
 }

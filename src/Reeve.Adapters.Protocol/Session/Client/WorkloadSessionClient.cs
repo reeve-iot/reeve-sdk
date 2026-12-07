@@ -370,7 +370,6 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
         }
     }
 
-    /// <summary>Returns true when the session ended on a CLOSE frame from the gateway.</summary>
     private async Task<bool> ReceiveLoopAsync(
         IWorkloadClientTransport transport,
         SemaphoreSlim sendLock,
