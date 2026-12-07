@@ -14,3 +14,6 @@ change.
   `Reeve.PluginAuthoring`, `Reeve.Adapters.Protocol`, `Reeve.Adapters.Protocol.MockGateway`,
   `Reeve.Discovery.Contracts`, `Reeve.PluginAuthoring.TestKit` and the `Reeve.PluginDev` tool under their existing
   package ids, all at one version. The TestKit references `Reeve.PluginAbstractions` as a project.
+- The plugin template references the 1.4.0 SDK packages: `Reeve.PluginAbstractions`, `Reeve.PluginAuthoring.TestKit`
+  and the `reeve.plugindev` tool. The template is versioned with the SDK, and each release sets these pins to its
+  own version.
