@@ -19,7 +19,7 @@ public static class ObservationReplay
         }
         catch
         {
-            await owner.DisposeAsync();
+            await owner.DisposeAsync().ConfigureAwait(false);
             throw;
         }
 
@@ -38,7 +38,7 @@ public static class ObservationReplay
             var replicable = frames.Count(frame => replicated.KindOf(frame) is not null);
             if (replicable == 0) throw ObservationReplayException.Unusable(replicated.NothingToReplicate(frames));
 
-            return await RunAsync(owner, follower, instanceId, frames, replicated, observerTimeout, logger, ct);
+            return await RunAsync(owner, follower, instanceId, frames, replicated, observerTimeout, logger, ct).ConfigureAwait(false);
         }
     }
 
@@ -48,25 +48,25 @@ public static class ObservationReplay
     {
         var instance = new WorkloadInstanceRef(instanceId, owner.PluginTypeId);
         var recorder = new ObserveRecordingConsumer(follower.Consumer);
-        var baseline = (await owner.Checkpoints!.CreateCheckpointAsync(instance, ct))?.Json;
+        var baseline = (await owner.Checkpoints!.CreateCheckpointAsync(instance, ct).ConfigureAwait(false))?.Json;
 
         await ObserveWithinAsync(
             applying => recorder.OnObservationGapAsync(new AdapterObservationGap(instance, ObservationGapReason.ColdStart), applying),
-            "the cold-start gap", observerTimeout, logger, ct);
+            "the cold-start gap", observerTimeout, logger, ct).ConfigureAwait(false);
 
         var sessionId = Guid.NewGuid();
         var sequence = 0L;
         foreach (var frame in frames)
         {
-            await IngestAsync(owner, frame, logger, ct);
+            await IngestAsync(owner, frame, logger, ct).ConfigureAwait(false);
             if (replicated.KindOf(frame) is not { } kind) continue;
             var observation = new AdapterObservation(instance, sessionId, ++sequence, kind, frame.PayloadJson,
                 frame.MessageId, DateTimeOffset.FromUnixTimeMilliseconds(frame.ReceivedAtMs));
-            await DeliverAsync(recorder, observation, observerTimeout, logger, ct);
+            await DeliverAsync(recorder, observation, observerTimeout, logger, ct).ConfigureAwait(false);
         }
 
-        var ownerState = (await owner.Checkpoints!.CreateCheckpointAsync(instance, ct))?.Json;
-        var followerState = (await follower.Checkpoints!.CreateCheckpointAsync(instance, ct))?.Json;
+        var ownerState = (await owner.Checkpoints!.CreateCheckpointAsync(instance, ct).ConfigureAwait(false))?.Json;
+        var followerState = (await follower.Checkpoints!.CreateCheckpointAsync(instance, ct).ConfigureAwait(false))?.Json;
         if (ownerState is null && followerState is null)
             throw ObservationReplayException.Unusable("Neither copy published a checkpoint, so there is no state to compare.");
         logger.LogDebug("Owner checkpoint {Owner}; follower checkpoint {Follower}.", ownerState, followerState);
@@ -83,7 +83,7 @@ public static class ObservationReplay
     {
         try
         {
-            await RouteToOwnerAsync(owner, frame, logger, ct);
+            await RouteToOwnerAsync(owner, frame, logger, ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
@@ -102,19 +102,19 @@ public static class ObservationReplay
         switch (AdapterFrameRouting.Of(type, envelope.DataKind))
         {
             case AdapterFrameRoute.PrivateData when owner.DataFrameIngestor is { } dataFrames:
-                await dataFrames.IngestAdapterDataFrameAsync(frame.Kind, frame.PayloadJson, ct);
+                await dataFrames.IngestAdapterDataFrameAsync(frame.Kind, frame.PayloadJson, ct).ConfigureAwait(false);
                 break;
             case AdapterFrameRoute.State when telemetry is not null
                 && SessionProtocol.TryReadPayload<DeviceStateMessage>(envelope) is { IsSuccess: true, Payload: { ExternalId.Length: > 0 } state }:
-                await telemetry.IngestDeviceStateAsync(state, ct);
+                await telemetry.IngestDeviceStateAsync(state, ct).ConfigureAwait(false);
                 break;
             case AdapterFrameRoute.Discovered when telemetry is not null
                 && SessionProtocol.TryReadPayload<DiscoveredDeviceMessage>(envelope) is { IsSuccess: true, Payload: { ExternalId.Length: > 0 } discovered }:
-                if (!IsCandidate(discovered)) await telemetry.IngestDiscoveredDeviceAsync(discovered, ct);
+                if (!IsCandidate(discovered)) await telemetry.IngestDiscoveredDeviceAsync(discovered, ct).ConfigureAwait(false);
                 break;
             case AdapterFrameRoute.Snapshot when telemetry is not null
                 && SessionProtocol.TryReadPayload<SnapshotPayload>(envelope) is { IsSuccess: true, Payload: { } entries }:
-                await IngestSnapshotAsync(telemetry, entries, logger, ct);
+                await IngestSnapshotAsync(telemetry, entries, logger, ct).ConfigureAwait(false);
                 break;
         }
     }
@@ -123,9 +123,9 @@ public static class ObservationReplay
         ILogger logger, CancellationToken ct)
     {
         foreach (var discovered in (snapshot.Devices ?? []).Where(d => !IsCandidate(d)))
-            await EntryAsync(() => telemetry.IngestDiscoveredDeviceAsync(discovered, ct), logger, ct);
+            await EntryAsync(() => telemetry.IngestDiscoveredDeviceAsync(discovered, ct), logger, ct).ConfigureAwait(false);
         foreach (var state in snapshot.States ?? [])
-            await EntryAsync(() => telemetry.IngestDeviceStateAsync(state, ct), logger, ct);
+            await EntryAsync(() => telemetry.IngestDeviceStateAsync(state, ct), logger, ct).ConfigureAwait(false);
     }
 
     private static bool IsCandidate(DiscoveredDeviceMessage discovered) =>
@@ -135,7 +135,7 @@ public static class ObservationReplay
     {
         try
         {
-            await ingest();
+            await ingest().ConfigureAwait(false);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
@@ -162,7 +162,7 @@ public static class ObservationReplay
             observerTimeout, logger, ct);
 
     private static async Task CallAsync(Func<CancellationToken, ValueTask> call, CancellationToken token) =>
-        await call(token);
+        await call(token).ConfigureAwait(false);
 
     private static async Task ObserveWithinAsync(Func<CancellationToken, ValueTask> call, string what,
         TimeSpan observerTimeout, ILogger logger, CancellationToken ct)
@@ -171,11 +171,11 @@ public static class ObservationReplay
         var applied = CallAsync(call, applying.Token);
         try
         {
-            await applied.WaitAsync(observerTimeout, ct);
+            await applied.WaitAsync(observerTimeout, ct).ConfigureAwait(false);
         }
         catch (TimeoutException) when (!applied.IsCompleted)
         {
-            await applying.CancelAsync();
+            await applying.CancelAsync().ConfigureAwait(false);
             throw ObservationReplayException.Violation(
                 $"The follower did not apply every observation within {observerTimeout.TotalSeconds:0} seconds.");
         }

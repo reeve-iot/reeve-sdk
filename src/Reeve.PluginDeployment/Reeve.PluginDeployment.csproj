@@ -7,6 +7,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591;1573</NoWarn>
     <IsPackable>true</IsPackable>
+    <ReevePublishedLibrary>true</ReevePublishedLibrary>
     <ReeveSdkProject>true</ReeveSdkProject>
     <PackageId>Reeve.PluginDeployment</PackageId>
     <Description>Sidecar deployment declarations of Reeve plugins: parsing, validation and rendering of the deployment section for the Docker, Kubernetes and manual workload providers.</Description>

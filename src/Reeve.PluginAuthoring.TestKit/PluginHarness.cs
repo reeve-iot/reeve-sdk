@@ -102,7 +102,7 @@ public sealed class PluginHarness : IAsyncDisposable
         var factory = LoadFactory(assemblyPath);
         var plugin = factory.Create(instanceId ?? Guid.NewGuid(), config, host);
         startedPlugins.Add(plugin);
-        await plugin.StartAsync(cancellationToken);
+        await plugin.StartAsync(cancellationToken).ConfigureAwait(false);
         return plugin;
     }
 
@@ -115,8 +115,8 @@ public sealed class PluginHarness : IAsyncDisposable
     {
         foreach (var plugin in startedPlugins)
         {
-            try { await plugin.StopAsync(CancellationToken.None); } catch { }
-            try { await plugin.DisposeAsync(); } catch { }
+            try { await plugin.StopAsync(CancellationToken.None).ConfigureAwait(false); } catch { }
+            try { await plugin.DisposeAsync().ConfigureAwait(false); } catch { }
         }
         startedPlugins.Clear();
         foreach (var context in contexts)
