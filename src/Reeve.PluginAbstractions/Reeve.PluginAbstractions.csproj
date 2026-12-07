@@ -45,7 +45,7 @@
   <ItemGroup>
     <PackageReference Include="ReeveWorkflow.Abstractions" />
     <ProjectReference Include="..\Reeve.Contracts\Reeve.Contracts.csproj" />
-    <ProjectReference Include="..\..\..\services\adapter-protocol\Reeve.Adapters.Protocol\Reeve.Adapters.Protocol.csproj" />
+    <ProjectReference Include="..\Reeve.Adapters.Protocol\Reeve.Adapters.Protocol.csproj" />
   </ItemGroup>
 
   <ItemGroup>

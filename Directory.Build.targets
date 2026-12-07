@@ -1,0 +1,7 @@
+<Project>
+
+  <ItemGroup Condition="'$(ReevePublishedLibrary)' == 'true'">
+    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)analyzers/published-library.globalconfig" />
+  </ItemGroup>
+
+</Project>

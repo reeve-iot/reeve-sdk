@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Reeve.PluginAbstractions" Version="$(ReeveSdkVersion)" />
+    <ProjectReference Include="..\Reeve.PluginAbstractions\Reeve.PluginAbstractions.csproj" />
   </ItemGroup>
 
 </Project>

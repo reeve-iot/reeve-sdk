@@ -11,7 +11,7 @@ export const DOTNET_TOOL_DIR = resolve(here, '../../tools/dotnet-wire-conformanc
 export function dotnetAvailable(): boolean {
   const protocolCsproj = resolve(
     here,
-    '../../../../services/adapter-protocol/Reeve.Adapters.Protocol/Reeve.Adapters.Protocol.csproj',
+    '../../../src/Reeve.Adapters.Protocol/Reeve.Adapters.Protocol.csproj',
   );
   if (!existsSync(protocolCsproj)) return false;
   const which = spawnSync('dotnet', ['--version'], { encoding: 'utf-8' });

@@ -55,7 +55,7 @@ internal sealed class ObserveReplayHarness : IDisposable
     private static string FixtureDll(string project)
     {
         var path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
-            "..", "..", "..", "..", "..", "backend", "tests", "Fixtures", project, "bin", BuildConfig, TestBuildOutput.FixtureTargetFramework,
+            "..", "..", "..", "..", "..", "tests", "Fixtures", project, "bin", BuildConfig, TestBuildOutput.FixtureTargetFramework,
             project + ".dll"));
         File.Exists(path).Should().BeTrue($"the {project} fixture must be built before this test runs");
         return path;

@@ -197,7 +197,7 @@ public sealed class ValidateSdkVersionTests : IDisposable
     private static string FixtureDll()
     {
         var path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
-            "..", "..", "..", "..", "..", "backend", "tests", "Fixtures", Fixture, "bin", BuildConfig, TestBuildOutput.FixtureTargetFramework, Fixture + ".dll"));
+            "..", "..", "..", "..", "..", "tests", "Fixtures", Fixture, "bin", BuildConfig, TestBuildOutput.FixtureTargetFramework, Fixture + ".dll"));
         File.Exists(path).Should().BeTrue($"the {Fixture} fixture must be built before this test runs");
         return path;
     }

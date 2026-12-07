@@ -171,12 +171,12 @@ public sealed class DeclareCommandTests : IDisposable
         var manifest = WriteManifest("tool-bound", "tool-bound.dll");
         var before = File.ReadAllText(manifest);
         File.WriteAllBytes(Path.Combine(root, "tool-bound.dll"), CompiledAssemblies.Compile("tool-bound",
-            Plugin("tool-bound", "Tool bound", members: "public object Probe => new Reeve.Infrastructure.Plugins.PluginsOptions();")));
+            Plugin("tool-bound", "Tool bound", members: "public object Probe => new Reeve.PluginDev.StandardErrorLoggerProvider();")));
 
         var (exitCode, error) = await DeclareAsync(manifest);
 
         exitCode.Should().Be(1);
-        error.Should().Contain("Reeve.Infrastructure").And.Contain("neither among its files nor provided by the plugin host");
+        error.Should().Contain("reeve-plugindev").And.Contain("neither among its files nor provided by the plugin host");
         File.ReadAllText(manifest).Should().Be(before);
     }
 

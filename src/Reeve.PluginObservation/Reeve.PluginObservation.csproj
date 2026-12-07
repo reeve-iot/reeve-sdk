@@ -12,7 +12,7 @@
     <ProjectReference Include="..\Reeve.PluginAbstractions\Reeve.PluginAbstractions.csproj" />
     <ProjectReference Include="..\Reeve.PluginPackaging\Reeve.PluginPackaging.csproj" />
     <ProjectReference Include="..\Reeve.Contracts\Reeve.Contracts.csproj" />
-    <ProjectReference Include="..\..\..\services\adapter-protocol\Reeve.Adapters.Protocol\Reeve.Adapters.Protocol.csproj" />
+    <ProjectReference Include="..\Reeve.Adapters.Protocol\Reeve.Adapters.Protocol.csproj" />
   </ItemGroup>
 
 </Project>

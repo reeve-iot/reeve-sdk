@@ -3,7 +3,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
-using Reeve.Infrastructure.Plugins;
 using Reeve.PluginDev.TestSupport;
 using Reeve.PluginPackaging.Declarations;
 using Reeve.Tests.Shared;

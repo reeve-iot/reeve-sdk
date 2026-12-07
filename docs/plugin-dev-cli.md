@@ -132,7 +132,7 @@ Replays a frame file into two copies of your plugin in memory: the owner receive
 (private kinds through the data-frame ingestor, `state`, `discovered` and snapshot frames through the telemetry
 ingestor), the follower observes the frames of the kinds the plugin replicates, and the tool compares what the follower builds with what the owner builds.
 It needs no Redis and has no transport options; the transport between replicas is the host's and is not covered by the
-replay. See [proving your observer](plugin-authoring.md#proving-your-observer-reeve-plugindev-observe-replay).
+replay. See [proving your observer](https://github.com/reeve-iot/reeve/blob/main/docs/development/plugin-authoring.md#proving-your-observer-reeve-plugindev-observe-replay).
 
 ### `declare`: write what a build declares into its manifest
 
@@ -176,7 +176,7 @@ reeve-plugindev pack \
   and, on an update from a verified release, raises the critical `signature_dropped` anomaly.
 - `--key` is an Ed25519 private key in PEM, the file `openssl genpkey -algorithm Ed25519` writes. Each build's
   signature covers the listing of every file in that build's directory; see
-  [signing](../reference/plugin-distribution.md#signing).
+  [signing](https://github.com/reeve-iot/reeve/blob/main/docs/reference/plugin-distribution.md#signing).
 - `--signed-by` sets the manifest's `signedBy` label, replacing one in the committed manifest. Without it a committed
   `signedBy` is kept, and with neither, `--key` is refused. The host compares the label with the one on the trusted
   key and flags a release whose label differs from the previous one, so a repository that signs with the `reeve` key
@@ -201,10 +201,10 @@ reeve-plugindev pack \
   names the fault code (`UndeclaredField`, `AmbiguousField`, `UnsupportedFieldType`, `ConflictingModes` for one field
   read as both a URL and a host, `NoFactory` for a declaration without a factory) and writes nothing to `--out`. A
   malformed token or an unknown mode is refused as `invalid_manifest` by the manifest parser.
-- The host's rules for tokens are in [config host tokens](../reference/plugins.md#config-host-tokens).
+- The host's rules for tokens are in [config host tokens](https://github.com/reeve-iot/reeve/blob/main/docs/reference/plugins.md#config-host-tokens).
 - `--out` is created if absent and replaced only when it holds a previous `pack` output. Any other content makes
   `pack` refuse before it publishes. Every refusal exits with code 1. The
-  [authoring guide](plugin-authoring.md#publishing-builds-for-several-runtimes-reeve-plugindev-pack) lists what it
+  [authoring guide](https://github.com/reeve-iot/reeve/blob/main/docs/development/plugin-authoring.md#publishing-builds-for-several-runtimes-reeve-plugindev-pack) lists what it
   strips and refuses.
 
 #### Signing is not optional
@@ -305,7 +305,7 @@ prints that, any other prints the tool's. An unknown command is refused with exi
 
 When the target backend requires authentication, which is the default, pass `--auth-header "Bearer <token>"`. The
 token must be a session token or a personal access token whose scope includes `integrations.manage` (see
-[API authentication](../architecture/security/authentication.md)).
+[API authentication](https://github.com/reeve-iot/reeve/blob/main/docs/architecture/security/authentication.md)).
 
 ## Trust model
 

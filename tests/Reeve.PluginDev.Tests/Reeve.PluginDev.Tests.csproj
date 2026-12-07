@@ -13,7 +13,6 @@
     <PackageReference Include="AwesomeAssertions" />
     <PackageReference Include="Corvus.Text.Json.Validator" />
     <PackageReference Include="JunitXml.TestLogger" />
-    <PackageReference Include="Microsoft.Build.Utilities.Core" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.v3.mtp-off" />
@@ -25,36 +24,31 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\third-party-notices\WriteThirdPartyNotices.cs" Link="ThirdPartyNotices\WriteThirdPartyNotices.cs" />
+    <ProjectReference Include="..\..\src\Reeve.PluginDev\Reeve.PluginDev.csproj" />
+    <ProjectReference Include="..\Fixtures\PluginWithObserver\PluginWithObserver.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithObserverNoCheckpoint\PluginWithObserverNoCheckpoint.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithObserverEffectful\PluginWithObserverEffectful.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithObserverDrifting\PluginWithObserverDrifting.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithObserverStateDrifting\PluginWithObserverStateDrifting.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithObserverGapEffectful\PluginWithObserverGapEffectful.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithObserverConstantCheckpoint\PluginWithObserverConstantCheckpoint.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithObserverSlow\PluginWithObserverSlow.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithObserverFaulting\PluginWithObserverFaulting.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginForPool\PluginForPool.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithBlocksOnly\PluginWithBlocksOnly.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithConfigSchema\PluginWithConfigSchema.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithEveryDeclaredPart\PluginWithEveryDeclaredPart.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithThrowingFactory\PluginWithThrowingFactory.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginForPreflight\PluginForPreflight.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithWorkflowBlock\PluginWithWorkflowBlock.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithNewerSharedSdk\PluginWithNewerSharedSdk.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithRemovedHostType\PluginWithRemovedHostType.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithJson12\PluginWithJson12.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithPartialTypeLoad\PluginWithPartialTypeLoad.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Reeve.PluginDev\Reeve.PluginDev.csproj" />
-    <ProjectReference Include="..\..\backend\src\Reeve.Infrastructure\Reeve.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithObserver\PluginWithObserver.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithObserverNoCheckpoint\PluginWithObserverNoCheckpoint.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithObserverEffectful\PluginWithObserverEffectful.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithObserverDrifting\PluginWithObserverDrifting.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithObserverStateDrifting\PluginWithObserverStateDrifting.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithObserverGapEffectful\PluginWithObserverGapEffectful.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithObserverConstantCheckpoint\PluginWithObserverConstantCheckpoint.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithObserverSlow\PluginWithObserverSlow.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithObserverFaulting\PluginWithObserverFaulting.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginForPool\PluginForPool.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithBlocksOnly\PluginWithBlocksOnly.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithConfigSchema\PluginWithConfigSchema.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithEveryDeclaredPart\PluginWithEveryDeclaredPart.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithThrowingFactory\PluginWithThrowingFactory.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginForPreflight\PluginForPreflight.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithWorkflowBlock\PluginWithWorkflowBlock.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithNewerSharedSdk\PluginWithNewerSharedSdk.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithRemovedHostType\PluginWithRemovedHostType.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithJson12\PluginWithJson12.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\backend\tests\Fixtures\PluginWithPartialTypeLoad\PluginWithPartialTypeLoad.csproj" ReferenceOutputAssembly="false" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="..\..\backend\tests\Reeve.PluginDeployment.Tests\Plugins\Workloads\fixtures\*.json"
+    <None Include="..\Reeve.PluginDeployment.Tests\Plugins\Workloads\fixtures\*.json"
           CopyToOutputDirectory="PreserveNewest"
           Link="fixtures\%(Filename)%(Extension)" />
     <None Include="Declared\*.json"

@@ -1,8 +1,8 @@
 # Plugin Authoring TestKit reference
 
 `Reeve.PluginAuthoring.TestKit` is the NuGet package that plugin authors reference from their test project. Its source
-is in [github.com/reeve-iot/reeve-testkit](https://github.com/reeve-iot/reeve-testkit), and the package is published
-to nuget.org beside the SDK packages. The scaffolded `tests/` project already references it. It provides an in-memory `IPluginHostServices` and a `PluginHarness` that
+is in [`src/Reeve.PluginAuthoring.TestKit`](../src/Reeve.PluginAuthoring.TestKit), and the package is published
+to nuget.org with the SDK packages. The scaffolded `tests/` project already references it. It provides an in-memory `IPluginHostServices` and a `PluginHarness` that
 loads your DLL into its own load context and creates the plugin through its factory, so unit tests assert against the
 real plugin instance — no mocks of the plugin under test, only of its environment.
 

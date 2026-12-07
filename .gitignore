@@ -1,0 +1,15 @@
+bin/
+obj/
+artifacts/
+*.user
+.vs/
+.idea/
+
+TestResults/
+
+node_modules/
+node/dist/
+node/coverage/
+languages/rust/target/
+languages/python/**/__pycache__/
+*.tsbuildinfo

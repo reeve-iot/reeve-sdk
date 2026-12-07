@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Reeve.Adapters.Protocol\Reeve.Adapters.Protocol.csproj" />
+    <ProjectReference Include="..\..\src\Reeve.Adapters.Protocol\Reeve.Adapters.Protocol.csproj" />
   </ItemGroup>
 
 </Project>

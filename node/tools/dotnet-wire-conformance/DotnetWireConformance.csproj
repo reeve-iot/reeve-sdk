@@ -10,8 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\services\adapter-protocol\Reeve.Adapters.Protocol\Reeve.Adapters.Protocol.csproj" />
-    <ProjectReference Include="..\..\..\..\services\adapter-protocol\Reeve.Adapters.Protocol.MockGateway\Reeve.Adapters.Protocol.MockGateway.csproj" />
+    <ProjectReference Include="..\..\..\src\Reeve.Adapters.Protocol\Reeve.Adapters.Protocol.csproj" />
+    <ProjectReference Include="..\..\..\src\Reeve.Adapters.Protocol.MockGateway\Reeve.Adapters.Protocol.MockGateway.csproj" />
   </ItemGroup>
 
 </Project>

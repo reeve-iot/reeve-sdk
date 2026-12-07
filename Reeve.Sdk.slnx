@@ -1,0 +1,62 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Reeve.Adapters.Protocol/Reeve.Adapters.Protocol.csproj" />
+    <Project Path="src/Reeve.Adapters.Protocol.MockGateway/Reeve.Adapters.Protocol.MockGateway.csproj" />
+    <Project Path="src/Reeve.Contracts/Reeve.Contracts.csproj" />
+    <Project Path="src/Reeve.Discovery.Contracts/Reeve.Discovery.Contracts.csproj" />
+    <Project Path="src/Reeve.PluginAbstractions/Reeve.PluginAbstractions.csproj" />
+    <Project Path="src/Reeve.PluginAuthoring/Reeve.PluginAuthoring.csproj" />
+    <Project Path="src/Reeve.PluginAuthoring.TestKit/Reeve.PluginAuthoring.TestKit.csproj" />
+    <Project Path="src/Reeve.PluginDeployment/Reeve.PluginDeployment.csproj" />
+    <Project Path="src/Reeve.PluginDev/Reeve.PluginDev.csproj" />
+    <Project Path="src/Reeve.PluginObservation/Reeve.PluginObservation.csproj" />
+    <Project Path="src/Reeve.PluginPackaging/Reeve.PluginPackaging.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Reeve.Adapters.Protocol.ReflectionFree.Tests/Reeve.Adapters.Protocol.ReflectionFree.Tests.csproj" />
+    <Project Path="tests/Reeve.Adapters.Protocol.Tests/Reeve.Adapters.Protocol.Tests.csproj" />
+    <Project Path="tests/Reeve.PluginAuthoring.TestKit.Tests/Reeve.PluginAuthoring.TestKit.Tests.csproj" />
+    <Project Path="tests/Reeve.PluginAuthoring.Tests/Reeve.PluginAuthoring.Tests.csproj" />
+    <Project Path="tests/Reeve.PluginDeployment.Tests/Reeve.PluginDeployment.Tests.csproj" />
+    <Project Path="tests/Reeve.PluginDev.IntegrationTests/Reeve.PluginDev.IntegrationTests.csproj" />
+    <Project Path="tests/Reeve.PluginDev.Tests/Reeve.PluginDev.Tests.csproj" />
+    <Project Path="tests/Reeve.PluginPackaging.Tests/Reeve.PluginPackaging.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Fixtures/">
+    <Project Path="tests/Fixtures/PluginForPool/PluginForPool.csproj" />
+    <Project Path="tests/Fixtures/PluginForPreflight/PluginForPreflight.csproj" />
+    <Project Path="tests/Fixtures/PluginWithBlocksOnly/PluginWithBlocksOnly.csproj" />
+    <Project Path="tests/Fixtures/PluginWithConfigSchema/PluginWithConfigSchema.csproj" />
+    <Project Path="tests/Fixtures/PluginWithEveryDeclaredPart/PluginWithEveryDeclaredPart.csproj" />
+    <Project Path="tests/Fixtures/PluginWithJson12/PluginWithJson12.csproj" />
+    <Project Path="tests/Fixtures/PluginWithJson13/PluginWithJson13.csproj" />
+    <Project Path="tests/Fixtures/PluginWithNewerSharedSdk/PluginWithNewerSharedSdk.csproj" />
+    <Project Path="tests/Fixtures/PluginWithNewerSharedSdk.Stub/PluginWithNewerSharedSdk.Stub.csproj" />
+    <Project Path="tests/Fixtures/PluginWithObserver/PluginWithObserver.csproj" />
+    <Project Path="tests/Fixtures/PluginWithObserverConstantCheckpoint/PluginWithObserverConstantCheckpoint.csproj" />
+    <Project Path="tests/Fixtures/PluginWithObserverDrifting/PluginWithObserverDrifting.csproj" />
+    <Project Path="tests/Fixtures/PluginWithObserverEffectful/PluginWithObserverEffectful.csproj" />
+    <Project Path="tests/Fixtures/PluginWithObserverFaulting/PluginWithObserverFaulting.csproj" />
+    <Project Path="tests/Fixtures/PluginWithObserverGapEffectful/PluginWithObserverGapEffectful.csproj" />
+    <Project Path="tests/Fixtures/PluginWithObserverNoCheckpoint/PluginWithObserverNoCheckpoint.csproj" />
+    <Project Path="tests/Fixtures/PluginWithObserverSlow/PluginWithObserverSlow.csproj" />
+    <Project Path="tests/Fixtures/PluginWithObserverStateDrifting/PluginWithObserverStateDrifting.csproj" />
+    <Project Path="tests/Fixtures/PluginWithPartialTypeLoad/PluginWithPartialTypeLoad.csproj" />
+    <Project Path="tests/Fixtures/PluginWithPartialTypeLoad.Missing/PluginWithPartialTypeLoad.Missing.csproj" />
+    <Project Path="tests/Fixtures/PluginWithRemovedGenericHostType/PluginWithRemovedGenericHostType.csproj" />
+    <Project Path="tests/Fixtures/PluginWithRemovedHostType/PluginWithRemovedHostType.csproj" />
+    <Project Path="tests/Fixtures/PluginWithRemovedHostType.Stub/PluginWithRemovedHostType.Stub.csproj" />
+    <Project Path="tests/Fixtures/PluginWithRemovedNestedHostType/PluginWithRemovedNestedHostType.csproj" />
+    <Project Path="tests/Fixtures/PluginWithThrowingFactory/PluginWithThrowingFactory.csproj" />
+    <Project Path="tests/Fixtures/PluginWithWorkflowBlock/PluginWithWorkflowBlock.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/HelloWorldPlugin/HelloWorldPlugin.csproj" />
+    <Project Path="samples/HelloWorldPlugin.Tests/HelloWorldPlugin.Tests.csproj" />
+    <Project Path="samples/Reeve.Plugins.Sample/Reeve.Plugins.Sample.csproj" />
+    <Project Path="samples/Reeve.Plugins.TwoFactories/Reeve.Plugins.TwoFactories.csproj" />
+  </Folder>
+  <Folder Name="/node/">
+    <Project Path="node/tools/dotnet-wire-conformance/DotnetWireConformance.csproj" />
+  </Folder>
+</Solution>

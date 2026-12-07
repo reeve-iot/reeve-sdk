@@ -23,10 +23,10 @@ HelloWorldPlugin/
 From the repository root:
 
 ```bash
-dotnet build examples/HelloWorldPlugin/HelloWorldPlugin.csproj -c Release
+dotnet build samples/HelloWorldPlugin/HelloWorldPlugin.csproj -c Release
 ```
 
-The output is `examples/HelloWorldPlugin/bin/Release/net11.0/HelloWorldPlugin.dll`.
+The output is `samples/HelloWorldPlugin/bin/Release/net11.0/HelloWorldPlugin.dll`.
 
 This example references the SDK projects inside this repository, which is why it builds from a checkout. A plugin in
 its own repository references the NuGet packages `Reeve.PluginAbstractions` and `Reeve.Contracts` from nuget.org
@@ -35,7 +35,7 @@ instead, and needs no extra feed configuration.
 ## Running a plugin
 
 To run a plugin against a backend, start from the plugin template, which sets up the project, the manifest and a test,
-and use the hot-reload loop. [Your first plugin in 15 minutes](../../docs/development/plugin-contribution-kit.md) walks
+and use the hot-reload loop. [Your first plugin in 15 minutes](https://github.com/reeve-iot/reeve/blob/main/docs/development/plugin-contribution-kit.md) walks
 through it. The template produces the same structure as this example.
 
 ## Code walkthrough
@@ -120,7 +120,7 @@ on a copy beside the built assembly.
 A plugin references `Reeve.PluginAbstractions`, `Reeve.PluginAuthoring`, `Reeve.Contracts` and ordinary NuGet
 packages. It must never reference `Reeve.Application`, `Reeve.Infrastructure` or `Reeve.Domain`. Plugins are loaded
 and wired only through the plugin host at runtime, which is what lets them be updated and distributed independently.
-See [the architecture constraints](../../docs/architecture/constraints.md#the-plugin-reference-set).
+See [the architecture constraints](https://github.com/reeve-iot/reeve/blob/main/docs/architecture/constraints.md#the-plugin-reference-set).
 
 ## Extending it
 
@@ -162,7 +162,7 @@ To send notifications to an external service:
 
 ## Next steps
 
-- [Plugin authoring guide](../../docs/development/plugin-authoring.md)
-- [Plugin contribution kit](../../docs/development/plugin-contribution-kit.md)
+- [Plugin authoring guide](https://github.com/reeve-iot/reeve/blob/main/docs/development/plugin-authoring.md)
+- [Plugin contribution kit](https://github.com/reeve-iot/reeve/blob/main/docs/development/plugin-contribution-kit.md)
 - The official plugins live in separate repositories on GitHub. The Zigbee2MQTT and notification plugins are in
-  [`reeve-common-plugins`](https://github.com/reeve-iot/reeve-common-plugins). The [architecture overview](../../docs/architecture/README.md) lists the rest.
+  [`reeve-common-plugins`](https://github.com/reeve-iot/reeve-common-plugins). The [architecture overview](https://github.com/reeve-iot/reeve/blob/main/docs/architecture/README.md) lists the rest.

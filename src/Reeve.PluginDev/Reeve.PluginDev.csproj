@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Reeve.PluginDev</RootNamespace>
     <AssemblyName>reeve-plugindev</AssemblyName>
+    <IsPackable>true</IsPackable>
     <PackAsTool>true</PackAsTool>
     <ReeveSdkProject>true</ReeveSdkProject>
     <ReeveSdkWorkloads>true</ReeveSdkWorkloads>
@@ -16,14 +17,12 @@
     <PackageTags>reeve plugin sdk dotnet-tool</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <NoWarn>$(NoWarn);MSB3277</NoWarn>
-    <ReeveThirdPartyNotices>publish</ReeveThirdPartyNotices>
-    <ReeveThirdPartyNoticesArtefact>the Reeve.PluginDev tool package</ReeveThirdPartyNoticesArtefact>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\backend\src\Reeve.PluginPackaging\Reeve.PluginPackaging.csproj" />
-    <ProjectReference Include="..\..\backend\src\Reeve.PluginDeployment\Reeve.PluginDeployment.csproj" />
-    <ProjectReference Include="..\..\backend\src\Reeve.PluginObservation\Reeve.PluginObservation.csproj" />
+    <ProjectReference Include="..\Reeve.PluginPackaging\Reeve.PluginPackaging.csproj" />
+    <ProjectReference Include="..\Reeve.PluginDeployment\Reeve.PluginDeployment.csproj" />
+    <ProjectReference Include="..\Reeve.PluginObservation\Reeve.PluginObservation.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -203,7 +203,7 @@ public sealed class PluginHarnessTests
         var output = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar));
         var tfm = output.Name;
         var configuration = output.Parent!.Name;
-        var testsRoot = output.Parent!.Parent!.Parent!.Parent!;
-        return Path.Combine(testsRoot.FullName, "SamplePlugins", name, "bin", configuration, tfm, name + ".dll");
+        var repositoryRoot = output.Parent!.Parent!.Parent!.Parent!.Parent!;
+        return Path.Combine(repositoryRoot.FullName, "samples", name, "bin", configuration, tfm, name + ".dll");
     }
 }

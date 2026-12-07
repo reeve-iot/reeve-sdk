@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="..\..\..\schemas\deployment.schema.json" LogicalName="Reeve.PluginDeployment.deployment.schema.json" />
+    <EmbeddedResource Include="..\..\schemas\deployment.schema.json" LogicalName="Reeve.PluginDeployment.deployment.schema.json" />
   </ItemGroup>
 
   <ItemGroup>

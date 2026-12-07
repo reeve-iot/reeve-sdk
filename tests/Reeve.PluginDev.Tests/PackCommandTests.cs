@@ -6,8 +6,6 @@ using System.Text.Json.Nodes;
 using AwesomeAssertions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Reeve.Domain.Entities;
-using Reeve.Infrastructure.Plugins;
 using Reeve.PluginDev;
 using Reeve.PluginDev.TestSupport;
 using Reeve.PluginPackaging.Hosts;
@@ -81,7 +79,7 @@ public sealed class PackCommandTests : IAsyncLifetime
     {
         var frameworks = $"{FixtureFramework};{NextFramework}";
         var mock = new MockPack(root, frameworks) { IncludeIndependentlyVersioned = true, SdkVersion = "1.0.2" };
-        var (keyPath, publicKey) = await CreateKeyAsync("signing");
+        var (keyPath, _) = await CreateKeyAsync("signing");
         var output = Path.Combine(root, "packed");
 
         var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner, ["--key", keyPath, "--signed-by", "reeve", "--version", "2.0.0"]);
@@ -107,11 +105,6 @@ public sealed class PackCommandTests : IAsyncLifetime
             var hash = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(dllPath))).ToLowerInvariant();
             build.GetProperty("sha256").GetString().Should().Be(hash);
             build.GetProperty("minBackendVersion").GetString().Should().Be("1.0.2");
-            PluginSignatureVerifier.VerifyBuild(dllPath, build.GetProperty("signature").GetString(), null,
-                    [new SigningKeyCandidate(publicKey, null, Pinned: true)])
-                .Status.Should().Be(SignatureStatus.Verified, "the signature covers every file of the build, Direct.Package.dll included");
-            PluginSignatureVerifier.Verify(dllPath, build.GetProperty("signature").GetString(), null, publicKey, null)
-                .Status.Should().NotBe(SignatureStatus.Verified, "the signature is over the build listing, not the entry alone");
         }
 
         var entries = ReadTar(Path.Combine(output, "layer.tar"));
@@ -125,10 +118,6 @@ public sealed class PackCommandTests : IAsyncLifetime
             .Should().NotContain(path => path.EndsWith(".pdb", StringComparison.OrdinalIgnoreCase));
         entries.Should().NotBeEmpty().And.OnlyContain(entry => entry.ModificationTime == DateTimeOffset.UnixEpoch && entry.Uid == 0 && entry.Gid == 0
             && entry.Mode == (UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead));
-        var extracted = Path.Combine(root, "extracted");
-        (await OciTarExtractor.ExtractAsync(await File.ReadAllBytesAsync(Path.Combine(output, "layer.tar")), extracted,
-            [$"{FixtureFramework}/FixturePlugin.dll", $"{NextFramework}/FixturePlugin.dll"], new PluginsOptions().MaxAssetSizeBytes)).Should().BeTrue();
-        File.Exists(Path.Combine(extracted, FixtureFramework, "FixturePlugin.dll")).Should().BeTrue();
     }
 
     [Fact]
@@ -230,7 +219,7 @@ public sealed class PackCommandTests : IAsyncLifetime
         var good = new MockPack(root, FixtureFramework);
         (await RunPackAsync(good.Project, good.Manifest, output, runner: good.Runner)).ExitCode.Should().Be(0);
         var before = await File.ReadAllBytesAsync(Path.Combine(output, "layer.tar"));
-        var big = new MockPack(root, FixtureFramework) { PaddingBytes = new PluginsOptions().MaxAssetSizeBytes };
+        var big = new MockPack(root, FixtureFramework) { PaddingBytes = 50L * 1024 * 1024 };
 
         var result = await RunPackAsync(big.Project, big.Manifest, output, runner: big.Runner);
 
@@ -298,106 +287,6 @@ public sealed class PackCommandTests : IAsyncLifetime
         Directory.GetFileSystemEntries(output).Select(Path.GetFileName).Should().BeEquivalentTo("layer.tar", "reeve-plugin.json", FixtureFramework);
     }
 
-    [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    public async Task What_pack_writes_passes_the_backend_install_verification_and_a_tampered_build_does_not(int count)
-    {
-        var frameworks = count == 1 ? FixtureFramework : $"{FixtureFramework};{NextFramework}";
-        var mock = new MockPack(root, frameworks);
-        var (keyPath, publicKey) = await CreateKeyAsync("host");
-        var candidates = new[] { new SigningKeyCandidate(publicKey, null) };
-        var output = Path.Combine(root, "host-packed");
-        (await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner, ["--key", keyPath, "--signed-by", "reeve"])).ExitCode.Should().Be(0);
-
-        var manifestJson = await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"));
-        var manifest = PluginRepositoryService.ParseManifest(manifestJson);
-        manifest.Builds.Should().HaveCount(count);
-        var entries = manifest.Builds!.Select(build => $"{build.TargetFramework}/{manifest.DllAssetName}").ToList();
-        var staged = Path.Combine(root, "host-staged");
-        (await OciTarExtractor.ExtractAsync(await File.ReadAllBytesAsync(Path.Combine(output, "layer.tar")), staged, entries,
-            new PluginsOptions().MaxAssetSizeBytes)).Should().BeTrue();
-
-        var verified = PluginRepositoryService.VerifyStagedArtifact(manifest, manifestJson, staged, Path.Combine(staged, entries[0]), candidates)!;
-        verified.IsList.Should().BeTrue();
-        verified.Builds.Should().HaveCount(count);
-        verified.Signature.Status.Should().Be(SignatureStatus.Verified);
-
-        await File.AppendAllTextAsync(Path.Combine(staged, entries[^1]), "tampered");
-        var tampered = () => PluginRepositoryService.VerifyStagedArtifact(manifest, manifestJson, staged, Path.Combine(staged, entries[0]), candidates);
-        tampered.Should().Throw<Reeve.Application.Plugins.PluginInstallFailedException>().Which.Reason.Should().Be("invalid_build");
-    }
-
-    [Fact]
-    public async Task The_host_hashes_the_listing_pack_signed_for_every_shape_of_path_and_file_in_a_build()
-    {
-        var files = new Dictionary<string, byte[]>
-        {
-            ["runtimes/linux-x64/native/libfixture.so"] = [1, 2, 3],
-            ["runtimes/win-x64/native/fixture.native"] = [4, 5],
-            ["resources/empty.dat"] = [],
-            ["resources/with space.txt"] = Encoding.UTF8.GetBytes("line one\r\nline two\n"),
-            ["resources/zażółć gęślą jaźń.txt"] = Encoding.UTF8.GetBytes("ż"),
-            ["Zebra.txt"] = [6],
-            ["apple.txt"] = [7],
-            ["_underscore.txt"] = [8],
-            [".hidden"] = [9],
-            [".artifact-sha256.txt"] = [10],
-            ["nested/reeve-plugin.txt"] = [11],
-            [string.Join('/', Enumerable.Repeat("a-directory-name-of-thirty-chars", 3)) + "/a-file-below-a-path-longer-than-one-tar-name-field.bin"] = [12],
-        };
-        var mock = new MockPack(root, FixtureFramework) { ExtraFiles = files };
-        var (keyPath, publicKey) = await CreateKeyAsync("shapes");
-        var output = Path.Combine(root, "shapes-packed");
-        var packed = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner, ["--key", keyPath, "--signed-by", "reeve"]);
-        packed.ExitCode.Should().Be(0, packed.Error);
-
-        var manifestJson = await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"));
-        var manifest = PluginRepositoryService.ParseManifest(manifestJson);
-        var entry = $"{FixtureFramework}/{manifest.DllAssetName}";
-        var staged = Path.Combine(root, "shapes-staged");
-        (await OciTarExtractor.ExtractAsync(await File.ReadAllBytesAsync(Path.Combine(output, "layer.tar")), staged, [entry],
-            new PluginsOptions().MaxAssetSizeBytes)).Should().BeTrue();
-
-        foreach (var (relative, content) in files)
-            (await File.ReadAllBytesAsync(Path.Combine(staged, FixtureFramework, relative))).Should().Equal(content, relative);
-        PluginRepositoryService.VerifyStagedArtifact(manifest, manifestJson, staged, staged, [new SigningKeyCandidate(publicKey, "reeve", Pinned: true)])!
-            .Signature.Status.Should().Be(SignatureStatus.Verified);
-    }
-
-    [Theory]
-    [InlineData("reeve", "reeve", false, SignatureStatus.Verified, null)]
-    [InlineData("reeve", null, false, SignatureStatus.Verified, null)]
-    [InlineData("other", "reeve", false, SignatureStatus.Unsigned, "key_not_configured")]
-    [InlineData("reeve", "reeve", true, SignatureStatus.Verified, null)]
-    [InlineData("other", "reeve", true, SignatureStatus.VerificationFailed, "key_mismatch")]
-    public async Task The_signed_by_label_pack_writes_is_the_one_the_host_matches_against_the_key(
-        string keyLabel, string? packLabel, bool pinned, SignatureStatus expected, string? reason)
-    {
-        var mock = new MockPack(root, FixtureFramework);
-        var (keyPath, publicKey) = await CreateKeyAsync("label");
-        var candidates = new[] { new SigningKeyCandidate(publicKey, keyLabel, pinned) };
-        var output = Path.Combine(root, "label-packed");
-        var committed = Path.Combine(root, "label-committed.json");
-        await File.WriteAllTextAsync(committed, """
-            { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll", "minBackendVersion": "1.0.0", "signedBy": "reeve" }
-            """);
-        string[] extra = packLabel is null ? ["--key", keyPath] : ["--key", keyPath, "--signed-by", packLabel];
-
-        (await RunPackAsync(mock.Project, committed, output, mock.Runner, extra)).ExitCode.Should().Be(0);
-
-        var manifestJson = await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"));
-        var manifest = PluginRepositoryService.ParseManifest(manifestJson);
-        manifest.SignedBy.Should().Be("reeve", "a label in the committed manifest is kept when none is given");
-        var staged = Path.Combine(root, "label-staged");
-        var entry = $"{FixtureFramework}/{manifest.DllAssetName}";
-        (await OciTarExtractor.ExtractAsync(await File.ReadAllBytesAsync(Path.Combine(output, "layer.tar")), staged, [entry],
-            new PluginsOptions().MaxAssetSizeBytes)).Should().BeTrue();
-        var signature = PluginRepositoryService.VerifyStagedArtifact(manifest, manifestJson, staged, Path.Combine(staged, entry), candidates)!.Signature;
-        signature.Status.Should().Be(expected);
-        signature.Reason.Should().Be(reason);
-    }
-
     [Fact]
     public async Task An_explicit_signed_by_replaces_the_committed_label()
     {
@@ -411,7 +300,7 @@ public sealed class PackCommandTests : IAsyncLifetime
 
         (await RunPackAsync(mock.Project, committed, output, mock.Runner, ["--key", keyPath, "--signed-by", "  acme  "])).ExitCode.Should().Be(0);
 
-        PluginRepositoryService.ParseManifest(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"))).SignedBy.Should().Be("acme");
+        PluginManifestReader.Read(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json")), _ => null).SignedBy.Should().Be("acme");
     }
 
     [Fact]
@@ -423,7 +312,7 @@ public sealed class PackCommandTests : IAsyncLifetime
 
         (await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner, ["--key", keyPath, "--signed-by", "help"])).ExitCode.Should().Be(0);
 
-        PluginRepositoryService.ParseManifest(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"))).SignedBy.Should().Be("help");
+        PluginManifestReader.Read(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json")), _ => null).SignedBy.Should().Be("help");
     }
 
     [Theory]
@@ -467,7 +356,7 @@ public sealed class PackCommandTests : IAsyncLifetime
 
         result.ExitCode.Should().Be(0, result.Error);
         result.Error.Should().Contain("UNSIGNED");
-        var manifest = PluginRepositoryService.ParseManifest(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json")));
+        var manifest = PluginManifestReader.Read(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json")), _ => null);
         manifest.Builds.Should().NotBeEmpty().And.OnlyContain(build => string.IsNullOrEmpty(build.Signature));
     }
 
@@ -686,7 +575,7 @@ public sealed class PackCommandTests : IAsyncLifetime
         var result = await RunPackAsync(mock.Project, mock.Manifest, output, runner: mock.Runner);
 
         result.ExitCode.Should().Be(0, result.Error);
-        var packed = PluginRepositoryService.ParseManifest(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json")));
+        var packed = PluginManifestReader.Read(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json")), _ => null);
         packed.DeclaredProblem.Should().BeNull();
         packed.Declared.Should().NotBeNull();
         packed.Declared!.Factory!.ConfigurationSchema.Should().HaveCount(2);
@@ -764,14 +653,14 @@ public sealed class PackCommandTests : IAsyncLifetime
     {
         var mock = new MockPack(root, FixtureFramework)
         {
-            EntryAssembly = DeclaredPlugin("fixture", "Tool bound", members: "public object Probe => new Reeve.Infrastructure.Plugins.PluginsOptions();"),
+            EntryAssembly = DeclaredPlugin("fixture", "Tool bound", members: "public object Probe => new Reeve.PluginDev.StandardErrorLoggerProvider();"),
         };
         var output = Path.Combine(root, "tool-bound-out");
 
         var result = await RunPackAsync(mock.Project, mock.Manifest, output, runner: mock.Runner);
 
         result.ExitCode.Should().Be(1);
-        result.Error.Should().Contain("Reeve.Infrastructure").And.Contain("neither among its files nor provided by the plugin host");
+        result.Error.Should().Contain("reeve-plugindev").And.Contain("neither among its files nor provided by the plugin host");
         Directory.Exists(output).Should().BeFalse();
     }
 

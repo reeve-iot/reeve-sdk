@@ -15,7 +15,7 @@ public sealed class PluginPreflightValidatorTests
     private static readonly string BuildConfig =
         BaseDir.Contains("Debug", StringComparison.OrdinalIgnoreCase) ? "Debug" : "Release";
     private static readonly string FixturesRoot =
-        Path.GetFullPath(Path.Combine(BaseDir, "..", "..", "..", "..", "..", "backend", "tests", "Fixtures"));
+        Path.GetFullPath(Path.Combine(BaseDir, "..", "..", "..", "..", "..", "tests", "Fixtures"));
 
     private static string FixtureDllPath =>
         Path.GetFullPath(Path.Combine(

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/reeve-iot/reeve/main/schemas/reeve-extension.schema.json",
+  "$id": "https://raw.githubusercontent.com/reeve-iot/reeve-sdk/main/schemas/reeve-extension.schema.json",
   "title": "Reeve's host overlay for a deployment manifest",
   "description": "What REEVE requires of a workload on top of deployment.schema.json, which owns the manifest itself. Two rules, both host-owned: the `reeve` extension namespace, REQUIRED on every workload so that a misspelled key is an error rather than a silently dropped contract; and the vocabulary of `health.mode`, an open string to the library and a closed set to this host. It is an OVERLAY over the SAME document the library schema grades \u2014 a plugin repo's release CI runs both files against its `deployment` object \u2014 so it constrains only those two and leaves every other key to the library. ReeveManifestExtensionValidator is the code side of the same two rules and ReeveExtensionSchemaParityTests is the reader that keeps the two authorities agreeing case for case. What no JSON Schema can express is cross-field comparison: `protocol.minSupported <= protocol.version`, and `health.mode: http` requiring a probe, are parser-only and are named as such in that test rather than left to read as drift.",
   "type": "object",

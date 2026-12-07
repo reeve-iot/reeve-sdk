@@ -7,7 +7,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const TOOL_DIR = resolve(here, '../../tools/dotnet-wire-conformance');
 const PROTOCOL_CSPROJ = resolve(
   here,
-  '../../../../services/adapter-protocol/Reeve.Adapters.Protocol/Reeve.Adapters.Protocol.csproj',
+  '../../../src/Reeve.Adapters.Protocol/Reeve.Adapters.Protocol.csproj',
 );
 
 /** Builds the dotnet harness ONCE so per-file helpers can use `--no-build`: two concurrent cold builds

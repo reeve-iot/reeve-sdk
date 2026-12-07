@@ -45,7 +45,7 @@ code; the manifest in the project is never written. `EnableDynamicLoading` is on
 plugin's package assemblies, as the publish does. A build without the restored tool fails and says to run
 `dotnet tool restore`. Pass `-p:ReeveDeclareOnBuild=false` to skip the step.
 
-The pinned versions are the ones the host itself runs. The `Reeve.PluginAuthoring.TestKit` package is published to nuget.org from its own repository, [reeve-iot/reeve-testkit](https://github.com/reeve-iot/reeve-testkit).
+The pinned versions are the ones the host itself runs. The `Reeve.PluginAuthoring.TestKit` package is published to nuget.org from this repository, with the SDK packages.
 
 ## Packaging a release
 
@@ -62,8 +62,8 @@ This writes `pack-out/reeve-plugin.json` and `pack-out/layer.tar` for `oras push
 only the OCI channel accepts: a host refuses it on a GitHub or GitLab release, so publish it to a registry. `pack`
 refuses to run without `--key` unless you pass `--unsigned` (the sample workflow passes it only when you set
 `ALLOW_UNSIGNED=true`). The tool needs the .NET 11 and ASP.NET Core 11 runtimes, and the `sdk:11.0` image has both. See
-the [CLI reference](../../docs/development/plugin-dev-cli.md#install).
+the [CLI reference](../../docs/plugin-dev-cli.md#install).
 
 ## Next steps
 
-[Your first plugin in 15 minutes](../../docs/development/plugin-contribution-kit.md) is the full tutorial.
+[Your first plugin in 15 minutes](https://github.com/reeve-iot/reeve/blob/main/docs/development/plugin-contribution-kit.md) is the full tutorial.

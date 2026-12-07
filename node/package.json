@@ -3,14 +3,14 @@
   "version": "1.1.0",
   "description": "TypeScript session client for the Reeve workload gateway: lets a Node.js sidecar connect to the Reeve host over WebSocket, keep the session alive and exchange data messages.",
   "license": "MIT",
-  "homepage": "https://github.com/reeve-iot/reeve/tree/main/sdk/node-workload-client#readme",
+  "homepage": "https://github.com/reeve-iot/reeve-sdk/tree/main/node#readme",
   "bugs": {
-    "url": "https://github.com/reeve-iot/reeve/issues"
+    "url": "https://github.com/reeve-iot/reeve-sdk/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/reeve-iot/reeve.git",
-    "directory": "sdk/node-workload-client"
+    "url": "git+https://github.com/reeve-iot/reeve-sdk.git",
+    "directory": "node"
   },
   "keywords": [
     "reeve",

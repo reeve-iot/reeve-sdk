@@ -3,7 +3,7 @@
 This directory holds `reeve-plugin.wit`, the [WIT](https://component-model.bytecodealliance.org/) definition of the
 interface between the Reeve backend and a WebAssembly plugin: which host functions a module may import and which
 functions it must export. It is the contract the per-language
-[guest SDKs](https://github.com/reeve-iot/reeve/blob/main/sdk/README.md) implement. Where the runtime's JSON shapes
+[guest SDKs](../languages/README.md) implement. Where the runtime's JSON shapes
 and this file disagree, the WIT file is right.
 
 The WebAssembly lane is experimental. No production plugin is built on it, and a Reeve release may extend this
@@ -128,4 +128,4 @@ through Extism, not through the Component Model wire format. The WIT file is sti
 function name. The descriptor JSON uses camelCase field names.
 
 See [Plugin host](https://github.com/reeve-iot/reeve/blob/main/docs/architecture/plugins.md) and [Plugin trust](https://github.com/reeve-iot/reeve/blob/main/docs/architecture/security/plugin-trust.md)
-for the architecture and the trust model, and the [SDK overview](https://github.com/reeve-iot/reeve/blob/main/sdk/README.md) for the guest SDKs.
+for the architecture and the trust model, and the [SDK overview](../languages/README.md) for the guest SDKs.
