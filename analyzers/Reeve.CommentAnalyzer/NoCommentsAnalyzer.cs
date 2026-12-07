@@ -94,9 +94,18 @@ public sealed class NoCommentsAnalyzer : DiagnosticAnalyzer
     {
         for (var current = symbol; current is not null && current is not INamespaceSymbol; current = current.ContainingSymbol)
         {
+            if (SymbolEqualityComparer.Default.Equals(current, symbol) && IsExplicitInterfaceImplementation(current)) continue;
             if (current.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal)) return false;
         }
 
         return symbol is not null;
     }
+
+    private static bool IsExplicitInterfaceImplementation(ISymbol symbol) => symbol switch
+    {
+        IMethodSymbol method => !method.ExplicitInterfaceImplementations.IsEmpty,
+        IPropertySymbol property => !property.ExplicitInterfaceImplementations.IsEmpty,
+        IEventSymbol evt => !evt.ExplicitInterfaceImplementations.IsEmpty,
+        _ => false,
+    };
 }

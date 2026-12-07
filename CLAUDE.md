@@ -52,7 +52,7 @@ compiler directives, documentation comments on the public API of published packa
 files. For C# the build enforces it (`REEVE0103`, an error): it reports `//` and `/* */` comments, including one after a
 directive such as `#pragma ... // reason`. It allows preprocessor and pragma directives, generated files and
 documentation comments (`///`, `/** */`) only on a declaration that is visible outside its assembly: a public or
-protected type or member, nested ones included. A documentation comment inside a body or on a private or internal
+protected type or member, nested ones included, or an explicit interface implementation inside such a type. A documentation comment inside a body or on a private or internal
 declaration is reported. A vendored file is exempted by an `.editorconfig` section for its path. TypeScript, Rust, Go and Python sources are not checked by the build, so the rule
 stays a review rule there.
 

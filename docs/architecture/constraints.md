@@ -105,10 +105,10 @@ stable version is published once; to correct a bad release, publish the next ver
 | `CA2007` | A published library awaits with `ConfigureAwait(false)`; a warning locally, an error in CI |
 | `IL2026` and the AOT set | An AOT-compatible project has no trimming or reflection hazard |
 
-CI builds with `ContinuousIntegrationBuild`, which turns every warning into an error, so a warning (CA2007, or CS8032 when
+CI builds with `ContinuousIntegrationBuild`, which turns every warning into an error except the NuGet vulnerability audit warnings (NU1901 to NU1904), so a warning (CA2007, or CS8032 when
 a compiler skips an analyzer) fails the build. `REEVE0103` reports `//` and `/* */` comments wherever they stand,
 including after a directive. It allows preprocessor and pragma directives, generated files and documentation comments
-(`///` and `/** */`) on a type or member that is public or protected, nested ones included; a documentation comment inside
+(`///` and `/** */`) on a type or member that is public or protected, nested ones included, and on an explicit interface implementation inside such a type; a documentation comment inside
 a body or on a private or internal declaration is reported. The analyzer is compiled against Microsoft.CodeAnalysis 4.8 so
 that every compiler of the .NET 11 SDK loads it, and Renovate leaves that reference alone. A vendored file that keeps a licence header is exempted with an `.editorconfig` section for its path that sets
 `dotnet_diagnostic.REEVE0103.severity = none`. Comments in TypeScript, Rust, Go and Python sources are not checked by

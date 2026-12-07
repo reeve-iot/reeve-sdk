@@ -102,6 +102,7 @@ public sealed class NoCommentsAnalyzerTests
     [InlineData("/// <summary>Hidden.</summary>\ninternal class C { }\n")]
     [InlineData("/// <summary>Hidden.</summary>\nclass C { }\n")]
     [InlineData("internal class C\n{\n    /// <summary>Hidden.</summary>\n    public int F() => 1;\n}\n")]
+    [InlineData("internal interface I { void M(); }\ninternal class C : I\n{\n    /// <inheritdoc/>\n    void I.M() { }\n}\n")]
     [InlineData("public class C\n{\n    private class N\n    {\n        /// <summary>Hidden.</summary>\n        public int F() => 1;\n    }\n}\n")]
     [InlineData("public class C\n{\n    /// <summary>Hidden.</summary>\n    private protected int F() => 1;\n}\n")]
     [InlineData("public class C\n{\n    /*** banner ***/\n    public int F() => 1;\n}\n")]
@@ -125,6 +126,7 @@ public sealed class NoCommentsAnalyzerTests
     [InlineData("public class C\n{\n    /// <summary>F.</summary>\n    public int F;\n    /// <summary>P.</summary>\n    public int P { get; }\n}\n")]
     [InlineData("/// <summary>I.</summary>\npublic interface I\n{\n    /// <summary>M.</summary>\n    int M();\n}\n")]
     [InlineData("/// <summary>R.</summary>\npublic sealed record R(int A);\n")]
+    [InlineData("public interface I { void M(); int P { get; } }\npublic class C : I\n{\n    /// <inheritdoc/>\n    void I.M() { }\n    /// <inheritdoc/>\n    int I.P => 1;\n}\n")]
     public async Task A_documentation_comment_on_an_externally_visible_declaration_is_not_reported(string source)
     {
         foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse })
