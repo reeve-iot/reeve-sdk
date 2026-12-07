@@ -7,7 +7,7 @@
 package main
 
 import (
-	"github.com/reeve-iot/reeve/sdk/go/reeve"
+	"github.com/reeve-iot/reeve-sdk/languages/go/reeve"
 )
 
 const webhookURL = "https://hooks.reeve.test/notify"

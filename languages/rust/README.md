@@ -31,13 +31,12 @@ edition = "2021"
 crate-type = ["cdylib"]   # Extism plugins are wasm cdylibs
 
 [dependencies]
-reeve-plugin-sdk = { git = "https://github.com/reeve-iot/reeve", tag = "v1.0.0" }
+reeve-plugin-sdk = { git = "https://github.com/reeve-iot/reeve-sdk" }
 extism-pdk = "1"
 serde_json = "1"
 ```
 
-Cargo finds the crate under `sdk/rust/` of that repository by its name. Pin `tag` to the Reeve release whose host you
-target. To work against a local checkout, use `reeve-plugin-sdk = { path = "../reeve/sdk/rust" }` instead.
+Cargo finds the crate under `languages/rust/` of that repository by its name. Add `tag` or `rev` to pin a release. To work against a local checkout, use `reeve-plugin-sdk = { path = "../reeve-sdk/languages/rust" }` instead.
 
 ## Build
 

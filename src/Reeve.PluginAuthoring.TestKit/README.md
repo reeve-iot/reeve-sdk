@@ -118,7 +118,7 @@ capabilities and call `Reset()` while setting up a test, not while the plugin ru
 ## Limits
 
 - The harness does not run the host's pre-flight checks on the plugin's references. Run
-  [`reeve-plugindev validate`](https://github.com/reeve-iot/reeve/blob/main/docs/development/plugin-dev-cli.md) for
+  [`reeve-plugindev validate`](https://github.com/reeve-iot/reeve-sdk/blob/main/docs/plugin-dev-cli.md) for
   them.
 - Plugins are trusted in-process code. The fakes enforce no policy on what the plugin does with the services it
   receives.
@@ -128,13 +128,12 @@ capabilities and call `Reset()` while setting up a test, not while the plugin ru
 
 ## Documentation
 
-- [Plugin TestKit reference](https://github.com/reeve-iot/reeve/blob/main/docs/development/plugin-testkit.md) in the
-  Reeve documentation.
+- [Plugin TestKit reference](https://github.com/reeve-iot/reeve-sdk/blob/main/docs/plugin-testkit.md).
 - [Plugin contribution kit](https://github.com/reeve-iot/reeve/blob/main/docs/development/plugin-contribution-kit.md):
   creating, testing and publishing a plugin.
-- [CHANGELOG](https://github.com/reeve-iot/reeve-testkit/blob/main/CHANGELOG.md) and
-  [CONTRIBUTING](https://github.com/reeve-iot/reeve-testkit/blob/main/CONTRIBUTING.md).
+- [CHANGELOG](https://github.com/reeve-iot/reeve-sdk/blob/main/CHANGELOG.md) and
+  [CONTRIBUTING](https://github.com/reeve-iot/reeve-sdk/blob/main/CONTRIBUTING.md).
 
 ## Licence
 
-MIT, see [LICENSE](https://github.com/reeve-iot/reeve-testkit/blob/main/LICENSE).
+MIT, see [LICENSE](https://github.com/reeve-iot/reeve-sdk/blob/main/LICENSE).

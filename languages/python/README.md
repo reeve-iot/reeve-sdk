@@ -34,9 +34,9 @@ the **build toolchain** (turns your entry file into a `.wasm`).
 The library is installed from this repository:
 
 ```sh
-pip install "git+https://github.com/reeve-iot/reeve.git@v1.0.0#subdirectory=sdk/python"
+pip install "git+https://github.com/reeve-iot/reeve-sdk.git#subdirectory=languages/python"
 # or, from a checkout:
-pip install ./sdk/python
+pip install ./languages/python
 ```
 
 This installs `import reeve_plugin` plus the `reeve-plugin` CLI (scaffolder). It is
@@ -61,7 +61,7 @@ compiler and Binaryen:
 extism-py + Binaryen versions on a `python:3.15-slim-trixie` base, with pytest installed from hash-pinned wheels:
 
 ```sh
-docker build -t reeve-extism-py -f sdk/python/tools/Dockerfile.extism-py sdk/python/tools
+docker build -t reeve-extism-py -f languages/python/tools/Dockerfile.extism-py languages/python/tools
 ```
 
 **Local install (for iterating).** Install the two prebuilt binaries onto a
@@ -433,7 +433,7 @@ wire shape, the capability wrappers (via a fake host registry), the export runne
 with **no wasm runtime**:
 
 ```sh
-cd sdk/python
+cd languages/python
 PYTHONPATH=src python3 -m pytest -q
 ```
 

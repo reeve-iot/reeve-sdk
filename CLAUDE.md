@@ -30,6 +30,8 @@ of them. Restore uses nuget.org only.
   properties, never by a new positional parameter: a positional widening makes every older plugin throw
   `MissingMethodException`. The canonical device records in `Reeve.Contracts` are the exception and grow in their
   primary constructor.
+- A project that a plugin, or a plugin's test project, references sets `ReevePluginFacing=true`. `REEVE0101` then refuses
+  `Reeve.Workloads` packages, `Reeve.PluginDeployment` and `Reeve.PluginObservation` anywhere in its closure.
 - A public member added to `Reeve.PluginAbstractions` goes into its `PublicAPI.Unshipped.txt`.
 - Generated files are never edited by hand.
 

@@ -10,7 +10,8 @@ dotnet build Reeve.Sdk.slnx -c Release
 dotnet pack Reeve.Sdk.slnx -c Release -o artifacts/nupkg --no-build
 ```
 
-The unit test projects run without a database or a container:
+The unit test projects run without a database or a container; `Reeve.PluginDev.IntegrationTests` needs network access
+to nuget.org:
 
 ```bash
 dotnet test tests/Reeve.Adapters.Protocol.Tests -c Release --no-build

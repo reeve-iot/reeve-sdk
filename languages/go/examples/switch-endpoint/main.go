@@ -3,7 +3,7 @@ package main
 import (
 	"strings"
 
-	"github.com/reeve-iot/reeve/sdk/go/reeve"
+	"github.com/reeve-iot/reeve-sdk/languages/go/reeve"
 )
 
 const sourceID = "endpoint-switch-1"

@@ -20,7 +20,7 @@ classifiers = [
 reeve-plugin = "reeve_plugin.__main__:main"
 
 [project.urls]
-Repository = "https://github.com/reeve-iot/reeve"
+Repository = "https://github.com/reeve-iot/reeve-sdk"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/reeve_plugin"]

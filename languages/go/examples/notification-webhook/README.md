@@ -3,7 +3,7 @@
 A complete Reeve **notification-sink** WASM plugin written in Go. On `send` it POSTs
 the notification to a webhook through the capability-gated `http_fetch` host import
 (granted by the `http.outbound` permission). This is a Go port of the reference Rust
-example (`sdk/rust/examples/notification-webhook`).
+example (`languages/rust/examples/notification-webhook`).
 
 ## Build
 
@@ -29,6 +29,6 @@ The resulting `notification-webhook.wasm` is the `moduleAssetName` referenced by
 
 - The example builds against the SDK source via the `replace` directive in
   `go.mod`. Remove it to build against the published module
-  (`github.com/reeve-iot/reeve/sdk/go@main`, or a commit of the release you target).
+  (`github.com/reeve-iot/reeve-sdk/languages/go@main`, or a commit of the release you target).
 - The webhook URL is hard-coded in the example; a production plugin reads it from the config field declared in
   `describe`.

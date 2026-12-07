@@ -1,5 +1,5 @@
 """Plugin descriptor types. Serialize to the exact camelCase wire the host parses
-(mirrors sdk/rust/src/descriptor.rs and sdk/go/reeve/descriptor.go).
+(mirrors languages/rust/src/descriptor.rs and languages/go/reeve/descriptor.go).
 
 Field-name mapping (authoritative from Rust serde camelCase + Go json tags):
   PortDef:          name, displayName, valueType, isRequired

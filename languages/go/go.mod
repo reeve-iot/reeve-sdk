@@ -1,4 +1,4 @@
-module github.com/reeve-iot/reeve/sdk/go
+module github.com/reeve-iot/reeve-sdk/languages/go
 
 go 1.22
 

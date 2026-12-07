@@ -6,7 +6,7 @@ package main
 import (
 	"encoding/json"
 
-	"github.com/reeve-iot/reeve/sdk/go/reeve"
+	"github.com/reeve-iot/reeve-sdk/languages/go/reeve"
 )
 
 func descriptor() *reeve.PluginDescriptor {

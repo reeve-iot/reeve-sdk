@@ -4,7 +4,7 @@ Author **Reeve home-automation WASM plugins** in Go. This SDK targets the
 `reeve:plugin@1.0.0` host ABI over the Extism byte-buffer ABI and compiles to
 WASI with **TinyGo**.
 
-- Module path: `github.com/reeve-iot/reeve/sdk/go`
+- Module path: `github.com/reeve-iot/reeve-sdk/languages/go`
 - SDK / ABI version: 1.0.0
 - Reference contract: [`wit/reeve-plugin.wit`](./wit/reeve-plugin.wit), a copy of the file in the repository's `wit/` directory
 - Underlying PDK: [`github.com/extism/go-pdk`](https://github.com/extism/go-pdk)
@@ -12,12 +12,12 @@ WASI with **TinyGo**.
 ## Install
 
 ```sh
-go get github.com/reeve-iot/reeve/sdk/go@main
+go get github.com/reeve-iot/reeve-sdk/languages/go@main
 ```
 
-The module lives in a subdirectory of the Reeve repository and is versioned with the repository, so there is no
-separate `sdk/go/vX.Y.Z` tag. To pin a release, use the pseudo-version of the commit the release tag points at
-(`go get github.com/reeve-iot/reeve/sdk/go@<commit>`).
+The module lives in a subdirectory of the reeve-sdk repository and is versioned with the repository, so there is no
+separate `languages/go/vX.Y.Z` tag. To pin a release, use the pseudo-version of the commit the release tag points at
+(`go get github.com/reeve-iot/reeve-sdk/languages/go@<commit>`).
 
 You also need the TinyGo toolchain to compile to WASM:
 
@@ -71,7 +71,7 @@ it arms it.
 ```go
 package main
 
-import "github.com/reeve-iot/reeve/sdk/go/reeve"
+import "github.com/reeve-iot/reeve-sdk/languages/go/reeve"
 
 //go:wasmexport describe
 func describe() int32 {

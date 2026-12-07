@@ -19,7 +19,7 @@ the lane has no MQTT: a plugin that talks to a broker is a native plugin with it
 | Language | Package | Directory | Extism PDK | Use |
 |---|---|---|---|---|
 | Rust | `reeve-plugin-sdk` (crate) | [`rust/`](rust/) | `extism-pdk` | Git dependency on this repository, `cargo build` |
-| Go | `github.com/reeve-iot/reeve/sdk/go` (module) | [`go/`](go/) | `github.com/extism/go-pdk` | `go get` at `@main` or a commit, `tinygo build` |
+| Go | `github.com/reeve-iot/reeve-sdk/languages/go` (module) | [`go/`](go/) | `github.com/extism/go-pdk` | `go get` at `@main` or a commit, `tinygo build` |
 | Python | `reeve-plugin-sdk` | [`python/`](python/) | `extism-py` (PDK CLI) | `pip install` from this repository, `extism-py` |
 
 Rust is the reference SDK. The Python SDK keeps its `@extism.import_fn` host stubs and `@extism.plugin_fn` exports in a
@@ -86,7 +86,7 @@ pub fn handle_peer_call(input: String) -> FnResult<String> {
 ```
 ```go
 // Go: NewDescriptor(...).ExposePeerCall() (or set descriptor.ExposesPeerCall = true), AND export handle_peer_call.
-// Full producer example: sdk/go/examples/peer-service.
+// Full producer example: languages/go/examples/peer-service.
 //go:wasmexport handle_peer_call
 func handle_peer_call() int32 {
     return reeve.HandlePeerCall(func(callerType, payload string) (string, error) { return nowPlaying(payload), nil })
