@@ -107,7 +107,7 @@ An assembly can export more than one factory.
 ### reeve-plugin.json
 
 The manifest names the plugin type, its assembly and version, the capabilities it provides (`notification` here), the
-permissions it asks the operator for (none here) and the lowest backend version it needs.
+permissions it asks the operator for (none here) and the lowest Reeve SDK version it needs (`minSdkVersion`).
 
 The manifest of this example has no `declared` section, the generated description of the plugin's code that a backend
 reads in place of loading the assembly. A backend refuses a native plugin whose manifest has none, so the checked-in

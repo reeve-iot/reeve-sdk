@@ -68,9 +68,13 @@ reeve-plugindev validate \
     [--sdk-version <version>] [--metadata-only]
 ```
 
-- `--sdk-version` defaults to the version of the `Reeve.PluginAbstractions` the tool was built with, so a manifest whose
-  `minBackendVersion` is that version or lower passes the version check. `minBackendVersion` is the SDK version a
-  build needs, and the tool compares it with the SDK it carries, never with a backend.
+- `--sdk-version` defaults to the version of the `Reeve.PluginAbstractions` the tool was built with. The manifest's
+  `minSdkVersion` is the SDK version a build needs, and the tool judges it against `--sdk-version` with the rule the
+  host applies (see [constraints](architecture/constraints.md#the-sdk-floor)): the same major version and a floor at or
+  below it. A refusal carries the host's reason code and message: `sdk_too_old`, `sdk_major_mismatch`, or
+  `sdk_floor_missing` for a manifest that still names `minBackendVersion`, as a plugin built before the SDK split does.
+  A manifest that declares neither name or both is rejected as `invalid_manifest`, and a `--sdk-version` that is not a
+  version as `preflight_sdk_version_invalid`. The floor is judged before the shared assembly versions.
 - A manifest over 1 MiB is rejected first, in both modes, with `manifest_too_large` and exit code 3, the cap the
   install applies.
 - It runs the manifest through the manifest reader the backend's install uses (`invalid_manifest` and the other install
@@ -97,7 +101,7 @@ reeve-plugindev validate \
   value ("The manifest's declaration differs from the code at `factory.displayName`. Pack the plugin again.").
   `--metadata-only` skips the comparison, so no plugin code runs.
 - An assembly with no `IPluginFactory` passes when it exports a workflow block, trigger or alert subscriber
-  registration, as a `Block` or `Trigger` plugin does. Its manifest's backend floor is still checked.
+  registration, as a `Block` or `Trigger` plugin does. Its manifest's SDK floor is still checked.
 - It refuses a `pluginTypeId` that contains `:` or is `.` or `..` (`preflight_reserved_storage_namespace`), as the
   host does at install.
 - It prints `{"status":"ok"}` on success (exit 0) or the structured `PreflightValidationFailure` JSON on rejection
@@ -181,6 +185,10 @@ reeve-plugindev pack \
   `signedBy` is kept, and with neither, `--key` is refused. The host compares the label with the one on the trusted
   key and flags a release whose label differs from the previous one, so a repository that signs with the `reeve` key
   passes `--signed-by reeve` on every release.
+- `pack` needs a committed `minSdkVersion` in the source manifest, the lowest Reeve SDK version the plugin runs on, and
+  writes `minSdkVersion` in each build as the higher of that value and the `Reeve.PluginAbstractions` version in the
+  build's `deps.json`. A source manifest that declares `minBackendVersion`, the name from before the SDK split, is
+  refused with a message that names the rename to `minSdkVersion`, and nothing is built.
 - `pack` needs `pluginTypeId` in the source manifest and publishes with `-p:ReeveDeclareOnBuild=false`, so a build step
   that declares does not run inside it. After publishing and stripping each build it describes the entry assembly
   with the pool host's describer, as `declare` does, and refuses what `declare` refuses (an assembly it does not ship

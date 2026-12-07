@@ -97,12 +97,12 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
     }
 
     [Fact]
-    public async Task An_assembly_that_contributes_only_blocks_is_still_held_to_its_backend_floor()
+    public async Task An_assembly_that_contributes_only_blocks_is_still_held_to_its_sdk_floor()
     {
-        var (exitCode, stdout) = await ValidateAsync(BlockOnly, Manifest("block", minBackendVersion: "999.0.0"));
+        var (exitCode, stdout) = await ValidateAsync(BlockOnly, Manifest("block", minSdkVersion: "1.999.0"));
 
         exitCode.Should().Be(3);
-        stdout.Should().Contain("preflight_min_backend_version_fail");
+        stdout.Should().Contain("sdk_too_old");
     }
 
     [Fact]
@@ -139,6 +139,7 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
               "version": "0.1.0",
               "dllAssetName": "Acme.Parts.dll",
               "sha256": "REPLACED_BY_CI",
+              "minSdkVersion": "1.0.0",
               "capabilities": [ "block" ],
               {{tail}}
             }
@@ -157,7 +158,7 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
             Environment.Version.Major);
 
         var result = await validator.ValidateAsync(
-            dllPath, new Reeve.PluginDev.Preflight.PreflightManifest("acme-parts", ["block"], null), "1.0.0", CancellationToken.None);
+            dllPath, new Reeve.PluginDev.Preflight.PreflightManifest("acme-parts", ["block"], new Reeve.PluginPackaging.SemVer(1, 0, 0)), "1.0.0", CancellationToken.None);
 
         result.Should().BeOfType<Reeve.PluginDev.Preflight.PreflightValidationResult.Success>();
     }
@@ -200,6 +201,7 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
               "version": "0.1.0",
               "dllAssetName": "Acme.Parts.dll",
               "sha256": "REPLACED_BY_CI",
+              "minSdkVersion": "1.0.0",
               "capabilities": [ "block" ],
               "permissions": [ "http.outbound" ],
               "hosts": [ "{{host}}" ]
@@ -222,6 +224,7 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
               "version": "0.1.0",
               "dllAssetName": "Acme.Parts.dll",
               "sha256": "REPLACED_BY_CI",
+              "minSdkVersion": "1.0.0",
               "capabilities": [ "block" ],
               "permissions": [],
               "deployment": {{deployment}}
@@ -255,6 +258,7 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
               "version": "0.1.0",
               "dllAssetName": "Acme.Parts.dll",
               "sha256": "REPLACED_BY_CI",
+              "minSdkVersion": "1.0.0",
               "capabilities": [ "block" ],
               "permissions": [],
               "deployment": {{bluetooth}}
@@ -286,6 +290,7 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
               "moduleAssetName": "m.wasm",
               "abiVersion": "{{abi}}",
               "sha256": "REPLACED_BY_CI",
+              "minSdkVersion": "1.0.0",
               "capabilities": [ "block" ],
               "permissions": []
             }
@@ -310,6 +315,7 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
               "version": "0.1.0",
               "dllAssetName": "Acme.Parts.dll",
               "sha256": "REPLACED_BY_CI",
+              "minSdkVersion": "1.0.0",
               "capabilities": [ "block" ],
               "permissions": [],
               "{{PluginDeclarationSchema.Member}}": {{PluginDeclarations.ToNode(declaration)!.ToJsonString()}}
@@ -320,7 +326,7 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
         if (expectedExit != 0) stdout.Should().Contain("invalid_declaration");
     }
 
-    private static string Manifest(string capability, string minBackendVersion = "1.0.0") => $$"""
+    private static string Manifest(string capability, string minSdkVersion = "1.0.0") => $$"""
         {
           "pluginTypeId": "acme-parts",
           "displayName": "Acme Parts",
@@ -328,7 +334,7 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
           "dllAssetName": "Acme.Parts.dll",
           "sha256": "REPLACED_BY_CI",
           "capabilities": [ "{{capability}}" ],
-          "minBackendVersion": "{{minBackendVersion}}",
+          "minSdkVersion": "{{minSdkVersion}}",
           "permissions": []
         }
         """;

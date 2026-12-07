@@ -39,9 +39,12 @@ public sealed class PluginPreflightValidator(
                         new[] { $"Plugin requires .NET {framework.Major}; this host runs on .NET {runtimeMajor}." })));
         }
 
+        if (JudgeSdkFloor(manifest, sdkVersion) is { } floorFailure)
+            return Task.FromResult<PreflightValidationResult>(new PreflightValidationResult.Failure(floorFailure));
+
         try
         {
-            return Task.FromResult(Validate(assemblyPath, manifest, sdkVersion));
+            return Task.FromResult(Validate(assemblyPath, manifest));
         }
         catch (BadImageFormatException ex)
         {
@@ -72,7 +75,7 @@ public sealed class PluginPreflightValidator(
         }
     }
 
-    private PreflightValidationResult Validate(string assemblyPath, PreflightManifest manifest, string sdkVersion)
+    private PreflightValidationResult Validate(string assemblyPath, PreflightManifest manifest)
     {
         var shared = new HashSet<string>(Reeve.PluginPackaging.Loading.HostSharedAssemblies.Names, StringComparer.OrdinalIgnoreCase);
         var trusted = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
@@ -149,7 +152,7 @@ public sealed class PluginPreflightValidator(
         if (factoryTypes.Count == 0)
         {
             return ExportsParts(mlc, candidate)
-                ? CheckMinBackendVersion(manifest, sdkVersion)
+                ? PreflightValidationResult.Success.Instance
                 : new PreflightValidationResult.Failure(
                     new PreflightValidationFailure(
                         PreflightValidationFailure.Codes.FactoryMissing,
@@ -212,7 +215,7 @@ public sealed class PluginPreflightValidator(
             }
         }
 
-        return CheckMinBackendVersion(manifest, sdkVersion);
+        return PreflightValidationResult.Success.Instance;
     }
 
     private static List<string> MissingHostSharedTypes(
@@ -257,34 +260,16 @@ public sealed class PluginPreflightValidator(
         return candidate.GetTypes().Any(t => !t.IsInterface && !t.IsAbstract && parts.Any(part => part.IsAssignableFrom(t)));
     }
 
-    private PreflightValidationResult CheckMinBackendVersion(PreflightManifest manifest, string sdkVersion)
+    private static PreflightValidationFailure? JudgeSdkFloor(PreflightManifest manifest, string sdkVersion)
     {
-        if (!string.IsNullOrWhiteSpace(manifest.MinBackendVersion))
-        {
-            if (!Reeve.PluginPackaging.SemVer.TryParse(manifest.MinBackendVersion, out var min))
-            {
-                return new PreflightValidationResult.Failure(
-                    new PreflightValidationFailure(
-                        PreflightValidationFailure.Codes.MinBackendVersionFail,
-                        new[] { $"Manifest minBackendVersion '{manifest.MinBackendVersion}' is not a valid version." }));
-            }
-
-            if (!Reeve.PluginPackaging.SemVer.TryParse(sdkVersion, out var actual))
-            {
-                logger.LogDebug(
-                    "Pre-flight: could not parse sdkVersion '{Sdk}' as semver; skipping the minBackendVersion check.",
-                    sdkVersion);
-            }
-            else if (actual < min)
-            {
-                return new PreflightValidationResult.Failure(
-                    new PreflightValidationFailure(
-                        PreflightValidationFailure.Codes.MinBackendVersionFail,
-                        new[] { $"Manifest requires backend >= {manifest.MinBackendVersion}; this tool carries SDK {sdkVersion}." }));
-            }
-        }
-
-        return PreflightValidationResult.Success.Instance;
+        if (!SemVer.TryParse(sdkVersion, out var provided))
+            return new PreflightValidationFailure(
+                PreflightValidationFailure.Codes.SdkVersionInvalid,
+                new[] { $"The SDK version '{sdkVersion}' is not a version." });
+        var verdict = SdkCompatibility.Judge(provided, manifest.SdkFloor);
+        return verdict.IsCompatible
+            ? null
+            : new PreflightValidationFailure(verdict.ReasonCode!, new[] { verdict.Message! });
     }
 
     public static string? MapInterfaceToCapability(string? interfaceFullName)

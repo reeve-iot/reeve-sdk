@@ -5,5 +5,6 @@
   "loader": "wasm",
   "moduleAssetName": "workflow-block-hello.wasm",
   "abiVersion": "1.0.0",
+  "minSdkVersion": "1.4.0",
   "capabilities": []
 }

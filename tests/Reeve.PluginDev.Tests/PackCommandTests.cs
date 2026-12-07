@@ -45,7 +45,7 @@ public sealed class PackCommandTests : IAsyncLifetime
         var mock = new MockPack(root, FixtureFramework);
         var manifest = Path.Combine(root, "constraint-reeve-plugin.json");
         await File.WriteAllTextAsync(manifest, $$"""
-            { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "Fixture.dll", "minBackendVersion": "1.0.0", {{extra[1..^1]}} }
+            { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "Fixture.dll", "minSdkVersion": "1.0.0", {{extra[1..^1]}} }
             """);
 
         var result = await RunPackAsync(mock.Project, manifest, Path.Combine(root, "constraint-out"), runner: mock.Runner);
@@ -88,7 +88,7 @@ public sealed class PackCommandTests : IAsyncLifetime
         var manifest = JsonElement.Parse(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json")));
         var builds = manifest.GetProperty("builds").EnumerateArray().ToArray();
         manifest.GetProperty("version").GetString().Should().Be("2.0.0");
-        foreach (var topLevel in new[] { "sha256", "signature", "minBackendVersion", "compatibility" })
+        foreach (var topLevel in new[] { "sha256", "signature", "minSdkVersion", "compatibility" })
             manifest.TryGetProperty(topLevel, out _).Should().BeFalse($"a list manifest keeps {topLevel} per build");
         builds.Select(build => build.GetProperty("targetFramework").GetString())
             .Should().BeEquivalentTo(new[] { FixtureFramework, NextFramework });
@@ -104,7 +104,7 @@ public sealed class PackCommandTests : IAsyncLifetime
             File.Exists(Path.Combine(output, framework, "ReeveWorkflow.Abstractions.dll")).Should().BeFalse();
             var hash = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(dllPath))).ToLowerInvariant();
             build.GetProperty("sha256").GetString().Should().Be(hash);
-            build.GetProperty("minBackendVersion").GetString().Should().Be("1.0.2");
+            build.GetProperty("minSdkVersion").GetString().Should().Be("1.0.2");
         }
 
         var entries = ReadTar(Path.Combine(output, "layer.tar"));
@@ -153,7 +153,72 @@ public sealed class PackCommandTests : IAsyncLifetime
 
         result.ExitCode.Should().Be(0, result.Error);
         var build = JsonElement.Parse(await File.ReadAllTextAsync(Path.Combine(root, "floor", "reeve-plugin.json"))).GetProperty("builds")[0];
-        build.GetProperty("minBackendVersion").GetString().Should().Be("1.1.0");
+        build.GetProperty("minSdkVersion").GetString().Should().Be("1.1.0");
+    }
+
+    [Fact]
+    public async Task A_committed_minBackendVersion_is_refused_with_a_message_that_names_the_rename()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var manifest = Path.Combine(root, "pre-split-reeve-plugin.json");
+        await File.WriteAllTextAsync(manifest, """
+            { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll", "minBackendVersion": "2.17.0" }
+            """);
+
+        var result = await RunPackAsync(mock.Project, manifest, Path.Combine(root, "pre-split-out"), runner: mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("minBackendVersion").And.Contain("minSdkVersion").And.Contain("renamed");
+        mock.Calls.Should().BeEmpty();
+        Directory.Exists(Path.Combine(root, "pre-split-out")).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_committed_minBackendVersion_is_refused_even_beside_minSdkVersion()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var manifest = Path.Combine(root, "both-reeve-plugin.json");
+        await File.WriteAllTextAsync(manifest, """
+            { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll", "minSdkVersion": "1.4.0", "minBackendVersion": "2.17.0" }
+            """);
+
+        var result = await RunPackAsync(mock.Project, manifest, Path.Combine(root, "both-out"), runner: mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("minBackendVersion").And.Contain("renamed");
+        mock.Calls.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("", "requires a committed 'minSdkVersion'")]
+    [InlineData(", \"minSdkVersion\": \"soon\"", "is not a version")]
+    [InlineData(", \"minSdkVersion\": 5", "requires a committed 'minSdkVersion'")]
+    public async Task A_manifest_without_a_usable_committed_floor_is_refused_before_anything_is_built(string floor, string reason)
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var manifest = Path.Combine(root, "no-floor-reeve-plugin.json");
+        await File.WriteAllTextAsync(manifest, $$"""
+            { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll"{{floor}} }
+            """);
+
+        var result = await RunPackAsync(mock.Project, manifest, Path.Combine(root, "no-floor-out"), runner: mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain(reason);
+        mock.Calls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_build_never_carries_the_pre_split_floor_name()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, Path.Combine(root, "renamed"), runner: mock.Runner);
+
+        result.ExitCode.Should().Be(0, result.Error);
+        var build = JsonElement.Parse(await File.ReadAllTextAsync(Path.Combine(root, "renamed", "reeve-plugin.json"))).GetProperty("builds")[0];
+        build.TryGetProperty("minBackendVersion", out _).Should().BeFalse();
+        build.GetProperty("minSdkVersion").GetString().Should().Be("1.0.0");
     }
 
     [Fact]
@@ -294,7 +359,7 @@ public sealed class PackCommandTests : IAsyncLifetime
         var output = Path.Combine(root, "label-override");
         var committed = Path.Combine(root, "label-override.json");
         await File.WriteAllTextAsync(committed, """
-            { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll", "minBackendVersion": "1.0.0", "signedBy": "old" }
+            { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll", "minSdkVersion": "1.0.0", "signedBy": "old" }
             """);
         var (keyPath, _) = await CreateKeyAsync("label-override");
 
@@ -412,7 +477,7 @@ public sealed class PackCommandTests : IAsyncLifetime
         var mock = new MockPack(root, FixtureFramework);
         var manifest = Path.Combine(root, "refused-reeve-plugin.json");
         await File.WriteAllTextAsync(manifest, """
-            { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll", "minBackendVersion": "1.0.0", "SHA256": "00" }
+            { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll", "minSdkVersion": "1.0.0", "SHA256": "00" }
             """);
         var output = Path.Combine(root, "refused-out");
 
@@ -638,7 +703,7 @@ public sealed class PackCommandTests : IAsyncLifetime
         var mock = new MockPack(root, FixtureFramework);
         var manifest = Path.Combine(root, "untyped-reeve-plugin.json");
         await File.WriteAllTextAsync(manifest, """
-            { "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll", "minBackendVersion": "1.0.0" }
+            { "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll", "minSdkVersion": "1.0.0" }
             """);
 
         var result = await RunPackAsync(mock.Project, manifest, Path.Combine(root, "untyped-out"), runner: mock.Runner);
@@ -695,7 +760,7 @@ public sealed class PackCommandTests : IAsyncLifetime
         var manifest = Path.Combine(root, "large-reeve-plugin.json");
         await File.WriteAllTextAsync(manifest, $$"""
             { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll",
-              "minBackendVersion": "1.0.0", "notes": "{{new string('x', 1024 * 1024)}}" }
+              "minSdkVersion": "1.0.0", "notes": "{{new string('x', 1024 * 1024)}}" }
             """);
         var output = Path.Combine(root, "large-out");
 
@@ -757,7 +822,7 @@ public sealed class PackCommandTests : IAsyncLifetime
         var extra = extraField is null ? "" : ", " + extraField;
         await File.WriteAllTextAsync(path, $$"""
             { "pluginTypeId": "{{pluginTypeId}}", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll",
-              "minBackendVersion": "{{floor}}", "permissions": ["http.outbound"], "hosts": ["{{token}}"]{{extra}} }
+              "minSdkVersion": "{{floor}}", "permissions": ["http.outbound"], "hosts": ["{{token}}"]{{extra}} }
             """);
         return path;
     }

@@ -238,17 +238,17 @@ public sealed class ValidateDeclarationTests : IDisposable
             ["version"] = "1.0.0",
             ["dllAssetName"] = fixture + ".dll",
             ["sha256"] = built ? hash : "REPLACED_BY_CI",
-            ["minBackendVersion"] = "1.0.0",
+            ["minSdkVersion"] = "1.0.0",
         };
         if (builds)
         {
             manifest.Remove("sha256");
-            manifest.Remove("minBackendVersion");
+            manifest.Remove("minSdkVersion");
             manifest["builds"] = new JsonArray(new JsonObject
             {
                 ["targetFramework"] = TestBuildOutput.FixtureTargetFramework,
                 ["sha256"] = hash,
-                ["minBackendVersion"] = "1.0.0",
+                ["minSdkVersion"] = "1.0.0",
             });
         }
         var path = Path.Combine(root, "reeve-plugin.json");

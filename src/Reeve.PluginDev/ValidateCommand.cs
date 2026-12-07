@@ -60,15 +60,6 @@ public static class ValidateCommand
             await using var stream = File.OpenRead(manifestPath);
             using var doc = await JsonDocument.ParseAsync(stream);
             var root = doc.RootElement;
-            if (CompatibilityManifest.FindUnparseableFloor(root) is { } badFloor)
-            {
-                var unparseable = new PreflightValidationFailure(
-                    PreflightValidationFailure.Codes.MinBackendVersionFail,
-                    new[] { $"Manifest {badFloor.Field} '{badFloor.Value}' is not a valid version." });
-                log.LogWarning("Pre-flight rejected: {Code} — {Details}", unparseable.Code, string.Join("; ", unparseable.Details));
-                Console.WriteLine(JsonSerializer.Serialize(unparseable));
-                return 3;
-            }
             var choice = NativeBuildChoice.Of(root, runtimeMajor, SemVer.TryParse(sdkVersion, out var asked) ? asked : null);
             if (choice.Refusal is { } selectionRefusal)
             {
@@ -78,10 +69,9 @@ public static class ValidateCommand
                         "target_framework_unsupported",
                         new[] { $"Plugin requires .NET {choice.RequiredRuntimeMajor}; this tool runs on .NET {runtimeMajor}." }),
                     PluginBuildRefusal.SdkFloorUnmet => new PreflightValidationFailure(
-                        PreflightValidationFailure.Codes.MinBackendVersionFail,
-                        new[] { $"No build of this plugin runs on SDK {sdkVersion}; the lowest it requires is {choice.RequiredSdkVersion}." }),
+                        choice.Verdict!.ReasonCode!, new[] { choice.Verdict.Message! }),
                     _ => new PreflightValidationFailure(
-                        "invalid_manifest", NativeEntryUnselectableDetails),
+                        "invalid_manifest", choice.Detail is { } detail ? new[] { detail } : NativeEntryUnselectableDetails),
                 };
                 log.LogWarning("Pre-flight rejected: {Code} — {Details}", refusal.Code, string.Join("; ", refusal.Details));
                 Console.WriteLine(JsonSerializer.Serialize(refusal));
@@ -99,7 +89,7 @@ public static class ValidateCommand
             }
             var typeId = root.TryGetProperty("pluginTypeId", out var t) ? (t.GetString() ?? "") : "";
             var min = choice.Build is { TargetFramework: not null } selectedBuild
-                ? selectedBuild.SdkFloor?.ToString()
+                ? selectedBuild.SdkFloor
                 : NativeBuildChoice.LowestFloorOf(root);
             var caps = new List<string>();
             if (root.TryGetProperty("capabilities", out var capsEl) && capsEl.ValueKind == JsonValueKind.Array)

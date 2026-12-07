@@ -47,7 +47,7 @@ internal static class PackHarness
     }
 
     public static Task WriteManifestAsync(string path, string floor, string version = "1.2.3") => File.WriteAllTextAsync(path, $$"""
-        { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "{{version}}", "dllAssetName": "FixturePlugin.dll", "minBackendVersion": "{{floor}}" }
+        { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "{{version}}", "dllAssetName": "FixturePlugin.dll", "minSdkVersion": "{{floor}}" }
         """);
 
     public static byte[] BuildAssembly(string name, string? framework = null)

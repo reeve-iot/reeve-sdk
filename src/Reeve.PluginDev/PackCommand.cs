@@ -68,8 +68,7 @@ public static partial class PackCommand
                 throw new PackException("pack publishes native .NET plugin builds; WASM manifests cannot declare builds.");
             if (manifest.ContainsKey("compatibility"))
                 throw new PackException("A list manifest cannot carry a compatibility block; keep this plugin on a flat manifest.");
-            var committedFloor = manifest["minBackendVersion"]?.GetValue<string>()
-                ?? throw new PackException("The plugin manifest requires a committed minimum backend version.");
+            var committedFloor = CommittedFloor(manifest);
             var pluginTypeId = RequiredString(manifest, "pluginTypeId");
             var entryName = RequiredString(manifest, "dllAssetName");
             if (entryName != Path.GetFileName(entryName))
@@ -110,7 +109,7 @@ public static partial class PackCommand
                 var sharedPath = frameworkEvaluation.Properties.GetValueOrDefault("ReeveHostSharedAssembliesFile");
                 if (string.IsNullOrWhiteSpace(sharedPath))
                     throw new PackException($"The project for {framework} has no Reeve.PluginAbstractions reference. "
-                        + "pack takes that list and the SDK version behind minBackendVersion from the package, so a native plugin build references it, a workflow-block-only plugin included.");
+                        + "pack takes that list and the SDK version behind minSdkVersion from the package, so a native plugin build references it, a workflow-block-only plugin included.");
                 if (!File.Exists(sharedPath))
                     throw new PackException($"Reeve.PluginAbstractions did not resolve its host-shared assembly list for {framework}.");
                 var sharedNames = (await File.ReadAllLinesAsync(sharedPath))
@@ -141,7 +140,7 @@ public static partial class PackCommand
                 {
                     ["targetFramework"] = framework,
                     ["sha256"] = hash,
-                    ["minBackendVersion"] = CompareVersions(committedFloor, sdkVersion) >= 0 ? committedFloor : sdkVersion
+                    ["minSdkVersion"] = (committedFloor >= sdkVersion ? committedFloor : sdkVersion).ToString()
                 };
                 if (signingKey is not null)
                 {
@@ -152,7 +151,7 @@ public static partial class PackCommand
                 builds.Add(build);
             }
 
-            foreach (var key in new[] { "sha256", "signature", "minBackendVersion", "compatibility" }) manifest.Remove(key);
+            foreach (var key in new[] { "sha256", "signature", "minSdkVersion", "minBackendVersion", "compatibility" }) manifest.Remove(key);
             manifest["version"] = version;
             if (signedBy is not null) manifest["signedBy"] = signedBy;
             manifest["builds"] = builds;
@@ -302,12 +301,31 @@ public static partial class PackCommand
         return output;
     }
 
-    private static string FindSdkVersion(JsonElement deps)
+    private static SemVer FindSdkVersion(JsonElement deps)
     {
         foreach (var library in deps.GetProperty("libraries").EnumerateObject())
             if (library.Name.StartsWith("Reeve.PluginAbstractions/", StringComparison.OrdinalIgnoreCase))
-                return library.Name[(library.Name.IndexOf('/') + 1)..];
+            {
+                var version = library.Name[(library.Name.IndexOf('/') + 1)..];
+                return SemVer.TryParse(version, out var parsed)
+                    ? parsed
+                    : throw new PackException($"The build deps.json names Reeve.PluginAbstractions version '{version}', which is not a version.");
+            }
         throw new PackException("The build deps.json does not contain Reeve.PluginAbstractions.");
+    }
+
+    private static SemVer CommittedFloor(JsonObject manifest)
+    {
+        if (manifest.ContainsKey("minBackendVersion"))
+            throw new PackException(
+                "The plugin manifest declares 'minBackendVersion'. It was renamed 'minSdkVersion' and names the Reeve SDK version the plugin needs, "
+                + "not an application version. Rename 'minBackendVersion' to 'minSdkVersion' and set it to an SDK version such as 1.4.0.");
+        var text = manifest["minSdkVersion"] is JsonValue value && value.TryGetValue<string>(out var declared) ? declared : null;
+        if (text is null)
+            throw new PackException("The plugin manifest requires a committed 'minSdkVersion', the lowest Reeve SDK version the plugin runs on.");
+        return SemVer.TryParse(text, out var floor)
+            ? floor
+            : throw new PackException($"The plugin manifest's 'minSdkVersion' ('{text}') is not a version.");
     }
 
     private static void CheckFrameworkProvidedAssemblies(JsonElement deps, HashSet<string> sharedNames,
@@ -358,13 +376,6 @@ public static partial class PackCommand
         return chain.Count == 1
             ? $"referenced directly as package {chain[0]}."
             : $"pulled in by package {chain[0]} ({string.Join(" -> ", chain)}).";
-    }
-
-    private static int CompareVersions(string left, string right)
-    {
-        if (!SemVer.TryParse(left, out var a) || !SemVer.TryParse(right, out var b))
-            throw new PackException($"Cannot compare backend version '{left}' with '{right}'.");
-        return a.CompareTo(b);
     }
 
     private static string RequiredString(JsonObject obj, string key) => obj[key]?.GetValue<string>() is { Length: > 0 } value

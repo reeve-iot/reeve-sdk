@@ -35,6 +35,41 @@ Three libraries hold what the host and the tool must agree on:
   The host's replication transport is a contract between host replicas, not between a plugin and the host, and the
   simulation does not cover it.
 
+## The SDK floor
+
+A plugin names the SDK it needs, never an application version. The committed manifest carries `minSdkVersion`, the
+lowest SDK version the plugin runs on, and `pack` writes `minSdkVersion` in every build of the released manifest: the
+higher of the committed value and the version of `Reeve.PluginAbstractions` in the build's `deps.json`. Whatever a
+plugin can depend on is in the SDK contract, the manifest vocabulary included, so a manifest field the host starts to
+accept is an SDK minor release.
+
+A build with floor `M` runs on a host that provides SDK `H` when `H.Major == M.Major` and `H >= M`.
+`SdkCompatibility.Judge(provided, floor)` in `Reeve.PluginPackaging` decides it, and the host calls it at install and at
+load. The assembly version of every SDK assembly is `{major}.0.0.0`, so the runtime binder never refuses a plugin
+inside one major version and this rule is the only place compatibility is decided. A build the host refuses carries one
+of three reason codes:
+
+| Code | When | Message |
+| --- | --- | --- |
+| `sdk_too_old` | `H < M` in the same major | This plugin needs Reeve SDK {M} or newer in the {M.Major}.x line; this Reeve provides SDK {H}. Upgrade Reeve to a release that provides SDK {M}. |
+| `sdk_major_mismatch` | the majors differ | This plugin was built for Reeve SDK {M.Major}.x; this Reeve provides SDK {H.Major}.x. Install a release of the plugin built for SDK {H.Major}.x. When `M.Major > H.Major` the last sentence is "Upgrade Reeve to a release that provides SDK {M.Major}.x." |
+| `sdk_floor_missing` | the build declares no `minSdkVersion` | This plugin was built before the Reeve SDK split and declares no minSdkVersion. Rebuild it against Reeve SDK {H}, the release this Reeve provides. |
+
+A host that is configured to warn instead of refuse may load a build that is `sdk_too_old` only
+(`SdkCompatibilityVerdict.IsWarnable`). A major mismatch and a missing floor are always refused, because the members a
+plugin binds may not exist. A build from before the SDK split names its floor `minBackendVersion`. The manifest reader
+reads it as a build without a floor, so the host refuses it with `sdk_floor_missing` and not with a parse error. A
+manifest that declares neither name is refused as invalid, and so is one that declares both. Wherever a check judges
+both the floor and the versions of the shared assemblies, it judges the floor first, so a plugin built before the split
+is told to rebuild rather than that an assembly is too new.
+
+Widgets and blueprints are not plugins and keep their application-version floors; `CompatibilityManifest` and
+`CompatibilityRange` read those.
+
+The build signature covers the files of each build directory and not the manifest, so it does not cover
+`minSdkVersion`. The floor a build cannot go below is the `Reeve.PluginAbstractions` version in the signed
+`deps.json`.
+
 ## SDK projects grant their internals to nobody
 
 A project under `src/` has no `InternalsVisibleTo`: not to the host, not to a test assembly. Whatever the host or a test

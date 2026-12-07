@@ -26,6 +26,7 @@ public sealed class ValidatePluginTypeIdTests : IDisposable
               "version": "1.0.0",
               "displayName": "Acme Foo",
               "dllAssetName": "Acme.Foo.dll",
+              "minSdkVersion": "1.4.0",
               "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
             }
             """);
