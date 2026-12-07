@@ -49,9 +49,11 @@ hand-crafted input reaches it, detect it, refuse it with a clear error that says
 
 Source code carries no comments. Do not add any: names, types and tests carry the meaning. The exceptions are tool and
 compiler directives, documentation comments on the public API of published packages, and licence headers of vendored
-files. For C# the build enforces it (`REEVE0103`, an error): it reports `//` and `/* */` comments, and allows
-documentation comments, preprocessor and pragma directives and generated files. A vendored file is exempted by an
-`.editorconfig` section for its path. TypeScript, Rust, Go and Python sources are not checked by the build, so the rule
+files. For C# the build enforces it (`REEVE0103`, an error): it reports `//` and `/* */` comments, including one after a
+directive such as `#pragma ... // reason`. It allows preprocessor and pragma directives, generated files and
+documentation comments (`///`, `/** */`) only on a declaration that is visible outside its assembly: a public or
+protected type or member, nested ones included. A documentation comment inside a body or on a private or internal
+declaration is reported. A vendored file is exempted by an `.editorconfig` section for its path. TypeScript, Rust, Go and Python sources are not checked by the build, so the rule
 stays a review rule there.
 
 When review finds a serious defect, fix its cause and every other place that relies on the same assumption, not only the
@@ -64,7 +66,8 @@ Never claim a build or a test passed without the output that shows it. If you co
 A test proves behaviour, never a value: assert what the code does, not that a constant holds its literal or that a file
 contains a line. Never write a test that reads source or project files and matches a pattern. No fixed sleeps and no
 wall-clock assertions; use fake time or an awaited signal. Tests use xUnit v3 and AwesomeAssertions. A test that needs
-a database or a container does not belong in the unit projects.
+a database or a container does not belong in the unit projects. The ABI guards in `Reeve.Contracts.Tests` assert literals
+on purpose: the ordinals and constructor signatures they freeze are the contract.
 
 ## Documentation
 

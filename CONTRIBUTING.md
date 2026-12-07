@@ -62,6 +62,9 @@ on demand. It has these jobs:
   which includes the wire-conformance tests against `Reeve.Adapters.Protocol` and its mock gateway, and
   `npm pack --dry-run`. A missing .NET SDK or protocol project fails the run.
 
+CI builds with `ContinuousIntegrationBuild`, so every warning fails the build. The comment analyzer references
+Microsoft.CodeAnalysis 4.8 on purpose and Renovate does not update it.
+
 Renovate keeps NuGet, npm, Cargo, Go and Python dependencies and GitHub Actions versions up to date. Actions are pinned
 to full commit SHAs with the version in a trailing comment; Renovate updates both. .NET major versions are bumped by
 hand together with the target framework.

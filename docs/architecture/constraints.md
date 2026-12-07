@@ -54,7 +54,8 @@ them.
 
 Every published library tracks its public API with `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`, checked by
 `Microsoft.CodeAnalysis.PublicApiAnalyzers` with `RS0016`, `RS0017`, `RS0022`, `RS0024`, `RS0025`, `RS0026`, `RS0027`,
-`RS0036` and `RS0037` as errors. A new public member must be listed in `PublicAPI.Unshipped.txt`, and the release commit
+`RS0036`, `RS0037` and `RS0041` as errors. The generated JSON serializer contexts `AdapterProtocolJsonContext` and
+`PluginDeclarationJsonContext` are the only types exempt from `RS0041`, because generated code is not nullable-annotated. A new public member must be listed in `PublicAPI.Unshipped.txt`, and the release commit
 moves the file's lines into `PublicAPI.Shipped.txt`. Removing or changing a shipped member is a change of the major
 version. Package validation compares each package against the previous release (see Releases below).
 
@@ -81,7 +82,8 @@ release takes its version from the tag without the `v`, and the release commit r
 stable version is published once; to correct a bad release, publish the next version. The stamp committed in
 `Directory.Build.props` is a release version, never a prerelease.
 
-- `AssemblyVersion` of every assembly built here is `{major}.0.0.0`, derived from `<Version>`. A plugin's reference to a
+- `AssemblyVersion` of every SDK assembly (every project that sets `ReeveSdkProject` or `ReevePublishedLibrary`) is
+  `{major}.0.0.0`, derived from the project's `<Version>`. A plugin's reference to a
   shared SDK assembly therefore binds to every release of the same major version, and a new major version changes the
   identity of the assemblies. `FileVersion` is the numeric core of `<Version>` with a trailing `.0`, and
   `InformationalVersion` is `<Version>` as written.
@@ -98,12 +100,16 @@ stable version is published once; to correct a bad release, publish the next ver
 |---|---|
 | `REEVE0101` | A plugin-facing project has no Workloads dependency in its closure |
 | `REEVE0102` | A project under `src/` grants `InternalsVisibleTo` to nobody |
-| `REEVE0103` | C# source carries no comments other than documentation comments |
+| `REEVE0103` | C# source carries no comments other than documentation comments on externally visible declarations |
 | `RS00xx` | The public API of a published library matches `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` |
-| `CA2007` | A published library awaits with `ConfigureAwait(false)` |
+| `CA2007` | A published library awaits with `ConfigureAwait(false)`; a warning locally, an error in CI |
 | `IL2026` and the AOT set | An AOT-compatible project has no trimming or reflection hazard |
 
-`REEVE0103` allows documentation comments (`///` and `/** */`), preprocessor and pragma directives and generated
-files. A vendored file that keeps a licence header is exempted with an `.editorconfig` section for its path that sets
+CI builds with `ContinuousIntegrationBuild`, which turns every warning into an error, so a warning (CA2007, or CS8032 when
+a compiler skips an analyzer) fails the build. `REEVE0103` reports `//` and `/* */` comments wherever they stand,
+including after a directive. It allows preprocessor and pragma directives, generated files and documentation comments
+(`///` and `/** */`) on a type or member that is public or protected, nested ones included; a documentation comment inside
+a body or on a private or internal declaration is reported. The analyzer is compiled against Microsoft.CodeAnalysis 4.8 so
+that every compiler of the .NET 11 SDK loads it, and Renovate leaves that reference alone. A vendored file that keeps a licence header is exempted with an `.editorconfig` section for its path that sets
 `dotnet_diagnostic.REEVE0103.severity = none`. Comments in TypeScript, Rust, Go and Python sources are not checked by
 the build; the rule is kept in review.
