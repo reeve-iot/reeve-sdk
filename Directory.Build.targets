@@ -1,8 +1,14 @@
 <Project>
 
+  <PropertyGroup Condition="'$(ReeveSdkProject)' == 'true' or '$(ReevePublishedLibrary)' == 'true'">
+    <ReeveMajorVersion>$([System.String]::Copy('$(Version)').Split('.')[0])</ReeveMajorVersion>
+    <AssemblyVersion Condition="'$(AssemblyVersion)' == ''">$(ReeveMajorVersion).0.0.0</AssemblyVersion>
+    <FileVersion Condition="'$(FileVersion)' == ''">$(Version.Split('-')[0]).0</FileVersion>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(ReevePublishedLibrary)' == 'true'">
     <EnablePackageValidation>true</EnablePackageValidation>
-    <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017;RS0022;RS0024;RS0025;RS0026;RS0027;RS0036;RS0037</WarningsAsErrors>
+    <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017;RS0022;RS0024;RS0025;RS0026;RS0027;RS0036;RS0037;RS0041</WarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(ReevePublishedLibrary)' == 'true'">
@@ -31,7 +37,7 @@
   </Target>
 
   <Target Name="ReeveRefuseInternalsVisibleToInSdkProject" BeforeTargets="CoreCompile"
-          Condition="$([System.String]::Copy('$(MSBuildProjectDirectory)/').StartsWith('$(MSBuildThisFileDirectory)src/'))">
+          Condition="$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)')) != '' and $([System.String]::Copy('$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)'))').StartsWith('$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', 'src'))'))">
     <ItemGroup>
       <_ReeveGrantAttribute Include="@(AssemblyAttribute)"
                             Condition="'%(Identity)' == 'System.Runtime.CompilerServices.InternalsVisibleTo' or '%(Identity)' == 'System.Runtime.CompilerServices.InternalsVisibleToAttribute'" />
