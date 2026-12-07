@@ -62,6 +62,16 @@
       "groupName": "Python dependencies"
     },
     {
+      "description": "The plugin template is versioned with the SDK: a release sets every SDK package id and the reeve.plugindev tool under templates/ to the <Version> in Directory.Build.props.",
+      "matchFileNames": [
+        "templates/**"
+      ],
+      "matchPackageNames": [
+        "Reeve.*"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Major versions of the .NET release train are bumped by hand together with the target framework.",
       "matchPackageNames": [
         "Microsoft.Extensions.*"
