@@ -40,17 +40,14 @@ internal sealed partial class ObserverFixturePlugin(IPluginHostServices host)
     , IAdapterObservationCheckpointSource
 #endif
 {
-    /// <summary>The private DATA kind this plugin claims; the gateway routes nothing else to it.</summary>
     public const string SensorKind = "sensorReading";
 
-    /// <summary>The well-known state kind, named here because an observation carries it as a frame kind string.</summary>
     public const string StateKind = "state";
 
 #if OBSERVER_FAULTING
     private const string FaultingSensor = "fault";
 #endif
 
-    /// <summary>How long the command path waits for this replica to catch up with the owner before translating.</summary>
     private static readonly TimeSpan CatchUpTimeout = TimeSpan.FromSeconds(5);
 
     private static readonly TimeSpan CommandTimeout = TimeSpan.FromSeconds(10);
@@ -92,8 +89,6 @@ internal sealed partial class ObserverFixturePlugin(IPluginHostServices host)
 #endif
     }
 
-    /// <summary>The discovered frame the owner turns into a device source, which is what makes this instance
-    /// readable through the physical-device diagnostics endpoint on every replica.</summary>
     public Task IngestDiscoveredDeviceAsync(DiscoveredDeviceMessage message, CancellationToken cancellationToken = default)
         => host.DeviceEvents.DeviceDiscoveredAsync(
             new DiscoveredUnknownDevice(message.ExternalId, message.FriendlyName ?? message.ExternalId, SourceTopic: null),
@@ -137,8 +132,6 @@ internal sealed partial class ObserverFixturePlugin(IPluginHostServices host)
 
 #if !OBSERVER_NO_CHECKPOINT
 #if OBSERVER_CONSTANT_CHECKPOINT
-    /// <summary>The constant this variant exists to be caught for: a checkpoint that answers the same before and
-    /// after the frames, so comparing the two sides compares nothing.</summary>
     public ValueTask<AdapterObservationCheckpoint?> CreateCheckpointAsync(WorkloadInstanceRef instance, CancellationToken ct) =>
         ValueTask.FromResult<AdapterObservationCheckpoint?>(
             new AdapterObservationCheckpoint("""{"applied":0,"sensors":{}}""", Complete: true));
@@ -147,6 +140,12 @@ internal sealed partial class ObserverFixturePlugin(IPluginHostServices host)
     {
 #if OBSERVER_PROBING
         if (_checkpointOverridden) return ValueTask.FromResult(OverriddenCheckpoint());
+#endif
+#if OBSERVER_LAZY_CHECKPOINT
+        lock (_lock)
+        {
+            if (_applied == 0) return ValueTask.FromResult<AdapterObservationCheckpoint?>(null);
+        }
 #endif
         lock (_lock)
         {
@@ -174,7 +173,6 @@ internal sealed partial class ObserverFixturePlugin(IPluginHostServices host)
     }
 #endif
 
-    /// <summary>The one state application the ingestor and the observer share, as the authoring guide asks.</summary>
     private void Apply(string kind, string payloadJson)
     {
         if (string.Equals(kind, StateKind, StringComparison.Ordinal))
@@ -193,8 +191,6 @@ internal sealed partial class ObserverFixturePlugin(IPluginHostServices host)
         ApplyState(sensor, value);
     }
 
-    /// <summary>The single mutation both frame shapes funnel into, so the owner and every observer write the
-    /// same state for the same frame.</summary>
     private void ApplyState(string key, long value)
     {
         lock (_lock)
@@ -210,7 +206,6 @@ internal sealed partial class ObserverFixturePlugin(IPluginHostServices host)
     }
 
 #if OBSERVER_DRIFTING
-    /// <summary>The drift this variant exists to be caught for: the same frame, a different resulting state.</summary>
     private void ApplyDifferently(string kind, string payloadJson)
     {
         if (!string.Equals(kind, SensorKind, StringComparison.Ordinal)) return;
@@ -225,7 +220,6 @@ internal sealed partial class ObserverFixturePlugin(IPluginHostServices host)
 #endif
 
 #if OBSERVER_EFFECTFUL
-    /// <summary>The effect this variant exists to be caught for, swallowed on purpose: the kit must still see it.</summary>
     private void RaiseTheEventTheOwnerAlreadyRaised(AdapterObservation observation)
     {
         try
@@ -238,7 +232,6 @@ internal sealed partial class ObserverFixturePlugin(IPluginHostServices host)
     }
 #endif
 
-    /// <summary>Two routes: the state this replica holds, and the command path the end-to-end run exercises.</summary>
     public async Task<HttpEndpointResponse> HandleRequestAsync(HttpEndpointRequest request, CancellationToken ct)
     {
         var path = request.Path.Trim('/');
@@ -343,7 +336,6 @@ internal sealed partial class ObserverFixturePlugin(IPluginHostServices host)
         catch (JsonException) { return null; }
     }
 
-    /// <summary>The state frame as it reaches an observer: the wire payload of a DeviceStateMessage, verbatim.</summary>
     private static (string? ExternalId, long Value) ReadState(string payloadJson)
     {
         try

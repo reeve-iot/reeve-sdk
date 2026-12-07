@@ -11,8 +11,6 @@ internal sealed class ObserveRecordingConsumer(IAdapterObservationConsumer inner
 
     public int Failed => Volatile.Read(ref _failed);
 
-    public int Delivered => Observations + Failed;
-
     public IReadOnlySet<string> ObservedDataKinds => inner.ObservedDataKinds;
 
     public ObservedTelemetry ObservedTelemetry => inner.ObservedTelemetry;

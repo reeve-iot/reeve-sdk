@@ -43,8 +43,8 @@ internal static class ProbeReplay
         return new ReplayFrame("sensorReading", "m1", 1_726_531_200_001L, payload.ToJsonString());
     }
 
-    public static Task<ObservationReplayReport> RunAsync(ReplayFrame frame, RecordingLogger logger) =>
-        ObserveReplayHarness.ReportAsync(Fixture, [frame], logger);
+    public static Task<ObservationReplayReport> RunAsync(ReplayFrame frame, RecordingLogger logger, string fixture = Fixture) =>
+        ObserveReplayHarness.ReportAsync(fixture, [frame], logger);
 }
 
 public sealed class ObserveFacadeReplayTests
@@ -103,6 +103,8 @@ public sealed class ObserveFacadeReplayTests
         report.FollowerEffect.Should().Be(Effects.Single(e => e.Label == label).Member,
             "the record is taken on the facade side, before the refusal is thrown");
         report.ObservationsFailed.Should().Be(1, "the follower's call was refused, so its observer threw");
+        report.ObservationsDelivered.Should().Be(0, "a frame the observer threw on is not counted as applied");
+        report.Replicated.Should().BeFalse();
         report.CheckpointProblem.Should().BeNull("the owner's call was allowed, so its ingestor went on to apply the frame");
         report.Difference.Should().NotBeNull().And.Subject.As<JsonDifference>().Path.Should().Be("$.applied", logger.Text);
     }
@@ -117,6 +119,7 @@ public sealed class ObserveFacadeReplayTests
 
         report.Passed.Should().BeTrue(logger.Text);
         report.ObservationsFailed.Should().Be(0);
+        report.ObservationsDelivered.Should().Be(report.FramesReplicated);
         report.FollowerEffect.Should().BeNull();
     }
 }
@@ -141,6 +144,16 @@ public sealed class ObserveCheckpointReplayTests
 
         report.CheckpointProblem.Should().NotBeNull().And.Subject.As<string>().Should().Contain("owner");
         report.Passed.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_plugin_with_no_checkpoint_before_its_first_frame_passes_once_it_publishes_state()
+    {
+        var report = await ProbeReplay.RunAsync(ProbeReplay.Frame(), new RecordingLogger(), "PluginWithObserverLazyCheckpoint");
+
+        report.CheckpointProblem.Should().BeNull("a missing baseline is not the same as an unchanged one");
+        report.Difference.Should().BeNull();
+        report.Passed.Should().BeTrue();
     }
 
     [Fact]

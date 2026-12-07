@@ -44,6 +44,7 @@
     <Project Path="tests/Fixtures/PluginWithObserverEffectful/PluginWithObserverEffectful.csproj" />
     <Project Path="tests/Fixtures/PluginWithObserverFaulting/PluginWithObserverFaulting.csproj" />
     <Project Path="tests/Fixtures/PluginWithObserverGapEffectful/PluginWithObserverGapEffectful.csproj" />
+    <Project Path="tests/Fixtures/PluginWithObserverLazyCheckpoint/PluginWithObserverLazyCheckpoint.csproj" />
     <Project Path="tests/Fixtures/PluginWithObserverNoCheckpoint/PluginWithObserverNoCheckpoint.csproj" />
     <Project Path="tests/Fixtures/PluginWithObserverProbing/PluginWithObserverProbing.csproj" />
     <Project Path="tests/Fixtures/PluginWithObserverSlow/PluginWithObserverSlow.csproj" />
