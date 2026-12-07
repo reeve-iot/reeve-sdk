@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using AwesomeAssertions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -536,6 +537,7 @@ namespace TestEmit
     }
 
     [Fact]
+    [UnsupportedOSPlatform("windows")]
     public async Task An_assembly_the_host_cannot_open_fails_with_assembly_missing()
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "file modes are a Unix notion");

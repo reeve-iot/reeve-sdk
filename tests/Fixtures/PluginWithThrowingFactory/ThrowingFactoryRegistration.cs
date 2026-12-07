@@ -11,8 +11,6 @@ public sealed class ThrowingFactoryRegistration : IPluginRegistration
 
 internal sealed class ThrowingFactory : IPluginFactory
 {
-    // Census and registration activation never read a factory's properties; the first reader is the
-    // reserved-id check, so the throw lands in the load lane's post-load catch.
     public string PluginTypeId => throw new InvalidOperationException("Fixture: reading this factory's id throws.");
 
     public string DisplayName => "Throwing Factory";

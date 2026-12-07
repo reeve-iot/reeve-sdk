@@ -34,6 +34,7 @@
     <ProjectReference Include="..\Fixtures\PluginWithObserverConstantCheckpoint\PluginWithObserverConstantCheckpoint.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Fixtures\PluginWithObserverSlow\PluginWithObserverSlow.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Fixtures\PluginWithObserverFaulting\PluginWithObserverFaulting.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithObserverProbing\PluginWithObserverProbing.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Fixtures\PluginForPool\PluginForPool.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Fixtures\PluginWithBlocksOnly\PluginWithBlocksOnly.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Fixtures\PluginWithConfigSchema\PluginWithConfigSchema.csproj" ReferenceOutputAssembly="false" />

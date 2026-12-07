@@ -1,0 +1,87 @@
+#nullable enable
+Reeve.PluginObservation.AdapterFrameRoute
+Reeve.PluginObservation.AdapterFrameRoute.CommandResponse = 7 -> Reeve.PluginObservation.AdapterFrameRoute
+Reeve.PluginObservation.AdapterFrameRoute.Discovered = 3 -> Reeve.PluginObservation.AdapterFrameRoute
+Reeve.PluginObservation.AdapterFrameRoute.Health = 4 -> Reeve.PluginObservation.AdapterFrameRoute
+Reeve.PluginObservation.AdapterFrameRoute.PrivateData = 5 -> Reeve.PluginObservation.AdapterFrameRoute
+Reeve.PluginObservation.AdapterFrameRoute.ShapeHeuristic = 6 -> Reeve.PluginObservation.AdapterFrameRoute
+Reeve.PluginObservation.AdapterFrameRoute.Snapshot = 1 -> Reeve.PluginObservation.AdapterFrameRoute
+Reeve.PluginObservation.AdapterFrameRoute.State = 2 -> Reeve.PluginObservation.AdapterFrameRoute
+Reeve.PluginObservation.AdapterFrameRoute.Unhandled = 0 -> Reeve.PluginObservation.AdapterFrameRoute
+Reeve.PluginObservation.AdapterFrameRouting
+Reeve.PluginObservation.JsonDifference
+Reeve.PluginObservation.JsonDifference.<Clone>$() -> Reeve.PluginObservation.JsonDifference!
+Reeve.PluginObservation.JsonDifference.Deconstruct(out string! Path, out string! Owner, out string! Follower) -> void
+Reeve.PluginObservation.JsonDifference.Equals(Reeve.PluginObservation.JsonDifference? other) -> bool
+Reeve.PluginObservation.JsonDifference.Follower.get -> string!
+Reeve.PluginObservation.JsonDifference.Follower.init -> void
+Reeve.PluginObservation.JsonDifference.JsonDifference(string! Path, string! Owner, string! Follower) -> void
+Reeve.PluginObservation.JsonDifference.Owner.get -> string!
+Reeve.PluginObservation.JsonDifference.Owner.init -> void
+Reeve.PluginObservation.JsonDifference.Path.get -> string!
+Reeve.PluginObservation.JsonDifference.Path.init -> void
+Reeve.PluginObservation.ObservationReplay
+Reeve.PluginObservation.ObservationReplayException
+Reeve.PluginObservation.ObservationReplayException.Failure.get -> Reeve.PluginObservation.ObservationReplayFailure
+Reeve.PluginObservation.ObservationReplayException.ObservationReplayException(string! message, Reeve.PluginObservation.ObservationReplayFailure failure) -> void
+Reeve.PluginObservation.ObservationReplayFailure
+Reeve.PluginObservation.ObservationReplayFailure.ContractViolation = 1 -> Reeve.PluginObservation.ObservationReplayFailure
+Reeve.PluginObservation.ObservationReplayFailure.Unusable = 0 -> Reeve.PluginObservation.ObservationReplayFailure
+Reeve.PluginObservation.ObservationReplayReport
+Reeve.PluginObservation.ObservationReplayReport.<Clone>$() -> Reeve.PluginObservation.ObservationReplayReport!
+Reeve.PluginObservation.ObservationReplayReport.CheckpointProblem.get -> string?
+Reeve.PluginObservation.ObservationReplayReport.CheckpointProblem.init -> void
+Reeve.PluginObservation.ObservationReplayReport.Deconstruct(out string! PluginTypeId, out int FramesReplayed, out int FramesReplicated, out int ObservationsDelivered, out int ObservationsFailed, out string? FollowerEffect, out Reeve.PluginObservation.JsonDifference? Difference, out string? CheckpointProblem) -> void
+Reeve.PluginObservation.ObservationReplayReport.Difference.get -> Reeve.PluginObservation.JsonDifference?
+Reeve.PluginObservation.ObservationReplayReport.Difference.init -> void
+Reeve.PluginObservation.ObservationReplayReport.Equals(Reeve.PluginObservation.ObservationReplayReport? other) -> bool
+Reeve.PluginObservation.ObservationReplayReport.FollowerEffect.get -> string?
+Reeve.PluginObservation.ObservationReplayReport.FollowerEffect.init -> void
+Reeve.PluginObservation.ObservationReplayReport.FramesReplayed.get -> int
+Reeve.PluginObservation.ObservationReplayReport.FramesReplayed.init -> void
+Reeve.PluginObservation.ObservationReplayReport.FramesReplicated.get -> int
+Reeve.PluginObservation.ObservationReplayReport.FramesReplicated.init -> void
+Reeve.PluginObservation.ObservationReplayReport.ObservationReplayReport(string! PluginTypeId, int FramesReplayed, int FramesReplicated, int ObservationsDelivered, int ObservationsFailed, string? FollowerEffect, Reeve.PluginObservation.JsonDifference? Difference, string? CheckpointProblem) -> void
+Reeve.PluginObservation.ObservationReplayReport.ObservationsDelivered.get -> int
+Reeve.PluginObservation.ObservationReplayReport.ObservationsDelivered.init -> void
+Reeve.PluginObservation.ObservationReplayReport.ObservationsFailed.get -> int
+Reeve.PluginObservation.ObservationReplayReport.ObservationsFailed.init -> void
+Reeve.PluginObservation.ObservationReplayReport.Passed.get -> bool
+Reeve.PluginObservation.ObservationReplayReport.PluginTypeId.get -> string!
+Reeve.PluginObservation.ObservationReplayReport.PluginTypeId.init -> void
+Reeve.PluginObservation.ObservationReplayReport.Replicated.get -> bool
+Reeve.PluginObservation.ObservedFrameRule
+Reeve.PluginObservation.ReplayFrame
+Reeve.PluginObservation.ReplayFrame.<Clone>$() -> Reeve.PluginObservation.ReplayFrame!
+Reeve.PluginObservation.ReplayFrame.Deconstruct(out string! Kind, out string! MessageId, out long ReceivedAtMs, out string! PayloadJson) -> void
+Reeve.PluginObservation.ReplayFrame.Equals(Reeve.PluginObservation.ReplayFrame? other) -> bool
+Reeve.PluginObservation.ReplayFrame.Kind.get -> string!
+Reeve.PluginObservation.ReplayFrame.Kind.init -> void
+Reeve.PluginObservation.ReplayFrame.MessageId.get -> string!
+Reeve.PluginObservation.ReplayFrame.MessageId.init -> void
+Reeve.PluginObservation.ReplayFrame.PayloadJson.get -> string!
+Reeve.PluginObservation.ReplayFrame.PayloadJson.init -> void
+Reeve.PluginObservation.ReplayFrame.ReceivedAtMs.get -> long
+Reeve.PluginObservation.ReplayFrame.ReceivedAtMs.init -> void
+Reeve.PluginObservation.ReplayFrame.ReplayFrame(string! Kind, string! MessageId, long ReceivedAtMs, string! PayloadJson) -> void
+const Reeve.PluginObservation.ObservedFrameRule.SnapshotKind = "snapshot" -> string!
+override Reeve.PluginObservation.JsonDifference.Equals(object? obj) -> bool
+override Reeve.PluginObservation.JsonDifference.GetHashCode() -> int
+override Reeve.PluginObservation.JsonDifference.ToString() -> string!
+override Reeve.PluginObservation.ObservationReplayReport.Equals(object? obj) -> bool
+override Reeve.PluginObservation.ObservationReplayReport.GetHashCode() -> int
+override Reeve.PluginObservation.ObservationReplayReport.ToString() -> string!
+override Reeve.PluginObservation.ReplayFrame.Equals(object? obj) -> bool
+override Reeve.PluginObservation.ReplayFrame.GetHashCode() -> int
+override Reeve.PluginObservation.ReplayFrame.ToString() -> string!
+static Reeve.PluginObservation.AdapterFrameRouting.Of(Reeve.Adapters.Protocol.Session.SessionFrameType type, string? dataKind) -> Reeve.PluginObservation.AdapterFrameRoute
+static Reeve.PluginObservation.AdapterFrameRouting.TryGetCandidateType(string![]? capabilities, out string! candidateType) -> bool
+static Reeve.PluginObservation.JsonDifference.operator !=(Reeve.PluginObservation.JsonDifference? left, Reeve.PluginObservation.JsonDifference? right) -> bool
+static Reeve.PluginObservation.JsonDifference.operator ==(Reeve.PluginObservation.JsonDifference? left, Reeve.PluginObservation.JsonDifference? right) -> bool
+static Reeve.PluginObservation.ObservationReplay.RunAsync(string! pluginPath, System.Guid instanceId, System.Collections.Generic.IReadOnlyList<Reeve.PluginObservation.ReplayFrame!>! frames, System.TimeSpan observerTimeout, Microsoft.Extensions.Logging.ILogger! logger, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Reeve.PluginObservation.ObservationReplayReport!>!
+static Reeve.PluginObservation.ObservationReplayReport.operator !=(Reeve.PluginObservation.ObservationReplayReport? left, Reeve.PluginObservation.ObservationReplayReport? right) -> bool
+static Reeve.PluginObservation.ObservationReplayReport.operator ==(Reeve.PluginObservation.ObservationReplayReport? left, Reeve.PluginObservation.ObservationReplayReport? right) -> bool
+static Reeve.PluginObservation.ObservedFrameRule.DataKindsOf(System.Collections.Generic.IEnumerable<string!>! declared) -> System.Collections.Generic.IReadOnlySet<string!>!
+static Reeve.PluginObservation.ObservedFrameRule.KindOf(Reeve.Adapters.Protocol.Session.SessionFrameType type, string? dataKind, System.Collections.Generic.IReadOnlySet<string!>! dataKinds, Reeve.PluginAbstractions.ObservedTelemetry telemetry) -> string?
+static Reeve.PluginObservation.ReplayFrame.operator !=(Reeve.PluginObservation.ReplayFrame? left, Reeve.PluginObservation.ReplayFrame? right) -> bool
+static Reeve.PluginObservation.ReplayFrame.operator ==(Reeve.PluginObservation.ReplayFrame? left, Reeve.PluginObservation.ReplayFrame? right) -> bool

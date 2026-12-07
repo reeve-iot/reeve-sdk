@@ -12,7 +12,7 @@ using Reeve.PluginAbstractions.Repairs;
 
 namespace Reeve.PluginObservation;
 
-public sealed class ObserveHostServices(string replicaId, bool owns, ILogger logger, ObserveEffects effects)
+internal sealed class ObserveHostServices(string replicaId, bool owns, ILogger logger, ObserveEffects effects)
     : IPluginHostServices, IDisposable
 {
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());

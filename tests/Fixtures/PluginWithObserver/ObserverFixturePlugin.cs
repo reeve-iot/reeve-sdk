@@ -34,7 +34,7 @@ public sealed class ObserverFixtureFactory : IPluginFactory
         => new ObserverFixturePlugin(host);
 }
 
-internal sealed class ObserverFixturePlugin(IPluginHostServices host)
+internal sealed partial class ObserverFixturePlugin(IPluginHostServices host)
     : IHttpEndpointPlugin, IAdapterDataFrameIngestor, IAdapterTelemetryIngestor, IAdapterObservationConsumer
 #if !OBSERVER_NO_CHECKPOINT
     , IAdapterObservationCheckpointSource
@@ -61,8 +61,6 @@ internal sealed class ObserverFixturePlugin(IPluginHostServices host)
     private readonly SortedDictionary<string, long> _sensors = new(StringComparer.Ordinal);
     private long _applied;
 
-    // Learned from whichever of the two the host calls first, so the command path has an instance id to ask
-    // about without the caller supplying one; a request may still name one explicitly.
     private Guid _instanceId;
 
     public IReadOnlySet<string> ObservedDataKinds => new HashSet<string>(StringComparer.Ordinal) { SensorKind };
@@ -83,12 +81,15 @@ internal sealed class ObserverFixturePlugin(IPluginHostServices host)
 
     public Task IngestAdapterDataFrameAsync(string dataKind, string payloadJson, CancellationToken cancellationToken = default)
     {
+#if OBSERVER_PROBING
+        return IngestProbingAsync(dataKind, payloadJson);
+#else
 #if OBSERVER_FAULTING
-        // The fault this variant exists for: the owner's ingestor throws on one frame, before applying it.
         if (Read(payloadJson).Sensor == FaultingSensor) throw new InvalidOperationException("The fixture refuses this frame.");
 #endif
         if (string.Equals(dataKind, SensorKind, StringComparison.Ordinal)) Apply(dataKind, payloadJson);
         return Task.CompletedTask;
+#endif
     }
 
     /// <summary>The discovered frame the owner turns into a device source, which is what makes this instance
@@ -108,8 +109,9 @@ internal sealed class ObserverFixturePlugin(IPluginHostServices host)
     public ValueTask ObserveAsync(AdapterObservation observation, CancellationToken ct)
     {
 #if OBSERVER_SLOW
-        // The stall this variant exists to be caught for: an observer that never finishes applying a frame.
         return new ValueTask(Task.Delay(Timeout.InfiniteTimeSpan, ct));
+#elif OBSERVER_PROBING
+        return ObserveProbingAsync(observation);
 #else
         Remember(observation.Instance.InstanceId);
 #if OBSERVER_EFFECTFUL
@@ -143,6 +145,9 @@ internal sealed class ObserverFixturePlugin(IPluginHostServices host)
 #else
     public ValueTask<AdapterObservationCheckpoint?> CreateCheckpointAsync(WorkloadInstanceRef instance, CancellationToken ct)
     {
+#if OBSERVER_PROBING
+        if (_checkpointOverridden) return ValueTask.FromResult(OverriddenCheckpoint());
+#endif
         lock (_lock)
         {
             var sensors = new JsonObject();
@@ -246,8 +251,6 @@ internal sealed class ObserverFixturePlugin(IPluginHostServices host)
         if (Guid.TryParse(body?["instanceId"]?.GetValue<string>(), out var named)) Remember(named);
         if (_instanceId == Guid.Empty) return Json(409, new JsonObject { ["error"] = "no workload instance is known yet" });
 
-        // Read before the catch-up as well as after, so a caller can tell what the CALL fetched apart from
-        // what a background round had already delivered; the frame count is what measures that, not a value.
         long? before;
         long appliedBefore;
         lock (_lock)
@@ -256,8 +259,6 @@ internal sealed class ObserverFixturePlugin(IPluginHostServices host)
             appliedBefore = _applied;
         }
 
-        // The rule the authoring guide states: wait for what the owner had assigned, then translate against
-        // state only when this replica's view is one you may trust.
         var view = host.TryGet<IWorkloadObservationView>();
         var freshness = view is null
             ? new ObservationFreshness(ObservationAvailability.Unavailable, Complete: false, BehindOwner: null, OwnerPaused: false)
@@ -323,8 +324,6 @@ internal sealed class ObserverFixturePlugin(IPluginHostServices host)
             foreach (var (sensor, value) in _sensors) sensors[sensor] = JsonValue.Create(value);
             return new JsonObject
             {
-                // Named for what the host actually hands a plugin here: the same value on every replica,
-                // so the run tells the three apart by the port it asked, never by this.
                 ["pluginHostReplicaId"] = host.ReplicaId,
                 ["instanceId"] = _instanceId.ToString(),
                 ["applied"] = JsonValue.Create(_applied),

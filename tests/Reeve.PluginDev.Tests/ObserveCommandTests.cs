@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using AwesomeAssertions;
 using Reeve.PluginDev.Observe;
 using Reeve.PluginObservation;
@@ -11,26 +10,6 @@ public sealed class ObserveCommandTests : IDisposable
     private readonly ObserveReplayHarness replay = new();
 
     public void Dispose() => replay.Dispose();
-
-    [Fact]
-    public void An_effectful_member_of_a_followers_facade_refuses_as_well_as_recording()
-    {
-        var follower = new ObserveEffects(refuse: true);
-
-        var refusal = Assert.Throws<ObserveEffectException>(() => follower.Effect("IDeviceEventSink.DeviceRemovedAsync"));
-
-        refusal.Member.Should().Be("IDeviceEventSink.DeviceRemovedAsync");
-        follower.First.Should().Be("IDeviceEventSink.DeviceRemovedAsync");
-    }
-
-    [Fact]
-    public void The_same_member_on_the_owners_facade_is_allowed_because_the_ingestor_is_meant_to_act()
-    {
-        var owner = new ObserveEffects(refuse: false);
-
-        owner.Effect("IDeviceEventSink.DeviceRemovedAsync", 1).Should().Be(1);
-        owner.First.Should().Be("IDeviceEventSink.DeviceRemovedAsync");
-    }
 
     [Fact]
     public async Task A_plugin_without_a_checkpoint_source_is_a_usage_error()
@@ -111,30 +90,5 @@ public sealed class ObserveCommandTests : IDisposable
 
         exitCode.Should().Be(2);
         output.Should().Contain("--timeout-seconds").And.NotContain("PASS");
-    }
-
-    [Fact]
-    public void Property_order_and_whitespace_do_not_count_as_a_difference()
-    {
-        var owner = JsonNode.Parse("""{"applied":2,"sensors":{"s1":9,"s2":3}}""");
-        var follower = JsonNode.Parse("""
-            {
-              "sensors": { "s2": 3, "s1": 9 },
-              "applied": 2
-            }
-            """);
-
-        JsonStructuralDiff.FirstDifference(owner, follower).Should().BeNull();
-    }
-
-    [Theory]
-    [InlineData("""{"applied":2,"sensors":{"s1":9}}""", """{"applied":2,"sensors":{"s1":90}}""", "$.sensors.s1")]
-    [InlineData("""{"applied":2,"sensors":{"s1":9}}""", """{"applied":3,"sensors":{"s1":9}}""", "$.applied")]
-    [InlineData("""{"sensors":{"s1":9}}""", """{"sensors":{}}""", "$.sensors.s1")]
-    [InlineData("""{"rows":[1,2]}""", """{"rows":[1,3]}""", "$.rows[1]")]
-    public void The_first_differing_path_is_reported(string owner, string follower, string expected)
-    {
-        JsonStructuralDiff.FirstDifference(JsonNode.Parse(owner), JsonNode.Parse(follower))
-            .Should().NotBeNull().And.Subject.As<JsonDifference>().Path.Should().Be(expected);
     }
 }

@@ -1,0 +1,654 @@
+#nullable enable
+Reeve.Adapters.Protocol.AdapterCommand
+Reeve.Adapters.Protocol.AdapterCommand.AdapterCommand(Reeve.Adapters.Protocol.AdapterCommand! original) -> void
+Reeve.Adapters.Protocol.AdapterCommand.AdapterCommand(string! CommandKind, System.Guid CorrelationId, string? PayloadJson = null, System.DateTimeOffset? ExpiresAtUtc = null) -> void
+Reeve.Adapters.Protocol.AdapterCommand.CommandKind.get -> string!
+Reeve.Adapters.Protocol.AdapterCommand.CommandKind.init -> void
+Reeve.Adapters.Protocol.AdapterCommand.CorrelationId.get -> System.Guid
+Reeve.Adapters.Protocol.AdapterCommand.CorrelationId.init -> void
+Reeve.Adapters.Protocol.AdapterCommand.Deconstruct(out string! CommandKind, out System.Guid CorrelationId, out string? PayloadJson, out System.DateTimeOffset? ExpiresAtUtc) -> void
+Reeve.Adapters.Protocol.AdapterCommand.ExpiresAtUtc.get -> System.DateTimeOffset?
+Reeve.Adapters.Protocol.AdapterCommand.ExpiresAtUtc.init -> void
+Reeve.Adapters.Protocol.AdapterCommand.PayloadJson.get -> string?
+Reeve.Adapters.Protocol.AdapterCommand.PayloadJson.init -> void
+Reeve.Adapters.Protocol.AdapterCommandResponse
+Reeve.Adapters.Protocol.AdapterCommandResponse.AdapterCommandResponse(Reeve.Adapters.Protocol.AdapterCommandResponse! original) -> void
+Reeve.Adapters.Protocol.AdapterCommandResponse.AdapterCommandResponse(System.Guid CorrelationId, bool Success, string? ErrorCode = null, string? ErrorMessage = null, string? PayloadJson = null, double? DurationMs = null) -> void
+Reeve.Adapters.Protocol.AdapterCommandResponse.CorrelationId.get -> System.Guid
+Reeve.Adapters.Protocol.AdapterCommandResponse.CorrelationId.init -> void
+Reeve.Adapters.Protocol.AdapterCommandResponse.Deconstruct(out System.Guid CorrelationId, out bool Success, out string? ErrorCode, out string? ErrorMessage, out string? PayloadJson, out double? DurationMs) -> void
+Reeve.Adapters.Protocol.AdapterCommandResponse.DurationMs.get -> double?
+Reeve.Adapters.Protocol.AdapterCommandResponse.DurationMs.init -> void
+Reeve.Adapters.Protocol.AdapterCommandResponse.ErrorCode.get -> string?
+Reeve.Adapters.Protocol.AdapterCommandResponse.ErrorCode.init -> void
+Reeve.Adapters.Protocol.AdapterCommandResponse.ErrorMessage.get -> string?
+Reeve.Adapters.Protocol.AdapterCommandResponse.ErrorMessage.init -> void
+Reeve.Adapters.Protocol.AdapterCommandResponse.PayloadJson.get -> string?
+Reeve.Adapters.Protocol.AdapterCommandResponse.PayloadJson.init -> void
+Reeve.Adapters.Protocol.AdapterCommandResponse.Success.get -> bool
+Reeve.Adapters.Protocol.AdapterCommandResponse.Success.init -> void
+Reeve.Adapters.Protocol.AdapterHealthMessage
+Reeve.Adapters.Protocol.AdapterHealthMessage.AdapterHealthMessage(Reeve.Adapters.Protocol.AdapterHealthMessage! original) -> void
+Reeve.Adapters.Protocol.AdapterHealthMessage.AdapterHealthMessage(string! AdapterType, string! InstanceId, Reeve.Adapters.Protocol.AdapterStatus Status, string! Version, string![]! Capabilities, string? LastErrorMessage = null, System.DateTimeOffset? Timestamp = null, System.Collections.Generic.IDictionary<string!, string!>? Metadata = null) -> void
+Reeve.Adapters.Protocol.AdapterHealthMessage.AdapterType.get -> string!
+Reeve.Adapters.Protocol.AdapterHealthMessage.AdapterType.init -> void
+Reeve.Adapters.Protocol.AdapterHealthMessage.Capabilities.get -> string![]!
+Reeve.Adapters.Protocol.AdapterHealthMessage.Capabilities.init -> void
+Reeve.Adapters.Protocol.AdapterHealthMessage.Deconstruct(out string! AdapterType, out string! InstanceId, out Reeve.Adapters.Protocol.AdapterStatus Status, out string! Version, out string![]! Capabilities, out string? LastErrorMessage, out System.DateTimeOffset? Timestamp, out System.Collections.Generic.IDictionary<string!, string!>? Metadata) -> void
+Reeve.Adapters.Protocol.AdapterHealthMessage.InstanceId.get -> string!
+Reeve.Adapters.Protocol.AdapterHealthMessage.InstanceId.init -> void
+Reeve.Adapters.Protocol.AdapterHealthMessage.LastErrorMessage.get -> string?
+Reeve.Adapters.Protocol.AdapterHealthMessage.LastErrorMessage.init -> void
+Reeve.Adapters.Protocol.AdapterHealthMessage.Metadata.get -> System.Collections.Generic.IDictionary<string!, string!>?
+Reeve.Adapters.Protocol.AdapterHealthMessage.Metadata.init -> void
+Reeve.Adapters.Protocol.AdapterHealthMessage.Status.get -> Reeve.Adapters.Protocol.AdapterStatus
+Reeve.Adapters.Protocol.AdapterHealthMessage.Status.init -> void
+Reeve.Adapters.Protocol.AdapterHealthMessage.Timestamp.get -> System.DateTimeOffset?
+Reeve.Adapters.Protocol.AdapterHealthMessage.Timestamp.init -> void
+Reeve.Adapters.Protocol.AdapterHealthMessage.Version.get -> string!
+Reeve.Adapters.Protocol.AdapterHealthMessage.Version.init -> void
+Reeve.Adapters.Protocol.AdapterProtocolJsonContext
+Reeve.Adapters.Protocol.AdapterProtocolJsonContext.AdapterProtocolJsonContext() -> void
+Reeve.Adapters.Protocol.AdapterProtocolJsonContext.AdapterProtocolJsonContext(System.Text.Json.JsonSerializerOptions! options) -> void
+Reeve.Adapters.Protocol.AdapterSecretEncryptor
+Reeve.Adapters.Protocol.AdapterSecretEncryptor.AdapterSecretEncryptor() -> void
+Reeve.Adapters.Protocol.AdapterSecretEncryptor.AdapterSecretEncryptor(string! publicKeyHex) -> void
+Reeve.Adapters.Protocol.AdapterSecretEncryptor.Decrypt(string! ciphertextWithMetadataHex) -> string!
+Reeve.Adapters.Protocol.AdapterSecretEncryptor.Encrypt(string! plaintext, string! recipientPublicKeyHex) -> string!
+Reeve.Adapters.Protocol.AdapterSecretEncryptor.PublicKeyHex.get -> string!
+Reeve.Adapters.Protocol.AdapterStatus
+Reeve.Adapters.Protocol.AdapterStatus.Degraded = 2 -> Reeve.Adapters.Protocol.AdapterStatus
+Reeve.Adapters.Protocol.AdapterStatus.Offline = 1 -> Reeve.Adapters.Protocol.AdapterStatus
+Reeve.Adapters.Protocol.AdapterStatus.Online = 0 -> Reeve.Adapters.Protocol.AdapterStatus
+Reeve.Adapters.Protocol.AdapterStatus.PermissionDenied = 3 -> Reeve.Adapters.Protocol.AdapterStatus
+Reeve.Adapters.Protocol.AdapterTopics
+Reeve.Adapters.Protocol.DeviceStateMessage
+Reeve.Adapters.Protocol.DeviceStateMessage.Deconstruct(out string! ExternalId, out System.Collections.Generic.IDictionary<string!, object!>! Telemetry, out int? SignalQuality, out System.DateTimeOffset? Timestamp, out long? SequenceNumber) -> void
+Reeve.Adapters.Protocol.DeviceStateMessage.DeviceStateMessage(Reeve.Adapters.Protocol.DeviceStateMessage! original) -> void
+Reeve.Adapters.Protocol.DeviceStateMessage.DeviceStateMessage(string! ExternalId, System.Collections.Generic.IDictionary<string!, object!>! Telemetry, int? SignalQuality = null, System.DateTimeOffset? Timestamp = null, long? SequenceNumber = null) -> void
+Reeve.Adapters.Protocol.DeviceStateMessage.ExternalId.get -> string!
+Reeve.Adapters.Protocol.DeviceStateMessage.ExternalId.init -> void
+Reeve.Adapters.Protocol.DeviceStateMessage.SequenceNumber.get -> long?
+Reeve.Adapters.Protocol.DeviceStateMessage.SequenceNumber.init -> void
+Reeve.Adapters.Protocol.DeviceStateMessage.SignalQuality.get -> int?
+Reeve.Adapters.Protocol.DeviceStateMessage.SignalQuality.init -> void
+Reeve.Adapters.Protocol.DeviceStateMessage.Telemetry.get -> System.Collections.Generic.IDictionary<string!, object!>!
+Reeve.Adapters.Protocol.DeviceStateMessage.Telemetry.init -> void
+Reeve.Adapters.Protocol.DeviceStateMessage.Timestamp.get -> System.DateTimeOffset?
+Reeve.Adapters.Protocol.DeviceStateMessage.Timestamp.init -> void
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.Capabilities.get -> string![]?
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.Capabilities.init -> void
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.Deconstruct(out string! ExternalId, out string! Vendor, out string? ProductId, out string? Model, out string? FriendlyName, out string![]? Capabilities, out System.Collections.Generic.IDictionary<string!, object!>? Metadata) -> void
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.DiscoveredDeviceMessage(Reeve.Adapters.Protocol.DiscoveredDeviceMessage! original) -> void
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.DiscoveredDeviceMessage(string! ExternalId, string! Vendor, string? ProductId = null, string? Model = null, string? FriendlyName = null, string![]? Capabilities = null, System.Collections.Generic.IDictionary<string!, object!>? Metadata = null) -> void
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.ExternalId.get -> string!
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.ExternalId.init -> void
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.FriendlyName.get -> string?
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.FriendlyName.init -> void
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.Metadata.get -> System.Collections.Generic.IDictionary<string!, object!>?
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.Metadata.init -> void
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.Model.get -> string?
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.Model.init -> void
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.ProductId.get -> string?
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.ProductId.init -> void
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.Vendor.get -> string!
+Reeve.Adapters.Protocol.DiscoveredDeviceMessage.Vendor.init -> void
+Reeve.Adapters.Protocol.GattReadCommand
+Reeve.Adapters.Protocol.GattReadCommand.CharacteristicUuid.get -> string!
+Reeve.Adapters.Protocol.GattReadCommand.CharacteristicUuid.init -> void
+Reeve.Adapters.Protocol.GattReadCommand.CorrelationId.get -> System.Guid
+Reeve.Adapters.Protocol.GattReadCommand.CorrelationId.init -> void
+Reeve.Adapters.Protocol.GattReadCommand.Deconstruct(out string! ExternalId, out string! ServiceUuid, out string! CharacteristicUuid, out System.Guid CorrelationId) -> void
+Reeve.Adapters.Protocol.GattReadCommand.ExternalId.get -> string!
+Reeve.Adapters.Protocol.GattReadCommand.ExternalId.init -> void
+Reeve.Adapters.Protocol.GattReadCommand.GattReadCommand(Reeve.Adapters.Protocol.GattReadCommand! original) -> void
+Reeve.Adapters.Protocol.GattReadCommand.GattReadCommand(string! ExternalId, string! ServiceUuid, string! CharacteristicUuid, System.Guid CorrelationId = default(System.Guid)) -> void
+Reeve.Adapters.Protocol.GattReadCommand.ServiceUuid.get -> string!
+Reeve.Adapters.Protocol.GattReadCommand.ServiceUuid.init -> void
+Reeve.Adapters.Protocol.GattReadResponse
+Reeve.Adapters.Protocol.GattReadResponse.CorrelationId.get -> System.Guid
+Reeve.Adapters.Protocol.GattReadResponse.CorrelationId.init -> void
+Reeve.Adapters.Protocol.GattReadResponse.Deconstruct(out System.Guid CorrelationId, out bool Success, out byte[]? Value, out string? Error, out double? DurationMs) -> void
+Reeve.Adapters.Protocol.GattReadResponse.DurationMs.get -> double?
+Reeve.Adapters.Protocol.GattReadResponse.DurationMs.init -> void
+Reeve.Adapters.Protocol.GattReadResponse.Error.get -> string?
+Reeve.Adapters.Protocol.GattReadResponse.Error.init -> void
+Reeve.Adapters.Protocol.GattReadResponse.GattReadResponse(Reeve.Adapters.Protocol.GattReadResponse! original) -> void
+Reeve.Adapters.Protocol.GattReadResponse.GattReadResponse(System.Guid CorrelationId, bool Success, byte[]? Value = null, string? Error = null, double? DurationMs = null) -> void
+Reeve.Adapters.Protocol.GattReadResponse.Success.get -> bool
+Reeve.Adapters.Protocol.GattReadResponse.Success.init -> void
+Reeve.Adapters.Protocol.GattReadResponse.Value.get -> byte[]?
+Reeve.Adapters.Protocol.GattReadResponse.Value.init -> void
+Reeve.Adapters.Protocol.GattWriteCommand
+Reeve.Adapters.Protocol.GattWriteCommand.Action.get -> string!
+Reeve.Adapters.Protocol.GattWriteCommand.Action.init -> void
+Reeve.Adapters.Protocol.GattWriteCommand.CorrelationId.get -> System.Guid
+Reeve.Adapters.Protocol.GattWriteCommand.CorrelationId.init -> void
+Reeve.Adapters.Protocol.GattWriteCommand.Deconstruct(out string! ExternalId, out string! Profile, out string! Action, out System.Collections.Generic.IDictionary<string!, object!>? Parameters, out System.Guid CorrelationId) -> void
+Reeve.Adapters.Protocol.GattWriteCommand.ExternalId.get -> string!
+Reeve.Adapters.Protocol.GattWriteCommand.ExternalId.init -> void
+Reeve.Adapters.Protocol.GattWriteCommand.GattWriteCommand(Reeve.Adapters.Protocol.GattWriteCommand! original) -> void
+Reeve.Adapters.Protocol.GattWriteCommand.GattWriteCommand(string! ExternalId, string! Profile, string! Action, System.Collections.Generic.IDictionary<string!, object!>? Parameters = null, System.Guid CorrelationId = default(System.Guid)) -> void
+Reeve.Adapters.Protocol.GattWriteCommand.Parameters.get -> System.Collections.Generic.IDictionary<string!, object!>?
+Reeve.Adapters.Protocol.GattWriteCommand.Parameters.init -> void
+Reeve.Adapters.Protocol.GattWriteCommand.Profile.get -> string!
+Reeve.Adapters.Protocol.GattWriteCommand.Profile.init -> void
+Reeve.Adapters.Protocol.GattWriteResponse
+Reeve.Adapters.Protocol.GattWriteResponse.CorrelationId.get -> System.Guid
+Reeve.Adapters.Protocol.GattWriteResponse.CorrelationId.init -> void
+Reeve.Adapters.Protocol.GattWriteResponse.Deconstruct(out System.Guid CorrelationId, out bool Success, out string? Error, out double? DurationMs, out bool Retryable) -> void
+Reeve.Adapters.Protocol.GattWriteResponse.DurationMs.get -> double?
+Reeve.Adapters.Protocol.GattWriteResponse.DurationMs.init -> void
+Reeve.Adapters.Protocol.GattWriteResponse.Error.get -> string?
+Reeve.Adapters.Protocol.GattWriteResponse.Error.init -> void
+Reeve.Adapters.Protocol.GattWriteResponse.GattWriteResponse(Reeve.Adapters.Protocol.GattWriteResponse! original) -> void
+Reeve.Adapters.Protocol.GattWriteResponse.GattWriteResponse(System.Guid CorrelationId, bool Success, string? Error = null, double? DurationMs = null, bool Retryable = false) -> void
+Reeve.Adapters.Protocol.GattWriteResponse.Retryable.get -> bool
+Reeve.Adapters.Protocol.GattWriteResponse.Retryable.init -> void
+Reeve.Adapters.Protocol.GattWriteResponse.Success.get -> bool
+Reeve.Adapters.Protocol.GattWriteResponse.Success.init -> void
+Reeve.Adapters.Protocol.IAdapterSecretEncryptor
+Reeve.Adapters.Protocol.IAdapterSecretEncryptor.Decrypt(string! ciphertextWithMetadataHex) -> string!
+Reeve.Adapters.Protocol.IAdapterSecretEncryptor.Encrypt(string! plaintext, string! recipientPublicKeyHex) -> string!
+Reeve.Adapters.Protocol.IAdapterSecretEncryptor.PublicKeyHex.get -> string!
+Reeve.Adapters.Protocol.ProtocolConstants
+Reeve.Adapters.Protocol.Session.AckFrame
+Reeve.Adapters.Protocol.Session.AckFrame.AckFrame(Reeve.Adapters.Protocol.Session.AckFrame! original) -> void
+Reeve.Adapters.Protocol.Session.AckFrame.AckFrame(string! AckedMessageId) -> void
+Reeve.Adapters.Protocol.Session.AckFrame.AckedMessageId.get -> string!
+Reeve.Adapters.Protocol.Session.AckFrame.AckedMessageId.init -> void
+Reeve.Adapters.Protocol.Session.AckFrame.Deconstruct(out string! AckedMessageId) -> void
+Reeve.Adapters.Protocol.Session.Client.ClientWebSocketTransport
+Reeve.Adapters.Protocol.Session.Client.ClientWebSocketTransport.ClientWebSocketTransport(System.Uri! gatewayUri, string! bearerToken) -> void
+Reeve.Adapters.Protocol.Session.Client.ClientWebSocketTransport.CloseAsync(System.Net.WebSockets.WebSocketCloseStatus status, string! reason, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.Session.Client.ClientWebSocketTransport.ConnectAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.Session.Client.ClientWebSocketTransport.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Reeve.Adapters.Protocol.Session.Client.ClientWebSocketTransport.ReceiveAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<byte[]?>!
+Reeve.Adapters.Protocol.Session.Client.ClientWebSocketTransport.SendAsync(System.ReadOnlyMemory<byte> utf8Frame, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.Session.Client.ClientWebSocketTransportFactory
+Reeve.Adapters.Protocol.Session.Client.ClientWebSocketTransportFactory.ClientWebSocketTransportFactory(System.Uri! gatewayUri, System.Func<string!>! tokenProvider) -> void
+Reeve.Adapters.Protocol.Session.Client.ClientWebSocketTransportFactory.ClientWebSocketTransportFactory(System.Uri! gatewayUri, string! bearerToken) -> void
+Reeve.Adapters.Protocol.Session.Client.ClientWebSocketTransportFactory.Create() -> Reeve.Adapters.Protocol.Session.Client.IWorkloadClientTransport!
+Reeve.Adapters.Protocol.Session.Client.IWorkloadClientTransport
+Reeve.Adapters.Protocol.Session.Client.IWorkloadClientTransport.CloseAsync(System.Net.WebSockets.WebSocketCloseStatus status, string! reason, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.Session.Client.IWorkloadClientTransport.ConnectAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.Session.Client.IWorkloadClientTransport.ReceiveAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<byte[]?>!
+Reeve.Adapters.Protocol.Session.Client.IWorkloadClientTransport.SendAsync(System.ReadOnlyMemory<byte> utf8Frame, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.Session.Client.IWorkloadClientTransportFactory
+Reeve.Adapters.Protocol.Session.Client.IWorkloadClientTransportFactory.Create() -> Reeve.Adapters.Protocol.Session.Client.IWorkloadClientTransport!
+Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionObserver
+Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionObserver.OnConnectFailed(System.Exception! exception) -> void
+Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionObserver.OnPreHandshakeFrameDropped(Reeve.Adapters.Protocol.Session.SessionFrameType type, string? messageId) -> void
+Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionObserver.OnReauthRequested(string? reason) -> void
+Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionObserver.OnReconnectScheduled(int attempt, System.TimeSpan delay) -> void
+Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionObserver.OnServerClose(string? reason) -> void
+Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionObserver.OnSessionEstablished() -> void
+Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionObserver.OnSessionFaulted(System.Exception! exception) -> void
+Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionObserver.OnSnapshotSent(Reeve.Adapters.Protocol.Session.SnapshotPayload! snapshot) -> void
+Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionOwner
+Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionOwner.BuildSnapshotAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Reeve.Adapters.Protocol.Session.SnapshotPayload!>
+Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionOwner.HandleCommandAsync(Reeve.Adapters.Protocol.AdapterCommand! command, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Reeve.Adapters.Protocol.AdapterCommandResponse!>
+Reeve.Adapters.Protocol.Session.Client.NullWorkloadSessionObserver
+Reeve.Adapters.Protocol.Session.Client.ReconnectBackoff
+Reeve.Adapters.Protocol.Session.Client.ReconnectBackoff.Attempt.get -> int
+Reeve.Adapters.Protocol.Session.Client.ReconnectBackoff.CeilingFor(int attemptNumber) -> System.TimeSpan
+Reeve.Adapters.Protocol.Session.Client.ReconnectBackoff.NextDelay() -> System.TimeSpan
+Reeve.Adapters.Protocol.Session.Client.ReconnectBackoff.ReconnectBackoff(System.TimeSpan? baseDelay = null, System.TimeSpan? maxDelay = null, System.Func<double>? nextUnitSample = null) -> void
+Reeve.Adapters.Protocol.Session.Client.ReconnectBackoff.Reset() -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionClient
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionClient.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionClient.PublishAsync(Reeve.Adapters.Protocol.AdapterHealthMessage! health, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionClient.PublishAsync(Reeve.Adapters.Protocol.DeviceStateMessage! state, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionClient.PublishAsync(Reeve.Adapters.Protocol.DiscoveredDeviceMessage! discovered, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionClient.PublishAsync<T>(T payload, string! dataKind, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo) -> bool
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionClient.RunAsync(System.Threading.CancellationToken stoppingToken) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionClient.WorkloadSessionClient(Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions! options, Reeve.Adapters.Protocol.Session.Client.IWorkloadClientTransportFactory! transportFactory, Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionOwner! owner, Reeve.Adapters.Protocol.Session.Client.IWorkloadSessionObserver? observer = null, System.Func<System.TimeSpan, System.Threading.CancellationToken, System.Threading.Tasks.Task!>? delay = null, System.Func<double>? backoffSample = null, System.Func<System.TimeSpan, System.Threading.CancellationToken, System.Threading.Tasks.Task!>? heartbeatDelay = null) -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionEnvironment
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.ApiSchema.get -> string?
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.ApiSchema.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.AppVersion.get -> string!
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.AppVersion.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.BackendBaseUrl.get -> string?
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.BackendBaseUrl.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.BackoffBaseDelay.get -> System.TimeSpan
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.BackoffBaseDelay.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.BackoffMaxDelay.get -> System.TimeSpan
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.BackoffMaxDelay.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.DeduplicatorCapacity.get -> int
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.DeduplicatorCapacity.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.EnvVars
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.GatewayUrl.get -> System.Uri!
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.GatewayUrl.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.HelloAckTimeout.get -> System.TimeSpan
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.HelloAckTimeout.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.InstanceId.get -> string!
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.InstanceId.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.MaxConcurrentCommands.get -> int
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.MaxConcurrentCommands.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.Protocol.get -> Reeve.Adapters.Protocol.Session.ProtocolRange!
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.Protocol.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.SpecHash.get -> string!
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.SpecHash.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.Time.get -> System.TimeProvider!
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.Time.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.WorkloadSessionOptions() -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.WorkloadToken.get -> string!
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.WorkloadToken.init -> void
+Reeve.Adapters.Protocol.Session.CloseFrame
+Reeve.Adapters.Protocol.Session.CloseFrame.CloseFrame(Reeve.Adapters.Protocol.Session.CloseFrame! original) -> void
+Reeve.Adapters.Protocol.Session.CloseFrame.CloseFrame(string? Reason = null) -> void
+Reeve.Adapters.Protocol.Session.CloseFrame.Deconstruct(out string? Reason) -> void
+Reeve.Adapters.Protocol.Session.CloseFrame.Reason.get -> string?
+Reeve.Adapters.Protocol.Session.CloseFrame.Reason.init -> void
+Reeve.Adapters.Protocol.Session.ErrorFrame
+Reeve.Adapters.Protocol.Session.ErrorFrame.Code.get -> string!
+Reeve.Adapters.Protocol.Session.ErrorFrame.Code.init -> void
+Reeve.Adapters.Protocol.Session.ErrorFrame.Deconstruct(out string! Code, out string? Message) -> void
+Reeve.Adapters.Protocol.Session.ErrorFrame.ErrorFrame(Reeve.Adapters.Protocol.Session.ErrorFrame! original) -> void
+Reeve.Adapters.Protocol.Session.ErrorFrame.ErrorFrame(string! Code, string? Message = null) -> void
+Reeve.Adapters.Protocol.Session.ErrorFrame.Message.get -> string?
+Reeve.Adapters.Protocol.Session.ErrorFrame.Message.init -> void
+Reeve.Adapters.Protocol.Session.HelloAckFrame
+Reeve.Adapters.Protocol.Session.HelloAckFrame.Deconstruct(out Reeve.Adapters.Protocol.Session.ProtocolRange! Protocol, out int HeartbeatSeconds, out string? SessionId) -> void
+Reeve.Adapters.Protocol.Session.HelloAckFrame.HeartbeatSeconds.get -> int
+Reeve.Adapters.Protocol.Session.HelloAckFrame.HeartbeatSeconds.init -> void
+Reeve.Adapters.Protocol.Session.HelloAckFrame.HelloAckFrame(Reeve.Adapters.Protocol.Session.HelloAckFrame! original) -> void
+Reeve.Adapters.Protocol.Session.HelloAckFrame.HelloAckFrame(Reeve.Adapters.Protocol.Session.ProtocolRange! Protocol, int HeartbeatSeconds, string? SessionId = null) -> void
+Reeve.Adapters.Protocol.Session.HelloAckFrame.Protocol.get -> Reeve.Adapters.Protocol.Session.ProtocolRange!
+Reeve.Adapters.Protocol.Session.HelloAckFrame.Protocol.init -> void
+Reeve.Adapters.Protocol.Session.HelloAckFrame.SessionId.get -> string?
+Reeve.Adapters.Protocol.Session.HelloAckFrame.SessionId.init -> void
+Reeve.Adapters.Protocol.Session.HelloFrame
+Reeve.Adapters.Protocol.Session.HelloFrame.ApiSchema.get -> string?
+Reeve.Adapters.Protocol.Session.HelloFrame.ApiSchema.init -> void
+Reeve.Adapters.Protocol.Session.HelloFrame.AppVersion.get -> string!
+Reeve.Adapters.Protocol.Session.HelloFrame.AppVersion.init -> void
+Reeve.Adapters.Protocol.Session.HelloFrame.Deconstruct(out string! InstanceId, out string! AppVersion, out string! SpecHash, out Reeve.Adapters.Protocol.Session.ProtocolRange! Protocol, out string? ApiSchema) -> void
+Reeve.Adapters.Protocol.Session.HelloFrame.HelloFrame(Reeve.Adapters.Protocol.Session.HelloFrame! original) -> void
+Reeve.Adapters.Protocol.Session.HelloFrame.HelloFrame(string! InstanceId, string! AppVersion, string! SpecHash, Reeve.Adapters.Protocol.Session.ProtocolRange! Protocol, string? ApiSchema = null) -> void
+Reeve.Adapters.Protocol.Session.HelloFrame.InstanceId.get -> string!
+Reeve.Adapters.Protocol.Session.HelloFrame.InstanceId.init -> void
+Reeve.Adapters.Protocol.Session.HelloFrame.Protocol.get -> Reeve.Adapters.Protocol.Session.ProtocolRange!
+Reeve.Adapters.Protocol.Session.HelloFrame.Protocol.init -> void
+Reeve.Adapters.Protocol.Session.HelloFrame.SpecHash.get -> string!
+Reeve.Adapters.Protocol.Session.HelloFrame.SpecHash.init -> void
+Reeve.Adapters.Protocol.Session.MessageDeduplicator
+Reeve.Adapters.Protocol.Session.MessageDeduplicator.Capacity.get -> int
+Reeve.Adapters.Protocol.Session.MessageDeduplicator.Clear() -> void
+Reeve.Adapters.Protocol.Session.MessageDeduplicator.Count.get -> int
+Reeve.Adapters.Protocol.Session.MessageDeduplicator.HasSeen(string! messageId) -> bool
+Reeve.Adapters.Protocol.Session.MessageDeduplicator.MessageDeduplicator(int capacity = 4096) -> void
+Reeve.Adapters.Protocol.Session.MessageDeduplicator.TrySee(string! messageId) -> bool
+Reeve.Adapters.Protocol.Session.PayloadReadResult<T>
+Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.Deconstruct(out bool IsSuccess, out T? Payload, out Reeve.Adapters.Protocol.Session.SessionParseError Error) -> void
+Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.Equals(Reeve.Adapters.Protocol.Session.PayloadReadResult<T> other) -> bool
+Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.Error.get -> Reeve.Adapters.Protocol.Session.SessionParseError
+Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.Error.init -> void
+Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.IsSuccess.get -> bool
+Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.IsSuccess.init -> void
+Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.Payload.get -> T?
+Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.Payload.init -> void
+Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.PayloadReadResult() -> void
+Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.PayloadReadResult(bool IsSuccess, T? Payload, Reeve.Adapters.Protocol.Session.SessionParseError Error) -> void
+Reeve.Adapters.Protocol.Session.ProtocolRange
+Reeve.Adapters.Protocol.Session.ProtocolRange.Deconstruct(out string! Version, out string! MinSupported) -> void
+Reeve.Adapters.Protocol.Session.ProtocolRange.MinSupported.get -> string!
+Reeve.Adapters.Protocol.Session.ProtocolRange.MinSupported.init -> void
+Reeve.Adapters.Protocol.Session.ProtocolRange.ProtocolRange(Reeve.Adapters.Protocol.Session.ProtocolRange! original) -> void
+Reeve.Adapters.Protocol.Session.ProtocolRange.ProtocolRange(string! Version, string! MinSupported) -> void
+Reeve.Adapters.Protocol.Session.ProtocolRange.Version.get -> string!
+Reeve.Adapters.Protocol.Session.ProtocolRange.Version.init -> void
+Reeve.Adapters.Protocol.Session.ReauthFrame
+Reeve.Adapters.Protocol.Session.ReauthFrame.Deconstruct(out string? Reason) -> void
+Reeve.Adapters.Protocol.Session.ReauthFrame.Reason.get -> string?
+Reeve.Adapters.Protocol.Session.ReauthFrame.Reason.init -> void
+Reeve.Adapters.Protocol.Session.ReauthFrame.ReauthFrame(Reeve.Adapters.Protocol.Session.ReauthFrame! original) -> void
+Reeve.Adapters.Protocol.Session.ReauthFrame.ReauthFrame(string? Reason = null) -> void
+Reeve.Adapters.Protocol.Session.SessionDataKinds
+Reeve.Adapters.Protocol.Session.SessionEnvelope
+Reeve.Adapters.Protocol.Session.SessionEnvelope.DataKind.get -> string?
+Reeve.Adapters.Protocol.Session.SessionEnvelope.DataKind.init -> void
+Reeve.Adapters.Protocol.Session.SessionEnvelope.Deconstruct(out string! MessageId, out Reeve.Adapters.Protocol.Session.SessionFrameType Type, out System.Text.Json.JsonElement? Payload, out string? DataKind) -> void
+Reeve.Adapters.Protocol.Session.SessionEnvelope.MessageId.get -> string!
+Reeve.Adapters.Protocol.Session.SessionEnvelope.MessageId.init -> void
+Reeve.Adapters.Protocol.Session.SessionEnvelope.Payload.get -> System.Text.Json.JsonElement?
+Reeve.Adapters.Protocol.Session.SessionEnvelope.Payload.init -> void
+Reeve.Adapters.Protocol.Session.SessionEnvelope.SessionEnvelope(Reeve.Adapters.Protocol.Session.SessionEnvelope! original) -> void
+Reeve.Adapters.Protocol.Session.SessionEnvelope.SessionEnvelope(string! MessageId, Reeve.Adapters.Protocol.Session.SessionFrameType Type, System.Text.Json.JsonElement? Payload = null, string? DataKind = null) -> void
+Reeve.Adapters.Protocol.Session.SessionEnvelope.Type.get -> Reeve.Adapters.Protocol.Session.SessionFrameType
+Reeve.Adapters.Protocol.Session.SessionEnvelope.Type.init -> void
+Reeve.Adapters.Protocol.Session.SessionFrameType
+Reeve.Adapters.Protocol.Session.SessionFrameType.Ack = 3 -> Reeve.Adapters.Protocol.Session.SessionFrameType
+Reeve.Adapters.Protocol.Session.SessionFrameType.Close = 9 -> Reeve.Adapters.Protocol.Session.SessionFrameType
+Reeve.Adapters.Protocol.Session.SessionFrameType.Command = 6 -> Reeve.Adapters.Protocol.Session.SessionFrameType
+Reeve.Adapters.Protocol.Session.SessionFrameType.CommandResponse = 7 -> Reeve.Adapters.Protocol.Session.SessionFrameType
+Reeve.Adapters.Protocol.Session.SessionFrameType.Data = 5 -> Reeve.Adapters.Protocol.Session.SessionFrameType
+Reeve.Adapters.Protocol.Session.SessionFrameType.Error = 10 -> Reeve.Adapters.Protocol.Session.SessionFrameType
+Reeve.Adapters.Protocol.Session.SessionFrameType.Heartbeat = 2 -> Reeve.Adapters.Protocol.Session.SessionFrameType
+Reeve.Adapters.Protocol.Session.SessionFrameType.Hello = 0 -> Reeve.Adapters.Protocol.Session.SessionFrameType
+Reeve.Adapters.Protocol.Session.SessionFrameType.HelloAck = 1 -> Reeve.Adapters.Protocol.Session.SessionFrameType
+Reeve.Adapters.Protocol.Session.SessionFrameType.Reauth = 8 -> Reeve.Adapters.Protocol.Session.SessionFrameType
+Reeve.Adapters.Protocol.Session.SessionFrameType.Snapshot = 4 -> Reeve.Adapters.Protocol.Session.SessionFrameType
+Reeve.Adapters.Protocol.Session.SessionParseError
+Reeve.Adapters.Protocol.Session.SessionParseError.MalformedJson = 1 -> Reeve.Adapters.Protocol.Session.SessionParseError
+Reeve.Adapters.Protocol.Session.SessionParseError.MissingMessageId = 2 -> Reeve.Adapters.Protocol.Session.SessionParseError
+Reeve.Adapters.Protocol.Session.SessionParseError.None = 0 -> Reeve.Adapters.Protocol.Session.SessionParseError
+Reeve.Adapters.Protocol.Session.SessionParseError.PayloadTypeMismatch = 4 -> Reeve.Adapters.Protocol.Session.SessionParseError
+Reeve.Adapters.Protocol.Session.SessionParseError.UnknownFrameType = 3 -> Reeve.Adapters.Protocol.Session.SessionParseError
+Reeve.Adapters.Protocol.Session.SessionParseResult
+Reeve.Adapters.Protocol.Session.SessionParseResult.Deconstruct(out bool IsSuccess, out Reeve.Adapters.Protocol.Session.SessionEnvelope? Envelope, out Reeve.Adapters.Protocol.Session.SessionParseError Error) -> void
+Reeve.Adapters.Protocol.Session.SessionParseResult.Envelope.get -> Reeve.Adapters.Protocol.Session.SessionEnvelope?
+Reeve.Adapters.Protocol.Session.SessionParseResult.Envelope.init -> void
+Reeve.Adapters.Protocol.Session.SessionParseResult.Equals(Reeve.Adapters.Protocol.Session.SessionParseResult other) -> bool
+Reeve.Adapters.Protocol.Session.SessionParseResult.Error.get -> Reeve.Adapters.Protocol.Session.SessionParseError
+Reeve.Adapters.Protocol.Session.SessionParseResult.Error.init -> void
+Reeve.Adapters.Protocol.Session.SessionParseResult.IsSuccess.get -> bool
+Reeve.Adapters.Protocol.Session.SessionParseResult.IsSuccess.init -> void
+Reeve.Adapters.Protocol.Session.SessionParseResult.SessionParseResult() -> void
+Reeve.Adapters.Protocol.Session.SessionParseResult.SessionParseResult(bool IsSuccess, Reeve.Adapters.Protocol.Session.SessionEnvelope? Envelope, Reeve.Adapters.Protocol.Session.SessionParseError Error) -> void
+Reeve.Adapters.Protocol.Session.SessionProtocol
+Reeve.Adapters.Protocol.Session.SnapshotEntryTooLargeException
+Reeve.Adapters.Protocol.Session.SnapshotEntryTooLargeException.FrameBytes.get -> int
+Reeve.Adapters.Protocol.Session.SnapshotEntryTooLargeException.Index.get -> int
+Reeve.Adapters.Protocol.Session.SnapshotEntryTooLargeException.MaxFrameBytes.get -> int
+Reeve.Adapters.Protocol.Session.SnapshotEntryTooLargeException.Section.get -> string!
+Reeve.Adapters.Protocol.Session.SnapshotEntryTooLargeException.SnapshotEntryTooLargeException(string! section, int index, int frameBytes, int maxFrameBytes) -> void
+Reeve.Adapters.Protocol.Session.SnapshotPayload
+Reeve.Adapters.Protocol.Session.SnapshotPayload.Deconstruct(out System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.DiscoveredDeviceMessage!>! Devices, out System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.DeviceStateMessage!>! States) -> void
+Reeve.Adapters.Protocol.Session.SnapshotPayload.Devices.get -> System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.DiscoveredDeviceMessage!>!
+Reeve.Adapters.Protocol.Session.SnapshotPayload.Devices.init -> void
+Reeve.Adapters.Protocol.Session.SnapshotPayload.SnapshotPayload(Reeve.Adapters.Protocol.Session.SnapshotPayload! original) -> void
+Reeve.Adapters.Protocol.Session.SnapshotPayload.SnapshotPayload(System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.DiscoveredDeviceMessage!>! Devices, System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.DeviceStateMessage!>! States) -> void
+Reeve.Adapters.Protocol.Session.SnapshotPayload.States.get -> System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.DeviceStateMessage!>!
+Reeve.Adapters.Protocol.Session.SnapshotPayload.States.init -> void
+const Reeve.Adapters.Protocol.AdapterTopics.Root = "reeve/adapters" -> string!
+const Reeve.Adapters.Protocol.ProtocolConstants.Version = "1" -> string!
+const Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.EnvVars.ApiSchema = "REEVE_API_SCHEMA" -> string!
+const Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.EnvVars.AppVersion = "REEVE_APP_VERSION" -> string!
+const Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.EnvVars.BackendBaseUrl = "REEVE_BACKEND_URL" -> string!
+const Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.EnvVars.GatewayUrl = "REEVE_GATEWAY_URL" -> string!
+const Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.EnvVars.InstanceId = "REEVE_INSTANCE_ID" -> string!
+const Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.EnvVars.SpecHash = "REEVE_SPEC_HASH" -> string!
+const Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.EnvVars.WorkloadToken = "REEVE_WORKLOAD_TOKEN" -> string!
+const Reeve.Adapters.Protocol.Session.MessageDeduplicator.DefaultCapacity = 4096 -> int
+const Reeve.Adapters.Protocol.Session.SessionDataKinds.Discovered = "discovered" -> string!
+const Reeve.Adapters.Protocol.Session.SessionDataKinds.Health = "health" -> string!
+const Reeve.Adapters.Protocol.Session.SessionDataKinds.State = "state" -> string!
+const Reeve.Adapters.Protocol.Session.SessionProtocol.MaxFrameBytes = 1048576 -> int
+override Reeve.Adapters.Protocol.AdapterCommand.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.AdapterCommand.GetHashCode() -> int
+override Reeve.Adapters.Protocol.AdapterCommand.ToString() -> string!
+override Reeve.Adapters.Protocol.AdapterCommandResponse.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.AdapterCommandResponse.GetHashCode() -> int
+override Reeve.Adapters.Protocol.AdapterCommandResponse.ToString() -> string!
+override Reeve.Adapters.Protocol.AdapterHealthMessage.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.AdapterHealthMessage.GetHashCode() -> int
+override Reeve.Adapters.Protocol.AdapterHealthMessage.ToString() -> string!
+override Reeve.Adapters.Protocol.AdapterProtocolJsonContext.GetTypeInfo(System.Type! type) -> System.Text.Json.Serialization.Metadata.JsonTypeInfo?
+override Reeve.Adapters.Protocol.DeviceStateMessage.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.DeviceStateMessage.GetHashCode() -> int
+override Reeve.Adapters.Protocol.DeviceStateMessage.ToString() -> string!
+override Reeve.Adapters.Protocol.DiscoveredDeviceMessage.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.DiscoveredDeviceMessage.GetHashCode() -> int
+override Reeve.Adapters.Protocol.DiscoveredDeviceMessage.ToString() -> string!
+override Reeve.Adapters.Protocol.GattReadCommand.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.GattReadCommand.GetHashCode() -> int
+override Reeve.Adapters.Protocol.GattReadCommand.ToString() -> string!
+override Reeve.Adapters.Protocol.GattReadResponse.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.GattReadResponse.GetHashCode() -> int
+override Reeve.Adapters.Protocol.GattReadResponse.ToString() -> string!
+override Reeve.Adapters.Protocol.GattWriteCommand.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.GattWriteCommand.GetHashCode() -> int
+override Reeve.Adapters.Protocol.GattWriteCommand.ToString() -> string!
+override Reeve.Adapters.Protocol.GattWriteResponse.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.GattWriteResponse.GetHashCode() -> int
+override Reeve.Adapters.Protocol.GattWriteResponse.ToString() -> string!
+override Reeve.Adapters.Protocol.Session.AckFrame.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.Session.AckFrame.GetHashCode() -> int
+override Reeve.Adapters.Protocol.Session.AckFrame.ToString() -> string!
+override Reeve.Adapters.Protocol.Session.CloseFrame.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.Session.CloseFrame.GetHashCode() -> int
+override Reeve.Adapters.Protocol.Session.CloseFrame.ToString() -> string!
+override Reeve.Adapters.Protocol.Session.ErrorFrame.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.Session.ErrorFrame.GetHashCode() -> int
+override Reeve.Adapters.Protocol.Session.ErrorFrame.ToString() -> string!
+override Reeve.Adapters.Protocol.Session.HelloAckFrame.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.Session.HelloAckFrame.GetHashCode() -> int
+override Reeve.Adapters.Protocol.Session.HelloAckFrame.ToString() -> string!
+override Reeve.Adapters.Protocol.Session.HelloFrame.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.Session.HelloFrame.GetHashCode() -> int
+override Reeve.Adapters.Protocol.Session.HelloFrame.ToString() -> string!
+override Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.GetHashCode() -> int
+override Reeve.Adapters.Protocol.Session.ProtocolRange.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.Session.ProtocolRange.GetHashCode() -> int
+override Reeve.Adapters.Protocol.Session.ProtocolRange.ToString() -> string!
+override Reeve.Adapters.Protocol.Session.ReauthFrame.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.Session.ReauthFrame.GetHashCode() -> int
+override Reeve.Adapters.Protocol.Session.ReauthFrame.ToString() -> string!
+override Reeve.Adapters.Protocol.Session.SessionEnvelope.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.Session.SessionEnvelope.GetHashCode() -> int
+override Reeve.Adapters.Protocol.Session.SessionEnvelope.ToString() -> string!
+override Reeve.Adapters.Protocol.Session.SessionParseResult.GetHashCode() -> int
+override Reeve.Adapters.Protocol.Session.SnapshotPayload.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.Session.SnapshotPayload.GetHashCode() -> int
+override Reeve.Adapters.Protocol.Session.SnapshotPayload.ToString() -> string!
+static Reeve.Adapters.Protocol.AdapterCommand.operator !=(Reeve.Adapters.Protocol.AdapterCommand? left, Reeve.Adapters.Protocol.AdapterCommand? right) -> bool
+static Reeve.Adapters.Protocol.AdapterCommand.operator ==(Reeve.Adapters.Protocol.AdapterCommand? left, Reeve.Adapters.Protocol.AdapterCommand? right) -> bool
+static Reeve.Adapters.Protocol.AdapterCommandResponse.operator !=(Reeve.Adapters.Protocol.AdapterCommandResponse? left, Reeve.Adapters.Protocol.AdapterCommandResponse? right) -> bool
+static Reeve.Adapters.Protocol.AdapterCommandResponse.operator ==(Reeve.Adapters.Protocol.AdapterCommandResponse? left, Reeve.Adapters.Protocol.AdapterCommandResponse? right) -> bool
+static Reeve.Adapters.Protocol.AdapterHealthMessage.operator !=(Reeve.Adapters.Protocol.AdapterHealthMessage? left, Reeve.Adapters.Protocol.AdapterHealthMessage? right) -> bool
+static Reeve.Adapters.Protocol.AdapterHealthMessage.operator ==(Reeve.Adapters.Protocol.AdapterHealthMessage? left, Reeve.Adapters.Protocol.AdapterHealthMessage? right) -> bool
+static Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Default.get -> Reeve.Adapters.Protocol.AdapterProtocolJsonContext!
+static Reeve.Adapters.Protocol.AdapterTopics.AllHealth() -> string!
+static Reeve.Adapters.Protocol.AdapterTopics.CommandResponse(string! adapterType, string! instanceId, System.Guid correlationId) -> string!
+static Reeve.Adapters.Protocol.AdapterTopics.Commands(string! adapterType, string! instanceId, string! commandKind) -> string!
+static Reeve.Adapters.Protocol.AdapterTopics.EventsDiscovered(string! adapterType, string! instanceId) -> string!
+static Reeve.Adapters.Protocol.AdapterTopics.EventsState(string! adapterType, string! instanceId) -> string!
+static Reeve.Adapters.Protocol.AdapterTopics.GattRead(string! adapterType, string! instanceId) -> string!
+static Reeve.Adapters.Protocol.AdapterTopics.GattWrite(string! adapterType, string! instanceId) -> string!
+static Reeve.Adapters.Protocol.AdapterTopics.Health(string! adapterType, string! instanceId) -> string!
+static Reeve.Adapters.Protocol.DeviceStateMessage.operator !=(Reeve.Adapters.Protocol.DeviceStateMessage? left, Reeve.Adapters.Protocol.DeviceStateMessage? right) -> bool
+static Reeve.Adapters.Protocol.DeviceStateMessage.operator ==(Reeve.Adapters.Protocol.DeviceStateMessage? left, Reeve.Adapters.Protocol.DeviceStateMessage? right) -> bool
+static Reeve.Adapters.Protocol.DiscoveredDeviceMessage.operator !=(Reeve.Adapters.Protocol.DiscoveredDeviceMessage? left, Reeve.Adapters.Protocol.DiscoveredDeviceMessage? right) -> bool
+static Reeve.Adapters.Protocol.DiscoveredDeviceMessage.operator ==(Reeve.Adapters.Protocol.DiscoveredDeviceMessage? left, Reeve.Adapters.Protocol.DiscoveredDeviceMessage? right) -> bool
+static Reeve.Adapters.Protocol.GattReadCommand.operator !=(Reeve.Adapters.Protocol.GattReadCommand? left, Reeve.Adapters.Protocol.GattReadCommand? right) -> bool
+static Reeve.Adapters.Protocol.GattReadCommand.operator ==(Reeve.Adapters.Protocol.GattReadCommand? left, Reeve.Adapters.Protocol.GattReadCommand? right) -> bool
+static Reeve.Adapters.Protocol.GattReadResponse.operator !=(Reeve.Adapters.Protocol.GattReadResponse? left, Reeve.Adapters.Protocol.GattReadResponse? right) -> bool
+static Reeve.Adapters.Protocol.GattReadResponse.operator ==(Reeve.Adapters.Protocol.GattReadResponse? left, Reeve.Adapters.Protocol.GattReadResponse? right) -> bool
+static Reeve.Adapters.Protocol.GattWriteCommand.operator !=(Reeve.Adapters.Protocol.GattWriteCommand? left, Reeve.Adapters.Protocol.GattWriteCommand? right) -> bool
+static Reeve.Adapters.Protocol.GattWriteCommand.operator ==(Reeve.Adapters.Protocol.GattWriteCommand? left, Reeve.Adapters.Protocol.GattWriteCommand? right) -> bool
+static Reeve.Adapters.Protocol.GattWriteResponse.operator !=(Reeve.Adapters.Protocol.GattWriteResponse? left, Reeve.Adapters.Protocol.GattWriteResponse? right) -> bool
+static Reeve.Adapters.Protocol.GattWriteResponse.operator ==(Reeve.Adapters.Protocol.GattWriteResponse? left, Reeve.Adapters.Protocol.GattWriteResponse? right) -> bool
+static Reeve.Adapters.Protocol.ProtocolConstants.IsCompatible(string? remoteVersion) -> bool
+static Reeve.Adapters.Protocol.Session.AckFrame.operator !=(Reeve.Adapters.Protocol.Session.AckFrame? left, Reeve.Adapters.Protocol.Session.AckFrame? right) -> bool
+static Reeve.Adapters.Protocol.Session.AckFrame.operator ==(Reeve.Adapters.Protocol.Session.AckFrame? left, Reeve.Adapters.Protocol.Session.AckFrame? right) -> bool
+static Reeve.Adapters.Protocol.Session.Client.WorkloadSessionEnvironment.FromEnvironment(Reeve.Adapters.Protocol.Session.ProtocolRange? protocol = null, System.TimeSpan? backoffBaseDelay = null, System.TimeSpan? backoffMaxDelay = null) -> Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions!
+static Reeve.Adapters.Protocol.Session.Client.WorkloadSessionEnvironment.FromLookup(System.Func<string!, string?>! lookup, Reeve.Adapters.Protocol.Session.ProtocolRange? protocol = null, System.TimeSpan? backoffBaseDelay = null, System.TimeSpan? backoffMaxDelay = null) -> Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions!
+static Reeve.Adapters.Protocol.Session.CloseFrame.operator !=(Reeve.Adapters.Protocol.Session.CloseFrame? left, Reeve.Adapters.Protocol.Session.CloseFrame? right) -> bool
+static Reeve.Adapters.Protocol.Session.CloseFrame.operator ==(Reeve.Adapters.Protocol.Session.CloseFrame? left, Reeve.Adapters.Protocol.Session.CloseFrame? right) -> bool
+static Reeve.Adapters.Protocol.Session.ErrorFrame.operator !=(Reeve.Adapters.Protocol.Session.ErrorFrame? left, Reeve.Adapters.Protocol.Session.ErrorFrame? right) -> bool
+static Reeve.Adapters.Protocol.Session.ErrorFrame.operator ==(Reeve.Adapters.Protocol.Session.ErrorFrame? left, Reeve.Adapters.Protocol.Session.ErrorFrame? right) -> bool
+static Reeve.Adapters.Protocol.Session.HelloAckFrame.operator !=(Reeve.Adapters.Protocol.Session.HelloAckFrame? left, Reeve.Adapters.Protocol.Session.HelloAckFrame? right) -> bool
+static Reeve.Adapters.Protocol.Session.HelloAckFrame.operator ==(Reeve.Adapters.Protocol.Session.HelloAckFrame? left, Reeve.Adapters.Protocol.Session.HelloAckFrame? right) -> bool
+static Reeve.Adapters.Protocol.Session.HelloFrame.operator !=(Reeve.Adapters.Protocol.Session.HelloFrame? left, Reeve.Adapters.Protocol.Session.HelloFrame? right) -> bool
+static Reeve.Adapters.Protocol.Session.HelloFrame.operator ==(Reeve.Adapters.Protocol.Session.HelloFrame? left, Reeve.Adapters.Protocol.Session.HelloFrame? right) -> bool
+static Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.Fail(Reeve.Adapters.Protocol.Session.SessionParseError error) -> Reeve.Adapters.Protocol.Session.PayloadReadResult<T>
+static Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.Success(T payload) -> Reeve.Adapters.Protocol.Session.PayloadReadResult<T>
+static Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.operator !=(Reeve.Adapters.Protocol.Session.PayloadReadResult<T> left, Reeve.Adapters.Protocol.Session.PayloadReadResult<T> right) -> bool
+static Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.operator ==(Reeve.Adapters.Protocol.Session.PayloadReadResult<T> left, Reeve.Adapters.Protocol.Session.PayloadReadResult<T> right) -> bool
+static Reeve.Adapters.Protocol.Session.ProtocolRange.operator !=(Reeve.Adapters.Protocol.Session.ProtocolRange? left, Reeve.Adapters.Protocol.Session.ProtocolRange? right) -> bool
+static Reeve.Adapters.Protocol.Session.ProtocolRange.operator ==(Reeve.Adapters.Protocol.Session.ProtocolRange? left, Reeve.Adapters.Protocol.Session.ProtocolRange? right) -> bool
+static Reeve.Adapters.Protocol.Session.ReauthFrame.operator !=(Reeve.Adapters.Protocol.Session.ReauthFrame? left, Reeve.Adapters.Protocol.Session.ReauthFrame? right) -> bool
+static Reeve.Adapters.Protocol.Session.ReauthFrame.operator ==(Reeve.Adapters.Protocol.Session.ReauthFrame? left, Reeve.Adapters.Protocol.Session.ReauthFrame? right) -> bool
+static Reeve.Adapters.Protocol.Session.SessionDataKinds.IsWellKnown(string? dataKind) -> bool
+static Reeve.Adapters.Protocol.Session.SessionEnvelope.operator !=(Reeve.Adapters.Protocol.Session.SessionEnvelope? left, Reeve.Adapters.Protocol.Session.SessionEnvelope? right) -> bool
+static Reeve.Adapters.Protocol.Session.SessionEnvelope.operator ==(Reeve.Adapters.Protocol.Session.SessionEnvelope? left, Reeve.Adapters.Protocol.Session.SessionEnvelope? right) -> bool
+static Reeve.Adapters.Protocol.Session.SessionParseResult.Fail(Reeve.Adapters.Protocol.Session.SessionParseError error) -> Reeve.Adapters.Protocol.Session.SessionParseResult
+static Reeve.Adapters.Protocol.Session.SessionParseResult.Success(Reeve.Adapters.Protocol.Session.SessionEnvelope! envelope) -> Reeve.Adapters.Protocol.Session.SessionParseResult
+static Reeve.Adapters.Protocol.Session.SessionParseResult.operator !=(Reeve.Adapters.Protocol.Session.SessionParseResult left, Reeve.Adapters.Protocol.Session.SessionParseResult right) -> bool
+static Reeve.Adapters.Protocol.Session.SessionParseResult.operator ==(Reeve.Adapters.Protocol.Session.SessionParseResult left, Reeve.Adapters.Protocol.Session.SessionParseResult right) -> bool
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateAck(string! ackedMessageId) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateClose(Reeve.Adapters.Protocol.Session.CloseFrame! close) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateCommand(Reeve.Adapters.Protocol.AdapterCommand! command) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateCommandResponse(Reeve.Adapters.Protocol.AdapterCommandResponse! response) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateData(Reeve.Adapters.Protocol.AdapterHealthMessage! health) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateData(Reeve.Adapters.Protocol.DeviceStateMessage! state) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateData(Reeve.Adapters.Protocol.DiscoveredDeviceMessage! discovered) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateData<T>(T payload, string! dataKind) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateData<T>(T payload, string! dataKind, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateError(Reeve.Adapters.Protocol.Session.ErrorFrame! error) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateHeartbeat() -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateHello(Reeve.Adapters.Protocol.Session.HelloFrame! hello) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateHelloAck(Reeve.Adapters.Protocol.Session.HelloAckFrame! ack) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateReauth(Reeve.Adapters.Protocol.Session.ReauthFrame! reauth) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateSnapshot(Reeve.Adapters.Protocol.Session.SnapshotPayload! snapshot) -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.CreateSnapshotFrames(Reeve.Adapters.Protocol.Session.SnapshotPayload! snapshot, int maxFrameBytes = 1048576) -> System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.Session.SessionEnvelope!>!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.Parse(System.ReadOnlySpan<byte> utf8Json) -> Reeve.Adapters.Protocol.Session.SessionParseResult
+static Reeve.Adapters.Protocol.Session.SessionProtocol.Parse(string! json) -> Reeve.Adapters.Protocol.Session.SessionParseResult
+static Reeve.Adapters.Protocol.Session.SessionProtocol.Serialize(Reeve.Adapters.Protocol.Session.SessionEnvelope! envelope) -> string!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.SerializeToUtf8Bytes(Reeve.Adapters.Protocol.Session.SessionEnvelope! envelope) -> byte[]!
+static Reeve.Adapters.Protocol.Session.SessionProtocol.TryReadData<T>(Reeve.Adapters.Protocol.Session.SessionEnvelope! envelope, string! expectedDataKind) -> Reeve.Adapters.Protocol.Session.PayloadReadResult<T>
+static Reeve.Adapters.Protocol.Session.SessionProtocol.TryReadData<T>(Reeve.Adapters.Protocol.Session.SessionEnvelope! envelope, string! expectedDataKind, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo) -> Reeve.Adapters.Protocol.Session.PayloadReadResult<T>
+static Reeve.Adapters.Protocol.Session.SessionProtocol.TryReadPayload<T>(Reeve.Adapters.Protocol.Session.SessionEnvelope! envelope) -> Reeve.Adapters.Protocol.Session.PayloadReadResult<T>
+static Reeve.Adapters.Protocol.Session.SnapshotPayload.operator !=(Reeve.Adapters.Protocol.Session.SnapshotPayload? left, Reeve.Adapters.Protocol.Session.SnapshotPayload? right) -> bool
+static Reeve.Adapters.Protocol.Session.SnapshotPayload.operator ==(Reeve.Adapters.Protocol.Session.SnapshotPayload? left, Reeve.Adapters.Protocol.Session.SnapshotPayload? right) -> bool
+static readonly Reeve.Adapters.Protocol.Session.Client.NullWorkloadSessionObserver.Instance -> Reeve.Adapters.Protocol.Session.Client.NullWorkloadSessionObserver!
+static readonly Reeve.Adapters.Protocol.Session.Client.ReconnectBackoff.DefaultBaseDelay -> System.TimeSpan
+static readonly Reeve.Adapters.Protocol.Session.Client.ReconnectBackoff.DefaultMaxDelay -> System.TimeSpan
+static readonly Reeve.Adapters.Protocol.Session.SessionDataKinds.WellKnown -> System.Collections.Generic.IReadOnlySet<string!>!
+virtual Reeve.Adapters.Protocol.AdapterCommand.<Clone>$() -> Reeve.Adapters.Protocol.AdapterCommand!
+virtual Reeve.Adapters.Protocol.AdapterCommand.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.AdapterCommand.Equals(Reeve.Adapters.Protocol.AdapterCommand? other) -> bool
+virtual Reeve.Adapters.Protocol.AdapterCommand.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.AdapterCommandResponse.<Clone>$() -> Reeve.Adapters.Protocol.AdapterCommandResponse!
+virtual Reeve.Adapters.Protocol.AdapterCommandResponse.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.AdapterCommandResponse.Equals(Reeve.Adapters.Protocol.AdapterCommandResponse? other) -> bool
+virtual Reeve.Adapters.Protocol.AdapterCommandResponse.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.AdapterHealthMessage.<Clone>$() -> Reeve.Adapters.Protocol.AdapterHealthMessage!
+virtual Reeve.Adapters.Protocol.AdapterHealthMessage.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.AdapterHealthMessage.Equals(Reeve.Adapters.Protocol.AdapterHealthMessage? other) -> bool
+virtual Reeve.Adapters.Protocol.AdapterHealthMessage.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.DeviceStateMessage.<Clone>$() -> Reeve.Adapters.Protocol.DeviceStateMessage!
+virtual Reeve.Adapters.Protocol.DeviceStateMessage.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.DeviceStateMessage.Equals(Reeve.Adapters.Protocol.DeviceStateMessage? other) -> bool
+virtual Reeve.Adapters.Protocol.DeviceStateMessage.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.DiscoveredDeviceMessage.<Clone>$() -> Reeve.Adapters.Protocol.DiscoveredDeviceMessage!
+virtual Reeve.Adapters.Protocol.DiscoveredDeviceMessage.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.DiscoveredDeviceMessage.Equals(Reeve.Adapters.Protocol.DiscoveredDeviceMessage? other) -> bool
+virtual Reeve.Adapters.Protocol.DiscoveredDeviceMessage.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.GattReadCommand.<Clone>$() -> Reeve.Adapters.Protocol.GattReadCommand!
+virtual Reeve.Adapters.Protocol.GattReadCommand.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.GattReadCommand.Equals(Reeve.Adapters.Protocol.GattReadCommand? other) -> bool
+virtual Reeve.Adapters.Protocol.GattReadCommand.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.GattReadResponse.<Clone>$() -> Reeve.Adapters.Protocol.GattReadResponse!
+virtual Reeve.Adapters.Protocol.GattReadResponse.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.GattReadResponse.Equals(Reeve.Adapters.Protocol.GattReadResponse? other) -> bool
+virtual Reeve.Adapters.Protocol.GattReadResponse.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.GattWriteCommand.<Clone>$() -> Reeve.Adapters.Protocol.GattWriteCommand!
+virtual Reeve.Adapters.Protocol.GattWriteCommand.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.GattWriteCommand.Equals(Reeve.Adapters.Protocol.GattWriteCommand? other) -> bool
+virtual Reeve.Adapters.Protocol.GattWriteCommand.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.GattWriteResponse.<Clone>$() -> Reeve.Adapters.Protocol.GattWriteResponse!
+virtual Reeve.Adapters.Protocol.GattWriteResponse.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.GattWriteResponse.Equals(Reeve.Adapters.Protocol.GattWriteResponse? other) -> bool
+virtual Reeve.Adapters.Protocol.GattWriteResponse.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.Session.AckFrame.<Clone>$() -> Reeve.Adapters.Protocol.Session.AckFrame!
+virtual Reeve.Adapters.Protocol.Session.AckFrame.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.Session.AckFrame.Equals(Reeve.Adapters.Protocol.Session.AckFrame? other) -> bool
+virtual Reeve.Adapters.Protocol.Session.AckFrame.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.Session.CloseFrame.<Clone>$() -> Reeve.Adapters.Protocol.Session.CloseFrame!
+virtual Reeve.Adapters.Protocol.Session.CloseFrame.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.Session.CloseFrame.Equals(Reeve.Adapters.Protocol.Session.CloseFrame? other) -> bool
+virtual Reeve.Adapters.Protocol.Session.CloseFrame.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.Session.ErrorFrame.<Clone>$() -> Reeve.Adapters.Protocol.Session.ErrorFrame!
+virtual Reeve.Adapters.Protocol.Session.ErrorFrame.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.Session.ErrorFrame.Equals(Reeve.Adapters.Protocol.Session.ErrorFrame? other) -> bool
+virtual Reeve.Adapters.Protocol.Session.ErrorFrame.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.Session.HelloAckFrame.<Clone>$() -> Reeve.Adapters.Protocol.Session.HelloAckFrame!
+virtual Reeve.Adapters.Protocol.Session.HelloAckFrame.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.Session.HelloAckFrame.Equals(Reeve.Adapters.Protocol.Session.HelloAckFrame? other) -> bool
+virtual Reeve.Adapters.Protocol.Session.HelloAckFrame.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.Session.HelloFrame.<Clone>$() -> Reeve.Adapters.Protocol.Session.HelloFrame!
+virtual Reeve.Adapters.Protocol.Session.HelloFrame.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.Session.HelloFrame.Equals(Reeve.Adapters.Protocol.Session.HelloFrame? other) -> bool
+virtual Reeve.Adapters.Protocol.Session.HelloFrame.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.Session.ProtocolRange.<Clone>$() -> Reeve.Adapters.Protocol.Session.ProtocolRange!
+virtual Reeve.Adapters.Protocol.Session.ProtocolRange.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.Session.ProtocolRange.Equals(Reeve.Adapters.Protocol.Session.ProtocolRange? other) -> bool
+virtual Reeve.Adapters.Protocol.Session.ProtocolRange.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.Session.ReauthFrame.<Clone>$() -> Reeve.Adapters.Protocol.Session.ReauthFrame!
+virtual Reeve.Adapters.Protocol.Session.ReauthFrame.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.Session.ReauthFrame.Equals(Reeve.Adapters.Protocol.Session.ReauthFrame? other) -> bool
+virtual Reeve.Adapters.Protocol.Session.ReauthFrame.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.Session.SessionEnvelope.<Clone>$() -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+virtual Reeve.Adapters.Protocol.Session.SessionEnvelope.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.Session.SessionEnvelope.Equals(Reeve.Adapters.Protocol.Session.SessionEnvelope? other) -> bool
+virtual Reeve.Adapters.Protocol.Session.SessionEnvelope.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Reeve.Adapters.Protocol.Session.SnapshotPayload.<Clone>$() -> Reeve.Adapters.Protocol.Session.SnapshotPayload!
+virtual Reeve.Adapters.Protocol.Session.SnapshotPayload.EqualityContract.get -> System.Type!
+virtual Reeve.Adapters.Protocol.Session.SnapshotPayload.Equals(Reeve.Adapters.Protocol.Session.SnapshotPayload? other) -> bool
+virtual Reeve.Adapters.Protocol.Session.SnapshotPayload.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.AckFrame.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.Session.AckFrame>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.AdapterCommand.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.AdapterCommand>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.AdapterCommandResponse.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.AdapterCommandResponse>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.AdapterHealthMessage.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.AdapterHealthMessage>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.AdapterStatus.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.AdapterStatus>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Boolean.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<bool>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Byte.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<byte>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.ByteArray.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<byte[]>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.CloseFrame.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.Session.CloseFrame>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.DateTime.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.DateTime>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.DateTimeOffset.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.DateTimeOffset>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Decimal.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<decimal>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.DeviceStateMessage.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.DeviceStateMessage>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.DictionaryStringObject.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.Dictionary<string, object>>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.DictionaryStringString.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.Dictionary<string, string>>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.DiscoveredDeviceMessage.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.DiscoveredDeviceMessage>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Double.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<double>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.DoubleArray.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<double[]>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.ErrorFrame.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.Session.ErrorFrame>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.GattReadCommand.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.GattReadCommand>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.GattReadResponse.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.GattReadResponse>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.GattWriteCommand.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.GattWriteCommand>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.GattWriteResponse.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.GattWriteResponse>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Guid.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Guid>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Half.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Half>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.HelloAckFrame.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.Session.HelloAckFrame>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.HelloFrame.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.Session.HelloFrame>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.IDictionaryStringObject.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IDictionary<string, object>>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.IDictionaryStringString.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IDictionary<string, string>>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.IReadOnlyListDeviceStateMessage.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.DeviceStateMessage>>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.IReadOnlyListDiscoveredDeviceMessage.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.DiscoveredDeviceMessage>>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Int128.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Int128>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Int16.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<short>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Int32.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<int>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Int32Array.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<int[]>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Int64.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<long>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.JsonElement.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Text.Json.JsonElement>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.ListObject.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.List<object>>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.NullableDateTimeOffset.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.DateTimeOffset?>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.NullableDouble.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<double?>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.NullableInt32.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<int?>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.NullableInt64.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<long?>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.NullableJsonElement.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Text.Json.JsonElement?>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Object.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<object>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.ObjectArray.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<object[]>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.ProtocolRange.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.Session.ProtocolRange>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.ReauthFrame.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.Session.ReauthFrame>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.SByte.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<sbyte>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.SessionEnvelope.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.Session.SessionEnvelope>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.SessionFrameType.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.Session.SessionFrameType>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.Single.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<float>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.SnapshotPayload.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.Adapters.Protocol.Session.SnapshotPayload>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.String.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<string>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.StringArray.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<string[]>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.UInt128.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.UInt128>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.UInt16.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<ushort>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.UInt32.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<uint>
+~Reeve.Adapters.Protocol.AdapterProtocolJsonContext.UInt64.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<ulong>
+~override Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.Equals(object obj) -> bool
+~override Reeve.Adapters.Protocol.Session.PayloadReadResult<T>.ToString() -> string
+~override Reeve.Adapters.Protocol.Session.SessionParseResult.Equals(object obj) -> bool
+~override Reeve.Adapters.Protocol.Session.SessionParseResult.ToString() -> string

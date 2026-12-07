@@ -3,6 +3,9 @@
   <PropertyGroup>
     <Version>1.4.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ReeveMajorVersion>$([System.String]::Copy('$(Version)').Split('.')[0])</ReeveMajorVersion>
+    <AssemblyVersion>$(ReeveMajorVersion).0.0.0</AssemblyVersion>
+    <FileVersion>$(Version.Split('-')[0]).0</FileVersion>
   </PropertyGroup>
 
   <PropertyGroup>

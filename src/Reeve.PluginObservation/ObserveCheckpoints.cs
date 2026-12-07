@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace Reeve.PluginObservation;
 
-public static class ObserveCheckpoints
+internal static class ObserveCheckpoints
 {
     public static string? Problem(string? baseline, string? owner, string? follower)
     {
