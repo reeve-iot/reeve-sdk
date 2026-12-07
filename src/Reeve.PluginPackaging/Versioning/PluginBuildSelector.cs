@@ -29,23 +29,33 @@ public static class PluginBuildSelector
             return new PluginBuildSelection.Refused(
                 PluginBuildRefusal.TargetFrameworkUnsupported, builds.Min(build => build.FrameworkMajor), null);
 
-        var meeting = candidates.Where(build => MeetsFloor(build, sdkVersion)).ToList();
+        var judged = candidates
+            .Select(build => (Build: build, Verdict: sdkVersion is { } sdk
+                ? SdkCompatibility.JudgeBuild(sdk, build)
+                : new SdkCompatibilityVerdict(SdkCompatibilityOutcome.Compatible, null, null)))
+            .ToList();
+
+        var meeting = judged.Where(entry => entry.Verdict.IsCompatible).Select(entry => entry.Build).ToList();
         if (meeting.Count > 0)
             return new PluginBuildSelection.Selected(Highest(meeting));
 
-        var lowestFloor = candidates.Min(build => build.SdkFloor)!.Value;
-        if (!warnOnFloor)
-            return new PluginBuildSelection.Refused(PluginBuildRefusal.SdkFloorUnmet, null, lowestFloor);
+        if (warnOnFloor)
+        {
+            var warnable = judged.Where(entry => entry.Verdict.IsWarnable).Select(entry => entry.Build).ToList();
+            if (warnable.Count > 0)
+            {
+                var highest = Highest(warnable);
+                return new PluginBuildSelection.Selected(highest, highest.SdkFloor);
+            }
+        }
 
-        var highest = Highest(candidates);
-        return new PluginBuildSelection.Selected(highest, highest.SdkFloor);
+        var refusal = judged
+            .OrderBy(entry => entry.Verdict.Outcome)
+            .ThenBy(entry => entry.Build.SdkFloor)
+            .First();
+        return new PluginBuildSelection.Refused(
+            PluginBuildRefusal.SdkFloorUnmet, null, refusal.Build.SdkFloor, refusal.Verdict);
     }
-
-    private static bool MeetsFloor(PluginBuildDeclaration build, SemVer? sdkVersion) =>
-        sdkVersion is not { } sdk
-        || build.TargetFramework is null
-        || build.SdkFloor is not { } floor
-        || floor <= sdk;
 
     private static PluginBuildDeclaration Highest(IReadOnlyList<PluginBuildDeclaration> builds) =>
         builds.OrderByDescending(build => build.FrameworkMajor ?? 0).First();

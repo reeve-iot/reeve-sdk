@@ -12,14 +12,14 @@ public sealed class PluginManifestReaderDocumentRulesTests
     private static string Wasm(string abi, string sha = Hash) => $$"""
     {
       "pluginTypeId": "acme.thing", "version": "1.0.0", "displayName": "Acme",
-      "loader": "wasm", "moduleAssetName": "m.wasm", "abiVersion": "{{abi}}", "sha256": "{{sha}}"
+      "loader": "wasm", "moduleAssetName": "m.wasm", "abiVersion": "{{abi}}", "sha256": "{{sha}}", "minSdkVersion": "1.4.0"
     }
     """;
 
     private static string Native(string extra) => $$"""
     {
       "pluginTypeId": "acme.thing", "version": "1.0.0", "displayName": "Acme",
-      "dllAssetName": "Acme.dll", "sha256": "{{Hash}}"{{extra}}
+      "dllAssetName": "Acme.dll", "sha256": "{{Hash}}", "minSdkVersion": "1.4.0"{{extra}}
     }
     """;
 

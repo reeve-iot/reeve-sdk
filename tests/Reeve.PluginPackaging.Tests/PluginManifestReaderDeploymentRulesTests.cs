@@ -10,7 +10,7 @@ public sealed class PluginManifestReaderDeploymentRulesTests
     private static string Wasm(string extra = "") => $$"""
     {
       "pluginTypeId": "acme.thing", "version": "1.0.0", "displayName": "Acme",
-      "loader": "wasm", "moduleAssetName": "m.wasm", "abiVersion": "1.0.0", "sha256": "{{Hash}}"{{extra}}
+      "loader": "wasm", "moduleAssetName": "m.wasm", "abiVersion": "1.0.0", "sha256": "{{Hash}}", "minSdkVersion": "1.4.0"{{extra}}
     }
     """;
 

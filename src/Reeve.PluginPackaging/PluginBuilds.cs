@@ -18,8 +18,8 @@ public sealed record PluginBuildsReading(
 public static partial class PluginBuildsReader
 {
     private static readonly string[] TopLevelBuildFields =
-        ["sha256", "signature", "minBackendVersion", "compatibility"];
-    private static readonly string[] BuildFields = ["targetFramework", "sha256", "signature", "minBackendVersion"];
+        ["sha256", "signature", "minSdkVersion", "minBackendVersion", "compatibility"];
+    private static readonly string[] BuildFields = ["targetFramework", "sha256", "signature", "minSdkVersion", "minBackendVersion"];
 
     [GeneratedRegex(@"^net([1-9][0-9]{0,2})\.0$")]
     private static partial Regex FrameworkName();
@@ -65,8 +65,11 @@ public static partial class PluginBuildsReader
     {
         var sha = root.TryGetProperty("sha256", out var s) && s.ValueKind == JsonValueKind.String ? s.GetString() : null;
         var signature = root.TryGetProperty("signature", out var g) && g.ValueKind == JsonValueKind.String ? g.GetString() : null;
+        var floor = ReadFloor(root, "The manifest", out var floorError);
+        if (floorError is not null)
+            return Invalid(floorError, isList: false);
         return new PluginBuildsReading(
-            [new PluginBuildDeclaration(null, sha is null ? null : NormalizeSha256(sha), signature, null)],
+            [new PluginBuildDeclaration(null, sha is null ? null : NormalizeSha256(sha), signature, floor.Floor, floor.DeclaresLegacy)],
             IsList: false, null);
     }
 
@@ -106,13 +109,13 @@ public static partial class PluginBuildsReader
             if (signatureError is not null)
                 return Invalid($"Build {framework} has a 'signature' that is not a string.");
 
-            var floor = Text(element, "minBackendVersion", out var floorError);
-            if (floorError is not null || (floor is not null && !SemVer.TryParse(floor, out _)))
-                return Invalid($"Build {framework} has a 'minBackendVersion' that is not a version.");
+            var floor = ReadFloor(element, $"Build {framework}", out var floorError);
+            if (floorError is not null)
+                return Invalid(floorError);
 
             result.Add(new PluginBuildDeclaration(
                 framework, NormalizeSha256(sha), string.IsNullOrWhiteSpace(signature) ? null : signature,
-                null));
+                floor.Floor, floor.DeclaresLegacy));
         }
 
         if (result.Any(b => b.Signature is null) && result.Any(b => b.Signature is not null))
@@ -133,6 +136,25 @@ public static partial class PluginBuildsReader
         return lowest;
     }
 
+    private static (SemVer? Floor, bool DeclaresLegacy) ReadFloor(JsonElement element, string subject, out string? error)
+    {
+        error = null;
+        var legacy = element.TryGetProperty("minBackendVersion", out _);
+        if (!element.TryGetProperty("minSdkVersion", out var declared))
+            return (null, legacy);
+        if (legacy)
+        {
+            error = $"{subject} declares both 'minSdkVersion' and 'minBackendVersion'. 'minBackendVersion' is the name from before the SDK split; remove it and keep 'minSdkVersion'.";
+            return (null, true);
+        }
+        if (declared.ValueKind != JsonValueKind.String || !SemVer.TryParse(declared.GetString(), out var floor))
+        {
+            error = $"{subject} has a 'minSdkVersion' that is not a version.";
+            return (null, false);
+        }
+        return (floor, false);
+    }
+
     private static string? Text(JsonElement element, string name, out string? error)
     {
         error = null;
@@ -144,5 +166,5 @@ public static partial class PluginBuildsReader
         return null;
     }
 
-    private static PluginBuildsReading Invalid(string detail) => new([], true, detail);
+    private static PluginBuildsReading Invalid(string detail, bool isList = true) => new([], isList, detail);
 }

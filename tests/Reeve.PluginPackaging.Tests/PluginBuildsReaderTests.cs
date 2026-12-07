@@ -12,7 +12,7 @@ public sealed class PluginBuildsReaderTests
     private static string Build(string framework, string hash, string? signature = null, string? floor = "1.4.0") =>
         "{\"targetFramework\":\"" + framework + "\",\"sha256\":\"" + hash + "\""
         + (signature is null ? "" : ",\"signature\":\"" + signature + "\"")
-        + (floor is null ? "" : ",\"minBackendVersion\":\"" + floor + "\"") + "}";
+        + (floor is null ? "" : ",\"minSdkVersion\":\"" + floor + "\"") + "}";
 
     private static string List(string builds, string extraTopLevel = "") =>
         "{\"pluginTypeId\":\"p\",\"dllAssetName\":\"P.dll\"" + extraTopLevel + ",\"builds\":[" + builds + "]}";

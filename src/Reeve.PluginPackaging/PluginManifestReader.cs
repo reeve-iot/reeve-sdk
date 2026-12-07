@@ -58,10 +58,9 @@ public static partial class PluginManifestReader
 
             var buildsReading = PluginBuildsReader.Read(json);
             if (buildsReading.InvalidDetail is { } invalidBuilds)
-                throw new PluginManifestException(PluginManifestReasons.InvalidBuild, invalidBuilds);
+                throw new PluginManifestException(
+                    buildsReading.IsList ? PluginManifestReasons.InvalidBuild : PluginManifestReasons.InvalidManifest, invalidBuilds);
             var declaresBuilds = buildsReading.IsList;
-            if (CompatibilityManifest.FindUnparseableFloor(root) is { } badFloor)
-                throw Invalid($"Manifest field '{badFloor.Field}' ('{badFloor.Value}') is not a valid version.");
             var sha256 = declaresBuilds ? string.Empty : PluginBuildsReader.NormalizeSha256(ReadRequiredString("sha256"));
 
             var loader = PluginLoaderKind.Native;
@@ -151,6 +150,8 @@ public static partial class PluginManifestReader
                 deployment = deploymentEl.Clone();
             }
 
+            RefuseMissingFloor(buildsReading);
+
             var declaration = ManifestDeclarationReader.Read(
                 root, loader == PluginLoaderKind.Native, pluginTypeId);
 
@@ -161,7 +162,7 @@ public static partial class PluginManifestReader
                 dllAssetName,
                 sha256,
                 capabilities,
-                null,
+                declaresBuilds ? null : buildsReading.Builds[0].SdkFloor,
                 signature,
                 signedBy,
                 permissions,
@@ -173,6 +174,18 @@ public static partial class PluginManifestReader
                 declaresBuilds ? buildsReading.Builds : null,
                 declaration.Declaration,
                 declaration.Problem);
+        }
+    }
+
+    private static void RefuseMissingFloor(PluginBuildsReading reading)
+    {
+        foreach (var build in reading.Builds.Where(b => b.SdkFloor is null && !b.DeclaresLegacyFloor))
+        {
+            if (reading.IsList)
+                throw new PluginManifestException(
+                    PluginManifestReasons.InvalidBuild,
+                    $"Build {build.TargetFramework} declares no 'minSdkVersion', the lowest Reeve SDK version it runs on.");
+            throw Invalid("Manifest field 'minSdkVersion' is required: it is the lowest Reeve SDK version the plugin runs on.");
         }
     }
 
