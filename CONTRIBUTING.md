@@ -23,6 +23,8 @@ The unit test projects run without a database or a container; `Reeve.PluginDev.I
 to nuget.org:
 
 ```bash
+dotnet test tests/Reeve.CommentAnalyzer.Tests -c Release --no-build
+dotnet test tests/Reeve.Contracts.Tests -c Release --no-build
 dotnet test tests/Reeve.Adapters.Protocol.Tests -c Release --no-build
 dotnet test tests/Reeve.Adapters.Protocol.ReflectionFree.Tests -c Release --no-build
 dotnet test tests/Reeve.PluginAuthoring.Tests -c Release --no-build
@@ -68,11 +70,16 @@ hand together with the target framework.
 
 1. Move the changes under a new version heading in `CHANGELOG.md` and set `<Version>` in
    `Directory.Build.props` to the same version.
+   Move the lines of every `PublicAPI.Unshipped.txt` under `src/` into the `PublicAPI.Shipped.txt` beside it, leaving
+   `#nullable enable` as the only line of the Unshipped file.
 2. Set every SDK package pin under `templates/` to the same version: `Reeve.PluginAbstractions` and
    `Reeve.PluginAuthoring.TestKit` in the `MyPlugin.csproj` and `MyPlugin.Tests.csproj` files, and `reeve.plugindev` in
    each `.config/dotnet-tools.json`. The template job of CI fails when a pin differs from `<Version>`. Renovate does
    not update these pins; third-party pins under `templates/` stay with Renovate.
 3. Merge to `main`, then push the tag `vX.Y.Z`.
+4. After the release is on nuget.org, set `PackageValidationBaselineVersion` in `Directory.Build.targets` for the
+   published libraries to that version, so that package validation compares the next packages against it. The 1.4.0
+   release is the first from this repository and has no baseline.
 
 The release workflow is not present in this repository yet; releases will follow the procedure above once it is added.
 

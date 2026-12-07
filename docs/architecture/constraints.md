@@ -1,0 +1,109 @@
+# Constraints
+
+The rules the SDK keeps so that a plugin built against one release loads and runs against every later release of the
+same major version. The build enforces the rules it can; the rest is for review.
+
+## The plugin reference set
+
+A plugin references only the plugin-abstractions package, the contracts package, the plugin-authoring helpers, the
+shared adapter wire-protocol contracts and NuGet packages, never the host's application, infrastructure, domain or
+API-contracts assemblies. `Reeve.PluginAbstractions`, `Reeve.Contracts`, `Reeve.Adapters.Protocol` and
+`ReeveWorkflow.Abstractions` are the assemblies shared with a plugin's load context (the list is
+`src/Reeve.PluginPackaging/HostSharedAssemblies.txt`). Anything else a plugin ships loads isolated, and a shared type
+whose identity splits fails with a missing-method error at first use.
+
+A project that a plugin, or a plugin's test project, references sets `ReevePluginFacing=true`. `REEVE0101` fails its
+build when a `Reeve.Workloads.*` package, `Reeve.PluginDeployment` or `Reeve.PluginObservation` is anywhere in its
+reference closure, so a plugin never receives a Workloads dependency through the SDK. The projects that carry one set
+`ReeveSdkWorkloads=true`: `Reeve.PluginDeployment`, `Reeve.PluginObservation` and the `Reeve.PluginDev` tool.
+
+Three libraries hold what the host and the tool must agree on:
+
+- `Reeve.PluginPackaging` holds the packaging contract that `pack` writes and the host reads: the `declared` section
+  model with its reader and rules, the build digest, the builds reader, the target-framework reader, `SemVer`, the
+  plugin type-id rule, the build selector and the strict manifest reader. `pack`, `validate` and the install run the
+  manifest checks through the same code. The `deployment` section is judged by the `PluginDeploymentRule` of
+  `Reeve.PluginDeployment`, which the caller passes to the reader as a delegate, because the reader is AOT-compatible
+  and takes no Workloads dependency. A refusal is a `PluginManifestException` with a reason code.
+- `Reeve.PluginDeployment` holds what a sidecar's deployment section and Reeve extension mean: the extension validator
+  and model, the variables and credential a sidecar receives, the gateway route, the shipped provider descriptors, the
+  deployment rule of the manifest reader and the published `deployment.schema.json`.
+- `Reeve.PluginObservation` holds what a plugin's observer must satisfy: the rule that decides which frame kinds
+  replicate (`ObservedFrameRule`, which the host's observation engine calls too, so the replay and the engine cannot
+  disagree about it) and the in-memory simulation of an owner and a follower that `reeve-plugindev observe replay`
+  runs. Its public surface is `ObservationReplay` with its report and exception, the frame rule and the frame routing.
+  The host's replication transport is a contract between host replicas, not between a plugin and the host, and the
+  simulation does not cover it.
+
+## SDK projects grant their internals to nobody
+
+A project under `src/` has no `InternalsVisibleTo`: not to the host, not to a test assembly. Whatever the host or a test
+needs from an SDK project is public API a plugin author could use, or it lives in the host or the test. `REEVE0102`
+fails the build of such a project that grants `InternalsVisibleTo` through an `InternalsVisibleTo` item, an
+`AssemblyAttribute` item or a source file that mentions the attribute. `Reeve.PluginDev` is an executable tool that
+only its test projects reference, so the types they use are public. A type that only tests would use is internal, and
+its tests reach the behaviour through the public entry points.
+
+## Plugin contracts are append-only
+
+A built plugin binds to the exact signatures it was compiled against. Never widen a compiled contract by appending to a
+positional record's primary constructor: it breaks every built plugin with a `MissingMethodException`. Add init-only
+properties, and add a new facade query as a default-implemented member rather than a new sub-facade. The canonical
+device records in `Reeve.Contracts` are the exception and grow in their primary constructor, because plugins only read
+them.
+
+Every published library tracks its public API with `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`, checked by
+`Microsoft.CodeAnalysis.PublicApiAnalyzers` with `RS0016`, `RS0017`, `RS0022`, `RS0024`, `RS0025`, `RS0026`, `RS0027`,
+`RS0036` and `RS0037` as errors. A new public member must be listed in `PublicAPI.Unshipped.txt`, and the release commit
+moves the file's lines into `PublicAPI.Shipped.txt`. Removing or changing a shipped member is a change of the major
+version. Package validation compares each package against the previous release (see Releases below).
+
+## Canonical device contracts are append-only
+
+Canonical records grow by addition only. The capability-kind enumeration is stored by numeric ordinal in descriptors and
+scene actions, so never insert, reorder or reuse a member. A retired ordinal stays reserved. Never add a write-only
+capability key with nowhere to route.
+
+The same holds for every enum stored by ordinal (`CapabilityKind`, `DeviceType` and others). Storage stays numeric even
+where the HTTP surface uses strings. Reads accept both forms and refuse an undefined value, and an ordinal a build does
+not know is skipped so the rest of the device stays usable. Where no safe default exists the producer chooses
+explicitly: a cover position is required, and `null` means unknown, never `0` as closed.
+
+`tests/Reeve.Contracts.Tests` guards this: the capability-kind ordinals, the primary-constructor signature of every
+canonical record and of the records plugins construct, and the shape of `DeviceEventPayload.EventId`.
+`CanonicalCapabilityCatalog.g.cs` is generated from the canonical records and checked by `contracts-codegen check`.
+
+## Releases
+
+All packages are released together at the `<Version>` in `Directory.Build.props`, the SemVer version of the SDK. A
+release takes its version from the tag without the `v`, and the release commit raises `<Version>`, moves
+`PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt` in every published library and sets the template pins. A
+stable version is published once; to correct a bad release, publish the next version. The stamp committed in
+`Directory.Build.props` is a release version, never a prerelease.
+
+- `AssemblyVersion` of every assembly built here is `{major}.0.0.0`, derived from `<Version>`. A plugin's reference to a
+  shared SDK assembly therefore binds to every release of the same major version, and a new major version changes the
+  identity of the assemblies. `FileVersion` is the numeric core of `<Version>` with a trailing `.0`, and
+  `InformationalVersion` is `<Version>` as written.
+- Every published library sets `EnablePackageValidation`. Once a release is on nuget.org, `PackageValidationBaselineVersion`
+  is set to it, and package validation fails the pack of a later package that breaks the API of the baseline.
+- The packages that depend on `Reeve.Workloads.*` and `ReeveWorkflow.Abstractions` take them as ranges bounded below by
+  the version the SDK builds against and above by the next major version, so a plugin repository can move within the
+  major version without a new SDK release.
+- A library bump that is not additive is a major release of the SDK.
+
+## What the build enforces
+
+| Code | Rule |
+|---|---|
+| `REEVE0101` | A plugin-facing project has no Workloads dependency in its closure |
+| `REEVE0102` | A project under `src/` grants `InternalsVisibleTo` to nobody |
+| `REEVE0103` | C# source carries no comments other than documentation comments |
+| `RS00xx` | The public API of a published library matches `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` |
+| `CA2007` | A published library awaits with `ConfigureAwait(false)` |
+| `IL2026` and the AOT set | An AOT-compatible project has no trimming or reflection hazard |
+
+`REEVE0103` allows documentation comments (`///` and `/** */`), preprocessor and pragma directives and generated
+files. A vendored file that keeps a licence header is exempted with an `.editorconfig` section for its path that sets
+`dotnet_diagnostic.REEVE0103.severity = none`. Comments in TypeScript, Rust, Go and Python sources are not checked by
+the build; the rule is kept in review.

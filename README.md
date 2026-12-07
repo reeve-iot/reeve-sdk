@@ -40,9 +40,9 @@ All packages share one version, set in [`Directory.Build.props`](Directory.Build
 | `wit/` | The WebAssembly plugin ABI (`reeve:plugin`) |
 | `languages/` | The Rust, Go and Python guest SDKs for the WebAssembly lane |
 | `node/` | `@reeve-iot/workload-client`, a TypeScript port of the adapter session client |
-| `analyzers/` | Roslyn analyzers shipped with the packages |
+| `analyzers/` | The analyzer configuration of the published libraries and the analyzer that refuses comments |
 | `schemas/` | JSON schemas of the sidecar deployment section and the Reeve extension |
-| `docs/` | The tool and TestKit references |
+| `docs/` | The tool and TestKit references and the architecture constraints |
 
 ## Build and test
 
@@ -59,6 +59,8 @@ dotnet test tests/Reeve.PluginPackaging.Tests -c Release --no-build
 ## Documentation
 
 - [docs/README.md](docs/README.md) indexes the references kept here.
+- [docs/architecture/constraints.md](docs/architecture/constraints.md) lists the rules the SDK keeps for plugin
+  compatibility.
 - The authoring guide, the plugin architecture and the host's rules are in the
   [platform documentation](https://github.com/reeve-iot/reeve/tree/main/docs).
 

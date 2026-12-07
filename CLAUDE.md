@@ -1,7 +1,8 @@
 # CLAUDE.md
 
 This file guides Claude Code and contributors working in this repository. [README.md](README.md) introduces the SDK and
-[CONTRIBUTING.md](CONTRIBUTING.md) covers building, pull requests and releases.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers building, pull requests and releases, and
+[docs/architecture/constraints.md](docs/architecture/constraints.md) states the compatibility rules the build enforces.
 
 ## What this repository is
 
@@ -34,7 +35,10 @@ codegen with `generate` instead of `check` and commit the regenerated `Canonical
   primary constructor.
 - A project that a plugin, or a plugin's test project, references sets `ReevePluginFacing=true`. `REEVE0101` then refuses
   `Reeve.Workloads` packages, `Reeve.PluginDeployment` and `Reeve.PluginObservation` anywhere in its closure.
-- A public member added to `Reeve.PluginAbstractions` goes into its `PublicAPI.Unshipped.txt`.
+- Every published library keeps `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`. A public member added to one goes
+  into its `PublicAPI.Unshipped.txt`, and the release commit moves the lines into `PublicAPI.Shipped.txt`.
+- A project under `src/` grants `InternalsVisibleTo` to nobody (`REEVE0102`). A type that only tests use is internal and
+  its tests go through the public entry points.
 - Generated files are never edited by hand.
 
 ## Engineering principles
@@ -45,7 +49,10 @@ hand-crafted input reaches it, detect it, refuse it with a clear error that says
 
 Source code carries no comments. Do not add any: names, types and tests carry the meaning. The exceptions are tool and
 compiler directives, documentation comments on the public API of published packages, and licence headers of vendored
-files.
+files. For C# the build enforces it (`REEVE0103`, an error): it reports `//` and `/* */` comments, and allows
+documentation comments, preprocessor and pragma directives and generated files. A vendored file is exempted by an
+`.editorconfig` section for its path. TypeScript, Rust, Go and Python sources are not checked by the build, so the rule
+stays a review rule there.
 
 When review finds a serious defect, fix its cause and every other place that relies on the same assumption, not only the
 line that showed it. When a plan disagrees with the code, the code wins.
