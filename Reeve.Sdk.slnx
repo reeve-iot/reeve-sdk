@@ -17,6 +17,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Reeve.CommentAnalyzer.Tests/Reeve.CommentAnalyzer.Tests.csproj" />
+    <Project Path="tests/Reeve.Contracts.Tests/Reeve.Contracts.Tests.csproj" />
     <Project Path="tests/Reeve.Adapters.Protocol.ReflectionFree.Tests/Reeve.Adapters.Protocol.ReflectionFree.Tests.csproj" />
     <Project Path="tests/Reeve.Adapters.Protocol.Tests/Reeve.Adapters.Protocol.Tests.csproj" />
     <Project Path="tests/Reeve.PluginAuthoring.TestKit.Tests/Reeve.PluginAuthoring.TestKit.Tests.csproj" />
