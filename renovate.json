@@ -10,7 +10,9 @@
   "dependencyDashboard": false,
   "enabledManagers": [
     "nuget",
+    "dockerfile",
     "github-actions",
+    "custom.regex",
     "npm",
     "cargo",
     "gomod",
@@ -62,12 +64,22 @@
       "groupName": "Python dependencies"
     },
     {
-      "description": "The plugin template is versioned with the SDK: a release sets every SDK package id and the reeve.plugindev tool under templates/ to the <Version> in Directory.Build.props.",
+      "description": "The plugin template is versioned with the SDK: a release sets the pins of the package ids this repository packs, and of the reeve.plugindev tool, under templates/ to the <Version> in Directory.Build.props.",
       "matchFileNames": [
         "templates/**"
       ],
       "matchPackageNames": [
-        "Reeve.*"
+        "Reeve.Adapters.Protocol",
+        "Reeve.Adapters.Protocol.MockGateway",
+        "Reeve.Contracts",
+        "Reeve.Discovery.Contracts",
+        "Reeve.PluginAbstractions",
+        "Reeve.PluginAuthoring",
+        "Reeve.PluginAuthoring.TestKit",
+        "Reeve.PluginDeployment",
+        "Reeve.PluginDev",
+        "Reeve.PluginObservation",
+        "Reeve.PluginPackaging"
       ],
       "enabled": false
     },
@@ -82,16 +94,26 @@
       "enabled": false
     },
     {
-      "description": "The .NET SDK major in the workflows moves by hand together with the target framework.",
-      "matchDatasources": [
-        "dotnet-version"
+      "description": "Dockerfile base images are pinned by digest, so a moved tag cannot change what CI builds from.",
+      "matchManagers": [
+        "dockerfile"
       ],
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "enabled": false
+      "pinDigests": true
     }
   ],
   "prConcurrentLimit": 3,
-  "prHourlyLimit": 2
+  "prHourlyLimit": 2,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The TinyGo image that the CI workflow starts with docker run.",
+      "managerFilePatterns": [
+        "/^\\.github\\/workflows\\/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "(?<depName>tinygo\\/tinygo):(?<currentValue>\\d+(?:\\.\\d+)+)"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ]
 }

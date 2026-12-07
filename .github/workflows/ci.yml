@@ -171,11 +171,11 @@ jobs:
           set -euo pipefail
           docker run --rm --user root -v "$PWD:/work" -w /work -e GOFLAGS=-buildvcs=false tinygo/tinygo:0.45.0 bash -euc '
             cd languages/go
-            go mod tidy
+            go mod tidy -diff
             go test ./reeve/...
             for example in examples/*/; do
               name="$(basename "$example")"
-              (cd "$example" && go mod tidy && tinygo build -o "$name.wasm" -target=wasip1 -buildmode=c-shared -no-debug .)
+              (cd "$example" && go mod tidy -diff && tinygo build -o "$name.wasm" -target=wasip1 -buildmode=c-shared -no-debug .)
               perl ../../tools/wasm-export-check.pl "$example" "$example/$name.wasm"
             done
           '

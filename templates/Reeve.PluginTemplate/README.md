@@ -31,7 +31,9 @@ Each variant generates:
 
 The generated projects consume the Reeve SDK (`Reeve.PluginAbstractions` in every variant, plus
 `ReeveWorkflow.Abstractions` for Trigger and Block, and `Reeve.PluginAuthoring.TestKit` for the tests) as ordinary
-`PackageReference`s from nuget.org. No repository checkout, private feed or `nuget.config` is needed:
+`PackageReference`s from nuget.org. The SDK pins are the SDK release the template ships with. A template installed from
+a source checkout restores only while that version is on nuget.org or in a local feed made with `dotnet pack`; a
+released template needs no repository checkout, private feed or `nuget.config`:
 
 ```bash
 dotnet tool restore
@@ -45,7 +47,7 @@ code; the manifest in the project is never written. `EnableDynamicLoading` is on
 plugin's package assemblies, as the publish does. A build without the restored tool fails and says to run
 `dotnet tool restore`. Pass `-p:ReeveDeclareOnBuild=false` to skip the step.
 
-The pinned versions are the ones the host itself runs. The `Reeve.PluginAuthoring.TestKit` package is published to nuget.org from this repository, with the SDK packages.
+The `Reeve.PluginAuthoring.TestKit` package is published to nuget.org from this repository, with the SDK packages.
 
 ## Packaging a release
 

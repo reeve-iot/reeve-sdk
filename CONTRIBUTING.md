@@ -52,7 +52,7 @@ on demand. It has these jobs:
   A template pin that differs from `<Version>` fails the job.
 - `sdk-rust`: builds and tests `languages/rust` with the stable toolchain, builds every example for
   `wasm32-unknown-unknown` and checks the exports of each module with `tools/wasm-export-check.pl`.
-- `sdk-go`: tests `languages/go` and builds every example with TinyGo 0.45.0 in the `tinygo/tinygo` image, then checks
+- `sdk-go`: tests `languages/go` and builds every example with TinyGo in the `tinygo/tinygo` image, then checks
   the exports.
 - `sdk-python`: builds the image from `languages/python/tools/Dockerfile.extism-py`, runs the pytest suite in it and
   compiles every example and the cache probe with `extism-py`, then checks the exports.

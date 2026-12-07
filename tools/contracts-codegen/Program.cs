@@ -40,16 +40,14 @@ static string NormalizeNewlines(string text) => text.Replace("\r\n", "\n");
 
 static string FindRepoRoot()
 {
-    foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+    for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
     {
-        for (var dir = new DirectoryInfo(start); dir is not null; dir = dir.Parent)
+        if (File.Exists(Path.Combine(dir.FullName, "Reeve.Sdk.slnx")))
         {
-            if (File.Exists(Path.Combine(dir.FullName, "Reeve.Sdk.slnx")))
-            {
-                return dir.FullName;
-            }
+            return dir.FullName;
         }
     }
 
-    throw new InvalidOperationException("Could not locate the repository root: Reeve.Sdk.slnx was not found.");
+    throw new InvalidOperationException(
+        "Reeve.Sdk.slnx was not found above the tool's directory. Run the tool with `dotnet run --project tools/contracts-codegen` from the repository, without --output.");
 }

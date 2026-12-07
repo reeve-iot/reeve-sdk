@@ -4,7 +4,7 @@ Generated from `dotnet new reeve-plugin --kind=Trigger`.
 
 ## Building
 
-This project consumes the Reeve SDK (`Reeve.PluginAbstractions`, `ReeveWorkflow.Abstractions`, `Reeve.PluginAuthoring.TestKit`) as `PackageReference`s from nuget.org. No repository checkout, private feed or `nuget.config` is needed:
+This project consumes the Reeve SDK (`Reeve.PluginAbstractions`, `ReeveWorkflow.Abstractions`, `Reeve.PluginAuthoring.TestKit`) as `PackageReference`s from nuget.org, at the SDK release this template ships with. A template installed from a source checkout needs that version on nuget.org or in a local feed made with `dotnet pack`:
 
 ```bash
 dotnet tool restore

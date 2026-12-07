@@ -14,8 +14,7 @@ dotnet add package Reeve.PluginAuthoring.TestKit
 ```
 
 The package targets `net11.0` and references the ASP.NET Core shared framework, which the .NET SDK includes. It
-depends on `Reeve.PluginAbstractions` 1.1.0, so a test project that references it builds against the same plugin SDK
-as Reeve 1.1.0. Projects created with `dotnet new reeve-plugin` already reference it from their `tests/` project.
+has the version of the SDK release it ships with and depends on `Reeve.PluginAbstractions` at that same version. Projects created with `dotnet new reeve-plugin` already reference it from their `tests/` project.
 
 ## Usage
 
