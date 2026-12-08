@@ -146,8 +146,14 @@ public static class PluginSignatureVerifier
         {
             if (!holder.TryGetProperty(PluginManifestDigest.BuildsMember, out var builds))
                 return null;
-            holder = builds.EnumerateArray().First(build =>
-                build.TryGetProperty("targetFramework", out var framework) && framework.GetString() == targetFramework);
+            var match = builds.EnumerateArray().FirstOrDefault(build =>
+                build.ValueKind == JsonValueKind.Object
+                && build.TryGetProperty("targetFramework", out var framework)
+                && framework.ValueKind == JsonValueKind.String
+                && string.Equals(framework.GetString(), targetFramework, StringComparison.Ordinal));
+            if (match.ValueKind != JsonValueKind.Object)
+                return null;
+            holder = match;
         }
 
         return holder.TryGetProperty(PluginManifestDigest.DeclaredDigestMember, out var declared) && declared.ValueKind == JsonValueKind.String

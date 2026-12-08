@@ -63,9 +63,9 @@ dotnet tool run reeve-plugindev pack --project MyPlugin.csproj --out pack-out --
 
 The key is the PKCS#8 PEM that `openssl genpkey -algorithm ML-DSA-65 -out key.pem` writes (OpenSSL 3.5 or newer); keep it in
 the `REEVE_PLUGIN_SIGNING_KEY` secret. The workflow runs on `ubuntu-26.04`, because signing needs OpenSSL 3.5, which
-`ubuntu-24.04` does not have. A signature covers each build's files, its own entry in `builds` and every top-level field of the manifest, so edit
-`reeve-plugin.json` before `pack`, never after it. A signed `pack` refuses a number that is not an integer within ±2^53
-and a repeated member name. Signatures are hedged, so re-running a release for the same tag produces a different
+`ubuntu-24.04` does not have. A signature covers each build's files, its own entry in `builds` and every top-level
+field of the manifest, so edit `reeve-plugin.json` before `pack`, never after it. A signed `pack` refuses a number that
+is not an integer within ±2^53 and a repeated member name. Signatures are hedged, so re-running a release for the same tag produces a different
 artefact digest.
 
 This writes `pack-out/reeve-plugin.json` and `pack-out/layer.tar` for `oras push`. The output declares `builds`, which

@@ -215,6 +215,21 @@ public sealed class PluginManifestSignatureTests : IDisposable
             .Status.Should().Be(PluginSignatureStatus.InvalidManifest);
     }
 
+    [Theory]
+    [InlineData("1")]
+    [InlineData("""{"targetFramework":5}""")]
+    [InlineData("null")]
+    public void A_build_entry_of_another_shape_with_a_failing_signature_gives_a_status_and_not_an_exception(string stray)
+    {
+        var manifest = Signed();
+        manifest["builds"]!.AsArray().Insert(0, JsonNode.Parse(stray));
+        manifest["permissions"]!["mqtt"] = false;
+
+        var result = PluginSignatureVerifier.VerifyBuild(PublicKey, FirstDigest, manifest.ToJsonString(), "net11.0", Convert.ToBase64String(new byte[PluginSignatureVerifier.SignatureLength]));
+
+        result.Status.Should().Be(PluginSignatureStatus.ManifestMismatch);
+    }
+
     [Fact]
     public void A_missing_manifest_cannot_be_verified()
     {
