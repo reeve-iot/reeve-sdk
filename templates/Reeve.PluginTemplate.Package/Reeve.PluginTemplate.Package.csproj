@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(ReeveTargetFramework)</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackageId>Reeve.PluginTemplate</PackageId>
+    <PackageType>Template</PackageType>
+    <Title>Reeve plugin template</Title>
+    <Description>The dotnet new template for a Reeve plugin: an Input, Output, Trigger, Block or Notification project with its manifest, smoke tests, launch profile and release workflow.</Description>
+    <PackageTags>reeve plugin sdk dotnet-new templates</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeSymbols>false</IncludeSymbols>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\Reeve.PluginTemplate\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\Reeve.PluginTemplate\**\*" Exclude="..\Reeve.PluginTemplate\**\bin\**;..\Reeve.PluginTemplate\**\obj\**"
+          Pack="true" PackagePath="content" />
+  </ItemGroup>
+
+</Project>

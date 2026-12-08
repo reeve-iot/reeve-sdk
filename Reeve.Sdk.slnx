@@ -12,6 +12,9 @@
     <Project Path="src/Reeve.PluginObservation/Reeve.PluginObservation.csproj" />
     <Project Path="src/Reeve.PluginPackaging/Reeve.PluginPackaging.csproj" />
   </Folder>
+  <Folder Name="/templates/">
+    <Project Path="templates/Reeve.PluginTemplate.Package/Reeve.PluginTemplate.Package.csproj" />
+  </Folder>
   <Folder Name="/analyzers/">
     <Project Path="analyzers/Reeve.CommentAnalyzer/Reeve.CommentAnalyzer.csproj" />
   </Folder>

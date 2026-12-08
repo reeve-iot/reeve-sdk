@@ -1,9 +1,10 @@
 # Reeve plugin template
 
-This directory backs `dotnet new reeve-plugin`. Install the template once, then create a project per variant:
+This directory backs `dotnet new reeve-plugin`. It is published as the `Reeve.PluginTemplate` NuGet package. Install the
+template once, then create a project per variant:
 
 ```bash
-dotnet new install ./templates/Reeve.PluginTemplate
+dotnet new install Reeve.PluginTemplate::<version>
 dotnet new reeve-plugin --kind=Input        --name=AcmeInput        -o ./AcmeInput
 dotnet new reeve-plugin --kind=Output       --name=AcmeOutput       -o ./AcmeOutput
 dotnet new reeve-plugin --kind=Trigger      --name=AcmeTrigger      -o ./AcmeTrigger
@@ -31,8 +32,8 @@ Each variant generates:
 
 The generated projects consume the Reeve SDK (`Reeve.PluginAbstractions` in every variant, plus
 `ReeveWorkflow.Abstractions` for Trigger and Block, and `Reeve.PluginAuthoring.TestKit` for the tests) as ordinary
-`PackageReference`s from nuget.org. The SDK pins are the SDK release the template ships with. A template installed from
-a source checkout restores only while that version is on nuget.org or in a local feed made with `dotnet pack`; a
+`PackageReference`s from nuget.org. The SDK pins are the SDK release the template ships with. A template package built
+from a source checkout restores only while that version is on nuget.org or in a local feed made with `dotnet pack`; a
 released template needs no repository checkout, private feed or `nuget.config`:
 
 ```bash
