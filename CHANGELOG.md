@@ -11,6 +11,11 @@ change.
 
 ### Breaking
 
+- The WIT package `ghcr.io/reeve-iot/reeve-wit` 1.0.0, and `latest` with it, is re-published with the current
+  `wit/` content, replacing the content published before the SDK split. The `mqtt-subscriber` and `device-driver`
+  plugin kinds and the `mqtt-publish` import are removed. A consumer that pulled the old 1.0.0 must pull it again and
+  drop any guest that implements those kinds or imports `mqtt-publish`; a consumer that pinned the old content by
+  digest keeps working from that digest.
 - A plugin manifest names its floor `minSdkVersion`, the lowest Reeve SDK version the plugin runs on. It replaces
   `minBackendVersion` at the top level of a committed manifest and in every build of a released one. `reeve-plugindev
   pack` requires the committed `minSdkVersion`, refuses a committed `minBackendVersion` with a message that names the
@@ -91,7 +96,7 @@ change.
 - A `v<version>` tag publishes the NuGet packages, the npm package with provenance and the WIT package to
   `ghcr.io/reeve-iot/reeve-wit`, then creates the GitHub release. The WIT package is tagged with its own version from
   `wit/reeve-plugin.wit`; a release fails before publishing when that version is already published with different
-  content.
+  content, except for the one overwrite of `reeve-wit` 1.0.0 described under Breaking.
 - The assembly version of every SDK assembly is `1.0.0.0`: the major version of `<Version>` followed by zeros. A plugin
   built against one release of the SDK binds to every release of the same major version. The file version is the
   numeric core of `<Version>` and the informational version is `<Version>`.
