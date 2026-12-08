@@ -7,6 +7,8 @@ change.
 
 ## Unreleased
 
+## 1.5.0
+
 ### Added
 
 - `PluginBuildDigest.Files`, `PluginBuildDigest.DigestOf`, `PluginBuildDigest.IsEntryOnly` and `PluginBuildFile`: a host
