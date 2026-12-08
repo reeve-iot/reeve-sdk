@@ -42,6 +42,15 @@ public static class ValidateCommand
             return 2;
         }
 
+        if (!SemVer.TryParse(sdkVersion, out var providedSdk))
+        {
+            var invalid = new PreflightValidationFailure(
+                PreflightValidationFailure.Codes.SdkVersionInvalid, new[] { $"The SDK version '{sdkVersion}' is not a version." });
+            log.LogWarning("Pre-flight rejected: {Code} — {Details}", invalid.Code, string.Join("; ", invalid.Details));
+            Console.WriteLine(JsonSerializer.Serialize(invalid));
+            return 3;
+        }
+
         try
         {
             PluginManifestLimits.Refuse(await File.ReadAllTextAsync(manifestPath));
@@ -60,16 +69,7 @@ public static class ValidateCommand
             await using var stream = File.OpenRead(manifestPath);
             using var doc = await JsonDocument.ParseAsync(stream);
             var root = doc.RootElement;
-            if (CompatibilityManifest.FindUnparseableFloor(root) is { } badFloor)
-            {
-                var unparseable = new PreflightValidationFailure(
-                    PreflightValidationFailure.Codes.MinBackendVersionFail,
-                    new[] { $"Manifest {badFloor.Field} '{badFloor.Value}' is not a valid version." });
-                log.LogWarning("Pre-flight rejected: {Code} — {Details}", unparseable.Code, string.Join("; ", unparseable.Details));
-                Console.WriteLine(JsonSerializer.Serialize(unparseable));
-                return 3;
-            }
-            var choice = NativeBuildChoice.Of(root, runtimeMajor, SemVer.TryParse(sdkVersion, out var asked) ? asked : null);
+            var choice = NativeBuildChoice.Of(root, runtimeMajor, providedSdk);
             if (choice.Refusal is { } selectionRefusal)
             {
                 var refusal = selectionRefusal switch
@@ -77,11 +77,10 @@ public static class ValidateCommand
                     PluginBuildRefusal.TargetFrameworkUnsupported => new PreflightValidationFailure(
                         "target_framework_unsupported",
                         new[] { $"Plugin requires .NET {choice.RequiredRuntimeMajor}; this tool runs on .NET {runtimeMajor}." }),
-                    PluginBuildRefusal.SdkFloorUnmet => new PreflightValidationFailure(
-                        PreflightValidationFailure.Codes.MinBackendVersionFail,
-                        new[] { $"No build of this plugin runs on SDK {sdkVersion}; the lowest it requires is {choice.RequiredSdkVersion}." }),
+                    PluginBuildRefusal.SdkIncompatible => new PreflightValidationFailure(
+                        choice.Verdict!.ReasonCode!, new[] { choice.Verdict.Message! }),
                     _ => new PreflightValidationFailure(
-                        "invalid_manifest", NativeEntryUnselectableDetails),
+                        "invalid_manifest", choice.Detail is { } detail ? new[] { detail } : NativeEntryUnselectableDetails),
                 };
                 log.LogWarning("Pre-flight rejected: {Code} — {Details}", refusal.Code, string.Join("; ", refusal.Details));
                 Console.WriteLine(JsonSerializer.Serialize(refusal));
@@ -97,9 +96,36 @@ public static class ValidateCommand
                 Console.WriteLine(JsonSerializer.Serialize(mismatch));
                 return 3;
             }
+            var depsPath = Path.ChangeExtension(dllPath, ".deps.json");
+            SemVer? builtAgainst = null;
+            if (choice.Build is { TargetFramework: not null } && File.Exists(depsPath))
+            {
+                try
+                {
+                    using var deps = JsonDocument.Parse(await File.ReadAllTextAsync(depsPath));
+                    builtAgainst = SdkCompatibility.BuiltAgainst(deps.RootElement);
+                }
+                catch (JsonException)
+                {
+                    var unreadable = new PreflightValidationFailure(
+                        PreflightValidationFailure.Codes.DepsUnreadable, new[] { $"'{depsPath}' is not valid JSON. Build the plugin again." });
+                    log.LogWarning("Pre-flight rejected: {Code} — {Details}", unreadable.Code, string.Join("; ", unreadable.Details));
+                    Console.WriteLine(JsonSerializer.Serialize(unreadable));
+                    return 3;
+                }
+            }
+            if (choice.Build is { TargetFramework: not null, SdkFloor: { } builtFloor }
+                && builtAgainst is { } compiledWith
+                && SdkCompatibility.JudgeFloorBound(builtFloor, compiledWith) is { IsCompatible: false } belowBuild)
+            {
+                var bound = new PreflightValidationFailure(belowBuild.ReasonCode!, new[] { belowBuild.Message! });
+                log.LogWarning("Pre-flight rejected: {Code} — {Details}", bound.Code, string.Join("; ", bound.Details));
+                Console.WriteLine(JsonSerializer.Serialize(bound));
+                return 3;
+            }
             var typeId = root.TryGetProperty("pluginTypeId", out var t) ? (t.GetString() ?? "") : "";
             var min = choice.Build is { TargetFramework: not null } selectedBuild
-                ? selectedBuild.Compatibility.MinInclusive?.ToString()
+                ? selectedBuild.SdkFloor
                 : NativeBuildChoice.LowestFloorOf(root);
             var caps = new List<string>();
             if (root.TryGetProperty("capabilities", out var capsEl) && capsEl.ValueKind == JsonValueKind.Array)

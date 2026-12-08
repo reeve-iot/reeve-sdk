@@ -58,10 +58,9 @@ public static partial class PluginManifestReader
 
             var buildsReading = PluginBuildsReader.Read(json);
             if (buildsReading.InvalidDetail is { } invalidBuilds)
-                throw new PluginManifestException(PluginManifestReasons.InvalidBuild, invalidBuilds);
+                throw new PluginManifestException(
+                    buildsReading.IsList ? PluginManifestReasons.InvalidBuild : PluginManifestReasons.InvalidManifest, invalidBuilds);
             var declaresBuilds = buildsReading.IsList;
-            if (CompatibilityManifest.FindUnparseableFloor(root) is { } badFloor)
-                throw Invalid($"Manifest field '{badFloor.Field}' ('{badFloor.Value}') is not a valid version.");
             var sha256 = declaresBuilds ? string.Empty : PluginBuildsReader.NormalizeSha256(ReadRequiredString("sha256"));
 
             var loader = PluginLoaderKind.Native;
@@ -161,7 +160,7 @@ public static partial class PluginManifestReader
                 dllAssetName,
                 sha256,
                 capabilities,
-                ReadOptionalString("minBackendVersion"),
+                declaresBuilds ? null : buildsReading.Builds[0].SdkFloor,
                 signature,
                 signedBy,
                 permissions,

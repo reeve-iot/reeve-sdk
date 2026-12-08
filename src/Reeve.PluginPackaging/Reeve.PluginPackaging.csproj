@@ -7,6 +7,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591;1573</NoWarn>
     <IsPackable>true</IsPackable>
+    <ReevePublishedLibrary>true</ReevePublishedLibrary>
     <ReeveSdkProject>true</ReeveSdkProject>
     <PackageId>Reeve.PluginPackaging</PackageId>
     <Description>The plugin packaging contract of Reeve: the build digest, the signed layer format and the manifest checks the host and the reeve-plugindev tool share.</Description>

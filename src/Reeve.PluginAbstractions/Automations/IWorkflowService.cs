@@ -1,6 +1,5 @@
-using Reeve.Contracts;
+using Reeve.Contracts.Automations;
 using ReeveWorkflow.Abstractions;
-using WorkflowImportValidationResult = Reeve.Contracts.WorkflowImportValidationResult;
 
 namespace Reeve.PluginAbstractions.Automations;
 
@@ -10,9 +9,9 @@ public interface IWorkflowService
 
     Task<WorkflowResponse> GetWorkflowAsync(Guid userId, Guid workflowId, CancellationToken cancellationToken = default);
 
-    Task<CreateWorkflowResponse> CreateWorkflowAsync(Guid userId, CreateWorkflowRequest request, CancellationToken cancellationToken = default);
+    Task<WorkflowCreateResult> CreateWorkflowAsync(Guid userId, NewWorkflow request, CancellationToken cancellationToken = default);
 
-    Task<UpdateWorkflowResponse> UpdateWorkflowAsync(Guid userId, Guid workflowId, UpdateWorkflowRequest request, CancellationToken cancellationToken = default);
+    Task<WorkflowUpdateResult> UpdateWorkflowAsync(Guid userId, Guid workflowId, WorkflowUpdate request, CancellationToken cancellationToken = default);
 
     Task DeleteWorkflowAsync(Guid userId, Guid workflowId, CancellationToken cancellationToken = default);
 
@@ -22,13 +21,13 @@ public interface IWorkflowService
     /// namespaces, referenced assemblies, and the full <c>Host</c> facade member surface. Process-stable; built on each call.</summary>
     Task<WorkflowScriptingMetadataResponse> GetScriptingMetadataAsync(CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyCollection<TriggerTypeResponse>> GetTriggerTypesAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<TriggerType>> GetTriggerTypesAsync(CancellationToken cancellationToken = default);
 
     /// <summary>The fire-envelope leaves offered under <c>${trigger.*}</c> for one workflow — empty for a workflow the
     /// caller does not own or one bound to nothing, and defaulted so an implementation predating it still loads.</summary>
-    Task<IReadOnlyCollection<ExpressionContextSchemaNode>> GetTriggerPayloadSchemaAsync(
+    Task<IReadOnlyCollection<ExpressionSchemaNode>> GetTriggerPayloadSchemaAsync(
         Guid userId, Guid workflowId, CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyCollection<ExpressionContextSchemaNode>>([]);
+        Task.FromResult<IReadOnlyCollection<ExpressionSchemaNode>>([]);
 
     Task<IReadOnlyCollection<WorkflowExecutionResponse>> GetExecutionsAsync(Guid userId, Guid workflowId, bool? hasErrors = null, string? status = null, CancellationToken cancellationToken = default);
 
@@ -43,10 +42,10 @@ public interface IWorkflowService
 
     /// <summary>Runs an import's whole order with no mapping and stores nothing: what the import would refuse is thrown, what it
     /// would need is answered. The parameter lists are the ones the import will store (null is none).</summary>
-    Task<WorkflowImportValidationResult> ValidateWorkflowImportAsync(
+    Task<WorkflowImportRequirements> ValidateWorkflowImportAsync(
         string? definitionJson, string? inputParametersJson, string? outputParametersJson, CancellationToken cancellationToken = default);
 
-    Task<CreateWorkflowResponse> ImportWorkflowAsync(Guid userId, WorkflowImportRequest request, CancellationToken cancellationToken = default);
+    Task<WorkflowCreateResult> ImportWorkflowAsync(Guid userId, WorkflowImport request, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyCollection<WorkflowVersionSummaryResponse>> GetWorkflowVersionsAsync(Guid userId, Guid workflowId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default);
 

@@ -49,6 +49,7 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
         backoff = new ReconnectBackoff(options.BackoffBaseDelay, options.BackoffMaxDelay, backoffSample);
     }
 
+#pragma warning disable RS0026
     /// <summary>Enqueues a DATA frame for the current or next session. Non-blocking: a full buffer drops the
     /// frame and returns <c>false</c>, and the client then sends a fresh SNAPSHOT from
     /// <see cref="IWorkloadSessionOwner.BuildSnapshotAsync"/> once the backlog has drained, followed by the last
@@ -66,6 +67,8 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
         Volatile.Write(ref lastHealth, health);
         return Enqueue(SessionProtocol.SerializeToUtf8Bytes(SessionProtocol.CreateData(health)));
     }
+
+#pragma warning restore RS0026
 
     /// <summary>Enqueues a DATA frame of a private <paramref name="dataKind"/>, which the gateway hands to the plugin's
     /// data-frame ingestor and replicates to the replicas that observe that kind. The payload is written with
@@ -230,9 +233,6 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
             await Task.WhenAll(Swallow(send), Swallow(receive), Swallow(heartbeat)).ConfigureAwait(false);
         }
 
-        // A CLOSE frame after the handshake is the gateway asking for a reconnect (a plugin instance start wants a
-        // fresh snapshot), not a failure, so it does not climb the backoff. A drop, a reauth or a rejection still does
-        // until a session has served for the backoff cap.
         var closedByGateway = receive.IsCompletedSuccessfully && receive.Result;
         return closedByGateway || options.Time.GetElapsedTime(servingSince) >= options.BackoffMaxDelay;
     }
@@ -370,7 +370,6 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
         }
     }
 
-    /// <summary>Returns true when the session ended on a CLOSE frame from the gateway.</summary>
     private async Task<bool> ReceiveLoopAsync(
         IWorkloadClientTransport transport,
         SemaphoreSlim sendLock,

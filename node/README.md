@@ -160,7 +160,7 @@ The client's wire bytes are checked against the .NET serializer:
 - The same harness can start the `Reeve.Adapters.Protocol.MockGateway` (Kestrel), and the client then connects over a
   real WebSocket: HELLO, HELLO_ACK, snapshot, DATA, ack.
 
-Both need a `dotnet` SDK and the repository's .NET protocol project, and skip themselves otherwise. `npm test` runs
+Both need a `dotnet` SDK and the repository's .NET protocol project, and fail when either is missing. `npm test` runs
 only the fast in-memory unit suite.
 
 ---

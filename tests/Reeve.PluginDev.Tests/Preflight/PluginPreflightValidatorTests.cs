@@ -1,9 +1,11 @@
+using System.Runtime.Versioning;
 using AwesomeAssertions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Reeve.PluginDev.Preflight;
+using Reeve.PluginPackaging;
 using Reeve.Tests.Shared;
 using Reeve.PluginAbstractions;
 
@@ -37,57 +39,89 @@ public sealed class PluginPreflightValidatorTests
     private readonly PluginPreflightValidator sut =
         new(NullLogger<PluginPreflightValidator>.Instance, runtimeMajor: Environment.Version.Major);
 
-    private static string HostVersion => "0.2.0";
+    private static string HostVersion => "1.4.0";
+
+    private static readonly SemVer Floor = new(1, 4, 0);
 
     [Fact]
-    public async Task Manifest_requiring_a_newer_backend_is_refused()
+    public async Task A_floor_above_the_provided_sdk_in_the_same_major_is_refused_as_too_old()
     {
         RequireFixture();
 
         var manifest = new PreflightManifest(
             PluginTypeId: "preflight-fixture-input",
             Capabilities: ["input"],
-            MinBackendVersion: "99.0.0");
+            SdkFloor: new SemVer(1, 99, 0));
 
         var result = await sut.ValidateAsync(FixtureDllPath, manifest, HostVersion, CancellationToken.None);
 
         var failure = result.Should().BeOfType<PreflightValidationResult.Failure>(
             "the install must be refused before the plugin ever runs").Subject;
-        failure.Reason.Code.Should().Be(PreflightValidationFailure.Codes.MinBackendVersionFail);
+        failure.Reason.Code.Should().Be("sdk_too_old");
         failure.Reason.Details.Should().ContainSingle()
-            .Which.Should().Contain("99.0.0").And.Contain(HostVersion,
+            .Which.Should().Contain("1.99.0").And.Contain(HostVersion,
                 "the message has to name both versions or the operator cannot act on it");
     }
 
     [Theory]
-    [InlineData("latest")]
-    [InlineData("1.x")]
-    public async Task Manifest_floor_that_is_not_a_version_is_refused(string floor)
+    [InlineData(2, 0, 0)]
+    [InlineData(0, 9, 0)]
+    public async Task A_floor_in_another_major_is_refused_as_a_mismatch(int major, int minor, int patch)
     {
         RequireFixture();
 
-        var manifest = new PreflightManifest(
-            PluginTypeId: "preflight-fixture-input",
-            Capabilities: ["input"],
-            MinBackendVersion: floor);
+        var manifest = new PreflightManifest("preflight-fixture-input", ["input"], new SemVer(major, minor, patch));
 
         var result = await sut.ValidateAsync(FixtureDllPath, manifest, HostVersion, CancellationToken.None);
 
-        var failure = result.Should().BeOfType<PreflightValidationResult.Failure>(
-            "a floor the host cannot compare must not install as if there were none").Subject;
-        failure.Reason.Code.Should().Be(PreflightValidationFailure.Codes.MinBackendVersionFail);
-        failure.Reason.Details.Should().ContainSingle().Which.Should().Contain(floor);
+        result.Should().BeOfType<PreflightValidationResult.Failure>().Which.Reason.Code.Should().Be("sdk_major_mismatch");
     }
 
     [Fact]
-    public async Task Manifest_requiring_an_older_backend_passes()
+    public async Task A_manifest_without_a_floor_is_refused_as_floor_missing()
     {
         RequireFixture();
 
-        var manifest = new PreflightManifest(
-            PluginTypeId: "preflight-fixture-input",
-            Capabilities: ["input"],
-            MinBackendVersion: "0.0.1");
+        var manifest = new PreflightManifest("preflight-fixture-input", ["input"], SdkFloor: null);
+
+        var result = await sut.ValidateAsync(FixtureDllPath, manifest, HostVersion, CancellationToken.None);
+
+        var failure = result.Should().BeOfType<PreflightValidationResult.Failure>().Subject;
+        failure.Reason.Code.Should().Be("sdk_floor_missing");
+        failure.Reason.Details.Should().ContainSingle().Which.Should().Contain("before the Reeve SDK split");
+    }
+
+    [Fact]
+    public async Task The_floor_is_judged_before_the_shared_assembly_versions_so_a_pre_split_plugin_is_told_to_rebuild()
+    {
+        var fixtureDll = Path.Combine(NewerSdkFixtureDir, "Reeve.Plugins.NewerSdkFixture.dll");
+        Assert.True(File.Exists(fixtureDll), $"Fixture DLL not found at {fixtureDll}. Build the PluginWithNewerSharedSdk fixture project first.");
+
+        var result = await sut.ValidateAsync(
+            fixtureDll, new PreflightManifest("newer-sdk-fixture", [], SdkFloor: null), HostVersion, CancellationToken.None);
+
+        result.Should().BeOfType<PreflightValidationResult.Failure>().Which.Reason.Code.Should().Be("sdk_floor_missing");
+    }
+
+    [Fact]
+    public async Task An_sdk_version_that_is_not_a_version_is_refused_rather_than_skipping_the_floor_check()
+    {
+        RequireFixture();
+
+        var result = await sut.ValidateAsync(
+            FixtureDllPath, new PreflightManifest("preflight-fixture-input", ["input"], Floor), "latest", CancellationToken.None);
+
+        var failure = result.Should().BeOfType<PreflightValidationResult.Failure>().Subject;
+        failure.Reason.Code.Should().Be(PreflightValidationFailure.Codes.SdkVersionInvalid);
+        failure.Reason.Details.Should().ContainSingle().Which.Should().Contain("latest");
+    }
+
+    [Fact]
+    public async Task A_floor_at_or_below_the_provided_sdk_passes()
+    {
+        RequireFixture();
+
+        var manifest = new PreflightManifest("preflight-fixture-input", ["input"], new SemVer(1, 0, 1));
 
         var result = await sut.ValidateAsync(FixtureDllPath, manifest, HostVersion, CancellationToken.None);
 
@@ -103,7 +137,7 @@ public sealed class PluginPreflightValidatorTests
         var manifest = new PreflightManifest(
             PluginTypeId: "preflight-fixture-input",
             Capabilities: ["input"],
-            MinBackendVersion: null);
+            SdkFloor: Floor);
 
         var result = await sut.ValidateAsync(FixtureDllPath, manifest, HostVersion, CancellationToken.None);
 
@@ -131,7 +165,7 @@ public sealed class PluginPreflightValidatorTests
             var manifest = new PreflightManifest(
                 PluginTypeId: "preflight-fixture-input",
                 Capabilities: ["input"],
-                MinBackendVersion: null);
+                SdkFloor: Floor);
 
             var result = await sut.ValidateAsync(strippedDll, manifest, HostVersion, CancellationToken.None);
 
@@ -173,7 +207,7 @@ public sealed class PluginPreflightValidatorTests
             var manifest = new PreflightManifest(
                 PluginTypeId: "workflow-block-fixture",
                 Capabilities: [],
-                MinBackendVersion: null);
+                SdkFloor: Floor);
 
             var result = await sut.ValidateAsync(strippedDll, manifest, HostVersion, CancellationToken.None);
 
@@ -202,7 +236,7 @@ public sealed class PluginPreflightValidatorTests
                 Path.Combine(NewerSdkFixtureDir, "ReeveWorkflow.Abstractions.dll"),
                 Path.Combine(dir, "ReeveWorkflow.Abstractions.dll"));
 
-            var manifest = new PreflightManifest(PluginTypeId: "workflow-block-fixture", Capabilities: [], MinBackendVersion: null);
+            var manifest = new PreflightManifest(PluginTypeId: "workflow-block-fixture", Capabilities: [], SdkFloor: Floor);
 
             var result = await sut.ValidateAsync(dll, manifest, HostVersion, CancellationToken.None);
 
@@ -234,7 +268,7 @@ public sealed class PluginPreflightValidatorTests
                 File.Copy(Path.Combine(NewerSdkFixtureDir, "ReeveWorkflow.Abstractions.dll"), Path.Combine(dir, "ReeveWorkflow.Abstractions.dll"));
             }
 
-            var manifest = new PreflightManifest(PluginTypeId: "newer-sdk-fixture", Capabilities: [], MinBackendVersion: null);
+            var manifest = new PreflightManifest(PluginTypeId: "newer-sdk-fixture", Capabilities: [], SdkFloor: Floor);
 
             var result = await sut.ValidateAsync(dll, manifest, HostVersion, CancellationToken.None);
 
@@ -260,7 +294,7 @@ public sealed class PluginPreflightValidatorTests
         {
             var dll = Path.Combine(dir, Path.GetFileName(RemovedHostTypeFixtureDll));
             File.Copy(RemovedHostTypeFixtureDll, dll);
-            var manifest = new PreflightManifest(PluginTypeId: "removed-host-type-fixture", Capabilities: [], MinBackendVersion: null);
+            var manifest = new PreflightManifest(PluginTypeId: "removed-host-type-fixture", Capabilities: [], SdkFloor: Floor);
 
             var result = await sut.ValidateAsync(dll, manifest, HostVersion, CancellationToken.None);
 
@@ -303,7 +337,7 @@ public sealed class PluginPreflightValidatorTests
         Assert.True(File.Exists(noFactoryDllPath),
             $"PluginWithJson12.dll not found at {noFactoryDllPath}; build with PluginWithJson12 fixture project.");
 
-        var manifest = new PreflightManifest("any-type-id", [], null);
+        var manifest = new PreflightManifest("any-type-id", [], Floor);
         var result = await sut.ValidateAsync(noFactoryDllPath, manifest, HostVersion, CancellationToken.None);
 
         result.Should().BeOfType<PreflightValidationResult.Failure>();
@@ -313,7 +347,7 @@ public sealed class PluginPreflightValidatorTests
     }
 
     [Fact]
-    public async Task MinBackendVersion_too_high_fails_with_version_fail_code()
+    public async Task A_floor_above_the_provided_sdk_fails_for_an_assembly_without_a_factory_too()
     {
         RequireFixture();
 
@@ -323,14 +357,13 @@ public sealed class PluginPreflightValidatorTests
             var manifest = new PreflightManifest(
                 PluginTypeId: "single-valid-fixture",
                 Capabilities: [],
-                MinBackendVersion: "99.0.0");
+                SdkFloor: new SemVer(1, 99, 0));
 
-            var result = await sut.ValidateAsync(tempDllPath, manifest, "0.2.0", CancellationToken.None);
+            var result = await sut.ValidateAsync(tempDllPath, manifest, HostVersion, CancellationToken.None);
 
-            result.Should().BeOfType<PreflightValidationResult.Failure>();
-            var failure = (PreflightValidationResult.Failure)result;
-            failure.Reason.Code.Should().Be(PreflightValidationFailure.Codes.MinBackendVersionFail);
-            failure.Reason.Details.Should().ContainMatch("*99.0.0*");
+            var failure = result.Should().BeOfType<PreflightValidationResult.Failure>().Subject;
+            failure.Reason.Code.Should().Be("sdk_too_old");
+            failure.Reason.Details.Should().ContainMatch("*1.99.0*");
         }
         finally
         {
@@ -346,7 +379,7 @@ public sealed class PluginPreflightValidatorTests
         var tempDllPath = await BuildDllWithSentinelStaticConstructor(sentinelPath);
         try
         {
-            var manifest = new PreflightManifest("sentinel-plugin", [], null);
+            var manifest = new PreflightManifest("sentinel-plugin", [], Floor);
             var result = await sut.ValidateAsync(tempDllPath, manifest, HostVersion, CancellationToken.None);
 
             result.Should().BeOfType<PreflightValidationResult.Success>("the validator must reach the factory type, not bail out early");
@@ -372,7 +405,7 @@ public sealed class PluginPreflightValidatorTests
         var dll = EmitDllFromSource("MismatchPlugin", FactorySource(IdProperty(shape, "factory-declared-id")), release);
         try
         {
-            var manifest = new PreflightManifest("manifest-declared-id", [], null);
+            var manifest = new PreflightManifest("manifest-declared-id", [], Floor);
 
             var result = await sut.ValidateAsync(dll, manifest, HostVersion, CancellationToken.None);
 
@@ -400,7 +433,7 @@ public sealed class PluginPreflightValidatorTests
         var dll = EmitDllFromSource("MatchingPlugin", FactorySource(IdProperty(shape, "same-id")), release);
         try
         {
-            var result = await sut.ValidateAsync(dll, new PreflightManifest("same-id", [], null), HostVersion, CancellationToken.None);
+            var result = await sut.ValidateAsync(dll, new PreflightManifest("same-id", [], Floor), HostVersion, CancellationToken.None);
 
             result.Should().BeOfType<PreflightValidationResult.Success>("reading the literal must not turn a matching id into a refusal");
         }
@@ -416,7 +449,7 @@ public sealed class PluginPreflightValidatorTests
         var dll = EmitDllFromSource("CasePlugin", FactorySource(IdProperty("expression", "Case-Id")), release: true);
         try
         {
-            var result = await sut.ValidateAsync(dll, new PreflightManifest("case-id", [], null), HostVersion, CancellationToken.None);
+            var result = await sut.ValidateAsync(dll, new PreflightManifest("case-id", [], Floor), HostVersion, CancellationToken.None);
 
             result.Should().BeOfType<PreflightValidationResult.Success>();
         }
@@ -437,7 +470,7 @@ public sealed class PluginPreflightValidatorTests
             var logger = new RecordingLogger();
             var validator = new PluginPreflightValidator(logger, Environment.Version.Major);
 
-            var result = await validator.ValidateAsync(dll, new PreflightManifest("another-id", [], null), HostVersion, CancellationToken.None);
+            var result = await validator.ValidateAsync(dll, new PreflightManifest("another-id", [], Floor), HostVersion, CancellationToken.None);
 
             result.Should().BeOfType<PreflightValidationResult.Success>();
             logger.Entries.Should().ContainSingle(e => e.Level == LogLevel.Information
@@ -470,7 +503,7 @@ public sealed class PluginPreflightValidatorTests
             patched.Should().BeGreaterThan(0, "the emitted getter has to be found for this test to mean anything");
             await File.WriteAllBytesAsync(dll, bytes);
 
-            var result = await sut.ValidateAsync(dll, new PreflightManifest("damaged-id", [], null), HostVersion, CancellationToken.None);
+            var result = await sut.ValidateAsync(dll, new PreflightManifest("damaged-id", [], Floor), HostVersion, CancellationToken.None);
 
             var failure = result.Should().BeOfType<PreflightValidationResult.Failure>().Subject;
             failure.Reason.Code.Should().Be(PreflightValidationFailure.Codes.AssemblyUnreadable);
@@ -527,7 +560,7 @@ namespace TestEmit
     [Fact]
     public async Task Missing_assembly_file_fails_with_assembly_missing_which_judges_no_artifact()
     {
-        var manifest = new PreflightManifest("any", [], null);
+        var manifest = new PreflightManifest("any", [], Floor);
         var result = await sut.ValidateAsync("/nonexistent/path/plugin.dll", manifest, HostVersion, CancellationToken.None);
 
         result.Should().BeOfType<PreflightValidationResult.Failure>();
@@ -536,6 +569,7 @@ namespace TestEmit
     }
 
     [Fact]
+    [UnsupportedOSPlatform("windows")]
     public async Task An_assembly_the_host_cannot_open_fails_with_assembly_missing()
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "file modes are a Unix notion");
@@ -547,7 +581,7 @@ namespace TestEmit
             File.SetUnixFileMode(path, UnixFileMode.None);
             Assert.SkipWhen(CanRead(path), "running as a user who reads any file");
 
-            var result = await sut.ValidateAsync(path, new PreflightManifest("any", [], null), HostVersion, CancellationToken.None);
+            var result = await sut.ValidateAsync(path, new PreflightManifest("any", [], Floor), HostVersion, CancellationToken.None);
 
             ((PreflightValidationResult.Failure)result).Reason.Code
                 .Should().Be(PreflightValidationFailure.Codes.AssemblyMissing);
@@ -582,7 +616,7 @@ namespace TestEmit
 
             var result = await sut.ValidateAsync(
                 Path.Combine(dir, "PluginWithPartialTypeLoad.dll"),
-                new PreflightManifest("partial-type-load", [], null),
+                new PreflightManifest("partial-type-load", [], Floor),
                 HostVersion,
                 CancellationToken.None);
 
@@ -618,7 +652,7 @@ namespace TestEmit
         {
             await File.WriteAllBytesAsync(tempPath, [0x00, 0x01, 0x02, 0x03]);
 
-            var manifest = new PreflightManifest("any", [], null);
+            var manifest = new PreflightManifest("any", [], Floor);
             var result = await sut.ValidateAsync(tempPath, manifest, HostVersion, CancellationToken.None);
 
             result.Should().BeOfType<PreflightValidationResult.Failure>();

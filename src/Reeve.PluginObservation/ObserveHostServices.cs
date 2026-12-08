@@ -4,7 +4,9 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Reeve.Adapters.Protocol;
 using Reeve.Contracts;
+using Reeve.Contracts.Devices;
 using Reeve.Contracts.Devices.Canonical;
+using Reeve.Contracts.Scenes;
 using Reeve.PluginAbstractions;
 using Reeve.PluginAbstractions.Automations;
 using Reeve.PluginAbstractions.ObjectStorage;
@@ -12,7 +14,7 @@ using Reeve.PluginAbstractions.Repairs;
 
 namespace Reeve.PluginObservation;
 
-public sealed class ObserveHostServices(string replicaId, bool owns, ILogger logger, ObserveEffects effects)
+internal sealed class ObserveHostServices(string replicaId, bool owns, ILogger logger, ObserveEffects effects)
     : IPluginHostServices, IDisposable
 {
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
@@ -116,18 +118,18 @@ public sealed class ObserveHostServices(string replicaId, bool owns, ILogger log
 
     private sealed class DeviceReads(ObserveEffects effects) : IDeviceReadAccess
     {
-        public Task<IReadOnlyCollection<TypedDeviceSummaryResponse>> GetVisibleDevicesAsync(CancellationToken ct) =>
-            Task.FromResult<IReadOnlyCollection<TypedDeviceSummaryResponse>>([]);
+        public Task<IReadOnlyCollection<DeviceSummary>> GetVisibleDevicesAsync(CancellationToken ct) =>
+            Task.FromResult<IReadOnlyCollection<DeviceSummary>>([]);
 
-        public Task<TypedDeviceDetailResponse?> GetDeviceAsync(Guid deviceId, CancellationToken ct) =>
-            Task.FromResult<TypedDeviceDetailResponse?>(null);
+        public Task<DeviceDetail?> GetDeviceAsync(Guid deviceId, CancellationToken ct) =>
+            Task.FromResult<DeviceDetail?>(null);
 
-        public Task<IReadOnlyCollection<TypedDeviceSummaryResponse>> GetVisibleDevicesForUserAsync(Guid userId, CancellationToken ct) =>
-            Task.FromResult<IReadOnlyCollection<TypedDeviceSummaryResponse>>([]);
+        public Task<IReadOnlyCollection<DeviceSummary>> GetVisibleDevicesForUserAsync(Guid userId, CancellationToken ct) =>
+            Task.FromResult<IReadOnlyCollection<DeviceSummary>>([]);
 
-        public Task<IReadOnlyCollection<TypedDeviceDetailResponse>> GetVisibleDevicesForUserAsync(Guid userId,
+        public Task<IReadOnlyCollection<DeviceDetail>> GetVisibleDevicesForUserAsync(Guid userId,
             IReadOnlyCollection<Guid> deviceIds, CancellationToken ct) =>
-            Task.FromResult<IReadOnlyCollection<TypedDeviceDetailResponse>>([]);
+            Task.FromResult<IReadOnlyCollection<DeviceDetail>>([]);
 
         public IDeviceStateFeed StateFeed { get; } = new StateFeedStub();
         public ITypedDeviceStateFeed TypedStateFeed { get; } = new TypedStateFeedStub();
@@ -173,17 +175,17 @@ public sealed class ObserveHostServices(string replicaId, bool owns, ILogger log
     {
         private const string Control = nameof(IDeviceControlAccess);
 
-        public Task<DeviceCommandResponse> SendCanonicalCommandAsync(Guid deviceId, CanonicalDeviceCommandRequest request,
+        public Task<DeviceCommandResult> SendCanonicalCommandAsync(Guid deviceId, CanonicalDeviceCommandRequest request,
             CancellationToken ct) =>
-            effects.EffectTask<DeviceCommandResponse>($"{Control}.{nameof(SendCanonicalCommandAsync)}", null!);
+            effects.EffectTask<DeviceCommandResult>($"{Control}.{nameof(SendCanonicalCommandAsync)}", null!);
 
-        public Task<DeviceCommandResponse> SetRawPropertiesAsync(Guid deviceId,
+        public Task<DeviceCommandResult> SetRawPropertiesAsync(Guid deviceId,
             IReadOnlyDictionary<string, JsonElement> properties, CancellationToken ct) =>
-            effects.EffectTask<DeviceCommandResponse>($"{Control}.{nameof(SetRawPropertiesAsync)}", null!);
+            effects.EffectTask<DeviceCommandResult>($"{Control}.{nameof(SetRawPropertiesAsync)}", null!);
 
-        public Task<DeviceCommandResponse> SendCanonicalCommandForUserAsync(Guid userId, Guid deviceId,
+        public Task<DeviceCommandResult> SendCanonicalCommandForUserAsync(Guid userId, Guid deviceId,
             CanonicalDeviceCommandRequest request, CancellationToken ct) =>
-            effects.EffectTask<DeviceCommandResponse>($"{Control}.{nameof(SendCanonicalCommandForUserAsync)}", null!);
+            effects.EffectTask<DeviceCommandResult>($"{Control}.{nameof(SendCanonicalCommandForUserAsync)}", null!);
     }
 
     private sealed class Scenes(ObserveEffects effects) : ISceneControlAccess
@@ -199,8 +201,8 @@ public sealed class ObserveHostServices(string replicaId, bool owns, ILogger log
 
     private sealed class Scene(ObserveEffects effects) : ISceneService
     {
-        public Task<IReadOnlyCollection<SceneSummaryResponse>> GetScenesAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyCollection<SceneSummaryResponse>>([]);
+        public Task<IReadOnlyCollection<SceneSummary>> GetScenesAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyCollection<SceneSummary>>([]);
 
         public Task ActivateSceneAsync(Guid sceneId, CancellationToken cancellationToken = default) =>
             effects.EffectTask($"{nameof(ISceneService)}.{nameof(ActivateSceneAsync)}");

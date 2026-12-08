@@ -3,7 +3,7 @@ namespace Reeve.PluginDev.Preflight;
 public sealed record PreflightManifest(
     string PluginTypeId,
     IReadOnlyCollection<string> Capabilities,
-    string? MinBackendVersion);
+    Reeve.PluginPackaging.SemVer? SdkFloor);
 
 public abstract record PreflightValidationResult
 {
@@ -29,7 +29,9 @@ public sealed record PreflightValidationFailure(string Code, IReadOnlyList<strin
 
         public const string CapabilityMismatch = "preflight_capability_mismatch";
 
-        public const string MinBackendVersionFail = "preflight_min_backend_version_fail";
+        public const string DepsUnreadable = "preflight_deps_unreadable";
+
+        public const string SdkVersionInvalid = "preflight_sdk_version_invalid";
 
         public const string AssemblyUnreadable = "preflight_assembly_unreadable";
 

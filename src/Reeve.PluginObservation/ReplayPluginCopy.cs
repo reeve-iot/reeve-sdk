@@ -51,7 +51,7 @@ internal sealed class ReplayPluginCopy : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        await Plugin.DisposeAsync();
+        await Plugin.DisposeAsync().ConfigureAwait(false);
         Host.Dispose();
         _context.Retire();
     }

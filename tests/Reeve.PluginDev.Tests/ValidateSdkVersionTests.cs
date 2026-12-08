@@ -43,10 +43,21 @@ public sealed class ValidateSdkVersionTests : IDisposable
     [Fact]
     public async Task A_manifest_that_requires_a_newer_release_is_refused_by_default()
     {
-        var (exitCode, stdout) = await ValidateAsync("999.0.0");
+        var (exitCode, stdout) = await ValidateAsync("1.999.0");
 
         exitCode.Should().Be(3);
-        stdout.Should().Contain("preflight_min_backend_version_fail");
+        stdout.Should().Contain("sdk_too_old").And.Contain("1.999.0");
+    }
+
+    [Theory]
+    [InlineData("2.0.0")]
+    [InlineData("0.9.0")]
+    public async Task A_manifest_for_another_major_is_refused_as_a_mismatch(string floor)
+    {
+        var (exitCode, stdout) = await ValidateAsync(floor);
+
+        exitCode.Should().Be(3);
+        stdout.Should().Contain("sdk_major_mismatch");
     }
 
     [Fact]
@@ -55,16 +66,102 @@ public sealed class ValidateSdkVersionTests : IDisposable
         var (exitCode, stdout) = await ValidateAsync("latest");
 
         exitCode.Should().Be(3);
-        stdout.Should().Contain("preflight_min_backend_version_fail").And.Contain("latest");
+        stdout.Should().Contain("invalid_manifest").And.Contain("minSdkVersion");
+    }
+
+    [Fact]
+    public async Task A_pre_split_manifest_with_only_minBackendVersion_is_refused_as_floor_missing()
+    {
+        var (exitCode, stdout) = await ValidateTextAsync(ManifestText("1.0.0").Replace("minSdkVersion", "minBackendVersion"));
+
+        exitCode.Should().Be(3);
+        stdout.Should().Contain("sdk_floor_missing").And.Contain("before the Reeve SDK split");
+    }
+
+    [Fact]
+    public async Task A_manifest_with_no_floor_is_refused_as_floor_missing()
+    {
+        var (exitCode, stdout) = await ValidateTextAsync(ManifestText("1.0.0").Replace("\"minSdkVersion\": \"1.0.0\",", ""));
+
+        exitCode.Should().Be(3);
+        stdout.Should().Contain("sdk_floor_missing");
+    }
+
+    [Fact]
+    public async Task A_manifest_with_only_a_compatibility_block_is_refused_as_floor_missing()
+    {
+        var (exitCode, stdout) = await ValidateTextAsync(ManifestText("1.0.0").Replace(
+            "\"minSdkVersion\": \"1.0.0\",", "\"compatibility\": {\"minAppVersion\": \"1.0.0\"},"));
+
+        exitCode.Should().Be(3);
+        stdout.Should().Contain("sdk_floor_missing");
+    }
+
+    [Fact]
+    public async Task A_manifest_with_both_floor_names_is_refused_as_invalid()
+    {
+        var (exitCode, stdout) = await ValidateTextAsync(
+            ManifestText("1.0.0").Replace("\"minSdkVersion\": \"1.0.0\",", "\"minSdkVersion\": \"1.0.0\", \"minBackendVersion\": \"1.0.0\","));
+
+        exitCode.Should().Be(3);
+        stdout.Should().Contain("invalid_manifest").And.Contain("minBackendVersion");
+    }
+
+    [Fact]
+    public async Task A_built_manifest_whose_floor_is_below_the_sdk_the_build_was_compiled_against_is_refused()
+    {
+        var staged = Path.Combine(dir, "bound");
+        Directory.CreateDirectory(staged);
+        foreach (var file in Directory.EnumerateFiles(Path.GetDirectoryName(FixtureDll())!))
+            File.Copy(file, Path.Combine(staged, Path.GetFileName(file)));
+        var manifestPath = Path.Combine(staged, "reeve-plugin.json");
+        await File.WriteAllTextAsync(manifestPath, $$"""
+            {"pluginTypeId":"observer-fixture","version":"1.0.0","displayName":"Observer Fixture","dllAssetName":"{{Fixture}}.dll",
+             "builds":[{"targetFramework":"net{{Environment.Version.Major}}.0","sha256":"{{new string('a', 64)}}","minSdkVersion":"1.0.0"}]}
+            """);
+
+        var (exitCode, stdout) = await RunValidateAsync(manifestPath, Path.Combine(staged, Fixture + ".dll"));
+
+        exitCode.Should().Be(3);
+        stdout.Should().Contain("sdk_floor_below_build");
+    }
+
+    [Fact]
+    public async Task A_malformed_deps_json_is_refused_with_its_own_code_naming_the_file()
+    {
+        var staged = Path.Combine(dir, "baddeps");
+        Directory.CreateDirectory(staged);
+        foreach (var file in Directory.EnumerateFiles(Path.GetDirectoryName(FixtureDll())!))
+            File.Copy(file, Path.Combine(staged, Path.GetFileName(file)));
+        await File.WriteAllTextAsync(Path.Combine(staged, Fixture + ".deps.json"), "{ nope");
+        var manifestPath = Path.Combine(staged, "reeve-plugin.json");
+        await File.WriteAllTextAsync(manifestPath, $$"""
+            {"pluginTypeId":"observer-fixture","version":"1.0.0","displayName":"Observer Fixture","dllAssetName":"{{Fixture}}.dll",
+             "builds":[{"targetFramework":"net{{Environment.Version.Major}}.0","sha256":"{{new string('a', 64)}}","minSdkVersion":"1.4.0"}]}
+            """);
+
+        var (exitCode, stdout) = await RunValidateAsync(manifestPath, Path.Combine(staged, Fixture + ".dll"));
+
+        exitCode.Should().Be(3);
+        stdout.Should().Contain("preflight_deps_unreadable").And.Contain(Fixture + ".deps.json");
     }
 
     [Fact]
     public async Task An_explicit_sdk_version_overrides_the_default()
     {
-        var (exitCode, stdout) = await ValidateAsync(ThisRelease(), "--sdk-version", "0.2.0");
+        var (exitCode, stdout) = await ValidateAsync(ThisRelease(), "--sdk-version", "1.0.0");
 
         exitCode.Should().Be(3);
-        stdout.Should().Contain("preflight_min_backend_version_fail");
+        stdout.Should().Contain("sdk_too_old");
+    }
+
+    [Fact]
+    public async Task An_explicit_sdk_version_that_is_not_a_version_is_refused()
+    {
+        var (exitCode, stdout) = await ValidateAsync("1.0.0", "--sdk-version", "latest");
+
+        exitCode.Should().Be(3);
+        stdout.Should().Contain("preflight_sdk_version_invalid");
     }
 
     [Fact]
@@ -78,7 +175,7 @@ public sealed class ValidateSdkVersionTests : IDisposable
         using (var stream = File.Create(dllPath)) builder.Save(stream);
         var manifestPath = Path.Combine(dir, "future-plugin.json");
         await File.WriteAllTextAsync(manifestPath, """
-            {"pluginTypeId":"future","version":"1.0.0","displayName":"Future Plugin","dllAssetName":"FuturePlugin.dll","sha256":"REPLACED_BY_CI"}
+            {"pluginTypeId":"future","version":"1.0.0","displayName":"Future Plugin","dllAssetName":"FuturePlugin.dll","minSdkVersion":"1.4.0","sha256":"REPLACED_BY_CI"}
             """);
 
         using var loggerFactory = new NullLoggerFactory();
@@ -112,7 +209,7 @@ public sealed class ValidateSdkVersionTests : IDisposable
         var hash = new string('a', 64);
         var manifestPath = Path.Combine(dir, "two-builds.json");
         await File.WriteAllTextAsync(manifestPath,
-            $$"""{"pluginTypeId":"future","dllAssetName":"FuturePlugin.dll","builds":[{"targetFramework":"net{{runtime - 1}}.0","sha256":"{{hash}}"},{"targetFramework":"net{{runtime}}.0","sha256":"{{hash}}"}]}""");
+            $$"""{"pluginTypeId":"future","dllAssetName":"FuturePlugin.dll","builds":[{"targetFramework":"net{{runtime - 1}}.0","sha256":"{{hash}}","minSdkVersion":"1.4.0"},{"targetFramework":"net{{runtime}}.0","sha256":"{{hash}}","minSdkVersion":"1.4.0"}]}""");
 
         using var loggerFactory = new NullLoggerFactory();
         var captured = new StringWriter();
@@ -158,20 +255,27 @@ public sealed class ValidateSdkVersionTests : IDisposable
         }
     }
 
-    private async Task<(int ExitCode, string Stdout)> ValidateAsync(string minBackendVersion, params string[] extra)
+    private async Task<(int ExitCode, string Stdout)> ValidateTextAsync(string manifestText, params string[] extra)
     {
         var manifestPath = Path.Combine(dir, "reeve-plugin.json");
-        await File.WriteAllTextAsync(manifestPath, ManifestText(minBackendVersion));
+        await File.WriteAllTextAsync(manifestPath, manifestText);
         return await RunValidateAsync(manifestPath, FixtureDll(), extra);
     }
 
-    private static string ManifestText(string minBackendVersion) => $$"""
+    private async Task<(int ExitCode, string Stdout)> ValidateAsync(string minSdkVersion, params string[] extra)
+    {
+        var manifestPath = Path.Combine(dir, "reeve-plugin.json");
+        await File.WriteAllTextAsync(manifestPath, ManifestText(minSdkVersion));
+        return await RunValidateAsync(manifestPath, FixtureDll(), extra);
+    }
+
+    private static string ManifestText(string minSdkVersion) => $$"""
             {
               "pluginTypeId": "observer-fixture",
               "version": "1.0.0",
               "displayName": "Observer Fixture",
               "dllAssetName": "{{Fixture}}.dll",
-              "minBackendVersion": "{{minBackendVersion}}",
+              "minSdkVersion": "{{minSdkVersion}}",
               "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
             }
             """;

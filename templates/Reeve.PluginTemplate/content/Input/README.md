@@ -4,7 +4,7 @@ Generated from `dotnet new reeve-plugin --kind=Input`.
 
 ## Building
 
-This project consumes the Reeve SDK (`Reeve.PluginAbstractions`, `Reeve.PluginAuthoring.TestKit`) as `PackageReference`s from nuget.org. No repository checkout, private feed or `nuget.config` is needed:
+This project consumes the Reeve SDK (`Reeve.PluginAbstractions`, `Reeve.PluginAuthoring.TestKit`) as `PackageReference`s from nuget.org, at the SDK release this template ships with. A template installed from a source checkout needs that version on nuget.org or in a local feed made with `dotnet pack`:
 
 ```bash
 dotnet tool restore
@@ -32,7 +32,7 @@ The first command restores the tools of the project. The project pins `Reeve.Plu
 
 - `MyPlugin.csproj` is the plugin project. It produces `Reeve.Plugins.MyPlugin.dll`.
 - `MyPlugin.cs`, `MyPluginFactory.cs` and `MyPluginRegistration.cs` are the integration surface.
-- `reeve-plugin.json` is the manifest the host validates before it loads the plugin (`pluginTypeId`, `capabilities`, `minBackendVersion` and so on).
+- `reeve-plugin.json` is the manifest the host validates before it loads the plugin (`pluginTypeId`, `capabilities`, `minSdkVersion`, the lowest Reeve SDK version the plugin runs on, and so on).
 - `tests/` holds an xUnit v3 smoke test using `Reeve.PluginAuthoring.TestKit` (`PluginHarness`, `FakePluginHostServices`).
 - `Properties/launchSettings.json` is a debugger configuration for VS Code, Rider and Visual Studio.
 - `.github/workflows/build-and-publish.yml` is a sample GitHub Actions release workflow that packs the plugin and pushes it to the registry.

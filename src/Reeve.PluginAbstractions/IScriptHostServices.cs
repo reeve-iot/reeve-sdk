@@ -1,7 +1,10 @@
 using System.Net.Http;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using Reeve.Contracts;
+using Reeve.Contracts.Automations;
+using Reeve.Contracts.Devices;
+using Reeve.Contracts.Household;
+using Reeve.Contracts.Scenes;
 using Reeve.Contracts.Devices.Canonical;
 using ReeveWorkflow.Abstractions;
 
@@ -38,33 +41,33 @@ public interface IScriptHostServices
 
     /// <summary>Validated against the device's capability descriptor and the catalog.</summary>
     [ScriptApiDoc("Sends a canonical command to a device (e.g. set light.isOn = true), validated against the device's capability descriptor and the catalog.")]
-    Task<DeviceCommandResponse> ControlDeviceAsync(Guid deviceId, CanonicalDeviceCommandRequest command, CancellationToken cancellationToken = default);
+    Task<DeviceCommandResult> ControlDeviceAsync(Guid deviceId, CanonicalDeviceCommandRequest command, CancellationToken cancellationToken = default);
 
     /// <summary>The escape hatch for unmapped vendor properties: written straight to the plugin with no
     /// canonical translation or validation.</summary>
     [ScriptApiDoc("Writes raw vendor property keys/values straight to the device's plugin with no canonical translation — the escape hatch for unmapped vendor properties.")]
-    Task<DeviceCommandResponse> SetRawPropertiesAsync(Guid deviceId, IReadOnlyDictionary<string, JsonElement> properties, CancellationToken cancellationToken = default);
+    Task<DeviceCommandResult> SetRawPropertiesAsync(Guid deviceId, IReadOnlyDictionary<string, JsonElement> properties, CancellationToken cancellationToken = default);
 
     [ScriptApiDoc("Gets the typed detail (capabilities + canonical state) of a single device.")]
-    Task<TypedDeviceDetailResponse> GetDeviceAsync(Guid deviceId, CancellationToken cancellationToken = default);
+    Task<DeviceDetail> GetDeviceAsync(Guid deviceId, CancellationToken cancellationToken = default);
 
     [ScriptApiDoc("Lists the typed summaries of all devices visible to the workflow owner.")]
-    Task<IReadOnlyCollection<TypedDeviceSummaryResponse>> ListDevicesAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<DeviceSummary>> ListDevicesAsync(CancellationToken cancellationToken = default);
 
     [ScriptApiDoc("Gets the typed detail of several devices in one call.")]
-    Task<IReadOnlyCollection<TypedDeviceDetailResponse>> GetDevicesAsync(IReadOnlyCollection<Guid> deviceIds, CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<DeviceDetail>> GetDevicesAsync(IReadOnlyCollection<Guid> deviceIds, CancellationToken cancellationToken = default);
 
     [ScriptApiDoc("Gets a device's recent telemetry and state-change history for the given query window.")]
-    Task<DeviceHistoryResponse> GetDeviceHistoryAsync(Guid deviceId, DeviceHistoryQuery query, CancellationToken cancellationToken = default);
+    Task<DeviceHistory> GetDeviceHistoryAsync(Guid deviceId, DeviceHistoryFilter query, CancellationToken cancellationToken = default);
 
     [ScriptApiDoc("Activates a scene by id, applying its device actions.")]
-    Task<SceneActivationResult> ActivateSceneAsync(Guid sceneId, CancellationToken cancellationToken = default);
+    Task<SceneActivation> ActivateSceneAsync(Guid sceneId, CancellationToken cancellationToken = default);
 
     [ScriptApiDoc("Lists the summaries of all scenes visible to the workflow owner.")]
-    Task<IReadOnlyCollection<SceneSummaryResponse>> GetScenesAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<SceneSummary>> GetScenesAsync(CancellationToken cancellationToken = default);
 
     [ScriptApiDoc("Gets the full detail of a single scene by id.")]
-    Task<SceneResponse> GetSceneAsync(Guid sceneId, CancellationToken cancellationToken = default);
+    Task<SceneDetail> GetSceneAsync(Guid sceneId, CancellationToken cancellationToken = default);
 
     [ScriptApiDoc("Lists the summaries of all workflows owned by the workflow owner.")]
     Task<IReadOnlyCollection<WorkflowSummaryResponse>> ListWorkflowsAsync(CancellationToken cancellationToken = default);
@@ -97,8 +100,8 @@ public interface IScriptHostServices
     Task SendNotificationAsync(string title, string message, string? level = null, Guid? userId = null, CancellationToken cancellationToken = default);
 
     [ScriptApiDoc("Lists the rooms visible to the workflow owner.")]
-    Task<IReadOnlyCollection<RoomResponse>> ListRoomsAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<Room>> ListRoomsAsync(CancellationToken cancellationToken = default);
 
     [ScriptApiDoc("Gets the home/household info (location, settings, etc.) for the workflow owner.")]
-    Task<HomeResponse> GetHomeInfoAsync(CancellationToken cancellationToken = default);
+    Task<Home> GetHomeInfoAsync(CancellationToken cancellationToken = default);
 }

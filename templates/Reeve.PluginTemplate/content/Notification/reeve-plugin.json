@@ -5,6 +5,6 @@
   "dllAssetName": "Reeve.Plugins.MyPlugin.dll",
   "sha256": "REPLACED_BY_CI",
   "capabilities": [ "notification" ],
-  "minBackendVersion": "1.0.0",
+  "minSdkVersion": "1.4.0",
   "permissions": []
 }

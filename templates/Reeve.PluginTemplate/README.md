@@ -1,9 +1,10 @@
 # Reeve plugin template
 
-This directory backs `dotnet new reeve-plugin`. Install the template once, then create a project per variant:
+This directory backs `dotnet new reeve-plugin`. It is published as the `Reeve.PluginTemplate` NuGet package. Install the
+template once, then create a project per variant:
 
 ```bash
-dotnet new install ./templates/Reeve.PluginTemplate
+dotnet new install Reeve.PluginTemplate::<version>
 dotnet new reeve-plugin --kind=Input        --name=AcmeInput        -o ./AcmeInput
 dotnet new reeve-plugin --kind=Output       --name=AcmeOutput       -o ./AcmeOutput
 dotnet new reeve-plugin --kind=Trigger      --name=AcmeTrigger      -o ./AcmeTrigger
@@ -31,7 +32,9 @@ Each variant generates:
 
 The generated projects consume the Reeve SDK (`Reeve.PluginAbstractions` in every variant, plus
 `ReeveWorkflow.Abstractions` for Trigger and Block, and `Reeve.PluginAuthoring.TestKit` for the tests) as ordinary
-`PackageReference`s from nuget.org. No repository checkout, private feed or `nuget.config` is needed:
+`PackageReference`s from nuget.org. The SDK pins are the SDK release the template ships with. A template package built
+from a source checkout restores only while that version is on nuget.org or in a local feed made with `dotnet pack`; a
+released template needs no repository checkout, private feed or `nuget.config`:
 
 ```bash
 dotnet tool restore
@@ -45,7 +48,7 @@ code; the manifest in the project is never written. `EnableDynamicLoading` is on
 plugin's package assemblies, as the publish does. A build without the restored tool fails and says to run
 `dotnet tool restore`. Pass `-p:ReeveDeclareOnBuild=false` to skip the step.
 
-The pinned versions are the ones the host itself runs. The `Reeve.PluginAuthoring.TestKit` package is published to nuget.org from this repository, with the SDK packages.
+The `Reeve.PluginAuthoring.TestKit` package is published to nuget.org from this repository, with the SDK packages.
 
 ## Packaging a release
 
@@ -55,8 +58,13 @@ pinned in `.config/dotnet-tools.json`. The generated workflow restores it and pa
 ```bash
 dotnet tool restore
 dotnet tool run reeve-plugindev pack --project MyPlugin.csproj --out pack-out --version 1.0.0 \
-    --key <ed25519-private-key.pem> --signed-by <label-of-your-trusted-key>
+    --key <ml-dsa-65-private-key.pem> --signed-by <label-of-your-trusted-key>
 ```
+
+The key is the PKCS#8 PEM that `openssl genpkey -algorithm ML-DSA-65 -out key.pem` writes (OpenSSL 3.5 or newer); keep it in
+the `REEVE_PLUGIN_SIGNING_KEY` secret. The workflow runs on `ubuntu-26.04`, because signing needs OpenSSL 3.5, which
+`ubuntu-24.04` does not have. Signatures are hedged, so re-running a release for the same tag produces a different
+artefact digest.
 
 This writes `pack-out/reeve-plugin.json` and `pack-out/layer.tar` for `oras push`. The output declares `builds`, which
 only the OCI channel accepts: a host refuses it on a GitHub or GitLab release, so publish it to a registry. `pack`

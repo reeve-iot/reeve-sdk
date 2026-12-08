@@ -238,17 +238,17 @@ public sealed class ValidateDeclarationTests : IDisposable
             ["version"] = "1.0.0",
             ["dllAssetName"] = fixture + ".dll",
             ["sha256"] = built ? hash : "REPLACED_BY_CI",
-            ["minBackendVersion"] = "1.0.0",
+            ["minSdkVersion"] = "1.0.0",
         };
         if (builds)
         {
             manifest.Remove("sha256");
-            manifest.Remove("minBackendVersion");
+            manifest.Remove("minSdkVersion");
             manifest["builds"] = new JsonArray(new JsonObject
             {
                 ["targetFramework"] = TestBuildOutput.FixtureTargetFramework,
                 ["sha256"] = hash,
-                ["minBackendVersion"] = "1.0.0",
+                ["minSdkVersion"] = "1.4.0",
             });
         }
         var path = Path.Combine(root, "reeve-plugin.json");
@@ -284,7 +284,7 @@ public sealed class ValidateDeclarationTests : IDisposable
 
     private async Task<(int ExitCode, string Stdout, string Stderr)> ValidateWithErrorAsync(string manifest, string fixture, params string[] extra)
     {
-        string[] args = ["--manifest", manifest, "--dll", Path.Combine(root, fixture + ".dll"), "--sdk-version", "1.0.0", .. extra];
+        string[] args = ["--manifest", manifest, "--dll", Path.Combine(root, fixture + ".dll"), "--sdk-version", "1.4.0", .. extra];
         using var loggerFactory = new NullLoggerFactory();
         var captured = new StringWriter();
         var capturedError = new StringWriter();

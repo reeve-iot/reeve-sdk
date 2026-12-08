@@ -12,7 +12,15 @@
     <Project Path="src/Reeve.PluginObservation/Reeve.PluginObservation.csproj" />
     <Project Path="src/Reeve.PluginPackaging/Reeve.PluginPackaging.csproj" />
   </Folder>
+  <Folder Name="/templates/">
+    <Project Path="templates/Reeve.PluginTemplate.Package/Reeve.PluginTemplate.Package.csproj" />
+  </Folder>
+  <Folder Name="/analyzers/">
+    <Project Path="analyzers/Reeve.CommentAnalyzer/Reeve.CommentAnalyzer.csproj" />
+  </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Reeve.CommentAnalyzer.Tests/Reeve.CommentAnalyzer.Tests.csproj" />
+    <Project Path="tests/Reeve.Contracts.Tests/Reeve.Contracts.Tests.csproj" />
     <Project Path="tests/Reeve.Adapters.Protocol.ReflectionFree.Tests/Reeve.Adapters.Protocol.ReflectionFree.Tests.csproj" />
     <Project Path="tests/Reeve.Adapters.Protocol.Tests/Reeve.Adapters.Protocol.Tests.csproj" />
     <Project Path="tests/Reeve.PluginAuthoring.TestKit.Tests/Reeve.PluginAuthoring.TestKit.Tests.csproj" />
@@ -39,7 +47,9 @@
     <Project Path="tests/Fixtures/PluginWithObserverEffectful/PluginWithObserverEffectful.csproj" />
     <Project Path="tests/Fixtures/PluginWithObserverFaulting/PluginWithObserverFaulting.csproj" />
     <Project Path="tests/Fixtures/PluginWithObserverGapEffectful/PluginWithObserverGapEffectful.csproj" />
+    <Project Path="tests/Fixtures/PluginWithObserverLazyCheckpoint/PluginWithObserverLazyCheckpoint.csproj" />
     <Project Path="tests/Fixtures/PluginWithObserverNoCheckpoint/PluginWithObserverNoCheckpoint.csproj" />
+    <Project Path="tests/Fixtures/PluginWithObserverProbing/PluginWithObserverProbing.csproj" />
     <Project Path="tests/Fixtures/PluginWithObserverSlow/PluginWithObserverSlow.csproj" />
     <Project Path="tests/Fixtures/PluginWithObserverStateDrifting/PluginWithObserverStateDrifting.csproj" />
     <Project Path="tests/Fixtures/PluginWithPartialTypeLoad/PluginWithPartialTypeLoad.csproj" />
@@ -56,6 +66,9 @@
     <Project Path="samples/HelloWorldPlugin.Tests/HelloWorldPlugin.Tests.csproj" />
     <Project Path="samples/Reeve.Plugins.Sample/Reeve.Plugins.Sample.csproj" />
     <Project Path="samples/Reeve.Plugins.TwoFactories/Reeve.Plugins.TwoFactories.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/contracts-codegen/ContractsCodegen.csproj" />
   </Folder>
   <Folder Name="/node/">
     <Project Path="node/tools/dotnet-wire-conformance/DotnetWireConformance.csproj" />

@@ -5,7 +5,7 @@ package reeve:plugin@1.0.0;
 /// WIT requires type definitions to live inside an `interface` (or `world`),
 /// never at package scope — these records are the canonical typed contract from
 /// which the v1 Extism JSON wire-schema is derived. Device/scene payloads that
-/// mirror large canonical `Reeve.Contracts` DTOs are carried as JSON `string`
+/// mirror large `Reeve.Contracts` records are carried as JSON `string`
 /// (documented per field) rather than re-modelled here — the host is the schema
 /// authority for those, and re-stating them in WIT would drift.
 interface types {
@@ -209,12 +209,12 @@ interface host-capabilities {
     http-fetch: func(req: http-request) -> result<http-response, string>;
 
     /// Gated by `devices.read`. Device payloads are canonical JSON strings
-    /// (TypedDeviceSummaryResponse / TypedDeviceDetailResponse) — the host is the schema authority.
+    /// (DeviceSummary / DeviceDetail) — the host is the schema authority.
     devices-list: func() -> result<list<string>, string>;
     devices-get: func(device-id: string) -> result<option<string>, string>;
 
     /// Gated by `devices.control`. `command-json` is a canonical CanonicalDeviceCommandRequest;
-    /// returns a canonical DeviceCommandResponse JSON. Out-of-scope device → err("permission_denied").
+    /// returns a canonical DeviceCommandResult JSON. Out-of-scope device → err("permission_denied").
     devices-control: func(device-id: string, command-json: string) -> result<string, string>;
 
     /// Gated by `plugins.invoke`. Peer roster (own-exclusive PeerPluginRef JSON) + an OPAQUE string RPC to a
@@ -231,7 +231,7 @@ interface host-capabilities {
     users-push-delete: func(device-id: string) -> result<_, string>;
 
     /// Gated by `scenes.control`. List/activate scenes; the facade's scene service is already scoped to
-    /// the plugin's user context. List items are SceneSummaryResponse JSON (host is the schema authority).
+    /// the plugin's user context. List items are SceneSummary JSON (host is the schema authority).
     scenes-list: func() -> result<list<string>, string>;
     scenes-activate: func(scene-id: string) -> result<_, string>;
 

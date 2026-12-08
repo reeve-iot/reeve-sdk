@@ -4,9 +4,9 @@ import { WorkloadSessionClient } from '../src/session/WorkloadSessionClient.js';
 import { WsWorkloadClientTransportFactory } from '../src/session/transport.js';
 import type { WorkloadSessionOwner } from '../src/session/owner.js';
 import type { SnapshotPayload } from '../src/session/types.js';
-import { dotnetAvailable, startDotnetGateway, type GatewayHandle } from './helpers/dotnet.js';
+import { requireDotnet, startDotnetGateway, type GatewayHandle } from './helpers/dotnet.js';
 
-const available = dotnetAvailable();
+requireDotnet();
 
 class E2eOwner implements WorkloadSessionOwner {
   established = false;
@@ -24,7 +24,7 @@ afterAll(() => {
   gateway?.stop();
 });
 
-(available ? describe : describe.skip)('e2e over a real socket vs the Kestrel mock gateway', () => {
+describe('e2e over a real socket vs the Kestrel mock gateway', () => {
   it(
     'connects, handshakes, and pushes snapshot + a DATA frame end-to-end',
     async () => {

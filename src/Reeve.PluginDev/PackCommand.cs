@@ -7,7 +7,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
-using NSec.Cryptography;
 using Reeve.PluginDev.Declare;
 using Reeve.PluginPackaging;
 using Reeve.PluginPackaging.Declarations;
@@ -19,9 +18,8 @@ internal sealed class PackException(string message) : Exception(message);
 
 public static partial class PackCommand
 {
-    private const long DefaultLayerCapBytes = 50L * 1024L * 1024L;
+    public const long DefaultLayerCapBytes = 50L * 1024L * 1024L;
     private const string StagingPrefix = ".pack-staging-";
-    private static readonly SignatureAlgorithm Ed25519 = SignatureAlgorithm.Ed25519;
     public delegate Task<string> ProcessRunner(string file, IEnumerable<string> arguments, string workingDirectory);
 
     [GeneratedRegex(@"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$")]
@@ -67,9 +65,8 @@ public static partial class PackCommand
             if (string.Equals(manifest["loader"]?.GetValue<string>(), "wasm", StringComparison.OrdinalIgnoreCase))
                 throw new PackException("pack publishes native .NET plugin builds; WASM manifests cannot declare builds.");
             if (manifest.ContainsKey("compatibility"))
-                throw new PackException("A list manifest cannot carry a compatibility block; keep this plugin on a flat manifest.");
-            var committedFloor = manifest["minBackendVersion"]?.GetValue<string>()
-                ?? throw new PackException("The plugin manifest requires a committed minimum backend version.");
+                throw new PackException("A plugin manifest cannot carry a compatibility block: a plugin names only the Reeve SDK version it needs, in 'minSdkVersion'. Remove the block.");
+            var committedFloor = CommittedFloor(manifest);
             var pluginTypeId = RequiredString(manifest, "pluginTypeId");
             var entryName = RequiredString(manifest, "dllAssetName");
             if (entryName != Path.GetFileName(entryName))
@@ -110,7 +107,7 @@ public static partial class PackCommand
                 var sharedPath = frameworkEvaluation.Properties.GetValueOrDefault("ReeveHostSharedAssembliesFile");
                 if (string.IsNullOrWhiteSpace(sharedPath))
                     throw new PackException($"The project for {framework} has no Reeve.PluginAbstractions reference. "
-                        + "pack takes that list and the SDK version behind minBackendVersion from the package, so a native plugin build references it, a workflow-block-only plugin included.");
+                        + "pack takes that list and the SDK version behind minSdkVersion from the package, so a native plugin build references it, a workflow-block-only plugin included.");
                 if (!File.Exists(sharedPath))
                     throw new PackException($"Reeve.PluginAbstractions did not resolve its host-shared assembly list for {framework}.");
                 var sharedNames = (await File.ReadAllLinesAsync(sharedPath))
@@ -134,6 +131,9 @@ public static partial class PackCommand
                 var dllPath = Path.Combine(publishDir, entryName);
                 if (!File.Exists(dllPath)) throw new PackException($"Publish for {framework} did not produce {entryName}.");
                 var sdkVersion = FindSdkVersion(deps.RootElement);
+                if (committedFloor.Major != sdkVersion.Major)
+                    throw new PackException($"The {framework} build references Reeve.PluginAbstractions {sdkVersion}, but the manifest's minSdkVersion is {committedFloor}. "
+                        + "The floor must be in the same major version as the SDK the plugin is built against.");
                 try { described.Add((framework, BuildDeclaration.Describe(dllPath, pluginTypeId, host))); }
                 catch (DeclareException ex) { throw new PackException($"The {framework} build: {ex.Message}"); }
                 var hash = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(dllPath))).ToLowerInvariant();
@@ -141,18 +141,18 @@ public static partial class PackCommand
                 {
                     ["targetFramework"] = framework,
                     ["sha256"] = hash,
-                    ["minBackendVersion"] = CompareVersions(committedFloor, sdkVersion) >= 0 ? committedFloor : sdkVersion
+                    ["minSdkVersion"] = (committedFloor >= sdkVersion ? committedFloor : sdkVersion).ToString()
                 };
                 if (signingKey is not null)
                 {
                     var listing = Reeve.PluginPackaging.PluginBuildDigest.Compute(publishDir, entryName);
                     build["signature"] = Convert.ToBase64String(
-                        Ed25519.Sign(signingKey, Reeve.PluginPackaging.PluginBuildDigest.Payload(listing.Digest)));
+                        signingKey.SignData(Reeve.PluginPackaging.PluginBuildDigest.Payload(listing.Digest)));
                 }
                 builds.Add(build);
             }
 
-            foreach (var key in new[] { "sha256", "signature", "minBackendVersion", "compatibility" }) manifest.Remove(key);
+            foreach (var key in new[] { "sha256", "signature", "minSdkVersion", "minBackendVersion", "compatibility" }) manifest.Remove(key);
             manifest["version"] = version;
             if (signedBy is not null) manifest["signedBy"] = signedBy;
             manifest["builds"] = builds;
@@ -234,12 +234,14 @@ public static partial class PackCommand
     }
 
     internal const string Usage = """
-        reeve-plugindev pack --project <plugin.csproj> [--manifest <path>] [--out <dir>] (--key <ed25519-pem> [--signed-by <label>] | --unsigned) [--version <semver>]
+        reeve-plugindev pack --project <plugin.csproj> [--manifest <path>] [--out <dir>] (--key <ml-dsa-65-pem> [--signed-by <label>] | --unsigned) [--version <semver>]
           Publishes every evaluated target framework, strips what the host provides and the debug symbols (.pdb), signs
-          each build with --key and writes <out>/<tfm>/..., <out>/reeve-plugin.json and <out>/layer.tar. --signed-by sets
+          each build with --key (ML-DSA-65) and writes <out>/<tfm>/..., <out>/reeve-plugin.json and <out>/layer.tar. --signed-by sets
           the manifest's signedBy label (a signedBy already in the committed manifest is kept); the host compares it with
           the label of the trusted key. Without --key, pack refuses unless --unsigned says the release is meant to carry
           no signature.
+          Make the key with: openssl genpkey -algorithm ML-DSA-65 -out key.pem (OpenSSL 3.5 or newer). The base64
+          public key a host trusts is: openssl pkey -in key.pem -pubout -outform DER | tail -c 1952 | openssl base64 -A
         """;
 
     private static string? ResolveSignedBy(string? raw)
@@ -302,12 +304,22 @@ public static partial class PackCommand
         return output;
     }
 
-    private static string FindSdkVersion(JsonElement deps)
+    private static SemVer FindSdkVersion(JsonElement deps) =>
+        SdkCompatibility.BuiltAgainst(deps)
+            ?? throw new PackException("The build deps.json does not name a version of Reeve.PluginAbstractions.");
+
+    private static SemVer CommittedFloor(JsonObject manifest)
     {
-        foreach (var library in deps.GetProperty("libraries").EnumerateObject())
-            if (library.Name.StartsWith("Reeve.PluginAbstractions/", StringComparison.OrdinalIgnoreCase))
-                return library.Name[(library.Name.IndexOf('/') + 1)..];
-        throw new PackException("The build deps.json does not contain Reeve.PluginAbstractions.");
+        if (manifest.ContainsKey("minBackendVersion"))
+            throw new PackException(
+                "The plugin manifest declares 'minBackendVersion'. It was renamed 'minSdkVersion' and names the Reeve SDK version the plugin needs, "
+                + "not an application version. Rename 'minBackendVersion' to 'minSdkVersion' and set it to an SDK version such as 1.4.0.");
+        var text = manifest["minSdkVersion"] is JsonValue value && value.TryGetValue<string>(out var declared) ? declared : null;
+        if (text is null)
+            throw new PackException("The plugin manifest requires a committed 'minSdkVersion', the lowest Reeve SDK version the plugin runs on.");
+        return SemVer.TryParse(text, out var floor)
+            ? floor
+            : throw new PackException($"The plugin manifest's 'minSdkVersion' ('{text}') is not a version.");
     }
 
     private static void CheckFrameworkProvidedAssemblies(JsonElement deps, HashSet<string> sharedNames,
@@ -360,21 +372,31 @@ public static partial class PackCommand
             : $"pulled in by package {chain[0]} ({string.Join(" -> ", chain)}).";
     }
 
-    private static int CompareVersions(string left, string right)
-    {
-        if (!SemVer.TryParse(left, out var a) || !SemVer.TryParse(right, out var b))
-            throw new PackException($"Cannot compare backend version '{left}' with '{right}'.");
-        return a.CompareTo(b);
-    }
-
     private static string RequiredString(JsonObject obj, string key) => obj[key]?.GetValue<string>() is { Length: > 0 } value
         ? value : throw new PackException($"The plugin manifest requires a non-empty '{key}'.");
 
-    private static Key ImportPrivateKey(string pem)
+    private const string KeyAdvice = "Generate a signing key with: openssl genpkey -algorithm ML-DSA-65 -out key.pem (OpenSSL 3.5 or newer).";
+
+    private static MLDsa ImportPrivateKey(string pem)
     {
-        var payload = string.Concat(pem.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0 && !line.StartsWith("---", StringComparison.Ordinal)));
-        var bytes = Convert.FromBase64String(payload);
-        return Key.Import(Ed25519, bytes, KeyBlobFormat.PkixPrivateKey);
+        if (!MLDsa.IsSupported)
+            throw new PackException("This platform's crypto provider has no ML-DSA-65, so pack cannot sign. Sign in CI on Linux with OpenSSL 3.5 or newer, for example on ubuntu-26.04, as the plugin template's release workflow does.");
+        if (PemEncoding.TryFind(pem, out var encrypted) && pem.AsSpan(encrypted.Label).SequenceEqual("ENCRYPTED PRIVATE KEY"))
+            throw new PackException("The --key file is an encrypted private key, and pack does not accept encrypted keys. Write an unencrypted copy with: openssl pkey -in encrypted.pem -out key.pem");
+        if (!PemEncoding.TryFind(pem, out var fields) || !pem.AsSpan(fields.Label).SequenceEqual("PRIVATE KEY"))
+            throw new PackException($"The --key file is not a PKCS#8 PEM private key. {KeyAdvice}");
+        MLDsa key;
+        try { key = MLDsa.ImportFromPem(pem); }
+        catch (Exception ex) when (ex is CryptographicException or ArgumentException)
+        {
+            throw new PackException($"The --key file is not an ML-DSA-65 private key in PKCS#8 PEM. {KeyAdvice}");
+        }
+        if (key.Algorithm != MLDsaAlgorithm.MLDsa65)
+        {
+            key.Dispose();
+            throw new PackException($"The --key file is an ML-DSA key of another parameter set; releases are signed with ML-DSA-65. {KeyAdvice}");
+        }
+        return key;
     }
 
     private static async Task WriteLayerTarAsync(string root, IReadOnlyList<string> frameworks, string manifestPath, string tarPath)

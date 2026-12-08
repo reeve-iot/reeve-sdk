@@ -47,7 +47,7 @@ public sealed class DeclareCommandTests : IDisposable
         await DeclareAsync(manifest);
 
         JsonNode.Parse(File.ReadAllText(manifest))!.AsObject().Select(member => member.Key)
-            .Should().Equal("pluginTypeId", "displayName", "version", "dllAssetName", "minBackendVersion", "declared");
+            .Should().Equal("pluginTypeId", "displayName", "version", "dllAssetName", "minSdkVersion", "declared");
     }
 
     [Fact]
@@ -364,7 +364,7 @@ public sealed class DeclareCommandTests : IDisposable
             ["displayName"] = "Fixture",
             ["version"] = "1.0.0",
             ["dllAssetName"] = dll,
-            ["minBackendVersion"] = "1.0.0",
+            ["minSdkVersion"] = "1.0.0",
         };
         if (frameworks is not null)
         {

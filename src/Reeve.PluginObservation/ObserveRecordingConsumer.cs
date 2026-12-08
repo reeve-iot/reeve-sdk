@@ -2,7 +2,7 @@ using Reeve.PluginAbstractions;
 
 namespace Reeve.PluginObservation;
 
-public sealed class ObserveRecordingConsumer(IAdapterObservationConsumer inner) : IAdapterObservationConsumer
+internal sealed class ObserveRecordingConsumer(IAdapterObservationConsumer inner) : IAdapterObservationConsumer
 {
     private int _observations;
     private int _failed;
@@ -10,8 +10,6 @@ public sealed class ObserveRecordingConsumer(IAdapterObservationConsumer inner) 
     public int Observations => Volatile.Read(ref _observations);
 
     public int Failed => Volatile.Read(ref _failed);
-
-    public int Delivered => Observations + Failed;
 
     public IReadOnlySet<string> ObservedDataKinds => inner.ObservedDataKinds;
 
@@ -26,7 +24,7 @@ public sealed class ObserveRecordingConsumer(IAdapterObservationConsumer inner) 
     {
         try
         {
-            await inner.ObserveAsync(observation, ct);
+            await inner.ObserveAsync(observation, ct).ConfigureAwait(false);
         }
         catch (Exception)
         {

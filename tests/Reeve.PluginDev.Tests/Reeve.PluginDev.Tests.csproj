@@ -34,6 +34,8 @@
     <ProjectReference Include="..\Fixtures\PluginWithObserverConstantCheckpoint\PluginWithObserverConstantCheckpoint.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Fixtures\PluginWithObserverSlow\PluginWithObserverSlow.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Fixtures\PluginWithObserverFaulting\PluginWithObserverFaulting.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithObserverLazyCheckpoint\PluginWithObserverLazyCheckpoint.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Fixtures\PluginWithObserverProbing\PluginWithObserverProbing.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Fixtures\PluginForPool\PluginForPool.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Fixtures\PluginWithBlocksOnly\PluginWithBlocksOnly.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Fixtures\PluginWithConfigSchema\PluginWithConfigSchema.csproj" ReferenceOutputAssembly="false" />
@@ -64,5 +66,10 @@
       <Analyzer Remove="@(Analyzer)" Condition="'%(Filename)' == 'Corvus.Text.Json.Analyzers'" />
     </ItemGroup>
   </Target>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\MlDsaVector.cs" Link="Shared\MlDsaVector.cs" />
+    <Content Include="..\Shared\MlDsaVector\*" Link="MlDsaVector\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
 </Project>

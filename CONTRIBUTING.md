@@ -2,18 +2,29 @@
 
 ## Building and testing
 
-You need the .NET 11 SDK. The Node.js client under `node/` additionally needs Node.js, and the guest SDKs under
+You need the .NET 11 SDK. The Node.js client under `node/` additionally needs Node.js 26, and the guest SDKs under
 `languages/` need their own toolchains (see each README).
 
 ```bash
 dotnet build Reeve.Sdk.slnx -c Release
+dotnet run --project tools/contracts-codegen -c Release --no-build -- check
 dotnet pack Reeve.Sdk.slnx -c Release -o artifacts/nupkg --no-build
+```
+
+`CanonicalCapabilityCatalog.g.cs` under `src/Reeve.Contracts/Devices/Canonical/Generated/` is generated from the
+canonical device records in `Reeve.Contracts` and is never edited by hand. `check` regenerates it in memory and exits
+with 1 when the committed file differs. After changing the canonical records, regenerate and commit it:
+
+```bash
+dotnet run --project tools/contracts-codegen -c Release -- generate
 ```
 
 The unit test projects run without a database or a container; `Reeve.PluginDev.IntegrationTests` needs network access
 to nuget.org:
 
 ```bash
+dotnet test tests/Reeve.CommentAnalyzer.Tests -c Release --no-build
+dotnet test tests/Reeve.Contracts.Tests -c Release --no-build
 dotnet test tests/Reeve.Adapters.Protocol.Tests -c Release --no-build
 dotnet test tests/Reeve.Adapters.Protocol.ReflectionFree.Tests -c Release --no-build
 dotnet test tests/Reeve.PluginAuthoring.Tests -c Release --no-build
@@ -25,13 +36,39 @@ dotnet test tests/Reeve.PluginDev.IntegrationTests -c Release --no-build
 dotnet test samples/HelloWorldPlugin.Tests -c Release --no-build
 ```
 
+The signature tests need ML-DSA, which means Linux with OpenSSL 3.5 or newer (Ubuntu 26.04 or newer) or Windows; on a platform without it they
+fail instead of skipping.
+
 Build before testing: the tests load the plugin fixtures from `tests/Fixtures`, which the test projects build as
 references.
 
 ## Pull requests
 
-Open pull requests against `main`. The CI workflow (`.github/workflows/ci.yml`) builds, packs and tests every pull
-request and every push to `main`. Add a CHANGELOG entry for user-visible changes.
+Open pull requests against `main`. Add a CHANGELOG entry for user-visible changes.
+
+The CI workflow (`.github/workflows/ci.yml`) runs on every pull request, on every push to `main` and `sdk-split/**`, and
+on demand. It has these jobs:
+
+- `build-and-test`: runs on `ubuntu-26.04`, which has OpenSSL 3.5. It builds `Reeve.Sdk.slnx` in Release with .NET 11,
+  checks that the version of `node/package.json` and `node/package-lock.json` equals `<Version>`, checks that the
+  canonical capability catalog is up to date, packs the packages and the template package, uploads them as the `nupkg`
+  artifact and runs the .NET test projects.
+- `plugin-template`: restores the packed packages from a local feed that `packageSourceMapping` maps to every package id
+  this repository packs, with nuget.org for everything else. It installs the template from the packed
+  `Reeve.PluginTemplate` package and, for each of the five plugin kinds, generates a plugin, restores the `reeve.plugindev` tool, builds, tests and runs `reeve-plugindev validate`.
+  A template pin that differs from `<Version>` fails the job.
+- `sdk-rust`: builds and tests `languages/rust` with the stable toolchain, builds every example for
+  `wasm32-unknown-unknown` and checks the exports of each module with `tools/wasm-export-check.pl`.
+- `sdk-go`: tests `languages/go` and builds every example with TinyGo in the `tinygo/tinygo` image, then checks
+  the exports.
+- `sdk-python`: builds the image from `languages/python/tools/Dockerfile.extism-py`, runs the pytest suite in it and
+  compiles every example and the cache probe with `extism-py`, then checks the exports.
+- `node-client`: with Node.js 26 and .NET 11, runs `npm ci`, `npm run lint`, `npm run build` and `npm run test:all`,
+  which includes the wire-conformance tests against `Reeve.Adapters.Protocol` and its mock gateway, and
+  `npm pack --dry-run`. A missing .NET SDK or protocol project fails the run.
+
+CI builds with `ContinuousIntegrationBuild`, so every warning fails the build, except the NuGet vulnerability audit warnings (NU1901 to NU1904). The comment analyzer references
+Microsoft.CodeAnalysis 4.8 on purpose and Renovate does not update it.
 
 Renovate keeps NuGet, npm, Cargo, Go and Python dependencies and GitHub Actions versions up to date. Actions are pinned
 to full commit SHAs with the version in a trailing comment; Renovate updates both. .NET major versions are bumped by
@@ -39,10 +76,52 @@ hand together with the target framework.
 
 ## Releasing
 
-1. Move the changes under a new version heading in `CHANGELOG.md` and set `<Version>` in
-   `Directory.Build.props` to the same version.
-2. Merge to `main`, then push the tag `vX.Y.Z`.
+One version covers every package, the `reeve-plugindev` tool, the template package and the npm client. It is `<Version>`
+in `Directory.Build.props`; `node/package.json` and the root of `node/package-lock.json` carry the same value.
 
-The release workflow is not present in this repository yet; releases will follow the procedure above once it is added.
+1. Move the changes under a new `## <version>` heading in `CHANGELOG.md` and add an empty `## Unreleased` above it. Set
+   `<Version>` in `Directory.Build.props`, `version` in `node/package.json` and the version of the root package in
+   `node/package-lock.json` to the same version.
+   Move the lines of every `PublicAPI.Unshipped.txt` under `src/` into the `PublicAPI.Shipped.txt` beside it, leaving
+   `#nullable enable` as the only line of the Unshipped file.
+2. Set every SDK package pin under `templates/` to the same version: `Reeve.PluginAbstractions` and
+   `Reeve.PluginAuthoring.TestKit` in the `MyPlugin.csproj` and `MyPlugin.Tests.csproj` files, and `reeve.plugindev` in
+   each `.config/dotnet-tools.json`. The template job of CI fails when a pin differs from `<Version>`. Renovate does
+   not update these pins; third-party pins under `templates/` stay with Renovate.
+3. Merge to `main`, then push the tag `v<version>`.
+4. Approve the `nuget` environment when the `publish-nuget` job waits for it. Only a `v*` tag can deploy to that
+   environment.
+5. After the release is on nuget.org, set `PackageValidationBaselineVersion` in `Directory.Build.targets` for the
+   published libraries to that version, so that package validation compares the next packages against it. The 1.4.0
+   release is the first from this repository and has no baseline.
+
+The tag starts `.github/workflows/release.yml`, which publishes in this order:
+
+- `verify` refuses the run unless the tag is `v` followed by a SemVer version, equals `v<Version>`, equals the version
+  of `node/package.json` and of `node/package-lock.json`, points at a commit on `main`, `CHANGELOG.md` has notes under
+  `## <version>`, and a `ci.yml` run for the tagged commit concluded `success`. It also checks, before anything is
+  published, that no NuGet package of the SDK at that version is on nuget.org, that the npm version is not on npm, and
+  that the WIT package version in `wit/reeve-plugin.wit` is either absent from `ghcr.io/reeve-iot/reeve-wit` or
+  published with the same `reeve-plugin.wit` and `README.md`. A heading in the changelog may carry a date after the
+  version.
+- `build` builds `Reeve.Sdk.slnx`, checks the capability catalog, runs the .NET test projects that CI runs, and packs
+  every NuGet package, with its symbol package, and the `Reeve.PluginTemplate` template package. `build-npm` lints,
+  builds and tests the Node.js client and packs it. Nothing is published before both succeed.
+- `publish-nuget` runs in the `nuget` environment, which requires a reviewer, and logs in to nuget.org with trusted
+  publishing as the `NUGET_USER` repository variable. It pushes every package without `--skip-duplicate`, so a version
+  that is already on nuget.org fails the job.
+- `publish-npm` and `publish-wit` run after `publish-nuget`. `publish-npm` publishes `@reeve-iot/workload-client` with
+  npm trusted publishing and provenance; a prerelease version goes to the `next` tag. `publish-wit` pushes `wit/` to
+  `ghcr.io/reeve-iot/reeve-wit`, tagged with the WIT package version declared in `wit/reeve-plugin.wit`, which has its
+  own ABI version and does not follow `<Version>`, and tagged `latest` for a stable release. `verify` fails when that
+  WIT version is already published with different content: a change to the WIT package needs a new WIT package
+  version. When the content is identical, `publish-wit` is skipped and `latest` is left as it is.
+- `github-release` creates the GitHub release with the notes of the version from `CHANGELOG.md`, once the three publish
+  jobs have succeeded.
+
+Each job holds only the permissions it needs. The jobs that run repository code have a read-only token and no OIDC
+permission; the publish jobs run no repository code. No job retries or continues on error. A run that fails after
+`publish-nuget` is continued with "Re-run failed jobs", never "Re-run all jobs": a second `publish-nuget` fails on the
+packages that are already on nuget.org.
 
 A stable version is published once; to correct a bad release, publish the next version.

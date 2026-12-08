@@ -2,12 +2,13 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - sdk-split/**
   pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -16,11 +17,16 @@ concurrency:
 env:
   DOTNET_NOLOGO: "1"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_VERSION: 11.0.x
+  NODE_VERSION: "26"
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    name: Build, pack and test
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,12 +34,30 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 11.0.x
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: The npm package carries the SDK version
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          test -n "$version"
+          test "$(jq -r .version node/package.json)" = "$version"
+          test "$(jq -r .version node/package-lock.json)" = "$version"
+          test "$(jq -r '.packages[""].version' node/package-lock.json)" = "$version"
       - run: dotnet build Reeve.Sdk.slnx -c Release
+      - name: Canonical capability catalog is up to date
+        run: dotnet run --project tools/contracts-codegen -c Release --no-build -- check
       - run: dotnet pack Reeve.Sdk.slnx -c Release -o artifacts/nupkg --no-build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nupkg
+          path: artifacts/nupkg/*.nupkg
+          if-no-files-found: error
+          retention-days: 7
       - name: Tests
         run: |
-          for project in tests/Reeve.Adapters.Protocol.Tests \
+          for project in tests/Reeve.CommentAnalyzer.Tests \
+                         tests/Reeve.Contracts.Tests \
+                         tests/Reeve.Adapters.Protocol.Tests \
                          tests/Reeve.Adapters.Protocol.ReflectionFree.Tests \
                          tests/Reeve.PluginAuthoring.Tests \
                          tests/Reeve.PluginAuthoring.TestKit.Tests \
@@ -44,3 +68,181 @@ jobs:
                          samples/HelloWorldPlugin.Tests; do
             dotnet test "$project" -c Release --no-build
           done
+
+  plugin-template:
+    name: Plugin template (5 kinds, build and test)
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nupkg
+          path: ${{ runner.temp }}/local-feed
+      - name: Write the NuGet configuration for the generated projects
+        run: |
+          set -euo pipefail
+          feed="$RUNNER_TEMP/local-feed"
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          test -n "$version"
+          mkdir -p "$RUNNER_TEMP/plugin-test"
+          {
+            echo '<?xml version="1.0" encoding="utf-8"?>'
+            echo '<configuration>'
+            echo '  <packageSources>'
+            echo '    <clear />'
+            echo "    <add key=\"local\" value=\"$feed\" />"
+            echo '    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />'
+            echo '  </packageSources>'
+            echo '  <packageSourceMapping>'
+            echo '    <packageSource key="local">'
+            for package in "$feed"/*.nupkg; do
+              file=$(basename "$package")
+              id="${file%.$version.nupkg}"
+              test "$id" != "$file"
+              echo "      <package pattern=\"$id\" />"
+            done
+            echo '    </packageSource>'
+            echo '    <packageSource key="nuget.org">'
+            echo '      <package pattern="*" />'
+            echo '    </packageSource>'
+            echo '  </packageSourceMapping>'
+            echo '</configuration>'
+          } > "$RUNNER_TEMP/plugin-test/nuget.config"
+          cat "$RUNNER_TEMP/plugin-test/nuget.config"
+      - name: Generate, build and test every kind
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$GITHUB_WORKSPACE/Directory.Build.props")
+          dotnet new install --force "$RUNNER_TEMP/local-feed/Reeve.PluginTemplate.$version.nupkg"
+          cd "$RUNNER_TEMP/plugin-test"
+          for kind in Input Output Trigger Block Notification; do
+            echo "--- Building and testing kind=$kind ---"
+            dir="TestPlugin_$kind"
+            if [ "$kind" = "Block" ]; then dir="with space/TestPlugin_$kind"; fi
+            rm -rf "$dir"
+            dotnet new reeve-plugin -n "TestPlugin_$kind" --kind="$kind" -o "$dir"
+            test -f "$dir/.config/dotnet-tools.json"
+            (cd "$dir" && dotnet tool restore)
+            dotnet build "$dir/TestPlugin_$kind.csproj" -c Release -warnaserror:NU1603
+            dotnet test "$dir/tests" -c Release -warnaserror:NU1603
+            out="$PWD/$dir/bin/Release/net11.0"
+            (cd "$dir" && dotnet tool run reeve-plugindev validate \
+              --manifest "$out/reeve-plugin.json" --dll "$out/Reeve.Plugins.TestPlugin_$kind.dll")
+            jq -e '.declared.schemaVersion == 1' "$out/reeve-plugin.json"
+            jq -e 'has("declared") | not' "$dir/reeve-plugin.json"
+          done
+
+  sdk-rust:
+    name: SDK Rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Build and test the SDK
+        run: |
+          set -euo pipefail
+          cargo build --locked --manifest-path languages/rust/Cargo.toml --release
+          cargo test --locked --manifest-path languages/rust/Cargo.toml
+      - name: Build the examples and check their exports
+        run: |
+          set -euo pipefail
+          for example in languages/rust/examples/*/; do
+            cargo build --locked --manifest-path "$example/Cargo.toml" --release --target wasm32-unknown-unknown
+            perl tools/wasm-export-check.pl "$example" "$example"target/wasm32-unknown-unknown/release/*.wasm
+          done
+
+  sdk-go:
+    name: SDK Go
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test and build the examples with TinyGo
+        run: |
+          set -euo pipefail
+          docker run --rm --user root -v "$PWD:/work" -w /work -e GOFLAGS=-buildvcs=false tinygo/tinygo:0.45.0 bash -euc '
+            cd languages/go
+            go mod tidy -diff
+            go test ./reeve/...
+            for example in examples/*/; do
+              name="$(basename "$example")"
+              (cd "$example" && go mod tidy -diff && tinygo build -o "$name.wasm" -target=wasip1 -buildmode=c-shared -no-debug .)
+              perl ../../tools/wasm-export-check.pl "$example" "$example/$name.wasm"
+            done
+          '
+
+  sdk-python:
+    name: SDK Python
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the extism-py image
+        run: docker build -t reeve-python-wasm -f languages/python/tools/Dockerfile.extism-py languages/python/tools
+      - name: Test and build the examples
+        run: |
+          set -euo pipefail
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work reeve-python-wasm bash -euc '
+            wasm-opt --version
+            extism-py --version
+            (cd languages/python && PYTHONPATH=src python3 -m pytest -q)
+            for example in languages/python/examples/*/; do
+              name="$(basename "$example")"
+              PYTHONPATH=languages/python/src extism-py "$example/plugin.py" -o "$example/$name.wasm"
+              perl tools/wasm-export-check.pl "$example" "$example/$name.wasm"
+            done
+            PYTHONPATH=languages/python/src extism-py languages/python/tools/probe/plugin.py -o /tmp/python-cache-probe.wasm
+            perl tools/wasm-export-check.pl languages/python/tools/probe /tmp/python-cache-probe.wasm
+          '
+
+  node-client:
+    name: Node.js workload client
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: node
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: node/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run build
+      - name: Unit tests and .NET wire conformance
+        run: npm run test:all
+      - run: npm pack --dry-run

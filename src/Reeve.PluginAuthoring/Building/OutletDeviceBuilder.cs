@@ -18,6 +18,7 @@ public sealed class OutletDeviceBuilder : CanonicalDeviceBuilderBase<OutletDevic
     {
     }
 
+#pragma warning disable RS0026
     /// <summary>Adds an outlet channel (gang) at an explicit zero-based index, its stable position within
     /// the device. Returns this builder, for chaining.</summary>
     public OutletDeviceBuilder AddChannel(int index, bool isOn, PowerSpec? power = null, string? label = null)
@@ -30,6 +31,7 @@ public sealed class OutletDeviceBuilder : CanonicalDeviceBuilderBase<OutletDevic
     /// order). Returns this builder, for chaining.</summary>
     public OutletDeviceBuilder AddChannel(bool isOn, PowerSpec? power = null, string? label = null) =>
         AddChannel(_channels.Count, isOn, power, label);
+#pragma warning restore RS0026
 
     /// <summary>Adds a pre-built <see cref="OutletChannel"/>. Returns this builder, for chaining.</summary>
     public OutletDeviceBuilder AddChannel(OutletChannel channel)

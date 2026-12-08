@@ -24,14 +24,18 @@ public record HelloAckFrame(
 
 /// <summary>Server request to re-present credentials without dropping the socket: a near-expiry session gets
 /// a reauth frame rather than a hard kill.</summary>
+#pragma warning disable RS0027
 public record ReauthFrame(string? Reason = null);
+#pragma warning restore RS0027
 
 /// <summary>Acknowledgement of a frame by its <c>messageId</c>. Delivery is at-least-once, so consumers
 /// de-dupe on that id.</summary>
 public record AckFrame(string AckedMessageId);
 
 /// <summary>Orderly session termination with an optional human-readable reason.</summary>
+#pragma warning disable RS0027
 public record CloseFrame(string? Reason = null);
+#pragma warning restore RS0027
 
 /// <summary>A protocol-level error notification (e.g. HELLO rejected) that need not close the socket.</summary>
 public record ErrorFrame(string Code, string? Message = null);

@@ -67,7 +67,13 @@ public static class PluginBuildDigest
         return new PluginBuildListing(digest, files.Count, entryOnly);
     }
 
+    /// <summary>The bytes a native build's signature covers: <see cref="PayloadPrefix"/> and the digest, UTF-8 encoded.</summary>
+    /// <param name="digest">The digest <see cref="Compute"/> returns.</param>
     public static byte[] Payload(string digest) => Encoding.UTF8.GetBytes(PayloadPrefix + digest);
+
+    /// <summary>The bytes a single-file artefact's signature covers: its lowercase hex SHA-256, UTF-8 encoded.</summary>
+    /// <param name="sha256Hex">The lowercase hex SHA-256 of the file.</param>
+    public static byte[] SingleFilePayload(string sha256Hex) => Encoding.UTF8.GetBytes(sha256Hex);
 
     private static string Relative(string root, string path) =>
         Path.GetRelativePath(root, path).Replace(Path.DirectorySeparatorChar, '/');

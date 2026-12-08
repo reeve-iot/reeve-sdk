@@ -1,6 +1,7 @@
-// The committed e2e fixture (backend/tests/Fixtures/wasm/peer-service.wasm) is built from
-// the Rust reference; this Go module is the language-parity example. Its reply shape matches
-// the Rust one so either can back WasmPeerCallE2ETests.
+// This repository's CI builds this example with TinyGo and checks its exports. The platform
+// keeps a peer-call test fixture, backend/tests/Fixtures/wasm/peer-service.wasm in
+// https://github.com/reeve-iot/reeve, which is built from the Rust example; this Go module is the
+// language-parity example and its reply shape matches the Rust one.
 package main
 
 import (

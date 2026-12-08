@@ -302,7 +302,7 @@ public sealed class ReeveManifestExtensionValidatorTests
     public void A_non_string_token_reads_as_blank_and_its_sibling_survives()
     {
         var read = ReeveWorkloadExtension.Read(JsonSerializer.Deserialize<WorkloadExtensions>(
-            "{ \"reeve\": { \"protocol\": { \"version\": 2, \"minSupported\": \"1\" }, \"apiSchema\": \"4\" } }"));
+            "{ \"reeve\": { \"protocol\": { \"version\": 2, \"minSupported\": \"1\" }, \"apiSchema\": \"4\" } }"u8));
 
         read.Protocol.Version.Should().BeEmpty();
         read.Protocol.MinSupported.Should().Be("1");
@@ -313,7 +313,7 @@ public sealed class ReeveManifestExtensionValidatorTests
     public void A_non_string_min_supported_reads_as_blank()
     {
         var read = ReeveWorkloadExtension.Read(JsonSerializer.Deserialize<WorkloadExtensions>(
-            "{ \"reeve\": { \"protocol\": { \"version\": \"3\", \"minSupported\": null } } }"));
+            "{ \"reeve\": { \"protocol\": { \"version\": \"3\", \"minSupported\": null } } }"u8));
 
         read.Protocol.Version.Should().Be("3");
         read.Protocol.MinSupported.Should().BeEmpty();

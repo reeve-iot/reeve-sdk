@@ -5,7 +5,7 @@ namespace Reeve.PluginObservation;
 
 public sealed record JsonDifference(string Path, string Owner, string Follower);
 
-public static class JsonStructuralDiff
+internal static class JsonStructuralDiff
 {
     private const string Missing = "(absent)";
 

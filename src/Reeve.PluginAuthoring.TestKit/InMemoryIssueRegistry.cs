@@ -60,6 +60,7 @@ public sealed class InMemoryIssueRegistry : IPluginIssueRegistry
         return openIssues.Where(kv => string.Equals(kv.Key.Code, trimmed, StringComparison.Ordinal)).Select(kv => kv.Value).ToArray();
     }
 
+#pragma warning disable RS0026
     /// <summary>Raises or replaces the issue with this code and no subject. Validates its input as described on the class.</summary>
     /// <exception cref="ArgumentException">The input is invalid.</exception>
     public Task RaiseIssueAsync(
@@ -108,6 +109,7 @@ public sealed class InMemoryIssueRegistry : IPluginIssueRegistry
         }
         return Task.CompletedTask;
     }
+#pragma warning restore RS0026
 
     /// <summary>Returns the open issue with this code and no subject.</summary>
     /// <exception cref="InvalidOperationException">No such issue is open. The message lists the open issues.</exception>

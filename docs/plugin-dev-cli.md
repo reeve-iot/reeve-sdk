@@ -68,9 +68,15 @@ reeve-plugindev validate \
     [--sdk-version <version>] [--metadata-only]
 ```
 
-- `--sdk-version` defaults to the version of the `Reeve.PluginAbstractions` the tool was built with, so a manifest whose
-  `minBackendVersion` is that version or lower passes the version check. `minBackendVersion` is the SDK version a
-  build needs, and the tool compares it with the SDK it carries, never with a backend.
+- `--sdk-version` defaults to the version of the `Reeve.PluginAbstractions` the tool was built with. The manifest's
+  `minSdkVersion` is the SDK version a build needs, and the tool judges it against `--sdk-version` with the rule the
+  host applies (see [constraints](architecture/constraints.md#the-sdk-floor)): the same major version and a floor at or
+  below it. A refusal carries the host's reason code and message: `sdk_too_old`, `sdk_major_mismatch`, or
+  `sdk_floor_missing` for a manifest without `minSdkVersion`, as a plugin built before the SDK split is. A manifest that
+  declares both names, or a `compatibility` block beside `minSdkVersion`, is rejected as `invalid_manifest`, and a
+  `--sdk-version` that is not a version as `preflight_sdk_version_invalid`. The floor is judged before the target
+  framework and the shared assembly versions. For a built manifest with a `deps.json` beside the DLL, a floor below
+  the `Reeve.PluginAbstractions` version in it, or in another major, is rejected as `sdk_floor_below_build`.
 - A manifest over 1 MiB is rejected first, in both modes, with `manifest_too_large` and exit code 3, the cap the
   install applies.
 - It runs the manifest through the manifest reader the backend's install uses (`invalid_manifest` and the other install
@@ -97,7 +103,7 @@ reeve-plugindev validate \
   value ("The manifest's declaration differs from the code at `factory.displayName`. Pack the plugin again.").
   `--metadata-only` skips the comparison, so no plugin code runs.
 - An assembly with no `IPluginFactory` passes when it exports a workflow block, trigger or alert subscriber
-  registration, as a `Block` or `Trigger` plugin does. Its manifest's backend floor is still checked.
+  registration, as a `Block` or `Trigger` plugin does. Its manifest's SDK floor is still checked.
 - It refuses a `pluginTypeId` that contains `:` or is `.` or `..` (`preflight_reserved_storage_namespace`), as the
   host does at install.
 - It prints `{"status":"ok"}` on success (exit 0) or the structured `PreflightValidationFailure` JSON on rejection
@@ -174,13 +180,27 @@ reeve-plugindev pack \
 - Exactly one of `--key` and `--unsigned` is required. `--unsigned` writes builds without a signature and prints a
   warning on stderr. A host that requires signatures refuses such a release. Any other host records it as unsigned
   and, on an update from a verified release, raises the critical `signature_dropped` anomaly.
-- `--key` is an Ed25519 private key in PEM, the file `openssl genpkey -algorithm Ed25519` writes. Each build's
-  signature covers the listing of every file in that build's directory; see
-  [signing](https://github.com/reeve-iot/reeve/blob/main/docs/reference/plugin-distribution.md#signing).
+- `--key` is an ML-DSA-65 private key (FIPS 204) in PKCS#8 PEM, the file `openssl genpkey -algorithm ML-DSA-65 -out
+  key.pem` writes with OpenSSL 3.5 or newer. Any other key, an Ed25519 key included, is refused with that command.
+  Each build's signature is the base64 of the ML-DSA-65 signature, in pure mode with an empty context, over
+  `reeve-build-v1:` followed by the digest of the listing of every file in that build's directory (4412 base64
+  characters). The base64 public key a host trusts, the 1952 raw bytes, is
+  `openssl pkey -in key.pem -pubout -outform DER | tail -c 1952 | openssl base64 -A`. `pack` needs a platform where .NET
+  has ML-DSA-65: Linux with OpenSSL 3.5 or newer (Ubuntu 26.04 or newer) or Windows with ML-DSA in CNG, not macOS.
+  Elsewhere it refuses `--key` and tells you to sign in CI. An encrypted key is refused; `openssl pkey -in encrypted.pem
+  -out key.pem` writes an unencrypted copy. ML-DSA signing is hedged, so two signed packs of the same input differ
+  in their signatures, in `reeve-plugin.json`, in `layer.tar` and in the digest of the pushed artefact; an unsigned pack
+  is reproducible.
 - `--signed-by` sets the manifest's `signedBy` label, replacing one in the committed manifest. Without it a committed
   `signedBy` is kept, and with neither, `--key` is refused. The host compares the label with the one on the trusted
   key and flags a release whose label differs from the previous one, so a repository that signs with the `reeve` key
   passes `--signed-by reeve` on every release.
+- `pack` needs a committed `minSdkVersion` in the source manifest, the lowest Reeve SDK version the plugin runs on, and
+  writes `minSdkVersion` in each build as the higher of that value and the `Reeve.PluginAbstractions` version in the
+  build's `deps.json`. A source manifest that declares `minBackendVersion`, the name from before the SDK split, is
+  refused with a message that names the rename to `minSdkVersion`, and so is a `compatibility` block, and nothing is
+  built. A committed floor in another major version than the `Reeve.PluginAbstractions` the project references is
+  refused too.
 - `pack` needs `pluginTypeId` in the source manifest and publishes with `-p:ReeveDeclareOnBuild=false`, so a build step
   that declares does not run inside it. After publishing and stripping each build it describes the entry assembly
   with the pool host's describer, as `declare` does, and refuses what `declare` refuses (an assembly it does not ship
@@ -222,7 +242,7 @@ If the plugin has a sidecar, the image digest goes into a copy of the manifest b
 manifest the backend's manifest parser refuses, and a `sha256:REPLACED_BY_CI` digest is one.
 
 This is the shape of the GitHub Actions step in the plugin template. The repository secret
-`REEVE_PLUGIN_SIGNING_KEY` holds the Ed25519 private key in PEM form, and the repository variable
+`REEVE_PLUGIN_SIGNING_KEY` holds the ML-DSA-65 private key in PEM form, and the repository variable
 `REEVE_PLUGIN_SIGNED_BY` holds the label of your trusted signing key. A third-party publisher sets its own label. The
 `reeve` label belongs to the official key.
 
@@ -269,11 +289,12 @@ oras push "$IMAGE:$VERSION" \
 `pack` signs inside, so nothing edits the manifest after it. The size check against the 50 MB extraction cap is also
 inside `pack`. Plugins without a sidecar skip step 1 and pass `--manifest reeve-plugin.json`.
 
-[`tools/sign-plugin.sh <build-directory> <private-key.pem>`](https://github.com/reeve-iot/reeve/blob/main/tools/sign-plugin.sh) in the platform repository prints the base64 Ed25519 signature
-`pack` writes for a build: the one over the listing of the directory's files. It refuses a directory that holds a
-`.pdb`, because the host does not extract debug symbols and such a signature never verifies. Given a single file
-(`<plugin.dll>` or `<module.wasm>`) it signs the file's lowercase-hex SHA-256 instead, the `signature` of a
-single-file artefact.
+`PluginSignatureVerifier` in `Reeve.PluginPackaging` verifies what `pack` writes: `VerifyBuild(publicKeyBase64,
+digest, signatureBase64)` takes the digest `PluginBuildDigest.Compute` returns for the build's directory, and
+`VerifySingleFile` takes the lowercase-hex SHA-256 of a single-file artefact (`<plugin.dll>` or `<module.wasm>`), whose
+signature covers that hex text. A malformed key or signature, and a platform without ML-DSA, come back as a status
+and a message, not as an exception. A directory that holds a `.pdb` has a digest that never verifies, because the host
+does not extract debug symbols.
 
 ## Output streams
 

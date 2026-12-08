@@ -6,7 +6,7 @@ namespace Reeve.PluginDeployment.Tests;
 
 public sealed class WorkloadGatewayRouteTests
 {
-    private static readonly Guid Id = Guid.Parse("7d3c1c7e-2b0a-4f0e-9a51-0e6d8a1f2c33");
+    private static readonly Guid Id = Guid.Parse("7d3c1c7e-2b0a-4f0e-9a51-0e6d8a1f2c33"u8);
 
     [Theory]
     [InlineData(null, null)]

@@ -7,6 +7,73 @@ change.
 
 ## Unreleased
 
+## 1.4.0
+
+### Breaking
+
+- A plugin manifest names its floor `minSdkVersion`, the lowest Reeve SDK version the plugin runs on. It replaces
+  `minBackendVersion` at the top level of a committed manifest and in every build of a released one. `reeve-plugindev
+  pack` requires the committed `minSdkVersion`, refuses a committed `minBackendVersion` with a message that names the
+  rename, and writes each build's `minSdkVersion` as the higher of the committed floor and the
+  `Reeve.PluginAbstractions` version in the build's `deps.json`. The manifest reader refuses a manifest that declares
+  both names.
+- A build runs on a host that provides SDK `H` when `H.Major` equals the floor's major version and `H` is at or above
+  the floor. `SdkCompatibility.Judge` in `Reeve.PluginPackaging` decides it and returns the reason code and message:
+  `sdk_too_old`, `sdk_major_mismatch` for a different major version in either direction, and `sdk_floor_missing` for a
+  build made before the SDK split. `reeve-plugindev validate` reports these codes in place of
+  `preflight_min_backend_version_fail` and judges the floor before the shared assembly versions. A `--sdk-version` that
+  is not a version is refused as `preflight_sdk_version_invalid`.
+- `PluginBuildDeclaration` carries `SdkFloor` in place of `Compatibility`,
+  `PluginManifestDocument.SdkFloor` replaces `MinBackendVersion`, `PreflightManifest.SdkFloor` replaces
+  `MinBackendVersion`, `PluginBuildsReader.LowestFloor` returns a `SemVer?` and a refusal of `PluginBuildSelector`
+  carries the verdict of the floor. The selector judges a flat build's floor like any other.
+- A plugin carries no application version range. A build without `minSdkVersion`, whether it has `minBackendVersion`, a
+  `compatibility` block or no floor at all, reads as a build without a floor and is refused as `sdk_floor_missing`; a
+  manifest that declares `minSdkVersion` beside `minBackendVersion` or a `compatibility` block is invalid, and `pack`
+  refuses both and a committed floor in another major version than the `Reeve.PluginAbstractions` it builds against.
+  `CompatibilityManifest` is removed. `PluginBuildSelector.Select` takes a non-nullable SDK version, judges the floor
+  before the target framework, and its refusal is `PluginBuildRefusal.SdkIncompatible`. `SdkCompatibilityVerdict`
+  carries `UpgradingReeveCures`, and `SdkCompatibility.JudgeFloorBound` checks a floor against the SDK version in the
+  build's `deps.json` (`sdk_floor_below_build`), which `validate` applies.
+- The plugin template, the samples and the examples under `languages/` declare `minSdkVersion` 1.4.0.
+- The plugin host-service facades take and return SDK-owned records instead of the host's REST DTOs. `IDeviceReadAccess`,
+  `IDeviceControlAccess`, `IDeviceService` and `IScriptHostServices` use `DeviceSummary`, `DeviceDetail`,
+  `DeviceCommandResult`, `DeviceHistory` and `DeviceHistoryFilter` of `Reeve.Contracts.Devices`; `ISceneService` and
+  `IScriptHostServices` use `SceneSummary`, `SceneDetail` and `SceneActivation` of `Reeve.Contracts.Scenes`;
+  `IScriptHostServices` uses `Room` and `Home` of `Reeve.Contracts.Household`; `IWorkflowService`,
+  `IScriptHostServices` and `WorkflowVersionRefusedException` use `NewWorkflow`, `WorkflowUpdate`, `WorkflowImport`,
+  `WorkflowCreateResult`, `WorkflowUpdateResult`, `WorkflowImportRequirements`,
+  `WorkflowCompilationDiagnostic`, `TriggerType` and `ExpressionSchemaNode` of `Reeve.Contracts.Automations`. Their
+  members are `required init` properties (inputs keep optional members optional) and drop what only the SPA renders:
+  icons, colours, sort orders and tile preferences. A later release adds optional `init` properties only.
+- `Reeve.Contracts` no longer holds the REST DTOs `TypedDeviceSummaryResponse`, `TypedDeviceDetailResponse`,
+  `DeviceCapabilityResponse`, `DeviceCommandResponse`, `DeviceCommandLogResponse`, `DeviceTelemetrySampleResponse`,
+  `DeviceStateEventResponse`, `DeviceHistoryResponse`, `DeviceHistoryQuery`, `DeviceLastEventResponse`,
+  `UnmappedPropertyResponse`, `EffectiveDeviceAccessResponse`, `BasicTilePreferencesDto` with its tile types,
+  `SceneSummaryResponse`, `SceneResponse`, `SceneDeviceActionResponse`, `SceneActivationResult`, `SkippedSceneAction`,
+  `SkippedSceneActionReason`, `RoomResponse`, `HomeResponse`, `CreateWorkflowRequest`, `UpdateWorkflowRequest`,
+  `CreateWorkflowResponse`, `UpdateWorkflowResponse`, `IWorkflowSaveAnswer`, `WorkflowSaveOutcome`,
+  `DroppedWorkflowSecretResponse`, `CompilationDiagnosticResponse`, `CanvasPathSegmentResponse`,
+  `CascadeValidationResult`, `DisabledAutomationInfo`, `WorkflowImportRequest`, `WorkflowImportValidationResult`,
+  `TriggerTypeResponse`, `PluginConfigFieldResponse`, `PluginConfigFieldOptionResponse` and
+  `ExpressionContextSchemaNode`. The REST validation attributes `NoControlCharactersAttribute` and
+  `UnboundedTextAttribute` of `Reeve.Contracts.Validation` are removed too.
+- `reeve-plugindev pack --key` signs each build with ML-DSA-65 (FIPS 204, pure mode, empty context) over the same
+  payload as before, in place of Ed25519. The key is the PKCS#8 PEM that `openssl genpkey -algorithm ML-DSA-65` writes;
+  an Ed25519 key, or any other file, is refused with that command. A `signature` is 4412 base64 characters, and
+  `PluginManifestSignatureRules` refuses any other length. A public key is the base64 of 1952 raw bytes. Signing needs
+  a platform where .NET has ML-DSA-65: Linux with OpenSSL 3.5 or newer, or Windows with ML-DSA in CNG, not macOS.
+  `pack --key` refuses elsewhere and names signing in CI. An encrypted key is refused with the `openssl pkey` command
+  that decrypts it. Signing is hedged, so a signed pack is not byte-reproducible: a second run for the same tag yields
+  another `reeve-plugin.json`, `layer.tar` and artefact digest. A build's `signature` in a `builds` list is held to the
+  same length rule as the top-level one, and `PluginSignatureVerifier` refuses a digest or hash that is not 64
+  lowercase hex characters (`InvalidPayload`). The Ed25519 path and the NSec dependency are removed. The host release
+  that adopts SDK 1.4.0 verifies ML-DSA-65 only, so a release signed with an Ed25519 key no longer verifies. The
+  plugin template's release workflow runs on `ubuntu-26.04`.
+- `Reeve.PluginPackaging` verifies build signatures: `PluginSignatureVerifier.VerifyBuild`, `VerifySingleFile` and
+  `Verify` take the base64 public key and signature and return a `PluginSignatureResult`.
+  `PluginBuildDigest.SingleFilePayload` builds the payload of a single-file artefact beside `PluginBuildDigest.Payload`.
+
 ### Changed
 
 - The SDK is released from this repository, with the history of the platform paths it came from and of
@@ -14,3 +81,31 @@ change.
   `Reeve.PluginAuthoring`, `Reeve.Adapters.Protocol`, `Reeve.Adapters.Protocol.MockGateway`,
   `Reeve.Discovery.Contracts`, `Reeve.PluginAuthoring.TestKit` and the `Reeve.PluginDev` tool under their existing
   package ids, all at one version. The TestKit references `Reeve.PluginAbstractions` as a project.
+- `Reeve.PluginPackaging`, `Reeve.PluginDeployment` and `Reeve.PluginObservation` are published for the first time, at
+  1.4.0, and the plugin template is published as the `Reeve.PluginTemplate` package, installed with
+  `dotnet new install Reeve.PluginTemplate::<version>`.
+- `Reeve.Ble.Decoding`, published with the SDK up to 1.3.0, is no longer released from this repository. It moves to
+  [reeve-plugin-bt](https://github.com/reeve-iot/reeve-plugin-bt), which publishes it from now on.
+- `@reeve-iot/workload-client` is released at the SDK version. Every package, the tool, the template and the npm client
+  carry `<Version>`.
+- A `v<version>` tag publishes the NuGet packages, the npm package with provenance and the WIT package to
+  `ghcr.io/reeve-iot/reeve-wit`, then creates the GitHub release. The WIT package is tagged with its own version from
+  `wit/reeve-plugin.wit`; a release fails before publishing when that version is already published with different
+  content.
+- The assembly version of every SDK assembly is `1.0.0.0`: the major version of `<Version>` followed by zeros. A plugin
+  built against one release of the SDK binds to every release of the same major version. The file version is the
+  numeric core of `<Version>` and the informational version is `<Version>`.
+- `ReeveWorkflow.Abstractions` is referenced as the range `[1.2.0,2.0.0)`, like the `Reeve.Workloads.*` packages.
+- `ObserveHostServices`, `ObserveEffects`, `ObserveEffectException`, `ObserveRecordingConsumer`, `ObserveCheckpoints` and
+  `JsonStructuralDiff` in `Reeve.PluginObservation` are internal. `ObservationReplay` and its report are the entry
+  point.
+- Every published library tracks its public API in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` and runs
+  package validation when it is packed. The build refuses `InternalsVisibleTo` in a project under `src/`
+  (`REEVE0102`) and comments in C# source (`REEVE0103`).
+- The plugin template references the 1.4.0 SDK packages: `Reeve.PluginAbstractions`, `Reeve.PluginAuthoring.TestKit`
+  and the `reeve.plugindev` tool. The template is versioned with the SDK, and each release sets these pins to its
+  own version.
+- The `Reeve.PluginDev` tool package carries `THIRD-PARTY-NOTICES.md`, generated by the build from the third-party
+  packages the tool bundles. It lists each package with its licence and reproduces every licence text once. The build
+  fails when a bundled package has no licence file and no SPDX expression that the generator holds a text for
+  (`REEVE0010`).

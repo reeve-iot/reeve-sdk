@@ -30,19 +30,6 @@
           Pack="true" PackagePath="buildTransitive/$(TargetFramework)/" />
   </ItemGroup>
 
-  <PropertyGroup>
-    <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017;RS0022;RS0024;RS0025;RS0026;RS0027;RS0036;RS0037;RS0041</WarningsAsErrors>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
-    </PackageReference>
-    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
-    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
-  </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="ReeveWorkflow.Abstractions" />
     <ProjectReference Include="..\Reeve.Contracts\Reeve.Contracts.csproj" />

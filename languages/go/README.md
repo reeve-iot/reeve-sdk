@@ -21,7 +21,7 @@ separate `languages/go/vX.Y.Z` tag. To pin a release, use the pseudo-version of 
 
 You also need the TinyGo toolchain to compile to WASM:
 
-- TinyGo with `//go:wasmexport` support (CI builds the examples with 0.44.0)
+- TinyGo with `//go:wasmexport` support (CI builds the examples with the version pinned in `.github/workflows/ci.yml`)
 - Go ≥ 1.24 in your plugin's `go.mod` (the language version that introduced `//go:wasmexport`)
 
 ## Build
@@ -173,8 +173,8 @@ for binary payloads is handled internally.
 | `users_push_delete` | `users.push` | `reeve.UsersPushDelete(deviceID string) error` |
 | `oauth_client_get_token` | `oauth.client` | `reeve.OAuthClientGetToken(pluginInstanceID string) (*reeve.OAuthClientTokenSet, error)` |
 
-Device payloads (`TypedDeviceSummary` / `TypedDeviceDetail` /
-`CanonicalDeviceCommandRequest` / `DeviceCommandResponse`), scene payloads
+Device payloads (`DeviceSummary` / `DeviceDetail` /
+`CanonicalDeviceCommandRequest` / `DeviceCommandResult`), scene payloads
 (`SceneSummary`), peer plugin refs (`PeerPluginRef`), and push device payloads
 (`PushDeviceInfo`) are large canonical contracts for which the host is the schema
 authority, so they cross as raw `json.RawMessage` — decode them into your own structs.

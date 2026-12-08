@@ -1,26 +1,19 @@
-using System.Collections.Concurrent;
-
 namespace Reeve.PluginObservation;
 
-public sealed class ObserveEffectException(string member) : InvalidOperationException(
-    $"{member} causes an effect the owner's ingestor already caused; a replica's observer must apply state and stop.")
+internal sealed class ObserveEffectException(string member) : InvalidOperationException(
+    $"{member} causes an effect the owner's ingestor already caused; a replica's observer must apply state and stop.");
+
+internal sealed class ObserveEffects(bool refuse)
 {
-    public string Member { get; } = member;
-}
+    private string? _first;
 
-public sealed class ObserveEffects(bool refuse)
-{
-    private readonly ConcurrentQueue<string> _calls = new();
-
-    public IReadOnlyList<string> Calls => [.. _calls];
-
-    public string? First => _calls.TryPeek(out var member) ? member : null;
+    public string? First => Volatile.Read(ref _first);
 
     public T Effect<T>(string member, T answer)
     {
-        _calls.Enqueue(member);
-        if (refuse) throw new ObserveEffectException(member);
-        return answer;
+        if (!refuse) return answer;
+        Interlocked.CompareExchange(ref _first, member, null);
+        throw new ObserveEffectException(member);
     }
 
     public void Effect(string member) => Effect(member, 0);

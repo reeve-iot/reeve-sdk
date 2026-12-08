@@ -7,15 +7,19 @@ const here = dirname(fileURLToPath(import.meta.url));
 /** The dotnet wire-conformance harness project (references the real .NET protocol + KestrelMockGateway). */
 export const DOTNET_TOOL_DIR = resolve(here, '../../tools/dotnet-wire-conformance');
 
-/** Whether a `dotnet` SDK is on PATH AND the referenced .NET protocol project exists in this checkout. */
-export function dotnetAvailable(): boolean {
+/** Fails the run when the .NET SDK or the protocol project the harness references is missing. */
+export function requireDotnet(): void {
   const protocolCsproj = resolve(
     here,
     '../../../src/Reeve.Adapters.Protocol/Reeve.Adapters.Protocol.csproj',
   );
-  if (!existsSync(protocolCsproj)) return false;
+  if (!existsSync(protocolCsproj)) {
+    throw new Error(`The wire-conformance run needs ${protocolCsproj}, which does not exist.`);
+  }
   const which = spawnSync('dotnet', ['--version'], { encoding: 'utf-8' });
-  return which.status === 0;
+  if (which.status !== 0) {
+    throw new Error('The wire-conformance run needs the .NET SDK on PATH.');
+  }
 }
 
 /** Runs the harness and returns stdout. It is pre-built once by the vitest globalSetup, so `--no-build`

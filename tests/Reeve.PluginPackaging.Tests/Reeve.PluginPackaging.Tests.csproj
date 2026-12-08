@@ -39,4 +39,9 @@
     <Compile Include="..\Shared\Pools\PoolFixtureAssemblies.cs" Link="Shared\Pools\PoolFixtureAssemblies.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\MlDsaVector.cs" Link="Shared\MlDsaVector.cs" />
+    <Content Include="..\Shared\MlDsaVector\*" Link="MlDsaVector\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

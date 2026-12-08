@@ -1,6 +1,8 @@
 using AwesomeAssertions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Reeve.PluginDev.Observe;
+using Reeve.PluginObservation;
 using Reeve.Tests.Shared;
 
 namespace Reeve.PluginDev.TestSupport;
@@ -51,6 +53,11 @@ internal sealed class ObserveReplayHarness : IDisposable
             Console.SetError(previousError);
         }
     }
+
+    public static Task<ObservationReplayReport> ReportAsync(string fixtureProject, IReadOnlyList<ReplayFrame> frames,
+        ILogger logger) =>
+        ObservationReplay.RunAsync(FixtureDll(fixtureProject), Guid.NewGuid(), frames, TimeSpan.FromSeconds(30), logger,
+            CancellationToken.None);
 
     private static string FixtureDll(string project)
     {

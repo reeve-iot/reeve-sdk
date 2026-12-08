@@ -5,7 +5,7 @@ namespace Reeve.PluginPackaging.Tests;
 
 public sealed class PluginManifestSignatureRulesTests
 {
-    private static readonly string ValidSignatureBase64 = Convert.ToBase64String(new byte[64]);
+    private static readonly string ValidSignatureBase64 = Convert.ToBase64String(new byte[PluginSignatureVerifier.SignatureLength]);
 
     [Fact]
     public void A_valid_signature_is_accepted()
@@ -41,10 +41,29 @@ public sealed class PluginManifestSignatureRulesTests
     }
 
     [Fact]
+    public void An_Ed25519_sized_signature_is_refused()
+    {
+        var errors = PluginManifestSignatureRules.ValidateSignatureFields(Convert.ToBase64String(new byte[64]), null);
+
+        errors.Should().ContainSingle().Which.Should().Contain("4412");
+    }
+
+    [Fact]
     public void A_signature_containing_whitespace_is_refused()
     {
         var withWhitespace = "AAAA AAAA";
         var errors = PluginManifestSignatureRules.ValidateSignatureFields(withWhitespace, null);
+
+        errors.Should().NotBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(" {0}")]
+    [InlineData("{0}\n")]
+    [InlineData("\t{0} ")]
+    public void A_signature_with_surrounding_whitespace_is_refused(string template)
+    {
+        var errors = PluginManifestSignatureRules.ValidateSignatureFields(string.Format(template, ValidSignatureBase64), null);
 
         errors.Should().NotBeEmpty();
     }

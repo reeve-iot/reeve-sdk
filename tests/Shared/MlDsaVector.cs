@@ -1,0 +1,11 @@
+namespace Reeve.Tests.Shared;
+
+internal static class MlDsaVector
+{
+    private static string Read(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "MlDsaVector", name));
+
+    public static string PrivateKeyPem => Read("key.pem");
+    public static string PublicKeyBase64 => Read("public.b64");
+    public static string Digest => Read("digest.txt");
+    public static string SignatureBase64 => Read("signature.b64");
+}

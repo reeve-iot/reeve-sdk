@@ -11,7 +11,7 @@
     <ReeveSdkProject>true</ReeveSdkProject>
     <ReevePluginFacing>true</ReevePluginFacing>
     <PackageId>Reeve.Contracts</PackageId>
-    <Description>The data contracts a Reeve plugin shares with the host: the canonical device model, the device events and the DTOs the plugin host services exchange.</Description>
+    <Description>The data contracts a Reeve plugin shares with the host: the canonical device model, the device events and the records the plugin host services take and return.</Description>
     <PackageTags>reeve plugin contracts dto home-automation iot</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsAotCompatible>true</IsAotCompatible>

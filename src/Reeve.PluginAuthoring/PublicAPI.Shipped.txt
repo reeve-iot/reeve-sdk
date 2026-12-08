@@ -1,0 +1,225 @@
+#nullable enable
+Reeve.PluginAuthoring.Building.CanonicalAvailability
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilder
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilderBase<TSelf>
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilderBase<TSelf>.AddUnmapped(Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty! property) -> TSelf!
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilderBase<TSelf>.AddUnmapped(System.Collections.Generic.IEnumerable<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>! properties) -> TSelf!
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilderBase<TSelf>.CanonicalDeviceBuilderBase(System.Guid id, string! sourceId, string! friendlyName) -> void
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilderBase<TSelf>.FriendlyName.get -> string!
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilderBase<TSelf>.Id.get -> System.Guid
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilderBase<TSelf>.LastUpdateUtcValue.get -> System.DateTimeOffset?
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilderBase<TSelf>.LastUpdated(System.DateTimeOffset? lastUpdateUtc) -> TSelf!
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilderBase<TSelf>.Offline() -> TSelf!
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilderBase<TSelf>.Online(bool online = true) -> TSelf!
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilderBase<TSelf>.OnlineValue.get -> bool
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilderBase<TSelf>.SourceId.get -> string!
+Reeve.PluginAuthoring.Building.CanonicalDeviceBuilderBase<TSelf>.UnmappedPropertyList.get -> System.Collections.Generic.List<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>?
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder.Build() -> Reeve.Contracts.Devices.Canonical.CapabilityAvailabilityDescriptor!
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder.Channels(string! key, bool controllable, System.Collections.Generic.IEnumerable<Reeve.Contracts.Devices.Canonical.ChannelDeclaration!>! channels) -> Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder!
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder.Channels(string! key, bool controllable, System.Collections.Generic.IEnumerable<Reeve.Contracts.Devices.Canonical.ChannelLabel!>! labels) -> Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder!
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder.Color(string! key, bool controllable) -> Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder!
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder.DroppedOptionMetadata.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder.Enum(string! key, bool controllable, System.Collections.Generic.IEnumerable<string!>! allowedTokens) -> Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder!
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder.Number(string! key, bool controllable, double? min = null, double? max = null, double? step = null) -> Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder!
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder.OpenEnum(string! key, bool controllable, System.Collections.Generic.IEnumerable<string!>? options) -> Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder!
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder.OpenEnum(string! key, bool controllable, System.Collections.Generic.IEnumerable<string!>? options, System.Collections.Generic.IEnumerable<Reeve.Contracts.Devices.Canonical.CapabilityOption!>? optionMetadata) -> Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder!
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder.Text(string! key, bool controllable) -> Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder!
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder.Toggle(string! key, bool controllable) -> Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder!
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder.TokenSet(string! key, bool controllable, System.Collections.Generic.IEnumerable<string!>? options) -> Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder!
+Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder.TokenSet(string! key, bool controllable, System.Collections.Generic.IEnumerable<string!>? options, System.Collections.Generic.IEnumerable<Reeve.Contracts.Devices.Canonical.CapabilityOption!>? optionMetadata) -> Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.Build() -> Reeve.Contracts.Devices.Canonical.ClimateDevice!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithAutoLock(string? autoLock) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithAwayMode(string? awayMode) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithAwayPresetDays(double? days) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithAwayPresetTemperatureCelsius(double? celsius) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithBatteryLow(bool? batteryLow) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithBoostTimeMinutes(double? minutes) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithChildLock(string? childLock) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithComfortTemperatureCelsius(double? celsius) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithCoolingSetpointCelsius(double? celsius) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithCurrentHumidityPercent(double? percent) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithCurrentTemperatureCelsius(double? celsius) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithEcoTemperatureCelsius(double? celsius) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithFanMode(string? fanMode) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithHeatingSetpointCelsius(double? celsius) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithHolidaysSchedule(string? schedule) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithLocalTemperatureCalibrationCelsius(double? celsius) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithMode(string? mode) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithPositionPercent(double? percent) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithPreset(string? preset) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithRunningState(string? runningState) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithSetpointRangeCelsius(double? minCelsius, double? maxCelsius) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithSwingHorizontalMode(string? swingHorizontalMode) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithSwingMode(string? swingMode) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithTargetHumidityPercent(double? percent) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithTargetTemperatureCelsius(double? celsius) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithWeek(string? week) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithWindowDetection(string? windowDetection) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.ClimateDeviceBuilder.WithWorkdaysSchedule(string? schedule) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+Reeve.PluginAuthoring.Building.LightDeviceBuilder
+Reeve.PluginAuthoring.Building.LightDeviceBuilder.Build() -> Reeve.Contracts.Devices.Canonical.LightDevice!
+Reeve.PluginAuthoring.Building.LightDeviceBuilder.IsOn(bool isOn) -> Reeve.PluginAuthoring.Building.LightDeviceBuilder!
+Reeve.PluginAuthoring.Building.LightDeviceBuilder.Off() -> Reeve.PluginAuthoring.Building.LightDeviceBuilder!
+Reeve.PluginAuthoring.Building.LightDeviceBuilder.On() -> Reeve.PluginAuthoring.Building.LightDeviceBuilder!
+Reeve.PluginAuthoring.Building.LightDeviceBuilder.WithBrightnessPercent(int? percent) -> Reeve.PluginAuthoring.Building.LightDeviceBuilder!
+Reeve.PluginAuthoring.Building.LightDeviceBuilder.WithColor(Reeve.Contracts.Devices.Canonical.ColorValue? color) -> Reeve.PluginAuthoring.Building.LightDeviceBuilder!
+Reeve.PluginAuthoring.Building.LightDeviceBuilder.WithColorMode(string? colorMode) -> Reeve.PluginAuthoring.Building.LightDeviceBuilder!
+Reeve.PluginAuthoring.Building.LightDeviceBuilder.WithColorTemperatureKelvin(int? kelvin) -> Reeve.PluginAuthoring.Building.LightDeviceBuilder!
+Reeve.PluginAuthoring.Building.LightDeviceBuilder.WithEffect(string? effect) -> Reeve.PluginAuthoring.Building.LightDeviceBuilder!
+Reeve.PluginAuthoring.Building.LightDeviceBuilder.WithEffectSpeedPercent(int? percent) -> Reeve.PluginAuthoring.Building.LightDeviceBuilder!
+Reeve.PluginAuthoring.Building.LightDeviceBuilder.WithMusicEffect(string? effect) -> Reeve.PluginAuthoring.Building.LightDeviceBuilder!
+Reeve.PluginAuthoring.Building.LightDeviceBuilder.WithMusicMode(bool? on) -> Reeve.PluginAuthoring.Building.LightDeviceBuilder!
+Reeve.PluginAuthoring.Building.LightDeviceBuilder.WithTransition(double? seconds) -> Reeve.PluginAuthoring.Building.LightDeviceBuilder!
+Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder
+Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder.Build() -> Reeve.Contracts.Devices.Canonical.MediaPlayerDevice!
+Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder.WithCommand(string? token) -> Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder!
+Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder.WithDuration(double? seconds) -> Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder!
+Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder.WithIsMuted(bool? isMuted) -> Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder!
+Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder.WithMediaArtist(string? artist) -> Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder!
+Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder.WithMediaTitle(string? title) -> Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder!
+Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder.WithPosition(double? seconds) -> Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder!
+Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder.WithSoundMode(string? soundMode) -> Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder!
+Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder.WithSource(string? source) -> Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder!
+Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder.WithState(string? token) -> Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder!
+Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder.WithVolumePercent(int? percent) -> Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder!
+Reeve.PluginAuthoring.Building.OutletDeviceBuilder
+Reeve.PluginAuthoring.Building.OutletDeviceBuilder.AddChannel(Reeve.Contracts.Devices.Canonical.OutletChannel! channel) -> Reeve.PluginAuthoring.Building.OutletDeviceBuilder!
+Reeve.PluginAuthoring.Building.OutletDeviceBuilder.AddChannel(bool isOn, Reeve.Contracts.Devices.Canonical.PowerSpec? power = null, string? label = null) -> Reeve.PluginAuthoring.Building.OutletDeviceBuilder!
+Reeve.PluginAuthoring.Building.OutletDeviceBuilder.AddChannel(int index, bool isOn, Reeve.Contracts.Devices.Canonical.PowerSpec? power = null, string? label = null) -> Reeve.PluginAuthoring.Building.OutletDeviceBuilder!
+Reeve.PluginAuthoring.Building.OutletDeviceBuilder.Build() -> Reeve.Contracts.Devices.Canonical.OutletDevice!
+Reeve.PluginAuthoring.Building.OutletDeviceBuilder.WithBacklight(bool? backlight) -> Reeve.PluginAuthoring.Building.OutletDeviceBuilder!
+Reeve.PluginAuthoring.Building.OutletDeviceBuilder.WithChildLock(string? token) -> Reeve.PluginAuthoring.Building.OutletDeviceBuilder!
+Reeve.PluginAuthoring.Building.OutletDeviceBuilder.WithIndicatorMode(string? mode) -> Reeve.PluginAuthoring.Building.OutletDeviceBuilder!
+Reeve.PluginAuthoring.Building.OutletDeviceBuilder.WithPower(Reeve.Contracts.Devices.Canonical.PowerSpec? power) -> Reeve.PluginAuthoring.Building.OutletDeviceBuilder!
+Reeve.PluginAuthoring.Building.OutletDeviceBuilder.WithPower(double? watts = null, double? wattHours = null, double? volts = null, double? amperes = null) -> Reeve.PluginAuthoring.Building.OutletDeviceBuilder!
+Reeve.PluginAuthoring.Building.OutletDeviceBuilder.WithPowerOnBehavior(string? token) -> Reeve.PluginAuthoring.Building.OutletDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.Build() -> Reeve.Contracts.Devices.Canonical.SensorDevice!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithAirQualityIndex(double? index) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithBattery(double? levelPercent = null, bool? low = null) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithCarbonMonoxide(double? partsPerMillion) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithCo2(double? partsPerMillion) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithContactOpen(bool? open) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithFlow(double? cubicMetersPerHour) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithFormaldehyde(double? microgramsPerCubicMeter) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithGasDetected(bool? detected) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithHumidity(double? percent) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithIlluminance(double? lux) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithLeakDetected(bool? detected) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithLinkQuality(int? linkQuality) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithMotionDetected(bool? detected) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithNitrogenDioxide(double? microgramsPerCubicMeter) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithNoise(double? decibels) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithOccupancyDetected(bool? detected) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithOzone(double? microgramsPerCubicMeter) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithPm1(double? microgramsPerCubicMeter) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithPm10(double? microgramsPerCubicMeter) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithPm25(double? microgramsPerCubicMeter) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithPower(double? watts = null, double? wattHours = null, double? volts = null, double? amperes = null) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithPresenceDetected(bool? detected) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithPressure(double? hectopascals) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithRadon(double? becquerelsPerCubicMeter) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithSoilMoisture(double? percent) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithTamperDetected(bool? detected) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithTemperature(double? celsius) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithUvIndex(double? index) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithVibrationDetected(bool? detected) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithVoc(double? microgramsPerCubicMeter) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Commands.DeviceCommandReader
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.DeviceCommandReader() -> void
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.DeviceCommandReader(Reeve.Contracts.Devices.Canonical.DeviceCommand! command) -> void
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.DeviceType.get -> Reeve.Contracts.Devices.Canonical.DeviceType
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.GetColor(string! key) -> Reeve.Contracts.Devices.Canonical.ColorValue?
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.GetNumber(string! key) -> double?
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.GetNumberWire<TResult>(string! key, System.Func<double, TResult>! converter) -> TResult?
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.GetOpenEnumText(string! key) -> string?
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.GetText(string! key) -> string?
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.GetToggle(string! key) -> bool?
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.GetToggleWire(string! key, Reeve.PluginAuthoring.Commands.WireMap<bool>! wireMap) -> string?
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.GetToken(string! key) -> string?
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.GetTokenSet(string! key) -> System.Collections.Generic.IReadOnlyList<string!>?
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.GetTokenWire(string! key, Reeve.PluginAuthoring.Commands.WireMap<string!>! wireMap) -> string?
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.Has(string! key) -> bool
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.TryGet(string! key, out Reeve.Contracts.Devices.Canonical.DeviceCommandValue! value) -> bool
+Reeve.PluginAuthoring.Commands.DeviceCommandReader.Values.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.DeviceCommandValue!>!
+Reeve.PluginAuthoring.Commands.WireMap
+Reeve.PluginAuthoring.Commands.WireMap.TokenWireMapBuilder
+Reeve.PluginAuthoring.Commands.WireMap.TokenWireMapBuilder.Build() -> Reeve.PluginAuthoring.Commands.WireMap<string!>!
+Reeve.PluginAuthoring.Commands.WireMap.TokenWireMapBuilder.Map(string! canonicalToken, string! wireToken) -> Reeve.PluginAuthoring.Commands.WireMap.TokenWireMapBuilder!
+Reeve.PluginAuthoring.Commands.WireMap<TCanonical>
+Reeve.PluginAuthoring.Commands.WireMap<TCanonical>.CanonicalValues.get -> System.Collections.Generic.IReadOnlyCollection<TCanonical>!
+Reeve.PluginAuthoring.Commands.WireMap<TCanonical>.ToWire(TCanonical canonicalValue) -> string!
+Reeve.PluginAuthoring.Commands.WireMap<TCanonical>.ToWireOrDefault(TCanonical canonicalValue, string! fallback) -> string!
+Reeve.PluginAuthoring.Commands.WireMap<TCanonical>.TryToWire(TCanonical canonicalValue, out string! wireValue) -> bool
+Reeve.PluginAuthoring.Commands.WireMap<TCanonical>.WireValues.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Reeve.PluginAuthoring.Inbound.VendorPayload
+Reeve.PluginAuthoring.Inbound.VendorPayload.GetConverted<TResult>(string! key, System.Func<double, TResult>! converter) -> TResult?
+Reeve.PluginAuthoring.Inbound.VendorPayload.GetDouble(string! key) -> double?
+Reeve.PluginAuthoring.Inbound.VendorPayload.GetInt(string! key) -> int?
+Reeve.PluginAuthoring.Inbound.VendorPayload.GetMapped<TCanonical>(string! key, Reeve.PluginAuthoring.Values.ValueMap<TCanonical!>! map) -> TCanonical?
+Reeve.PluginAuthoring.Inbound.VendorPayload.GetString(string! key) -> string?
+Reeve.PluginAuthoring.Inbound.VendorPayload.GetToggle(string! key) -> bool?
+Reeve.PluginAuthoring.Inbound.VendorPayload.Has(string! key) -> bool
+Reeve.PluginAuthoring.Inbound.VendorPayload.IsObject.get -> bool
+Reeve.PluginAuthoring.Inbound.VendorPayload.Owned
+Reeve.PluginAuthoring.Inbound.VendorPayload.Owned.Dispose() -> void
+Reeve.PluginAuthoring.Inbound.VendorPayload.Owned.Payload.get -> Reeve.PluginAuthoring.Inbound.VendorPayload
+Reeve.PluginAuthoring.Inbound.VendorPayload.TryGet(string! key, out System.Text.Json.JsonElement value) -> bool
+Reeve.PluginAuthoring.Inbound.VendorPayload.TryGetNestedInt(string! outerKey, string! innerKey) -> int?
+Reeve.PluginAuthoring.Inbound.VendorPayload.VendorPayload() -> void
+Reeve.PluginAuthoring.Inbound.VendorPayload.VendorPayload(System.Text.Json.JsonElement root) -> void
+Reeve.PluginAuthoring.Units.PowerMetricConverters
+Reeve.PluginAuthoring.Units.UnitConverters
+Reeve.PluginAuthoring.Values.EnumTokenMap
+Reeve.PluginAuthoring.Values.EnumTokenMap.Builder
+Reeve.PluginAuthoring.Values.EnumTokenMap.Builder.Build() -> Reeve.PluginAuthoring.Values.ValueMap<string!>!
+Reeve.PluginAuthoring.Values.EnumTokenMap.Builder.Map(string! vendorToken, string! canonicalToken) -> Reeve.PluginAuthoring.Values.EnumTokenMap.Builder!
+Reeve.PluginAuthoring.Values.ToggleMap
+Reeve.PluginAuthoring.Values.ValueMap<TCanonical>
+Reeve.PluginAuthoring.Values.ValueMap<TCanonical>.CanonicalValues.get -> System.Collections.Generic.IReadOnlyCollection<TCanonical>!
+Reeve.PluginAuthoring.Values.ValueMap<TCanonical>.Map(string? vendorValue) -> TCanonical
+Reeve.PluginAuthoring.Values.ValueMap<TCanonical>.MapOrDefault(string? vendorValue, TCanonical fallback) -> TCanonical
+Reeve.PluginAuthoring.Values.ValueMap<TCanonical>.TryMap(string? vendorValue, out TCanonical canonical) -> bool
+Reeve.PluginAuthoring.Values.ValueMap<TCanonical>.VendorValues.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+const Reeve.PluginAuthoring.Units.UnitConverters.DefaultVendorBrightnessMax = 254 -> int
+static Reeve.PluginAuthoring.Building.CanonicalAvailability.For(Reeve.Contracts.Devices.Canonical.DeviceType deviceType) -> Reeve.PluginAuthoring.Building.CapabilityAvailabilityBuilder!
+static Reeve.PluginAuthoring.Building.CanonicalDeviceBuilder.Climate(System.Guid id, string! sourceId, string! friendlyName) -> Reeve.PluginAuthoring.Building.ClimateDeviceBuilder!
+static Reeve.PluginAuthoring.Building.CanonicalDeviceBuilder.Light(System.Guid id, string! sourceId, string! friendlyName) -> Reeve.PluginAuthoring.Building.LightDeviceBuilder!
+static Reeve.PluginAuthoring.Building.CanonicalDeviceBuilder.MediaPlayer(System.Guid id, string! sourceId, string! friendlyName) -> Reeve.PluginAuthoring.Building.MediaPlayerDeviceBuilder!
+static Reeve.PluginAuthoring.Building.CanonicalDeviceBuilder.Outlet(System.Guid id, string! sourceId, string! friendlyName) -> Reeve.PluginAuthoring.Building.OutletDeviceBuilder!
+static Reeve.PluginAuthoring.Building.CanonicalDeviceBuilder.Sensor(System.Guid id, string! sourceId, string! friendlyName) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+static Reeve.PluginAuthoring.Commands.WireMap.Invert(Reeve.PluginAuthoring.Values.ValueMap<string!>! inboundMap) -> Reeve.PluginAuthoring.Commands.WireMap<string!>!
+static Reeve.PluginAuthoring.Commands.WireMap.Toggle(string! on = "ON", string! off = "OFF") -> Reeve.PluginAuthoring.Commands.WireMap<bool>!
+static Reeve.PluginAuthoring.Commands.WireMap.Tokens(System.Collections.Generic.IReadOnlyCollection<string!>! canonicalTokens) -> Reeve.PluginAuthoring.Commands.WireMap.TokenWireMapBuilder!
+static Reeve.PluginAuthoring.Inbound.VendorPayload.Parse(string! json) -> Reeve.PluginAuthoring.Inbound.VendorPayload.Owned!
+static Reeve.PluginAuthoring.Units.PowerMetricConverters.CurrentToAmperes(double? value, string? vendorUnit) -> double?
+static Reeve.PluginAuthoring.Units.PowerMetricConverters.EnergyToWattHours(double? value, string? vendorUnit) -> double?
+static Reeve.PluginAuthoring.Units.PowerMetricConverters.PowerToWatts(double? value, string? vendorUnit) -> double?
+static Reeve.PluginAuthoring.Units.PowerMetricConverters.VoltageToVolts(double? value, string? vendorUnit) -> double?
+static Reeve.PluginAuthoring.Units.UnitConverters.AmperesToMilliamperes(double amperes) -> double
+static Reeve.PluginAuthoring.Units.UnitConverters.CelsiusToFahrenheit(double celsius) -> double
+static Reeve.PluginAuthoring.Units.UnitConverters.Clamp(double value, double min, double max) -> double
+static Reeve.PluginAuthoring.Units.UnitConverters.ClampInt(int value, int min, int max) -> int
+static Reeve.PluginAuthoring.Units.UnitConverters.FahrenheitToCelsius(double fahrenheit) -> double
+static Reeve.PluginAuthoring.Units.UnitConverters.KelvinToMireds(double kelvin) -> int
+static Reeve.PluginAuthoring.Units.UnitConverters.KilovoltsToVolts(double kilovolts) -> double
+static Reeve.PluginAuthoring.Units.UnitConverters.KilowattHoursToWattHours(double kilowattHours) -> double
+static Reeve.PluginAuthoring.Units.UnitConverters.KilowattsToWatts(double kilowatts) -> double
+static Reeve.PluginAuthoring.Units.UnitConverters.MilliamperesToAmperes(double milliamperes) -> double
+static Reeve.PluginAuthoring.Units.UnitConverters.MillivoltsToVolts(double millivolts) -> double
+static Reeve.PluginAuthoring.Units.UnitConverters.MilliwattsToWatts(double milliwatts) -> double
+static Reeve.PluginAuthoring.Units.UnitConverters.MiredsToKelvin(double mireds) -> int
+static Reeve.PluginAuthoring.Units.UnitConverters.PercentToVendorBrightness(double percent, int vendorMax = 254) -> int
+static Reeve.PluginAuthoring.Units.UnitConverters.VendorBrightnessToPercent(double vendorBrightness, int vendorMax = 254) -> int
+static Reeve.PluginAuthoring.Units.UnitConverters.VoltsToMillivolts(double volts) -> double
+static Reeve.PluginAuthoring.Units.UnitConverters.WattHoursToKilowattHours(double wattHours) -> double
+static Reeve.PluginAuthoring.Units.UnitConverters.WattsToKilowatts(double watts) -> double
+static Reeve.PluginAuthoring.Units.UnitConverters.WattsToMilliwatts(double watts) -> double
+static Reeve.PluginAuthoring.Values.EnumTokenMap.Unvalidated() -> Reeve.PluginAuthoring.Values.EnumTokenMap.Builder!
+static Reeve.PluginAuthoring.Values.EnumTokenMap.Validated(System.Collections.Generic.IReadOnlyCollection<string!>! canonicalTokens) -> Reeve.PluginAuthoring.Values.EnumTokenMap.Builder!
+static Reeve.PluginAuthoring.Values.ToggleMap.ToBool(bool vendorValue) -> bool
+static Reeve.PluginAuthoring.Values.ToggleMap.ToBool(double vendorValue) -> bool
+static Reeve.PluginAuthoring.Values.ToggleMap.ToBool(string! vendorValue) -> bool
+static Reeve.PluginAuthoring.Values.ToggleMap.TryToBool(string? vendorValue) -> bool?

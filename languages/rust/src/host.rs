@@ -17,9 +17,9 @@
 //! | [`issue_raise`] | `issue_raise` | baseline | null |
 //! | [`issue_clear`] | `issue_clear` | baseline | null |
 //! | [`http_fetch`] | `http_fetch` | `http.outbound` | `{status,headers,bodyB64}` |
-//! | [`devices_list`] | `devices_list` | `devices.read` | `[TypedDeviceSummary]` |
-//! | [`devices_get`] | `devices_get` | `devices.read` | `TypedDeviceDetail \| null` |
-//! | [`devices_control`] | `devices_control` | `devices.control` | `DeviceCommandResponse` |
+//! | [`devices_list`] | `devices_list` | `devices.read` | `[DeviceSummary]` |
+//! | [`devices_get`] | `devices_get` | `devices.read` | `DeviceDetail \| null` |
+//! | [`devices_control`] | `devices_control` | `devices.control` | `DeviceCommandResult` |
 //! | [`device_emit_discovered`] / [`device_emit_unknown`] | `device_emit_discovered` | baseline | null |
 //! | [`device_emit_state`] | `device_emit_state` | baseline | null |
 //! | [`device_emit_availability`] | `device_emit_availability` | baseline | null |
@@ -342,8 +342,8 @@ pub fn http_fetch(request: &HttpRequest) -> HostResult<HttpResponse> {
 }
 
 /// An opaque canonical-JSON device payload. The host is the schema authority for
-/// `TypedDeviceSummaryResponse` / `TypedDeviceDetailResponse` /
-/// `DeviceCommandResponse`, so the SDK carries these verbatim as JSON text
+/// `DeviceSummary` / `DeviceDetail` /
+/// `DeviceCommandResult`, so the SDK carries these verbatim as JSON text
 /// rather than re-modelling (and drifting from) the host contracts.
 ///
 /// Wraps a [`serde_json::Value`]; use [`RawJson::as_value`] / [`RawJson::to_string`]
@@ -366,7 +366,7 @@ impl RawJson {
 
 /// List devices visible to this plugin. Gated by `devices.read`.
 ///
-/// Each element is an opaque canonical `TypedDeviceSummaryResponse` JSON
+/// Each element is an opaque canonical `DeviceSummary` JSON
 /// document. Ungranted -> [`HostError::PermissionDenied`] (`code =
 /// Some("devices.read")`).
 pub fn devices_list() -> HostResult<Vec<RawJson>> {
@@ -376,7 +376,7 @@ pub fn devices_list() -> HostResult<Vec<RawJson>> {
 /// Fetch one device's detail by id. Gated by `devices.read`.
 ///
 /// Returns `Ok(None)` when the device does not exist / is not visible; otherwise
-/// an opaque canonical `TypedDeviceDetailResponse` JSON document.
+/// an opaque canonical `DeviceDetail` JSON document.
 pub fn devices_get(device_id: &str) -> HostResult<Option<RawJson>> {
     let req = json!({ "deviceId": device_id });
     call_capability(envelope::devices_get, &req)
@@ -385,7 +385,7 @@ pub fn devices_get(device_id: &str) -> HostResult<Option<RawJson>> {
 /// Send a canonical command to a device. Gated by `devices.control`.
 ///
 /// `command` is a canonical `CanonicalDeviceCommandRequest` JSON value; the
-/// return is a canonical `DeviceCommandResponse` JSON document. An out-of-scope
+/// return is a canonical `DeviceCommandResult` JSON document. An out-of-scope
 /// device id yields [`HostError::PermissionDenied`].
 pub fn devices_control(
     device_id: &str,

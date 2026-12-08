@@ -11,7 +11,7 @@ public sealed record PluginManifestDocument(
     string? DllAssetName,
     string Sha256,
     IReadOnlyList<string> Capabilities,
-    string? MinBackendVersion,
+    SemVer? SdkFloor,
     string? Signature,
     string? SignedBy,
     PluginManifestPermissions Permissions,

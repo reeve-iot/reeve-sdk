@@ -1,7 +1,27 @@
 <Project>
 
+  <Import Project="$(MSBuildThisFileDirectory)tools/third-party-notices/ThirdPartyNotices.targets"
+          Condition="'$(ReeveThirdPartyNotices)' != ''" />
+
+  <PropertyGroup Condition="'$(ReeveSdkProject)' == 'true' or '$(ReevePublishedLibrary)' == 'true'">
+    <ReeveMajorVersion>$([System.String]::Copy('$(Version)').Split('.')[0])</ReeveMajorVersion>
+    <AssemblyVersion Condition="'$(AssemblyVersion)' == ''">$(ReeveMajorVersion).0.0.0</AssemblyVersion>
+    <FileVersion Condition="'$(FileVersion)' == ''">$(Version.Split('-')[0]).0</FileVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(ReevePublishedLibrary)' == 'true'">
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017;RS0022;RS0024;RS0025;RS0026;RS0027;RS0036;RS0037;RS0041</WarningsAsErrors>
+  </PropertyGroup>
+
   <ItemGroup Condition="'$(ReevePublishedLibrary)' == 'true'">
     <EditorConfigFiles Include="$(MSBuildThisFileDirectory)analyzers/published-library.globalconfig" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
 
   <Target Name="ReeveCollectWorkloadsClosure" Returns="@(ReeveWorkloadsHit)">
@@ -17,6 +37,20 @@
   <Target Name="ReeveRefuseWorkloadsInPluginFacingPackage" BeforeTargets="CoreCompile" Condition="'$(ReevePluginFacing)' == 'true'" DependsOnTargets="ReeveCollectWorkloadsClosure">
     <Error Code="REEVE0101" Condition="'@(ReeveWorkloadsHit)' != ''"
            Text="$(MSBuildProjectName) is plugin-facing and must not depend on Reeve.PluginDeployment, Reeve.PluginObservation or a Reeve.Workloads package, directly or through a project reference (found: @(ReeveWorkloadsHit, ', ')). Remove the reference, or move the code to a host-side project that sets ReeveSdkWorkloads=true." />
+  </Target>
+
+  <Target Name="ReeveRefuseInternalsVisibleToInSdkProject" BeforeTargets="CoreCompile"
+          Condition="$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)')) != '' and $([System.String]::Copy('$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)'))').StartsWith('$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', 'src'))'))">
+    <ItemGroup>
+      <_ReeveGrantAttribute Include="@(AssemblyAttribute)"
+                            Condition="'%(Identity)' == 'System.Runtime.CompilerServices.InternalsVisibleTo' or '%(Identity)' == 'System.Runtime.CompilerServices.InternalsVisibleToAttribute'" />
+      <_ReeveGrant Include="@(_ReeveGrantAttribute->'%(_Parameter1)')" />
+      <_ReeveGrant Include="@(InternalsVisibleTo)" />
+      <_ReeveGrantingSource Include="@(Compile)"
+                            Condition="!$([System.String]::Copy('%(Compile.FullPath)').StartsWith('$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))')) and $([System.IO.File]::ReadAllText('%(Compile.FullPath)').Contains('InternalsVisibleTo'))" />
+    </ItemGroup>
+    <Error Condition="'@(_ReeveGrant)' != '' or '@(_ReeveGrantingSource)' != ''" Code="REEVE0102"
+           Text="$(MSBuildProjectName) grants InternalsVisibleTo (names: @(_ReeveGrant->Distinct(), ', '); source files: @(_ReeveGrantingSource->'%(Identity)', ', ')). An SDK project grants its internals to no assembly: make what the host or a test needs public API a plugin author could use, or keep it in the host." />
   </Target>
 
 </Project>

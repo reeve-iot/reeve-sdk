@@ -18,6 +18,7 @@ and it takes the SDK as NuGet packages like any plugin does.
 | [`Reeve.Discovery.Contracts`](src/Reeve.Discovery.Contracts) | The protocol between discovery sidecars and the host |
 | [`Reeve.PluginAuthoring.TestKit`](src/Reeve.PluginAuthoring.TestKit) | An in-process harness and recording fakes for plugin unit tests |
 | [`Reeve.PluginDev`](src/Reeve.PluginDev) | The `reeve-plugindev` dotnet tool: `pack`, `declare`, `validate`, `test`, `watch`, `deploy`, `observe replay` |
+| [`Reeve.PluginTemplate`](templates/Reeve.PluginTemplate) | The `dotnet new reeve-plugin` template of a plugin project |
 
 Three more packages are for the host and the tool, not for plugins:
 
@@ -27,7 +28,18 @@ Three more packages are for the host and the tool, not for plugins:
 | [`Reeve.PluginDeployment`](src/Reeve.PluginDeployment) | The host and the tool: parsing, validation and rendering of a plugin's sidecar deployment (depends on `Reeve.Workloads`) |
 | [`Reeve.PluginObservation`](src/Reeve.PluginObservation) | The host and the tool: observation capture and replay |
 
-All packages share one version, set in [`Directory.Build.props`](Directory.Build.props).
+`@reeve-iot/workload-client` on npm is the Node.js client in [`node/`](node). The packages, the tool, the template and the
+npm client share one version, set in [`Directory.Build.props`](Directory.Build.props).
+
+## Install
+
+```bash
+dotnet add package Reeve.PluginAbstractions --version <version>
+dotnet add package Reeve.PluginAuthoring.TestKit --version <version>
+dotnet tool install Reeve.PluginDev --version <version>
+dotnet new install Reeve.PluginTemplate::<version>
+npm install @reeve-iot/workload-client@<version>
+```
 
 ## Repository layout
 
@@ -40,9 +52,9 @@ All packages share one version, set in [`Directory.Build.props`](Directory.Build
 | `wit/` | The WebAssembly plugin ABI (`reeve:plugin`) |
 | `languages/` | The Rust, Go and Python guest SDKs for the WebAssembly lane |
 | `node/` | `@reeve-iot/workload-client`, a TypeScript port of the adapter session client |
-| `analyzers/` | Roslyn analyzers shipped with the packages |
+| `analyzers/` | The analyzer configuration of the published libraries and the analyzer that refuses comments |
 | `schemas/` | JSON schemas of the sidecar deployment section and the Reeve extension |
-| `docs/` | The tool and TestKit references |
+| `docs/` | The tool and TestKit references and the architecture constraints |
 
 ## Build and test
 
@@ -59,6 +71,8 @@ dotnet test tests/Reeve.PluginPackaging.Tests -c Release --no-build
 ## Documentation
 
 - [docs/README.md](docs/README.md) indexes the references kept here.
+- [docs/architecture/constraints.md](docs/architecture/constraints.md) lists the rules the SDK keeps for plugin
+  compatibility.
 - The authoring guide, the plugin architecture and the host's rules are in the
   [platform documentation](https://github.com/reeve-iot/reeve/tree/main/docs).
 

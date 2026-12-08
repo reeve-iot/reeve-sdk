@@ -5,7 +5,7 @@ package reeve
 import "encoding/json"
 
 // DevicesList returns the device summaries this plugin may read, each as a raw
-// TypedDeviceSummary JSON document. Gated by "devices.read".
+// DeviceSummary JSON document. Gated by "devices.read".
 func DevicesList() ([]json.RawMessage, error) {
 	val, err := callHost(hostDevicesList, struct{}{})
 	if err != nil {
@@ -18,7 +18,7 @@ func DevicesList() ([]json.RawMessage, error) {
 	return summaries, nil
 }
 
-// DevicesGet returns the raw TypedDeviceDetail JSON for deviceId, or (nil, nil)
+// DevicesGet returns the raw DeviceDetail JSON for deviceId, or (nil, nil)
 // when the host reports the device as null (not found / out of scope). Gated by
 // "devices.read".
 func DevicesGet(deviceID string) (json.RawMessage, error) {
@@ -36,7 +36,7 @@ func DevicesGet(deviceID string) (json.RawMessage, error) {
 	return val, nil
 }
 
-// DeviceCommandResponse JSON. command is a raw CanonicalDeviceCommandRequest JSON
+// DeviceCommandResult JSON. command is a raw CanonicalDeviceCommandRequest JSON
 // document (the SDK forwards it verbatim). Gated by "devices.control"; an
 // out-of-scope device yields a permission_denied error.
 func DevicesControl(deviceID string, command json.RawMessage) (json.RawMessage, error) {
