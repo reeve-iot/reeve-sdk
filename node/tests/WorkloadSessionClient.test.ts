@@ -243,6 +243,7 @@ describe('heartbeat', () => {
     const before = factory.current!.frames(SessionFrameType.Heartbeat).length;
     factory.current!.serverHeartbeat();
     await waitFor(() => factory.current!.frames(SessionFrameType.Heartbeat).length === before + 1);
+    expect(factory.current!.frames(SessionFrameType.Heartbeat)).toHaveLength(before + 1);
   });
 
   it('clamps a non-positive negotiated heartbeat to the default cadence', async () => {
@@ -253,6 +254,7 @@ describe('heartbeat', () => {
     client.start();
     await waitFor(() => owner.snapshotCalls === 1);
     await waitFor(() => delays.pendingMs.includes(30000));
+    expect(delays.pendingMs).toContain(30000);
   });
 });
 

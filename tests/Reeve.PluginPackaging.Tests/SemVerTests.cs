@@ -45,17 +45,17 @@ public class SemVerTests
     [Fact]
     public void Compare_orders_by_core_then_prerelease()
     {
-        SemVer.TryParse("1.0.0", out var a);
-        SemVer.TryParse("2.0.0", out var b);
+        SemVer.TryParse("1.0.0", out var a).Should().BeTrue();
+        SemVer.TryParse("2.0.0", out var b).Should().BeTrue();
         (a < b).Should().BeTrue();
         (b > a).Should().BeTrue();
 
-        SemVer.TryParse("1.0.0-rc.1", out var pre);
-        SemVer.TryParse("1.0.0", out var rel);
+        SemVer.TryParse("1.0.0-rc.1", out var pre).Should().BeTrue();
+        SemVer.TryParse("1.0.0", out var rel).Should().BeTrue();
         (pre < rel).Should().BeTrue("a prerelease has lower precedence than its release");
 
-        SemVer.TryParse("1.2.0", out var c1);
-        SemVer.TryParse("1.2.0", out var c2);
+        SemVer.TryParse("1.2.0", out var c1).Should().BeTrue();
+        SemVer.TryParse("1.2.0", out var c2).Should().BeTrue();
         (c1 >= c2).Should().BeTrue();
         (c1 <= c2).Should().BeTrue();
     }

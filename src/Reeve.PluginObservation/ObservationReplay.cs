@@ -69,7 +69,8 @@ public static class ObservationReplay
         var followerState = (await follower.Checkpoints!.CreateCheckpointAsync(instance, ct).ConfigureAwait(false))?.Json;
         if (ownerState is null && followerState is null)
             throw ObservationReplayException.Unusable("Neither copy published a checkpoint, so there is no state to compare.");
-        logger.LogDebug("Owner checkpoint {Owner}; follower checkpoint {Follower}.", ownerState, followerState);
+        if (logger.IsEnabled(LogLevel.Debug))
+            logger.LogDebug("Owner checkpoint {Owner}; follower checkpoint {Follower}.", ownerState, followerState);
 
         var problem = ObserveCheckpoints.Problem(baseline, ownerState, followerState);
         var difference = problem is null
@@ -181,7 +182,8 @@ public static class ObservationReplay
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
-            logger.LogDebug(ex, "The follower's observer threw on {What}: {Message}", what, ex.Message);
+            if (logger.IsEnabled(LogLevel.Debug))
+                logger.LogDebug(ex, "The follower's observer threw on {What}: {Message}", what, ex.Message);
         }
     }
 
@@ -218,7 +220,7 @@ public static class ObservationReplay
             if (telemetry.HasFlag(ObservedTelemetry.State)) yield return SessionDataKinds.State;
         }
 
-        private static string List(IReadOnlyList<string> values) =>
+        private static string List(List<string> values) =>
             values.Count == 0 ? "nothing" : string.Join(", ", values);
     }
 }

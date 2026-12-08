@@ -44,9 +44,15 @@ public class WorkflowStartRefusedException : Exception
     /// which names the version.</summary>
     public WorkflowStartRefusedException(
         Guid workflowId, WorkflowStartRefusalReason reason, string message, Exception? innerException)
+        : this(workflowId, reason, message, innerException, namesTheVersion: false)
+    {
+    }
+
+    private protected WorkflowStartRefusedException(
+        Guid workflowId, WorkflowStartRefusalReason reason, string message, Exception? innerException, bool namesTheVersion)
         : base(message, innerException)
     {
-        if (IsOverAVersion(reason) != this is WorkflowVersionRefusedException)
+        if (IsOverAVersion(reason) != namesTheVersion)
             throw new ArgumentException(
                 $"{reason} is {(IsOverAVersion(reason) ? "" : "not ")}a refusal over a version's compilation.", nameof(reason));
         WorkflowId = workflowId;
@@ -76,7 +82,7 @@ public sealed class WorkflowVersionRefusedException : WorkflowStartRefusedExcept
         IReadOnlyList<WorkflowCompilationDiagnostic> problems,
         string message,
         Exception? innerException)
-        : base(workflowId, reason, message, innerException)
+        : base(workflowId, reason, message, innerException, namesTheVersion: true)
     {
         ArgumentNullException.ThrowIfNull(problems);
         if ((reason == WorkflowStartRefusalReason.DoesNotCompile) != (problems.Count > 0))
