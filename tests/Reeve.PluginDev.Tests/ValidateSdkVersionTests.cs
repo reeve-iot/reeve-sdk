@@ -137,7 +137,7 @@ public sealed class ValidateSdkVersionTests : IDisposable
         var manifestPath = Path.Combine(staged, "reeve-plugin.json");
         await File.WriteAllTextAsync(manifestPath, $$"""
             {"pluginTypeId":"observer-fixture","version":"1.0.0","displayName":"Observer Fixture","dllAssetName":"{{Fixture}}.dll",
-             "builds":[{"targetFramework":"net{{Environment.Version.Major}}.0","sha256":"{{new string('a', 64)}}","minSdkVersion":"1.4.0"}]}
+             "builds":[{"targetFramework":"net{{Environment.Version.Major}}.0","sha256":"{{new string('a', 64)}}","minSdkVersion":"{{ThisRelease()}}"}]}
             """);
 
         var (exitCode, stdout) = await RunValidateAsync(manifestPath, Path.Combine(staged, Fixture + ".dll"));

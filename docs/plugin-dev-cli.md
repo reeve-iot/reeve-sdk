@@ -298,6 +298,12 @@ oras push "$IMAGE:$VERSION" \
 `pack` signs inside, so nothing edits the manifest after it. The size check against the 50 MB extraction cap is also
 inside `pack`. Plugins without a sidecar skip step 1 and pass `--manifest reeve-plugin.json`.
 
+`PluginBuildDigest` in `Reeve.PluginPackaging` holds the rule of the build's listing. `Files` returns the regular files
+of a build directory in the listing's order, without the two top-level files the host writes and refusing links and
+ambiguous paths. `DigestOf` takes the lowercase-hex SHA-256 and the relative path of each file in that order and returns
+the digest, so a host that already has the hashes computes it without hashing again, and `IsEntryOnly` tells whether the
+files are the entry alone. `Compute` hashes the files `Files` returns and digests them with `DigestOf`.
+
 `PluginSignatureVerifier` in `Reeve.PluginPackaging` verifies what `pack` writes: `VerifyBuild(publicKeyBase64,
 digest, manifestJson, targetFramework, signatureBase64)` takes the digest `PluginBuildDigest.Compute` returns for the
 build's directory, the decoded text of `reeve-plugin.json` (without a byte order mark, which is refused as invalid

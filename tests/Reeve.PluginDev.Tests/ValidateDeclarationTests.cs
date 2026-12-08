@@ -13,6 +13,8 @@ public sealed class ValidateDeclarationTests : IDisposable
 {
     private readonly string root = Path.Combine(Path.GetTempPath(), "Reeve PluginDev Validate " + Guid.NewGuid().ToString("N"));
 
+    private static readonly string SdkVersion = ValidateCommand.DefaultSdkVersion.Split('+', '-')[0];
+
     public ValidateDeclarationTests() => Directory.CreateDirectory(root);
 
     public void Dispose()
@@ -248,7 +250,7 @@ public sealed class ValidateDeclarationTests : IDisposable
             {
                 ["targetFramework"] = TestBuildOutput.FixtureTargetFramework,
                 ["sha256"] = hash,
-                ["minSdkVersion"] = "1.4.0",
+                ["minSdkVersion"] = SdkVersion,
             });
         }
         var path = Path.Combine(root, "reeve-plugin.json");
@@ -284,7 +286,7 @@ public sealed class ValidateDeclarationTests : IDisposable
 
     private async Task<(int ExitCode, string Stdout, string Stderr)> ValidateWithErrorAsync(string manifest, string fixture, params string[] extra)
     {
-        string[] args = ["--manifest", manifest, "--dll", Path.Combine(root, fixture + ".dll"), "--sdk-version", "1.4.0", .. extra];
+        string[] args = ["--manifest", manifest, "--dll", Path.Combine(root, fixture + ".dll"), "--sdk-version", SdkVersion, .. extra];
         using var loggerFactory = new NullLoggerFactory();
         var captured = new StringWriter();
         var capturedError = new StringWriter();

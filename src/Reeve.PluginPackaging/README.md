@@ -1,6 +1,6 @@
 # Reeve.PluginPackaging
 
-Reeve.PluginPackaging is the plugin packaging contract: the build digest, the signature payload and the manifest and assembly checks that the Reeve host and the `reeve-plugindev` tool apply to a plugin build.
+Reeve.PluginPackaging is the plugin packaging contract: the files of a build and its digest, the signature payload and the manifest and assembly checks that the Reeve host and the `reeve-plugindev` tool apply to a plugin build.
 
 Install it from NuGet:
 

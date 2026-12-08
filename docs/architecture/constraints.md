@@ -20,11 +20,12 @@ reference closure, so a plugin never receives a Workloads dependency through the
 Three libraries hold what the host and the tool must agree on:
 
 - `Reeve.PluginPackaging` holds the packaging contract that `pack` writes and the host reads: the `declared` section
-  model with its reader and rules, the build digest, the builds reader, the target-framework reader, `SemVer`, the
-  plugin type-id rule, the build selector and the strict manifest reader. `pack`, `validate` and the install run the
-  manifest checks through the same code. The `deployment` section is judged by the `PluginDeploymentRule` of
-  `Reeve.PluginDeployment`, which the caller passes to the reader as a delegate, because the reader is AOT-compatible
-  and takes no Workloads dependency. A refusal is a `PluginManifestException` with a reason code.
+  model with its reader and rules, the files of a build and its digest, the builds reader, the target-framework reader,
+  `SemVer`, the plugin type-id rule, the build selector and the strict manifest reader. `pack`, `validate` and the
+  install run the manifest checks through the same code. The `deployment` section is judged by the
+  `PluginDeploymentRule` of `Reeve.PluginDeployment`, which the caller passes to the reader as a delegate, because the
+  reader is AOT-compatible and takes no Workloads dependency. A refusal is a `PluginManifestException` with a reason
+  code.
 - `Reeve.PluginDeployment` holds what a sidecar's deployment section and Reeve extension mean: the extension validator
   and model, the variables and credential a sidecar receives, the gateway route, the shipped provider descriptors, the
   deployment rule of the manifest reader and the published `deployment.schema.json`.
