@@ -66,6 +66,11 @@ on demand. It has these jobs:
 - `node-client`: with Node.js 26 and .NET 11, runs `npm ci`, `npm run lint`, `npm run build` and `npm run test:all`,
   which includes the wire-conformance tests against `Reeve.Adapters.Protocol` and its mock gateway, and
   `npm pack --dry-run`. A missing .NET SDK or protocol project fails the run.
+- `sonar`: on pushes and manual runs, builds `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover
+  coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
+  `dotnet-sonarscanner`. The Rust, Go, Python and Node.js sources get the scanner's default file analysis. The job needs
+  the repository or organisation secret `SONAR_TOKEN`; every step is skipped while it is missing. No other job depends
+  on it.
 
 CI builds with `ContinuousIntegrationBuild`, so every warning fails the build, except the NuGet vulnerability audit warnings (NU1901 to NU1904). The comment analyzer references
 Microsoft.CodeAnalysis 4.8 on purpose and Renovate does not update it.

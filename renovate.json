@@ -124,6 +124,18 @@
         "(?<depName>tinygo\\/tinygo):(?<currentValue>\\d+(?:\\.\\d+)+)"
       ],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "The SonarScanner for .NET version that the sonar job of the CI workflow installs.",
+      "managerFilePatterns": [
+        "/^\\.github\\/workflows\\/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "SONARSCANNER_VERSION: (?<currentValue>\\d+(?:\\.\\d+)+)"
+      ],
+      "depNameTemplate": "dotnet-sonarscanner",
+      "datasourceTemplate": "nuget"
     }
   ]
 }
