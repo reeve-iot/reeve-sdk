@@ -27,9 +27,11 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      actions: read
     outputs:
       version: ${{ steps.version.outputs.version }}
       wit-version: ${{ steps.version.outputs.wit-version }}
+      wit-state: ${{ steps.wit.outputs.state }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,6 +86,75 @@ jobs:
             /^## / { if (found) exit; found = ($0 == heading || index($0, heading " ") == 1); next }
             found
           ' CHANGELOG.md | grep -q '[^[:space:]]' || { echo "::error::CHANGELOG.md has no notes under '## $VERSION'."; exit 1; }
+
+      - name: CI succeeded for the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&per_page=100" \
+            --jq '[.workflow_runs[] | {url: .html_url, status, conclusion}]')"
+          if [[ "$(jq 'any(.conclusion == "success")' <<< "$runs")" != "true" ]]; then
+            echo "::error::No ci.yml run for $GITHUB_SHA concluded success. Runs found: $(jq -c . <<< "$runs")"
+            exit 1
+          fi
+      - name: No NuGet package or npm version is published yet
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          status() { curl -s -o /dev/null -w '%{http_code}' --retry 3 "$1"; }
+          ids=(Reeve.PluginTemplate)
+          for dir in src/*/; do ids+=("$(basename "$dir")"); done
+          taken=0
+          for id in "${ids[@]}"; do
+            lower="${id,,}"
+            code="$(status "https://api.nuget.org/v3-flatcontainer/$lower/${VERSION,,}/$lower.nuspec")"
+            case "$code" in
+              404) ;;
+              200) echo "::error::$id $VERSION is already on nuget.org."; taken=1 ;;
+              *) echo "::error::nuget.org answered $code for $id $VERSION."; taken=1 ;;
+            esac
+          done
+          code="$(status "https://registry.npmjs.org/@reeve-iot%2Fworkload-client/$VERSION")"
+          case "$code" in
+            404) ;;
+            200) echo "::error::@reeve-iot/workload-client $VERSION is already on npm."; taken=1 ;;
+            *) echo "::error::The npm registry answered $code for $VERSION."; taken=1 ;;
+          esac
+          exit "$taken"
+      - name: The WIT package is new or unchanged
+        id: wit
+        env:
+          WIT_VERSION: ${{ steps.version.outputs.wit-version }}
+        run: |
+          set -euo pipefail
+          repository="${WIT_REPOSITORY#ghcr.io/}"
+          token="$(curl -fsS "https://ghcr.io/token?scope=repository:$repository:pull" | jq -r .token)"
+          manifest="$RUNNER_TEMP/wit-manifest.json"
+          code="$(curl -s -o "$manifest" -w '%{http_code}' -H "Authorization: Bearer $token" \
+            -H "Accept: application/vnd.oci.image.manifest.v1+json" \
+            "https://ghcr.io/v2/$repository/manifests/$WIT_VERSION")"
+          case "$code" in
+            404)
+              echo "state=absent" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+            200) ;;
+            *)
+              echo "::error::ghcr.io answered $code for $WIT_REPOSITORY:$WIT_VERSION."
+              exit 1
+              ;;
+          esac
+          for file in reeve-plugin.wit README.md; do
+            published="$(jq -r --arg title "$file" '.layers[] | select(.annotations["org.opencontainers.image.title"] == $title) | .digest' "$manifest")"
+            expected="sha256:$(sha256sum "wit/$file" | cut -d' ' -f1)"
+            if [[ "$published" != "$expected" ]]; then
+              echo "::error::wit/$file changed under the published WIT package version $WIT_VERSION. A change to the WIT package needs a new WIT package version in wit/reeve-plugin.wit."
+              exit 1
+            fi
+          done
+          echo "state=identical" >> "$GITHUB_OUTPUT"
 
   build:
     name: Build, test and pack
@@ -249,6 +320,7 @@ jobs:
   publish-wit:
     name: Publish the WIT package
     needs: [verify, build, build-npm, publish-nuget]
+    if: needs.verify.outputs.wit-state == 'absent'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -273,33 +345,8 @@ jobs:
           set -euo pipefail
           oras="$RUNNER_TEMP/oras"
           printf '%s' "$REGISTRY_TOKEN" | "$oras" login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          reference="$WIT_REPOSITORY:$WIT_VERSION"
-          stable=true
-          case "$VERSION" in *-*) stable=false ;; esac
-          if "$oras" manifest fetch "$reference" > /dev/null 2> "$RUNNER_TEMP/oras-fetch.err"; then
-            mkdir "$RUNNER_TEMP/published"
-            "$oras" pull "$reference" --output "$RUNNER_TEMP/published"
-            for file in reeve-plugin.wit README.md; do
-              if ! cmp -s "$RUNNER_TEMP/published/$file" "wit/$file"; then
-                echo "::error::$reference is published with different $file. A change to the WIT package needs a new WIT package version in wit/reeve-plugin.wit."
-                exit 1
-              fi
-            done
-            echo "$reference is already published with this content"
-            if [ "$stable" = true ]; then
-              "$oras" tag "$reference" latest
-            fi
-            exit 0
-          fi
-          if ! grep -qiE 'not found|manifest unknown' "$RUNNER_TEMP/oras-fetch.err"; then
-            cat "$RUNNER_TEMP/oras-fetch.err"
-            echo "::error::The registry did not say that $reference is absent."
-            exit 1
-          fi
           tags="$WIT_VERSION"
-          if [ "$stable" = true ]; then
-            tags="$WIT_VERSION,latest"
-          fi
+          case "$VERSION" in *-*) ;; *) tags="$WIT_VERSION,latest" ;; esac
           cd wit
           "$oras" push "$WIT_REPOSITORY:$tags" \
             --artifact-type application/vnd.reeve.plugin.wit.world.v1 \
@@ -310,6 +357,7 @@ jobs:
   github-release:
     name: GitHub release
     needs: [verify, publish-nuget, publish-npm, publish-wit]
+    if: "!cancelled() && needs.publish-nuget.result == 'success' && needs.publish-npm.result == 'success' && needs.publish-wit.result != 'failure'"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
