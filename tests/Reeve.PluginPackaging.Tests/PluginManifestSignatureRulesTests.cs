@@ -5,7 +5,7 @@ namespace Reeve.PluginPackaging.Tests;
 
 public sealed class PluginManifestSignatureRulesTests
 {
-    private static readonly string ValidSignatureBase64 = Convert.ToBase64String(new byte[64]);
+    private static readonly string ValidSignatureBase64 = Convert.ToBase64String(new byte[PluginSignatureVerifier.SignatureLength]);
 
     [Fact]
     public void A_valid_signature_is_accepted()
@@ -38,6 +38,14 @@ public sealed class PluginManifestSignatureRulesTests
         var errors = PluginManifestSignatureRules.ValidateSignatureFields(tooShort, null);
 
         errors.Should().NotBeEmpty();
+    }
+
+    [Fact]
+    public void An_Ed25519_sized_signature_is_refused()
+    {
+        var errors = PluginManifestSignatureRules.ValidateSignatureFields(Convert.ToBase64String(new byte[64]), null);
+
+        errors.Should().ContainSingle().Which.Should().Contain("4412");
     }
 
     [Fact]

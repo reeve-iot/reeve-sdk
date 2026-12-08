@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Reflection.Emit;
 using Microsoft.Extensions.Logging.Abstractions;
-using NSec.Cryptography;
+using System.Security.Cryptography;
 
 namespace Reeve.PluginDev.TestSupport;
 
@@ -32,10 +32,10 @@ internal static class PackHarness
 
     public static async Task<(string KeyPath, string PublicKey)> CreateKeyAsync(string directory, string name)
     {
-        using var key = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters { ExportPolicy = KeyExportPolicies.AllowPlaintextExport });
+        using var key = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);
         var keyPath = Path.Combine(directory, name + "-private.pem");
-        await File.WriteAllBytesAsync(keyPath, key.Export(KeyBlobFormat.PkixPrivateKeyText));
-        return (keyPath, Convert.ToBase64String(key.PublicKey.Export(KeyBlobFormat.RawPublicKey)));
+        await File.WriteAllTextAsync(keyPath, key.ExportPkcs8PrivateKeyPem());
+        return (keyPath, Convert.ToBase64String(key.ExportMLDsaPublicKey()));
     }
 
     public static async Task<T> WithEnvironmentAsync<T>(string name, string? value, Func<Task<T>> body)

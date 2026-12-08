@@ -19,7 +19,7 @@ internal sealed class PackException(string message) : Exception(message);
 
 public static partial class PackCommand
 {
-    private const long DefaultLayerCapBytes = 50L * 1024L * 1024L;
+    public const long DefaultLayerCapBytes = 50L * 1024L * 1024L;
     private const string StagingPrefix = ".pack-staging-";
     private static readonly SignatureAlgorithm Ed25519 = SignatureAlgorithm.Ed25519;
     public delegate Task<string> ProcessRunner(string file, IEnumerable<string> arguments, string workingDirectory);

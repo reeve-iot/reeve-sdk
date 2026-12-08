@@ -121,6 +121,83 @@ public sealed class PackCommandTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_signature_pack_writes_verifies_with_the_sdk_verifier_and_only_under_the_signing_key()
+    {
+        var frameworks = $"{FixtureFramework};{NextFramework}";
+        var mock = new MockPack(root, frameworks);
+        var (keyPath, publicKey) = await CreateKeyAsync("verifiable");
+        var (_, otherPublicKey) = await CreateKeyAsync("other");
+        var output = Path.Combine(root, "verifiable-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner, ["--key", keyPath, "--signed-by", "reeve"]);
+
+        result.ExitCode.Should().Be(0, result.Error);
+        var builds = JsonElement.Parse(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"))).GetProperty("builds").EnumerateArray().ToArray();
+        builds.Should().HaveCount(2);
+        foreach (var build in builds)
+        {
+            var signature = build.GetProperty("signature").GetString()!;
+            var digest = PluginBuildDigest.Compute(Path.Combine(output, build.GetProperty("targetFramework").GetString()!), "FixturePlugin.dll").Digest;
+            signature.Should().HaveLength(PluginSignatureVerifier.SignatureBase64Length);
+            PluginManifestSignatureRules.ValidateSignatureFields(signature, "reeve").Should().BeEmpty();
+            PluginSignatureVerifier.VerifyBuild(publicKey, digest, signature).IsValid.Should().BeTrue();
+            PluginSignatureVerifier.VerifyBuild(otherPublicKey, digest, signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
+            PluginSignatureVerifier.VerifyBuild(publicKey, digest[..^1] + (digest[^1] == '0' ? "1" : "0"), signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
+        }
+    }
+
+    [Fact]
+    public async Task An_Ed25519_key_is_refused_with_the_command_that_makes_the_right_key_and_nothing_is_published()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var keyPath = Path.Combine(root, "ed25519.pem");
+        await File.WriteAllTextAsync(keyPath, """
+            -----BEGIN PRIVATE KEY-----
+            MC4CAQAwBQYDK2VwBCIEII4ohnkvkxWBJldjtzl68W+8/NdMqSmizUk71+LODPJy
+            -----END PRIVATE KEY-----
+            """);
+        var output = Path.Combine(root, "ed25519-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner, ["--key", keyPath, "--signed-by", "reeve"]);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("ML-DSA-65").And.Contain("openssl genpkey -algorithm ML-DSA-65");
+        mock.Publishes.Should().BeEmpty();
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_key_file_that_is_not_a_key_is_refused_with_the_command_that_makes_the_right_key()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var keyPath = Path.Combine(root, "garbage.pem");
+        await File.WriteAllTextAsync(keyPath, "this is not a key");
+        var output = Path.Combine(root, "garbage-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner, ["--key", keyPath, "--signed-by", "reeve"]);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("openssl genpkey -algorithm ML-DSA-65");
+        mock.Publishes.Should().BeEmpty();
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_public_key_pem_is_refused_as_a_signing_key()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        using var key = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);
+        var keyPath = Path.Combine(root, "public.pem");
+        await File.WriteAllTextAsync(keyPath, key.ExportSubjectPublicKeyInfoPem());
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, Path.Combine(root, "public-out"), mock.Runner, ["--key", keyPath, "--signed-by", "reeve"]);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("openssl genpkey -algorithm ML-DSA-65");
+        mock.Publishes.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task A_project_without_the_plugin_sdk_is_refused_and_leaves_no_output()
     {
         var mock = new MockPack(root, FixtureFramework) { WithoutSdk = true };
@@ -311,7 +388,7 @@ public sealed class PackCommandTests : IAsyncLifetime
         var good = new MockPack(root, FixtureFramework);
         (await RunPackAsync(good.Project, good.Manifest, output, runner: good.Runner)).ExitCode.Should().Be(0);
         var before = await File.ReadAllBytesAsync(Path.Combine(output, "layer.tar"));
-        var big = new MockPack(root, FixtureFramework) { PaddingBytes = 50L * 1024 * 1024 };
+        var big = new MockPack(root, FixtureFramework) { PaddingBytes = PackCommand.DefaultLayerCapBytes };
 
         var result = await RunPackAsync(big.Project, big.Manifest, output, runner: big.Runner);
 

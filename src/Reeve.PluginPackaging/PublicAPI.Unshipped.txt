@@ -730,3 +730,23 @@ virtual Reeve.PluginPackaging.Versioning.PluginBuildSelection.PrintMembers(Syste
 ~override Reeve.PluginPackaging.CompatibilityRange.Equals(object obj) -> bool
 ~override Reeve.PluginPackaging.CompatibilityRange.ToString() -> string
 ~override Reeve.PluginPackaging.SemVer.Equals(object obj) -> bool
+const Reeve.PluginPackaging.PluginSignatureVerifier.PublicKeyLength = 1952 -> int
+const Reeve.PluginPackaging.PluginSignatureVerifier.SignatureBase64Length = 4412 -> int
+const Reeve.PluginPackaging.PluginSignatureVerifier.SignatureLength = 3309 -> int
+Reeve.PluginPackaging.PluginSignatureResult
+Reeve.PluginPackaging.PluginSignatureResult.IsValid.get -> bool
+Reeve.PluginPackaging.PluginSignatureResult.Message.get -> string!
+Reeve.PluginPackaging.PluginSignatureResult.PluginSignatureResult(Reeve.PluginPackaging.PluginSignatureStatus status, string! message) -> void
+Reeve.PluginPackaging.PluginSignatureResult.Status.get -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.InvalidPublicKey = 2 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.InvalidSignature = 3 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.Mismatch = 1 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.Unsupported = 4 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.Valid = 0 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureVerifier
+static Reeve.PluginPackaging.PluginSignatureVerifier.IsSupported.get -> bool
+static Reeve.PluginPackaging.PluginSignatureVerifier.Verify(string! publicKeyBase64, System.ReadOnlySpan<byte> payload, string! signatureBase64) -> Reeve.PluginPackaging.PluginSignatureResult!
+static Reeve.PluginPackaging.PluginSignatureVerifier.VerifyBuild(string! publicKeyBase64, string! buildDigest, string! signatureBase64) -> Reeve.PluginPackaging.PluginSignatureResult!
+static Reeve.PluginPackaging.PluginSignatureVerifier.VerifySingleFile(string! publicKeyBase64, string! sha256Hex, string! signatureBase64) -> Reeve.PluginPackaging.PluginSignatureResult!
+static Reeve.PluginPackaging.PluginBuildDigest.SingleFilePayload(string! sha256Hex) -> byte[]!
