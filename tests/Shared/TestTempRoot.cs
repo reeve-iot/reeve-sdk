@@ -85,11 +85,11 @@ internal static class TestTempRoot
 
         try
         {
-            NativeSetEnv(name, value, 1);
+            _ = NativeSetEnv(name, value, 1);
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
         {
-            try { MuslSetEnv(name, value, 1); }
+            try { _ = MuslSetEnv(name, value, 1); }
             catch (Exception) { }
         }
     }

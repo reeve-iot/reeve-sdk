@@ -2,9 +2,9 @@ using Reeve.ContractsCodegen;
 
 if (args.Length != 1 || args[0] is not ("generate" or "check"))
 {
-    Console.Error.WriteLine("Usage: dotnet run --project tools/contracts-codegen -c Release -- <generate|check>");
-    Console.Error.WriteLine("  generate  Write the canonical capability catalog.");
-    Console.Error.WriteLine("  check     Regenerate in memory and compare with the committed file. Exit 0 if equal, 1 on drift.");
+    await Console.Error.WriteLineAsync("Usage: dotnet run --project tools/contracts-codegen -c Release -- <generate|check>");
+    await Console.Error.WriteLineAsync("  generate  Write the canonical capability catalog.");
+    await Console.Error.WriteLineAsync("  check     Regenerate in memory and compare with the committed file. Exit 0 if equal, 1 on drift.");
     return 2;
 }
 
@@ -16,20 +16,20 @@ var absolutePath = Path.Combine(repoRoot, relativePath.Replace('/', Path.Directo
 if (args[0] == "generate")
 {
     Directory.CreateDirectory(Path.GetDirectoryName(absolutePath)!);
-    File.WriteAllText(absolutePath, content);
+    await File.WriteAllTextAsync(absolutePath, content);
     Console.WriteLine($"WROTE: {relativePath} ({content.Length} bytes)");
     return 0;
 }
 
 if (!File.Exists(absolutePath))
 {
-    Console.Error.WriteLine($"FAIL: {relativePath} is missing. Run `dotnet run --project tools/contracts-codegen -c Release -- generate` and commit.");
+    await Console.Error.WriteLineAsync($"FAIL: {relativePath} is missing. Run `dotnet run --project tools/contracts-codegen -c Release -- generate` and commit.");
     return 1;
 }
 
-if (!string.Equals(NormalizeNewlines(File.ReadAllText(absolutePath)), NormalizeNewlines(content), StringComparison.Ordinal))
+if (!string.Equals(NormalizeNewlines(await File.ReadAllTextAsync(absolutePath)), NormalizeNewlines(content), StringComparison.Ordinal))
 {
-    Console.Error.WriteLine($"FAIL: {relativePath} does not match the canonical model in Reeve.Contracts. Run `dotnet run --project tools/contracts-codegen -c Release -- generate` and commit.");
+    await Console.Error.WriteLineAsync($"FAIL: {relativePath} does not match the canonical model in Reeve.Contracts. Run `dotnet run --project tools/contracts-codegen -c Release -- generate` and commit.");
     return 1;
 }
 

@@ -18,7 +18,7 @@ public static class PluginDeclarations
         TypeInfoResolver = PluginDeclarationJsonContext.Default.WithAddedModifier(RequireEveryMember),
     };
 
-    private static readonly JsonTypeInfo<PluginDeclaration> StrictInfo = (JsonTypeInfo<PluginDeclaration>)RequiredMembers.GetTypeInfo(typeof(PluginDeclaration));
+    private static readonly JsonTypeInfo<PluginDeclaration> StrictInfo = RequiredMembers.GetTypeInfo<PluginDeclaration>();
 
     public static PluginDeclaration Of(PluginTypeDescriptor descriptor) =>
         new(PluginDeclarationSchema.Current, descriptor.Factory, descriptor.Parts);

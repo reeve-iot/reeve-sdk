@@ -190,7 +190,7 @@ public static class ValidateCommand
                 var sourceWithoutDeclaration = isSource && document!.Declared is null && document.DeclaredProblem is null;
                 if (sourceWithoutDeclaration)
                 {
-                    Console.Error.WriteLine(
+                    await Console.Error.WriteLineAsync(
                         "The manifest has no declared section. pack or the build writes it, and a host refuses a release without it.");
                 }
                 else if (DeclarationJudgement(document!) is { } refusedByInstall)
@@ -215,7 +215,7 @@ public static class ValidateCommand
                 Console.WriteLine(JsonSerializer.Serialize(f.Reason));
                 return 3;
             default:
-                Console.Error.WriteLine($"Unexpected validation result: {result.GetType().Name}");
+                await Console.Error.WriteLineAsync($"Unexpected validation result: {result.GetType().Name}");
                 return 1;
         }
     }

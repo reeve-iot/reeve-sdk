@@ -64,18 +64,18 @@ public static class ObserveCommand
         }
         catch (Exception ex) when (ex is ArgumentException or FormatException or OverflowException)
         {
-            Console.Error.WriteLine($"{ex.Message}{Environment.NewLine}{Usage}");
+            await Console.Error.WriteLineAsync($"{ex.Message}{Environment.NewLine}{Usage}");
             return ObserveExitCodes.Usage;
         }
 
         if (!File.Exists(pluginPath))
         {
-            Console.Error.WriteLine($"Plugin DLL not found: {pluginPath}");
+            await Console.Error.WriteLineAsync($"Plugin DLL not found: {pluginPath}");
             return ObserveExitCodes.Usage;
         }
         if (!File.Exists(framesPath))
         {
-            Console.Error.WriteLine($"Frames file not found: {framesPath}");
+            await Console.Error.WriteLineAsync($"Frames file not found: {framesPath}");
             return ObserveExitCodes.Usage;
         }
 
@@ -86,7 +86,7 @@ public static class ObserveCommand
         }
         catch (ObserveFramesException ex)
         {
-            Console.Error.WriteLine(ex.Message);
+            await Console.Error.WriteLineAsync(ex.Message);
             return ObserveExitCodes.Usage;
         }
 
@@ -97,7 +97,7 @@ public static class ObserveCommand
         }
         catch (ObservationReplayException ex)
         {
-            Console.Error.WriteLine(ex.Message);
+            await Console.Error.WriteLineAsync(ex.Message);
             return ex.Failure == ObservationReplayFailure.Unusable ? ObserveExitCodes.Usage : ObserveExitCodes.Contract;
         }
 

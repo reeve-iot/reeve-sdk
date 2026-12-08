@@ -59,6 +59,6 @@ public sealed class DeclaredSectionPinTests
     {
         var path = Path.Combine(AppContext.BaseDirectory, "declared", name + ".json");
         File.Exists(path).Should().BeTrue($"the committed section {name} must be copied beside the tests");
-        return JsonDocument.Parse(File.ReadAllText(path)).RootElement.Clone();
+        return JsonElement.Parse(File.ReadAllText(path));
     }
 }

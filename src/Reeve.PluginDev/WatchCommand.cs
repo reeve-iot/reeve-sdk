@@ -29,6 +29,11 @@ internal static class WatchCommand
         log.LogInformation("Watching {Path} (debounce {Debounce}ms). Reloading instance {Instance} at {Backend}.",
             projectPath, debounceMs, instance, backendUrl);
 
+        using var cts = new CancellationTokenSource();
+        using var debouncer = new Debouncer(TimeSpan.FromMilliseconds(debounceMs));
+        ConsoleCancelEventHandler onCancel = (_, e) => { e.Cancel = true; cts.Cancel(); };
+        Console.CancelKeyPress += onCancel;
+
         using var watcher = new FileSystemWatcher(projectPath)
         {
             IncludeSubdirectories = true,
@@ -37,10 +42,6 @@ internal static class WatchCommand
         };
         watcher.Filters.Add("*.cs");
         watcher.Filters.Add("*.csproj");
-
-        var debouncer = new Debouncer(TimeSpan.FromMilliseconds(debounceMs));
-        var cts = new CancellationTokenSource();
-        Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
 
         FileSystemEventHandler onChange = (_, e) =>
         {
@@ -66,6 +67,10 @@ internal static class WatchCommand
         }
         catch (OperationCanceledException)
         {
+        }
+        finally
+        {
+            Console.CancelKeyPress -= onCancel;
         }
         return 0;
     }
@@ -125,7 +130,7 @@ internal static class WatchCommand
         return proc.ExitCode;
     }
 
-    private sealed class Debouncer
+    private sealed class Debouncer : IDisposable
     {
         private readonly TimeSpan delay;
         private readonly object gate = new();
@@ -146,7 +151,17 @@ internal static class WatchCommand
                     try { await Task.Delay(delay, token); }
                     catch (TaskCanceledException) { return; }
                     action();
-                });
+                }, token);
+            }
+        }
+
+        public void Dispose()
+        {
+            lock (gate)
+            {
+                pending?.Cancel();
+                pending?.Dispose();
+                pending = null;
             }
         }
     }

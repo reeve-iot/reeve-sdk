@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SonarQubeAnalysisProperties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.sonarsource.com/msbuild/integration/2015/1">
+  <Property Name="sonar.exclusions">**/Generated/**,**/*.g.cs,tests/Fixtures/**,tests/Shared/MlDsaVector/**,node/tests/fixtures/**,templates/**,samples/**,artifacts/**,**/node_modules/**,**/bin/**,**/obj/**</Property>
+  <Property Name="sonar.coverage.exclusions">tests/**,samples/**,templates/**,tools/**,node/tools/**</Property>
+  <Property Name="sonar.cs.opencover.reportsPaths">**/TestResults/**/coverage.opencover.xml</Property>
+  <Property Name="sonar.scanner.socketTimeout">600</Property>
+  <Property Name="sonar.scanner.responseTimeout">600</Property>
+  <Property Name="sonar.issue.ignore.multicriteria">ssdp,uuidv5,devpath,nodepath</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.ssdp.ruleKey">csharpsquid:S1313</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.ssdp.resourceKey">src/Reeve.PluginAbstractions/Discovery/LanDiscoveryHelper.cs</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.uuidv5.ruleKey">csharpsquid:S4790</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.uuidv5.resourceKey">src/Reeve.PluginDev/DeploySpecBuilder.cs</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.devpath.ruleKey">csharpsquid:S4036</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.devpath.resourceKey">src/Reeve.PluginDev/**/*.cs</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.nodepath.ruleKey">typescript:S4036</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.nodepath.resourceKey">node/tests/**/*</Property>
+</SonarQubeAnalysisProperties>

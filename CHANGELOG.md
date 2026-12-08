@@ -15,6 +15,16 @@ change.
   `reeve-native-sys` under `languages/native/rust` binds it. Neither is released yet: CI builds the library and
   keeps the tarball as a workflow artifact.
 
+## 1.5.0
+
+### Added
+
+- `PluginBuildDigest.Files`, `PluginBuildDigest.DigestOf`, `PluginBuildDigest.IsEntryOnly` and `PluginBuildFile`: a host
+  can list the files of a build in the listing's order and compute the build digest from hashes it already has, without
+  restating the rule. `PluginBuildDigest.Compute` is built on them and returns what it returned before for every build
+  it accepted; it now refuses a build in which two paths encode to the same UTF-8 bytes (a file name that is not valid
+  Unicode) instead of digesting it.
+
 ## 1.4.0
 
 ### Breaking

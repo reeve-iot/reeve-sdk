@@ -24,3 +24,16 @@ dotnet_diagnostic.CA2219.severity = none
 dotnet_diagnostic.xUnit1042.severity = none
 dotnet_diagnostic.xUnit1044.severity = none
 dotnet_diagnostic.xUnit1045.severity = none
+
+[tests/Shared/TestTempRoot.cs]
+dotnet_diagnostic.CA2101.severity = none
+dotnet_diagnostic.SYSLIB1054.severity = none
+
+[src/Reeve.PluginAbstractions/Devices/IDeviceService.cs]
+dotnet_diagnostic.CA1068.severity = none
+
+[src/Reeve.Adapters.Protocol.MockGateway/KestrelMockGateway.cs]
+dotnet_diagnostic.ASP0018.severity = none
+
+[src/Reeve.PluginDev/**.cs]
+dotnet_diagnostic.CA1873.severity = none

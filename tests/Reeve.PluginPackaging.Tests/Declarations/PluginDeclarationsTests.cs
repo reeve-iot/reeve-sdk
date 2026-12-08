@@ -10,13 +10,13 @@ namespace Reeve.PluginPackaging.Tests.Declarations;
 public sealed class PluginDeclarationsTests
 {
     private static JsonElement Written(PluginDeclaration declaration) =>
-        JsonDocument.Parse(PluginDeclarations.ToNode(declaration).ToJsonString()).RootElement.Clone();
+        JsonElement.Parse(PluginDeclarations.ToNode(declaration).ToJsonString());
 
     private static JsonElement Edited(PluginDeclaration declaration, Action<JsonObject> edit)
     {
         var node = PluginDeclarations.ToNode(declaration).AsObject();
         edit(node);
-        return JsonDocument.Parse(node.ToJsonString()).RootElement.Clone();
+        return JsonElement.Parse(node.ToJsonString());
     }
 
     private static JsonObject Reversed(JsonObject source)
@@ -61,7 +61,7 @@ public sealed class PluginDeclarationsTests
     public void Member_order_and_matcher_key_order_do_not_change_the_canonical_form()
     {
         var original = DeclarationSamples.Full();
-        var shuffled = JsonDocument.Parse(Reversed(PluginDeclarations.ToNode(original).AsObject()).ToJsonString()).RootElement.Clone();
+        var shuffled = JsonElement.Parse(Reversed(PluginDeclarations.ToNode(original).AsObject()).ToJsonString());
 
         var reading = PluginDeclarations.Read(shuffled);
 
@@ -130,7 +130,7 @@ public sealed class PluginDeclarationsTests
     [Fact]
     public void A_section_that_is_not_an_object_is_a_problem()
     {
-        var reading = PluginDeclarations.Read(JsonDocument.Parse("[1]").RootElement);
+        var reading = PluginDeclarations.Read(JsonElement.Parse("[1]"));
 
         reading.Declaration.Should().BeNull();
         reading.Problem.Should().NotBeNullOrWhiteSpace();

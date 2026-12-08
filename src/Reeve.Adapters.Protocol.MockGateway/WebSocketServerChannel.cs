@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Net.WebSockets;
 
 namespace Reeve.Adapters.Protocol.MockGateway;
@@ -13,7 +14,7 @@ internal sealed class WebSocketServerChannel(WebSocket socket) : IServerChannel
     public async Task<byte[]?> ReceiveAsync(CancellationToken cancellationToken)
     {
         var buffer = new byte[ReceiveChunkBytes];
-        using var message = new MemoryStream();
+        var message = new ArrayBufferWriter<byte>();
         WebSocketReceiveResult result;
         do
         {
@@ -31,15 +32,15 @@ internal sealed class WebSocketServerChannel(WebSocket socket) : IServerChannel
                 return null;
             }
 
-            message.Write(buffer, 0, result.Count);
-            if (message.Length > MaxInboundMessageBytes)
+            message.Write(buffer.AsSpan(0, result.Count));
+            if (message.WrittenCount > MaxInboundMessageBytes)
             {
                 return null;
             }
         }
         while (!result.EndOfMessage);
 
-        return message.ToArray();
+        return message.WrittenSpan.ToArray();
     }
 
     public async Task ForceCloseAsync()

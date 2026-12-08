@@ -24,7 +24,7 @@ Three more packages are for the host and the tool, not for plugins:
 
 | Package | Used by |
 |---|---|
-| [`Reeve.PluginPackaging`](src/Reeve.PluginPackaging) | The host and the tool: the build digest, signature payload and manifest checks |
+| [`Reeve.PluginPackaging`](src/Reeve.PluginPackaging) | The host and the tool: the files of a build, the build digest, signature payload and manifest checks |
 | [`Reeve.PluginDeployment`](src/Reeve.PluginDeployment) | The host and the tool: parsing, validation and rendering of a plugin's sidecar deployment (depends on `Reeve.Workloads`) |
 | [`Reeve.PluginObservation`](src/Reeve.PluginObservation) | The host and the tool: observation capture and replay |
 
