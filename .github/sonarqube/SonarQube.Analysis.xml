@@ -5,7 +5,7 @@
   <Property Name="sonar.cs.opencover.reportsPaths">**/TestResults/**/coverage.opencover.xml</Property>
   <Property Name="sonar.scanner.socketTimeout">600</Property>
   <Property Name="sonar.scanner.responseTimeout">600</Property>
-  <Property Name="sonar.issue.ignore.multicriteria">ssdp,uuidv5,devpath,nodepath,frozenapi,clilog,pinvokecharset,pinvokeimport,mockroute</Property>
+  <Property Name="sonar.issue.ignore.multicriteria">ssdp,uuidv5,devpath,nodepath</Property>
   <Property Name="sonar.issue.ignore.multicriteria.ssdp.ruleKey">csharpsquid:S1313</Property>
   <Property Name="sonar.issue.ignore.multicriteria.ssdp.resourceKey">src/Reeve.PluginAbstractions/Discovery/LanDiscoveryHelper.cs</Property>
   <Property Name="sonar.issue.ignore.multicriteria.uuidv5.ruleKey">csharpsquid:S4790</Property>
@@ -14,14 +14,4 @@
   <Property Name="sonar.issue.ignore.multicriteria.devpath.resourceKey">src/Reeve.PluginDev/**/*.cs</Property>
   <Property Name="sonar.issue.ignore.multicriteria.nodepath.ruleKey">typescript:S4036</Property>
   <Property Name="sonar.issue.ignore.multicriteria.nodepath.resourceKey">node/tests/**/*</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.frozenapi.ruleKey">external_roslyn:CA1068</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.frozenapi.resourceKey">src/Reeve.PluginAbstractions/Devices/IDeviceService.cs</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.clilog.ruleKey">external_roslyn:CA1873</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.clilog.resourceKey">src/Reeve.PluginDev/**/*.cs</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.pinvokecharset.ruleKey">external_roslyn:CA2101</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.pinvokecharset.resourceKey">tests/Shared/TestTempRoot.cs</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.pinvokeimport.ruleKey">external_roslyn:SYSLIB1054</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.pinvokeimport.resourceKey">tests/Shared/TestTempRoot.cs</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.mockroute.ruleKey">external_roslyn:ASP0018</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.mockroute.resourceKey">src/Reeve.Adapters.Protocol.MockGateway/KestrelMockGateway.cs</Property>
 </SonarQubeAnalysisProperties>
