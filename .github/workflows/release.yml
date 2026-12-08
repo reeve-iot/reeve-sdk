@@ -1,0 +1,332 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_VERSION: 11.0.x
+  NODE_VERSION: "26"
+  NPM_VERSION: 11.21.3
+  ORAS_VERSION: 1.2.3
+  ORAS_SHA256: b4efc97a91f471f323f193ea4b4d63d8ff443ca3aab514151a30751330852827
+  WIT_REPOSITORY: ghcr.io/reeve-iot/reeve-wit
+
+jobs:
+  verify:
+    name: Verify the tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      wit-version: ${{ steps.version.outputs.wit-version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tag is the version of the repository
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          semver='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          if ! [[ "$TAG" =~ $semver ]]; then
+            echo "::error::Tag '$TAG' is not v followed by a SemVer 2.0 version without build metadata."
+            exit 1
+          fi
+          version="${TAG#v}"
+          declared="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)"
+          if [[ "$version" != "$declared" ]]; then
+            echo "::error::Tag version '$version' does not match <Version>$declared</Version> in Directory.Build.props."
+            exit 1
+          fi
+          for file in node/package.json node/package-lock.json; do
+            if [[ "$(jq -r .version "$file")" != "$version" ]]; then
+              echo "::error::$file does not carry version $version."
+              exit 1
+            fi
+          done
+          if [[ "$(jq -r '.packages[""].version' node/package-lock.json)" != "$version" ]]; then
+            echo "::error::The root package of node/package-lock.json does not carry version $version."
+            exit 1
+          fi
+          wit_version="$(sed -n 's/^package reeve:plugin@\([0-9][0-9.]*\).*/\1/p' wit/reeve-plugin.wit | head -n1)"
+          if [[ -z "$wit_version" ]]; then
+            echo "::error::The WIT package version cannot be read from wit/reeve-plugin.wit."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "wit-version=$wit_version" >> "$GITHUB_OUTPUT"
+      - name: The tagged commit is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main; then
+            echo "::error::$GITHUB_SHA is not on main; release only from main."
+            exit 1
+          fi
+      - name: The release notes exist
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          awk -v heading="## $VERSION" '
+            /^## / { if (found) exit; found = ($0 == heading || index($0, heading " ") == 1); next }
+            found
+          ' CHANGELOG.md | grep -q '[^[:space:]]' || { echo "::error::CHANGELOG.md has no notes under '## $VERSION'."; exit 1; }
+
+  build:
+    name: Build, test and pack
+    needs: verify
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet build Reeve.Sdk.slnx -c Release
+      - name: Canonical capability catalog is up to date
+        run: dotnet run --project tools/contracts-codegen -c Release --no-build -- check
+      - name: Tests
+        run: |
+          set -euo pipefail
+          for project in tests/Reeve.CommentAnalyzer.Tests \
+                         tests/Reeve.Contracts.Tests \
+                         tests/Reeve.Adapters.Protocol.Tests \
+                         tests/Reeve.Adapters.Protocol.ReflectionFree.Tests \
+                         tests/Reeve.PluginAuthoring.Tests \
+                         tests/Reeve.PluginAuthoring.TestKit.Tests \
+                         tests/Reeve.PluginDeployment.Tests \
+                         tests/Reeve.PluginPackaging.Tests \
+                         tests/Reeve.PluginDev.Tests \
+                         tests/Reeve.PluginDev.IntegrationTests \
+                         samples/HelloWorldPlugin.Tests; do
+            dotnet test "$project" -c Release --no-build
+          done
+      - run: dotnet pack Reeve.Sdk.slnx -c Release -o artifacts/nupkg --no-build
+      - name: Stage the release notes and the WIT package
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+          WIT_VERSION: ${{ needs.verify.outputs.wit-version }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/wit
+          awk -v heading="## $VERSION" '
+            /^## / { if (found) exit; found = ($0 == heading || index($0, heading " ") == 1); next }
+            found
+          ' CHANGELOG.md > artifacts/release-notes.md
+          grep -q '[^[:space:]]' artifacts/release-notes.md
+          printf '%s\n' "$WIT_VERSION" > artifacts/wit/version.txt
+          cp wit/reeve-plugin.wit wit/README.md artifacts/wit/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget
+          path: artifacts/nupkg/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: artifacts/release-notes.md
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wit
+          path: artifacts/wit/
+          if-no-files-found: error
+          retention-days: 7
+
+  build-npm:
+    name: Build the npm package
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: node
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run build
+      - name: Unit tests and .NET wire conformance
+        run: npm run test:all
+      - name: Pack
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/npm"
+          npm pack --pack-destination "$RUNNER_TEMP/npm"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm
+          path: ${{ runner.temp }}/npm/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-nuget:
+    name: Publish the NuGet packages
+    needs: [verify, build, build-npm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: nuget
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget
+          path: nuget
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push to nuget.org
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: >
+          dotnet nuget push "nuget/*.nupkg"
+          --api-key "$NUGET_API_KEY"
+          --source https://api.nuget.org/v3/index.json
+
+  publish-npm:
+    name: Publish the npm package
+    needs: [verify, build, build-npm, publish-nuget]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: https://registry.npmjs.org
+      - name: Use an npm that supports trusted publishing
+        run: npm install -g --ignore-scripts "npm@$NPM_VERSION"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm
+          path: npm
+      - name: Publish
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          case "$VERSION" in
+            *-*) tag=(--tag next) ;;
+            *) tag=() ;;
+          esac
+          npm publish ./npm/*.tgz --provenance --access public "${tag[@]}"
+
+  publish-wit:
+    name: Publish the WIT package
+    needs: [verify, build, build-npm, publish-nuget]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wit
+          path: wit
+      - name: Install oras
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSLo "$RUNNER_TEMP/oras.tar.gz" "https://github.com/oras-project/oras/releases/download/v${ORAS_VERSION}/oras_${ORAS_VERSION}_linux_amd64.tar.gz"
+          echo "$ORAS_SHA256  $RUNNER_TEMP/oras.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/oras.tar.gz" -C "$RUNNER_TEMP" oras
+      - name: Push
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WIT_VERSION: ${{ needs.verify.outputs.wit-version }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          oras="$RUNNER_TEMP/oras"
+          printf '%s' "$REGISTRY_TOKEN" | "$oras" login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          reference="$WIT_REPOSITORY:$WIT_VERSION"
+          stable=true
+          case "$VERSION" in *-*) stable=false ;; esac
+          if "$oras" manifest fetch "$reference" > /dev/null 2> "$RUNNER_TEMP/oras-fetch.err"; then
+            mkdir "$RUNNER_TEMP/published"
+            "$oras" pull "$reference" --output "$RUNNER_TEMP/published"
+            for file in reeve-plugin.wit README.md; do
+              if ! cmp -s "$RUNNER_TEMP/published/$file" "wit/$file"; then
+                echo "::error::$reference is published with different $file. A change to the WIT package needs a new WIT package version in wit/reeve-plugin.wit."
+                exit 1
+              fi
+            done
+            echo "$reference is already published with this content"
+            if [ "$stable" = true ]; then
+              "$oras" tag "$reference" latest
+            fi
+            exit 0
+          fi
+          if ! grep -qiE 'not found|manifest unknown' "$RUNNER_TEMP/oras-fetch.err"; then
+            cat "$RUNNER_TEMP/oras-fetch.err"
+            echo "::error::The registry did not say that $reference is absent."
+            exit 1
+          fi
+          tags="$WIT_VERSION"
+          if [ "$stable" = true ]; then
+            tags="$WIT_VERSION,latest"
+          fi
+          cd wit
+          "$oras" push "$WIT_REPOSITORY:$tags" \
+            --artifact-type application/vnd.reeve.plugin.wit.world.v1 \
+            --annotation org.opencontainers.image.source=https://github.com/reeve-iot/reeve-sdk \
+            reeve-plugin.wit:application/vnd.reeve.plugin.wit+text \
+            README.md:text/markdown
+
+  github-release:
+    name: GitHub release
+    needs: [verify, publish-nuget, publish-npm, publish-wit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+          path: release
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          flags=()
+          case "$VERSION" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Reeve SDK $VERSION" \
+            --notes-file release/release-notes.md "${flags[@]}"
