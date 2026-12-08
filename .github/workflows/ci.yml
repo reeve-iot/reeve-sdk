@@ -35,6 +35,14 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: The npm package carries the SDK version
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          test -n "$version"
+          test "$(jq -r .version node/package.json)" = "$version"
+          test "$(jq -r .version node/package-lock.json)" = "$version"
+          test "$(jq -r '.packages[""].version' node/package-lock.json)" = "$version"
       - run: dotnet build Reeve.Sdk.slnx -c Release
       - name: Canonical capability catalog is up to date
         run: dotnet run --project tools/contracts-codegen -c Release --no-build -- check
@@ -113,7 +121,8 @@ jobs:
       - name: Generate, build and test every kind
         run: |
           set -euo pipefail
-          dotnet new install --force ./templates/Reeve.PluginTemplate
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$GITHUB_WORKSPACE/Directory.Build.props")
+          dotnet new install --force "$RUNNER_TEMP/local-feed/Reeve.PluginTemplate.$version.nupkg"
           cd "$RUNNER_TEMP/plugin-test"
           for kind in Input Output Trigger Block Notification; do
             echo "--- Building and testing kind=$kind ---"
