@@ -1,1 +1,73 @@
 #nullable enable
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.<Clone>$() -> Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope!
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.Deconstruct(out string! Type, out string! Identifier, out System.Collections.Generic.IReadOnlyDictionary<string!, object?>! Metadata, out System.DateTimeOffset ObservedAtUtc, out string! SchemaVersion) -> void
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.DiscoveryCandidateEnvelope(string! Type, string! Identifier, System.Collections.Generic.IReadOnlyDictionary<string!, object?>! Metadata, System.DateTimeOffset ObservedAtUtc, string! SchemaVersion = "1") -> void
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.Equals(Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope? other) -> bool
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.Identifier.get -> string!
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.Identifier.init -> void
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>!
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.Metadata.init -> void
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.ObservedAtUtc.get -> System.DateTimeOffset
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.ObservedAtUtc.init -> void
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.SchemaVersion.get -> string!
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.SchemaVersion.init -> void
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.Type.get -> string!
+Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.Type.init -> void
+Reeve.Discovery.Contracts.DiscoveryType
+Reeve.Discovery.Contracts.DiscoveryType.Ble = 2 -> Reeve.Discovery.Contracts.DiscoveryType
+Reeve.Discovery.Contracts.DiscoveryType.Dhcp = 3 -> Reeve.Discovery.Contracts.DiscoveryType
+Reeve.Discovery.Contracts.DiscoveryType.Ssdp = 0 -> Reeve.Discovery.Contracts.DiscoveryType
+Reeve.Discovery.Contracts.DiscoveryType.Usb = 1 -> Reeve.Discovery.Contracts.DiscoveryType
+Reeve.Discovery.Contracts.EnvelopeMetadataKeys
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.<Clone>$() -> Reeve.Discovery.Contracts.HardwareInventoryEnvelope!
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.Attributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>!
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.Attributes.init -> void
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.Deconstruct(out string! NodeName, out string! DeviceKind, out string! DevicePath, out string? Label, out System.Collections.Generic.IReadOnlyDictionary<string!, object?>! Attributes, out System.DateTimeOffset ObservedAtUtc, out string! SchemaVersion) -> void
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.DeviceKind.get -> string!
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.DeviceKind.init -> void
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.DevicePath.get -> string!
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.DevicePath.init -> void
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.Equals(Reeve.Discovery.Contracts.HardwareInventoryEnvelope? other) -> bool
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.HardwareInventoryEnvelope(string! NodeName, string! DeviceKind, string! DevicePath, string? Label, System.Collections.Generic.IReadOnlyDictionary<string!, object?>! Attributes, System.DateTimeOffset ObservedAtUtc, string! SchemaVersion = "1") -> void
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.Label.get -> string?
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.Label.init -> void
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.NodeName.get -> string!
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.NodeName.init -> void
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.ObservedAtUtc.get -> System.DateTimeOffset
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.ObservedAtUtc.init -> void
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.SchemaVersion.get -> string!
+Reeve.Discovery.Contracts.HardwareInventoryEnvelope.SchemaVersion.init -> void
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.BleAddress = "address" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.BleManufacturerData = "manufacturerData" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.BleName = "name" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.BleRssi = "rssi" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.BleServiceUuids = "serviceUUIDs" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.DhcpHostname = "hostname" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.DhcpMessageType = "messageType" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.DhcpParameterRequestList = "parameterRequestList" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.DhcpVendorClassIdentifier = "vendorClassIdentifier" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.SsdpAddress = "address" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.SsdpLocation = "location" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.SsdpPort = "port" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.SsdpServer = "server" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.SsdpSt = "st" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.SsdpUsn = "usn" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.UsbDevPath = "devPath" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.UsbDeviceSymlink = "deviceSymlink" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.UsbManufacturer = "manufacturer" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.UsbProduct = "product" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.UsbProductName = "productName" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.UsbSerial = "serial" -> string!
+const Reeve.Discovery.Contracts.EnvelopeMetadataKeys.UsbVendor = "vendor" -> string!
+override Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.Equals(object? obj) -> bool
+override Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.GetHashCode() -> int
+override Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.ToString() -> string!
+override Reeve.Discovery.Contracts.HardwareInventoryEnvelope.Equals(object? obj) -> bool
+override Reeve.Discovery.Contracts.HardwareInventoryEnvelope.GetHashCode() -> int
+override Reeve.Discovery.Contracts.HardwareInventoryEnvelope.ToString() -> string!
+static Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.operator !=(Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope? left, Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope? right) -> bool
+static Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope.operator ==(Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope? left, Reeve.Discovery.Contracts.DiscoveryCandidateEnvelope? right) -> bool
+static Reeve.Discovery.Contracts.HardwareInventoryEnvelope.operator !=(Reeve.Discovery.Contracts.HardwareInventoryEnvelope? left, Reeve.Discovery.Contracts.HardwareInventoryEnvelope? right) -> bool
+static Reeve.Discovery.Contracts.HardwareInventoryEnvelope.operator ==(Reeve.Discovery.Contracts.HardwareInventoryEnvelope? left, Reeve.Discovery.Contracts.HardwareInventoryEnvelope? right) -> bool

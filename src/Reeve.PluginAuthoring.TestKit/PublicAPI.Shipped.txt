@@ -1,1 +1,214 @@
 #nullable enable
+Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange
+Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.<Clone>$() -> Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange!
+Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.CanonicalDeviceStateChange(string! DeviceSourceId, Reeve.Contracts.Devices.Canonical.CanonicalDevice! State, string? RawVendorPayload) -> void
+Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.Deconstruct(out string! DeviceSourceId, out Reeve.Contracts.Devices.Canonical.CanonicalDevice! State, out string? RawVendorPayload) -> void
+Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.DeviceSourceId.get -> string!
+Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.DeviceSourceId.init -> void
+Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.Equals(Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange? other) -> bool
+Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.RawVendorPayload.get -> string?
+Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.RawVendorPayload.init -> void
+Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.State.get -> Reeve.Contracts.Devices.Canonical.CanonicalDevice!
+Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.State.init -> void
+Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange
+Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange.<Clone>$() -> Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange!
+Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange.Deconstruct(out string! DeviceSourceId, out bool Online) -> void
+Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange.DeviceAvailabilityChange(string! DeviceSourceId, bool Online) -> void
+Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange.DeviceSourceId.get -> string!
+Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange.DeviceSourceId.init -> void
+Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange.Equals(Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange? other) -> bool
+Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange.Online.get -> bool
+Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange.Online.init -> void
+Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange
+Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange.<Clone>$() -> Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange!
+Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange.Deconstruct(out string! DeviceSourceId, out Reeve.Contracts.Devices.Canonical.CapabilityAvailabilityDescriptor! Descriptor) -> void
+Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange.Descriptor.get -> Reeve.Contracts.Devices.Canonical.CapabilityAvailabilityDescriptor!
+Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange.Descriptor.init -> void
+Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange.DeviceCapabilitiesChange(string! DeviceSourceId, Reeve.Contracts.Devices.Canonical.CapabilityAvailabilityDescriptor! Descriptor) -> void
+Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange.DeviceSourceId.get -> string!
+Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange.DeviceSourceId.init -> void
+Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange.Equals(Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange? other) -> bool
+Reeve.PluginAuthoring.TestKit.DeviceStateChange
+Reeve.PluginAuthoring.TestKit.DeviceStateChange.<Clone>$() -> Reeve.PluginAuthoring.TestKit.DeviceStateChange!
+Reeve.PluginAuthoring.TestKit.DeviceStateChange.Deconstruct(out string! DeviceSourceId, out string! StateJson) -> void
+Reeve.PluginAuthoring.TestKit.DeviceStateChange.DeviceSourceId.get -> string!
+Reeve.PluginAuthoring.TestKit.DeviceStateChange.DeviceSourceId.init -> void
+Reeve.PluginAuthoring.TestKit.DeviceStateChange.DeviceStateChange(string! DeviceSourceId, string! StateJson) -> void
+Reeve.PluginAuthoring.TestKit.DeviceStateChange.Equals(Reeve.PluginAuthoring.TestKit.DeviceStateChange? other) -> bool
+Reeve.PluginAuthoring.TestKit.DeviceStateChange.StateJson.get -> string!
+Reeve.PluginAuthoring.TestKit.DeviceStateChange.StateJson.init -> void
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.AuditSink.get -> Reeve.PluginAbstractions.IPluginAuditSink!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.AuditWriter.get -> Reeve.PluginAuthoring.TestKit.RecordingAuditWriter!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.Cache.get -> Microsoft.Extensions.Caching.Memory.IMemoryCache!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.DataProtector.get -> Reeve.PluginAbstractions.IPluginDataProtector!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.DeviceEventSink.get -> Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.DeviceEvents.get -> Reeve.PluginAbstractions.IDeviceEventSink!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.Dispose() -> void
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.DeleteAsync(string! key, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.ExistsAsync(string! key, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.FakeObjectStorage() -> void
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.GetBytesAsync(string! key, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]?>!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.GetMetadataAsync(string! key, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Reeve.PluginAbstractions.ObjectStorage.ObjectMetadata?>!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.GetRaw(string! key) -> byte[]?
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.GetSensitiveFlag(string! key) -> bool?
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.Keys.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.Limits.get -> Reeve.PluginAbstractions.ObjectStorage.ObjectStorageLimits!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.Limits.set -> void
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.ListKeysAsync(string? keyPrefix = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<string!>!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.OpenReadAsync(string! key, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream?>!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.PutBytesAsync(string! key, System.ReadOnlyMemory<byte> data, Reeve.PluginAbstractions.ObjectStorage.PutOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.PutStreamAsync(string! key, System.IO.Stream! source, long? sizeHint = null, Reeve.PluginAbstractions.ObjectStorage.PutOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage.Reset() -> void
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakePluginHostServices(Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.GrantedDeviceTypes.get -> Reeve.PluginAbstractions.PluginDeviceTypeScope!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.GrantedPermissions.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.InMemoryDeviceMetadata
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.InMemoryDeviceMetadata.DeleteAsync(System.Guid logicalDeviceId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.InMemoryDeviceMetadata.GetAllAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<System.Guid, System.Text.Json.JsonDocument?>!>!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.InMemoryDeviceMetadata.GetAsync(System.Guid logicalDeviceId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<System.Text.Json.JsonDocument?>!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.InMemoryDeviceMetadata.InMemoryDeviceMetadata() -> void
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.InMemoryDeviceMetadata.SetAsync(System.Guid logicalDeviceId, System.Text.Json.JsonDocument? metadata, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.InMemoryIssueRegistry.get -> Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.InMemoryObjectStorage.get -> Reeve.PluginAuthoring.TestKit.FakePluginHostServices.FakeObjectStorage!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.IssueRegistry.get -> Reeve.PluginAbstractions.Repairs.IPluginIssueRegistry!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.Logger.get -> Microsoft.Extensions.Logging.ILogger!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.ReplicaId.get -> string!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.Reset() -> void
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.TryGet<T>() -> T?
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.With<T>(T! impl) -> Reeve.PluginAuthoring.TestKit.FakePluginHostServices!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.WithGrantedDeviceTypes(Reeve.PluginAbstractions.PluginDeviceTypeScope! scope) -> Reeve.PluginAuthoring.TestKit.FakePluginHostServices!
+Reeve.PluginAuthoring.TestKit.FakePluginHostServices.WithGrantedPermissions(params string![]! codes) -> Reeve.PluginAuthoring.TestKit.FakePluginHostServices!
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.AssertIssueCleared(string! code) -> Reeve.PluginAuthoring.TestKit.RecordedIssue!
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.AssertIssueCleared(string! code, string? subject) -> Reeve.PluginAuthoring.TestKit.RecordedIssue!
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.AssertIssueRaised(string! code) -> Reeve.PluginAuthoring.TestKit.RecordedIssue!
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.AssertIssueRaised(string! code, string? subject) -> Reeve.PluginAuthoring.TestKit.RecordedIssue!
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.ClearIssueAsync(string! code, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.ClearIssueAsync(string! code, string? subject, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.ClearedIssues.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAuthoring.TestKit.RecordedIssue!>!
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.InMemoryIssueRegistry() -> void
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.OpenIssues.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Reeve.PluginAuthoring.TestKit.RecordedIssue!>!
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.OpenIssuesBySubject.get -> System.Collections.Generic.IReadOnlyDictionary<(string! Code, string? Subject), Reeve.PluginAuthoring.TestKit.RecordedIssue!>!
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.OpenIssuesFor(string! code) -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAuthoring.TestKit.RecordedIssue!>!
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.RaiseIssueAsync(Reeve.PluginAbstractions.Repairs.IssueReport! report, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.RaiseIssueAsync(string! code, Reeve.PluginAbstractions.Repairs.IssueSeverity severity, string! message, string? fixHint = null, string? repairFlowId = null, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? metadata = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.InMemoryIssueRegistry.Reset() -> void
+Reeve.PluginAuthoring.TestKit.PluginHarness
+Reeve.PluginAuthoring.TestKit.PluginHarness.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Reeve.PluginAuthoring.TestKit.PluginHarness.LoadFactory(string! assemblyPath) -> Reeve.PluginAbstractions.IPluginFactory!
+Reeve.PluginAuthoring.TestKit.PluginHarness.LoadInstance<TInterface>(string! assemblyPath) -> TInterface!
+Reeve.PluginAuthoring.TestKit.PluginHarness.PluginHarness() -> void
+Reeve.PluginAuthoring.TestKit.PluginHarness.StartAsync(string! assemblyPath, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! config, Reeve.PluginAbstractions.IPluginHostServices! host, System.Guid? instanceId = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Reeve.PluginAbstractions.IReevePlugin!>!
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.<Clone>$() -> Reeve.PluginAuthoring.TestKit.RecordedAuditEntry!
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.Action.get -> string!
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.Action.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.ActorUserId.get -> System.Guid?
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.ActorUserId.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.Deconstruct(out string! Action, out string! EntityType, out System.Guid? EntityId, out System.Guid? ActorUserId, out object? Metadata, out System.DateTimeOffset WrittenAtUtc) -> void
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.EntityId.get -> System.Guid?
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.EntityId.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.EntityType.get -> string!
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.EntityType.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.Equals(Reeve.PluginAuthoring.TestKit.RecordedAuditEntry? other) -> bool
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.Metadata.get -> object?
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.Metadata.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.RecordedAuditEntry(string! Action, string! EntityType, System.Guid? EntityId, System.Guid? ActorUserId, object? Metadata, System.DateTimeOffset WrittenAtUtc) -> void
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.WrittenAtUtc.get -> System.DateTimeOffset
+Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.WrittenAtUtc.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent
+Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.<Clone>$() -> Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent!
+Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.Deconstruct(out string! DeviceSourceId, out Reeve.Contracts.DeviceEventOccurredEvent! Event, out string? RawPayload, out System.DateTimeOffset? ObservedAtUtc) -> void
+Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.DeviceSourceId.get -> string!
+Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.DeviceSourceId.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.Equals(Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent? other) -> bool
+Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.Event.get -> Reeve.Contracts.DeviceEventOccurredEvent!
+Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.Event.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.ObservedAtUtc.get -> System.DateTimeOffset?
+Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.ObservedAtUtc.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.RawPayload.get -> string?
+Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.RawPayload.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.RecordedDeviceEvent(string! DeviceSourceId, Reeve.Contracts.DeviceEventOccurredEvent! Event, string? RawPayload, System.DateTimeOffset? ObservedAtUtc) -> void
+Reeve.PluginAuthoring.TestKit.RecordedIssue
+Reeve.PluginAuthoring.TestKit.RecordedIssue.<Clone>$() -> Reeve.PluginAuthoring.TestKit.RecordedIssue!
+Reeve.PluginAuthoring.TestKit.RecordedIssue.Code.get -> string!
+Reeve.PluginAuthoring.TestKit.RecordedIssue.Code.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedIssue.Deconstruct(out string! Code, out Reeve.PluginAbstractions.Repairs.IssueSeverity Severity, out string! Message, out string? FixHint, out string? RepairFlowId, out System.Collections.Generic.IReadOnlyDictionary<string!, object?>? Metadata, out System.DateTimeOffset RaisedAtUtc) -> void
+Reeve.PluginAuthoring.TestKit.RecordedIssue.DocsUrl.get -> string?
+Reeve.PluginAuthoring.TestKit.RecordedIssue.DocsUrl.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedIssue.Equals(Reeve.PluginAuthoring.TestKit.RecordedIssue? other) -> bool
+Reeve.PluginAuthoring.TestKit.RecordedIssue.FixHint.get -> string?
+Reeve.PluginAuthoring.TestKit.RecordedIssue.FixHint.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedIssue.Message.get -> string!
+Reeve.PluginAuthoring.TestKit.RecordedIssue.Message.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedIssue.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>?
+Reeve.PluginAuthoring.TestKit.RecordedIssue.Metadata.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedIssue.RaisedAtUtc.get -> System.DateTimeOffset
+Reeve.PluginAuthoring.TestKit.RecordedIssue.RaisedAtUtc.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedIssue.RecordedIssue(string! Code, Reeve.PluginAbstractions.Repairs.IssueSeverity Severity, string! Message, string? FixHint, string? RepairFlowId, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? Metadata, System.DateTimeOffset RaisedAtUtc) -> void
+Reeve.PluginAuthoring.TestKit.RecordedIssue.RepairFlowId.get -> string?
+Reeve.PluginAuthoring.TestKit.RecordedIssue.RepairFlowId.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedIssue.Severity.get -> Reeve.PluginAbstractions.Repairs.IssueSeverity
+Reeve.PluginAuthoring.TestKit.RecordedIssue.Severity.init -> void
+Reeve.PluginAuthoring.TestKit.RecordedIssue.Subject.get -> string?
+Reeve.PluginAuthoring.TestKit.RecordedIssue.Subject.init -> void
+Reeve.PluginAuthoring.TestKit.RecordingAuditWriter
+Reeve.PluginAuthoring.TestKit.RecordingAuditWriter.AssertEntry(string! action) -> Reeve.PluginAuthoring.TestKit.RecordedAuditEntry!
+Reeve.PluginAuthoring.TestKit.RecordingAuditWriter.Entries.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAuthoring.TestKit.RecordedAuditEntry!>!
+Reeve.PluginAuthoring.TestKit.RecordingAuditWriter.RecordingAuditWriter() -> void
+Reeve.PluginAuthoring.TestKit.RecordingAuditWriter.Reset() -> void
+Reeve.PluginAuthoring.TestKit.RecordingAuditWriter.WriteAsync(string! action, string! entityType, System.Guid? entityId = null, System.Guid? actorUserId = null, object? metadata = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.AvailabilityChanges.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange!>!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.CanonicalStateChanges.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange!>!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.CapabilityChanges.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange!>!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.DeviceAvailabilityChangedAsync(string! deviceSourceId, bool online, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.DeviceCapabilitiesChangedAsync(string! deviceSourceId, Reeve.Contracts.Devices.Canonical.CapabilityAvailabilityDescriptor! descriptor, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.DeviceDiscoveredAsync(Reeve.PluginAbstractions.TypedDiscoveredDevice! device, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.DeviceEventOccurredAsync(string! deviceSourceId, Reeve.Contracts.DeviceEventOccurredEvent! event, string? rawPayload = null, System.DateTimeOffset? observedAtUtc = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.DeviceEvents.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent!>!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.DeviceRemovedAsync(string! deviceSourceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.DeviceStateChangedAsync(string! deviceSourceId, Reeve.Contracts.Devices.Canonical.CanonicalDevice! state, string? rawVendorPayload, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.DeviceStateChangedAsync(string! deviceSourceId, string! stateJson, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.Discovered.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.TypedDiscoveredDevice!>!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.RecordingDeviceEventSink() -> void
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.Removed.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.Reset() -> void
+Reeve.PluginAuthoring.TestKit.RecordingDeviceEventSink.StateChanges.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAuthoring.TestKit.DeviceStateChange!>!
+override Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.Equals(object? obj) -> bool
+override Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.GetHashCode() -> int
+override Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.ToString() -> string!
+override Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange.Equals(object? obj) -> bool
+override Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange.GetHashCode() -> int
+override Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange.ToString() -> string!
+override Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange.Equals(object? obj) -> bool
+override Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange.GetHashCode() -> int
+override Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange.ToString() -> string!
+override Reeve.PluginAuthoring.TestKit.DeviceStateChange.Equals(object? obj) -> bool
+override Reeve.PluginAuthoring.TestKit.DeviceStateChange.GetHashCode() -> int
+override Reeve.PluginAuthoring.TestKit.DeviceStateChange.ToString() -> string!
+override Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.Equals(object? obj) -> bool
+override Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.GetHashCode() -> int
+override Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.ToString() -> string!
+override Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.Equals(object? obj) -> bool
+override Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.GetHashCode() -> int
+override Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.ToString() -> string!
+override Reeve.PluginAuthoring.TestKit.RecordedIssue.Equals(object? obj) -> bool
+override Reeve.PluginAuthoring.TestKit.RecordedIssue.GetHashCode() -> int
+override Reeve.PluginAuthoring.TestKit.RecordedIssue.ToString() -> string!
+static Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.operator !=(Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange? left, Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange? right) -> bool
+static Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange.operator ==(Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange? left, Reeve.PluginAuthoring.TestKit.CanonicalDeviceStateChange? right) -> bool
+static Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange.operator !=(Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange? left, Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange? right) -> bool
+static Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange.operator ==(Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange? left, Reeve.PluginAuthoring.TestKit.DeviceAvailabilityChange? right) -> bool
+static Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange.operator !=(Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange? left, Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange? right) -> bool
+static Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange.operator ==(Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange? left, Reeve.PluginAuthoring.TestKit.DeviceCapabilitiesChange? right) -> bool
+static Reeve.PluginAuthoring.TestKit.DeviceStateChange.operator !=(Reeve.PluginAuthoring.TestKit.DeviceStateChange? left, Reeve.PluginAuthoring.TestKit.DeviceStateChange? right) -> bool
+static Reeve.PluginAuthoring.TestKit.DeviceStateChange.operator ==(Reeve.PluginAuthoring.TestKit.DeviceStateChange? left, Reeve.PluginAuthoring.TestKit.DeviceStateChange? right) -> bool
+static Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.operator !=(Reeve.PluginAuthoring.TestKit.RecordedAuditEntry? left, Reeve.PluginAuthoring.TestKit.RecordedAuditEntry? right) -> bool
+static Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.operator ==(Reeve.PluginAuthoring.TestKit.RecordedAuditEntry? left, Reeve.PluginAuthoring.TestKit.RecordedAuditEntry? right) -> bool
+static Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.operator !=(Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent? left, Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent? right) -> bool
+static Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent.operator ==(Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent? left, Reeve.PluginAuthoring.TestKit.RecordedDeviceEvent? right) -> bool
+static Reeve.PluginAuthoring.TestKit.RecordedIssue.operator !=(Reeve.PluginAuthoring.TestKit.RecordedIssue? left, Reeve.PluginAuthoring.TestKit.RecordedIssue? right) -> bool
+static Reeve.PluginAuthoring.TestKit.RecordedIssue.operator ==(Reeve.PluginAuthoring.TestKit.RecordedIssue? left, Reeve.PluginAuthoring.TestKit.RecordedIssue? right) -> bool

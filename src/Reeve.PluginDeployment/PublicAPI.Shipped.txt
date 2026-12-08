@@ -1,1 +1,89 @@
 #nullable enable
+Reeve.PluginDeployment.DeploymentSchemas
+Reeve.PluginDeployment.PluginDeploymentRule
+Reeve.PluginDeployment.ReeveBootstrapInputs
+Reeve.PluginDeployment.ReeveBootstrapInputs.<Clone>$() -> Reeve.PluginDeployment.ReeveBootstrapInputs!
+Reeve.PluginDeployment.ReeveBootstrapInputs.BackendBaseUrl.get -> string?
+Reeve.PluginDeployment.ReeveBootstrapInputs.BackendBaseUrl.init -> void
+Reeve.PluginDeployment.ReeveBootstrapInputs.Equals(Reeve.PluginDeployment.ReeveBootstrapInputs? other) -> bool
+Reeve.PluginDeployment.ReeveBootstrapInputs.GatewayBaseUrl.get -> string?
+Reeve.PluginDeployment.ReeveBootstrapInputs.GatewayBaseUrl.init -> void
+Reeve.PluginDeployment.ReeveBootstrapInputs.InstanceId.get -> System.Guid
+Reeve.PluginDeployment.ReeveBootstrapInputs.InstanceId.init -> void
+Reeve.PluginDeployment.ReeveBootstrapInputs.ReeveBootstrapInputs() -> void
+Reeve.PluginDeployment.ReeveBootstrapInputs.TrustedCaCertificates.get -> string?
+Reeve.PluginDeployment.ReeveBootstrapInputs.TrustedCaCertificates.init -> void
+Reeve.PluginDeployment.ReeveBootstrapValueProvider
+Reeve.PluginDeployment.ReeveCredentials
+Reeve.PluginDeployment.ReeveDeploymentValidationCodes
+Reeve.PluginDeployment.ReeveHealthModes
+Reeve.PluginDeployment.ReeveHostEnv
+Reeve.PluginDeployment.ReeveManifestExtensionValidator
+Reeve.PluginDeployment.ReeveManifestExtensionValidator.BootstrapKeys.get -> System.Collections.Generic.IReadOnlySet<string!>!
+Reeve.PluginDeployment.ReeveManifestExtensionValidator.Namespace.get -> string!
+Reeve.PluginDeployment.ReeveManifestExtensionValidator.ReeveManifestExtensionValidator() -> void
+Reeve.PluginDeployment.ReeveManifestExtensionValidator.Required.get -> bool
+Reeve.PluginDeployment.ReeveManifestExtensionValidator.Validate(System.Text.Json.JsonElement workload, System.Text.Json.JsonElement extension, string! path, System.Collections.Generic.ICollection<Reeve.Workloads.Abstractions.Contracts.Deployment.DeploymentValidationError!>! errors) -> void
+Reeve.PluginDeployment.ReeveWorkloadExtension
+Reeve.PluginDeployment.ReeveWorkloadExtension.<Clone>$() -> Reeve.PluginDeployment.ReeveWorkloadExtension!
+Reeve.PluginDeployment.ReeveWorkloadExtension.ApiSchema.get -> string?
+Reeve.PluginDeployment.ReeveWorkloadExtension.ApiSchema.init -> void
+Reeve.PluginDeployment.ReeveWorkloadExtension.Equals(Reeve.PluginDeployment.ReeveWorkloadExtension? other) -> bool
+Reeve.PluginDeployment.ReeveWorkloadExtension.Protocol.get -> Reeve.PluginDeployment.WorkloadProtocol!
+Reeve.PluginDeployment.ReeveWorkloadExtension.Protocol.init -> void
+Reeve.PluginDeployment.ReeveWorkloadExtension.ReeveWorkloadExtension() -> void
+Reeve.PluginDeployment.ShippedWorkloadProviders
+Reeve.PluginDeployment.TrustedCaBundle
+Reeve.PluginDeployment.WorkloadGatewayRoute
+Reeve.PluginDeployment.WorkloadProtocol
+Reeve.PluginDeployment.WorkloadProtocol.<Clone>$() -> Reeve.PluginDeployment.WorkloadProtocol!
+Reeve.PluginDeployment.WorkloadProtocol.Equals(Reeve.PluginDeployment.WorkloadProtocol? other) -> bool
+Reeve.PluginDeployment.WorkloadProtocol.MinSupported.get -> string!
+Reeve.PluginDeployment.WorkloadProtocol.MinSupported.init -> void
+Reeve.PluginDeployment.WorkloadProtocol.Version.get -> string!
+Reeve.PluginDeployment.WorkloadProtocol.Version.init -> void
+Reeve.PluginDeployment.WorkloadProtocol.WorkloadProtocol() -> void
+const Reeve.PluginDeployment.ReeveBootstrapValueProvider.InstanceIdKey = "instanceId" -> string!
+const Reeve.PluginDeployment.ReeveBootstrapValueProvider.SpecHashKey = "specHash" -> string!
+const Reeve.PluginDeployment.ReeveCredentials.GatewayToken = "gateway-token" -> string!
+const Reeve.PluginDeployment.ReeveCredentials.GatewayTokenEnv = "REEVE_WORKLOAD_TOKEN" -> string!
+const Reeve.PluginDeployment.ReeveDeploymentValidationCodes.InvalidApiSchema = "DEPLOYMENT_INVALID_API_SCHEMA" -> string!
+const Reeve.PluginDeployment.ReeveDeploymentValidationCodes.InvalidProtocolVersion = "DEPLOYMENT_INVALID_PROTOCOL_VERSION" -> string!
+const Reeve.PluginDeployment.ReeveDeploymentValidationCodes.ProtocolFloorAboveVersion = "DEPLOYMENT_PROTOCOL_FLOOR_ABOVE_VERSION" -> string!
+const Reeve.PluginDeployment.ReeveHostEnv.ApiSchemaEnv = "REEVE_API_SCHEMA" -> string!
+const Reeve.PluginDeployment.ReeveWorkloadExtension.ExtensionNamespace = "reeve" -> string!
+const Reeve.PluginDeployment.TrustedCaBundle.MaximumBytes = 65536 -> int
+const Reeve.PluginDeployment.WorkloadGatewayRoute.PathPrefix = "/ws/workloads/" -> string!
+override Reeve.PluginDeployment.ReeveBootstrapInputs.Equals(object? obj) -> bool
+override Reeve.PluginDeployment.ReeveBootstrapInputs.GetHashCode() -> int
+override Reeve.PluginDeployment.ReeveBootstrapInputs.ToString() -> string!
+override Reeve.PluginDeployment.ReeveWorkloadExtension.Equals(object? obj) -> bool
+override Reeve.PluginDeployment.ReeveWorkloadExtension.GetHashCode() -> int
+override Reeve.PluginDeployment.ReeveWorkloadExtension.ToString() -> string!
+override Reeve.PluginDeployment.WorkloadProtocol.Equals(object? obj) -> bool
+override Reeve.PluginDeployment.WorkloadProtocol.GetHashCode() -> int
+override Reeve.PluginDeployment.WorkloadProtocol.ToString() -> string!
+static Reeve.PluginDeployment.DeploymentSchemas.Deployment.get -> string!
+static Reeve.PluginDeployment.PluginDeploymentRule.Refuse(System.Text.Json.JsonElement section, out Reeve.Workloads.Abstractions.Contracts.Deployment.DeploymentManifest? deployment) -> string?
+static Reeve.PluginDeployment.ReeveBootstrapInputs.operator !=(Reeve.PluginDeployment.ReeveBootstrapInputs? left, Reeve.PluginDeployment.ReeveBootstrapInputs? right) -> bool
+static Reeve.PluginDeployment.ReeveBootstrapInputs.operator ==(Reeve.PluginDeployment.ReeveBootstrapInputs? left, Reeve.PluginDeployment.ReeveBootstrapInputs? right) -> bool
+static Reeve.PluginDeployment.ReeveBootstrapValueProvider.ComposeGatewayUrl(string? baseUrl, System.Guid instanceId) -> string?
+static Reeve.PluginDeployment.ReeveBootstrapValueProvider.LiteralOf(System.Collections.Generic.IReadOnlyDictionary<string!, Reeve.Workloads.Abstractions.Domain.DesiredSpec.BootstrapValue!>! values, string! key) -> string?
+static Reeve.PluginDeployment.ReeveBootstrapValueProvider.Resolve(Reeve.PluginDeployment.ReeveBootstrapInputs! inputs) -> System.Collections.Generic.IReadOnlyDictionary<string!, Reeve.Workloads.Abstractions.Domain.DesiredSpec.BootstrapValue!>!
+static Reeve.PluginDeployment.ReeveBootstrapValueProvider.WithLibraryKeys(System.Collections.Generic.IReadOnlyDictionary<string!, Reeve.Workloads.Abstractions.Domain.DesiredSpec.BootstrapValue!>! values, System.Guid instanceId) -> System.Collections.Generic.IReadOnlyDictionary<string!, Reeve.Workloads.Abstractions.Domain.DesiredSpec.BootstrapValue!>!
+static Reeve.PluginDeployment.ReeveHostEnv.Contribute(Reeve.Workloads.Abstractions.Contracts.Deployment.WorkloadExtensions? extensions) -> System.Collections.Generic.IReadOnlyList<Reeve.Workloads.Abstractions.Domain.DesiredSpec.ResolvedEnvVar!>!
+static Reeve.PluginDeployment.ReeveHostEnv.Contribute(Reeve.Workloads.Abstractions.Contracts.Deployment.WorkloadManifest! workload) -> System.Collections.Generic.IReadOnlyList<Reeve.Workloads.Abstractions.Domain.DesiredSpec.ResolvedEnvVar!>!
+static Reeve.PluginDeployment.ReeveWorkloadExtension.Read(Reeve.Workloads.Abstractions.Contracts.Deployment.WorkloadExtensions? extensions) -> Reeve.PluginDeployment.ReeveWorkloadExtension!
+static Reeve.PluginDeployment.ReeveWorkloadExtension.operator !=(Reeve.PluginDeployment.ReeveWorkloadExtension? left, Reeve.PluginDeployment.ReeveWorkloadExtension? right) -> bool
+static Reeve.PluginDeployment.ReeveWorkloadExtension.operator ==(Reeve.PluginDeployment.ReeveWorkloadExtension? left, Reeve.PluginDeployment.ReeveWorkloadExtension? right) -> bool
+static Reeve.PluginDeployment.ShippedWorkloadProviders.Describe(Reeve.Workloads.Abstractions.Contracts.WorkloadProviderId provider) -> Reeve.Workloads.Abstractions.Providers.WorkloadProviderDescriptor!
+static Reeve.PluginDeployment.TrustedCaBundle.Normalize(string? value) -> string!
+static Reeve.PluginDeployment.WorkloadGatewayRoute.Compose(string? baseUrl, System.Guid instanceId) -> string?
+static Reeve.PluginDeployment.WorkloadGatewayRoute.TryParseBase(string? baseUrl, out System.Uri? uri) -> bool
+static Reeve.PluginDeployment.WorkloadProtocol.operator !=(Reeve.PluginDeployment.WorkloadProtocol? left, Reeve.PluginDeployment.WorkloadProtocol? right) -> bool
+static Reeve.PluginDeployment.WorkloadProtocol.operator ==(Reeve.PluginDeployment.WorkloadProtocol? left, Reeve.PluginDeployment.WorkloadProtocol? right) -> bool
+static readonly Reeve.PluginDeployment.ReeveCredentials.Provisioned -> System.Collections.Generic.IReadOnlyList<Reeve.Workloads.Abstractions.Domain.DesiredSpec.ProvisionedCredential!>!
+static readonly Reeve.PluginDeployment.ReeveHealthModes.AdapterSession -> Reeve.Workloads.Abstractions.Contracts.Deployment.WorkloadHealthMode
+static readonly Reeve.PluginDeployment.ReeveManifestExtensionValidator.Registered -> System.Collections.Generic.IReadOnlyList<Reeve.Workloads.Abstractions.Contracts.Deployment.IWorkloadExtensionValidator!>!
+static readonly Reeve.PluginDeployment.ReeveWorkloadExtension.None -> Reeve.PluginDeployment.ReeveWorkloadExtension!
+static readonly Reeve.PluginDeployment.WorkloadProtocol.Unset -> Reeve.PluginDeployment.WorkloadProtocol!

@@ -7,6 +7,8 @@ change.
 
 ## Unreleased
 
+## 1.4.0
+
 ### Breaking
 
 - A plugin manifest names its floor `minSdkVersion`, the lowest Reeve SDK version the plugin runs on. It replaces
@@ -79,6 +81,17 @@ change.
   `Reeve.PluginAuthoring`, `Reeve.Adapters.Protocol`, `Reeve.Adapters.Protocol.MockGateway`,
   `Reeve.Discovery.Contracts`, `Reeve.PluginAuthoring.TestKit` and the `Reeve.PluginDev` tool under their existing
   package ids, all at one version. The TestKit references `Reeve.PluginAbstractions` as a project.
+- `Reeve.PluginPackaging`, `Reeve.PluginDeployment` and `Reeve.PluginObservation` are published for the first time, at
+  1.4.0, and the plugin template is published as the `Reeve.PluginTemplate` package, installed with
+  `dotnet new install Reeve.PluginTemplate::<version>`.
+- `Reeve.Ble.Decoding`, published with the SDK up to 1.3.0, is no longer released from this repository. It moves to
+  [reeve-plugin-bt](https://github.com/reeve-iot/reeve-plugin-bt), which publishes it from now on.
+- `@reeve-iot/workload-client` is released at the SDK version. Every package, the tool, the template and the npm client
+  carry `<Version>`.
+- A `v<version>` tag publishes the NuGet packages, the npm package with provenance and the WIT package to
+  `ghcr.io/reeve-iot/reeve-wit`, then creates the GitHub release. The WIT package is tagged with its own version from
+  `wit/reeve-plugin.wit`; a release fails before publishing when that version is already published with different
+  content.
 - The assembly version of every SDK assembly is `1.0.0.0`: the major version of `<Version>` followed by zeros. A plugin
   built against one release of the SDK binds to every release of the same major version. The file version is the
   numeric core of `<Version>` and the informational version is `<Version>`.

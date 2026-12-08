@@ -1,1 +1,753 @@
 #nullable enable
+Reeve.PluginPackaging.CompatibilityRange
+Reeve.PluginPackaging.CompatibilityRange.CompatibilityRange() -> void
+Reeve.PluginPackaging.CompatibilityRange.CompatibilityRange(Reeve.PluginPackaging.SemVer? MinInclusive, Reeve.PluginPackaging.SemVer? MaxExclusive) -> void
+Reeve.PluginPackaging.CompatibilityRange.Deconstruct(out Reeve.PluginPackaging.SemVer? MinInclusive, out Reeve.PluginPackaging.SemVer? MaxExclusive) -> void
+Reeve.PluginPackaging.CompatibilityRange.Equals(Reeve.PluginPackaging.CompatibilityRange other) -> bool
+Reeve.PluginPackaging.CompatibilityRange.Includes(Reeve.PluginPackaging.SemVer version) -> bool
+Reeve.PluginPackaging.CompatibilityRange.IsConstrained.get -> bool
+Reeve.PluginPackaging.CompatibilityRange.MaxExclusive.get -> Reeve.PluginPackaging.SemVer?
+Reeve.PluginPackaging.CompatibilityRange.MaxExclusive.init -> void
+Reeve.PluginPackaging.CompatibilityRange.MinInclusive.get -> Reeve.PluginPackaging.SemVer?
+Reeve.PluginPackaging.CompatibilityRange.MinInclusive.init -> void
+Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor
+Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor!
+Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor.AlertSubscriberDescriptor(string! TypeName) -> void
+Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor.Deconstruct(out string! TypeName) -> void
+Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor.Equals(Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor? other) -> bool
+Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor.TypeName.get -> string!
+Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor.TypeName.init -> void
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor!
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.AllowedValues.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.AllowedValues.init -> void
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.BlockConfigFieldDescriptor(string! Name, string! Label, Reeve.PluginPackaging.Declarations.BlockConfigFieldType Type, bool Required, string? DefaultValue, string? Description, System.Collections.Generic.IReadOnlyList<string!>? AllowedValues) -> void
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.Deconstruct(out string! Name, out string! Label, out Reeve.PluginPackaging.Declarations.BlockConfigFieldType Type, out bool Required, out string? DefaultValue, out string? Description, out System.Collections.Generic.IReadOnlyList<string!>? AllowedValues) -> void
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.DefaultValue.get -> string?
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.DefaultValue.init -> void
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.Description.get -> string?
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.Description.init -> void
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.Equals(Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor? other) -> bool
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.Label.get -> string!
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.Label.init -> void
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.Name.get -> string!
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.Name.init -> void
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.Required.get -> bool
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.Required.init -> void
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.Type.get -> Reeve.PluginPackaging.Declarations.BlockConfigFieldType
+Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.Type.init -> void
+Reeve.PluginPackaging.Declarations.BlockConfigFieldType
+Reeve.PluginPackaging.Declarations.BlockConfigFieldType.Boolean = 2 -> Reeve.PluginPackaging.Declarations.BlockConfigFieldType
+Reeve.PluginPackaging.Declarations.BlockConfigFieldType.Code = 4 -> Reeve.PluginPackaging.Declarations.BlockConfigFieldType
+Reeve.PluginPackaging.Declarations.BlockConfigFieldType.Enum = 5 -> Reeve.PluginPackaging.Declarations.BlockConfigFieldType
+Reeve.PluginPackaging.Declarations.BlockConfigFieldType.Int = 3 -> Reeve.PluginPackaging.Declarations.BlockConfigFieldType
+Reeve.PluginPackaging.Declarations.BlockConfigFieldType.Number = 1 -> Reeve.PluginPackaging.Declarations.BlockConfigFieldType
+Reeve.PluginPackaging.Declarations.BlockConfigFieldType.String = 0 -> Reeve.PluginPackaging.Declarations.BlockConfigFieldType
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.BlockPortDescriptor!
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.AllowedValues.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.AllowedValues.init -> void
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.BlockPortDescriptor(string! Name, string! DisplayName, string! Type, bool IsRequired, System.Collections.Generic.IReadOnlyList<string!>? AllowedValues, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor!>! ScopeVariables, bool Sensitive) -> void
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.Deconstruct(out string! Name, out string! DisplayName, out string! Type, out bool IsRequired, out System.Collections.Generic.IReadOnlyList<string!>? AllowedValues, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor!>! ScopeVariables, out bool Sensitive) -> void
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.DisplayName.get -> string!
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.DisplayName.init -> void
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.Equals(Reeve.PluginPackaging.Declarations.BlockPortDescriptor? other) -> bool
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.IsRequired.get -> bool
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.IsRequired.init -> void
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.Name.get -> string!
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.Name.init -> void
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.ScopeVariables.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor!>!
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.ScopeVariables.init -> void
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.Sensitive.get -> bool
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.Sensitive.init -> void
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.Type.get -> string!
+Reeve.PluginPackaging.Declarations.BlockPortDescriptor.Type.init -> void
+Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor
+Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor!
+Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor.BlockScopeVariableDescriptor(string! Name, string! Type) -> void
+Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor.Deconstruct(out string! Name, out string! Type) -> void
+Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor.Equals(Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor? other) -> bool
+Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor.Name.get -> string!
+Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor.Name.init -> void
+Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor.Type.get -> string!
+Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor.Type.init -> void
+Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor
+Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor!
+Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.BlockSubCanvasDescriptor(string! Name, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockPortDescriptor!>! Inputs, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockPortDescriptor!>! Outputs) -> void
+Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.Deconstruct(out string! Name, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockPortDescriptor!>! Inputs, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockPortDescriptor!>! Outputs) -> void
+Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.Equals(Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor? other) -> bool
+Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.Inputs.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockPortDescriptor!>!
+Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.Inputs.init -> void
+Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.Name.get -> string!
+Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.Name.init -> void
+Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.Outputs.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockPortDescriptor!>!
+Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.Outputs.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.BlockTypeDescriptor!
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.BlockTypeDescriptor(string! BlockTypeId, string! DisplayName, string! Description, string! Category, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockPortDescriptor!>! Inputs, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockPortDescriptor!>! Outputs, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor!>! ConfigurationSchema, bool IsIdempotent, bool IsPrivileged, string? Source, bool HasDynamicPorts, bool SupportsDeclaredOutputs, bool DeclaredOutputsCollect, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor!>! TypeParameters, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor!>! SubCanvases, bool OnlyDrivesItsSubCanvases, bool CanSuspend, bool PortsAreResolvedElsewhere, string? RunsWorkflowFrom) -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.BlockTypeId.get -> string!
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.BlockTypeId.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.CanSuspend.get -> bool
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.CanSuspend.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.Category.get -> string!
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.Category.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.ConfigurationSchema.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor!>!
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.ConfigurationSchema.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.DeclaredOutputsCollect.get -> bool
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.DeclaredOutputsCollect.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.Deconstruct(out string! BlockTypeId, out string! DisplayName, out string! Description, out string! Category, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockPortDescriptor!>! Inputs, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockPortDescriptor!>! Outputs, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor!>! ConfigurationSchema, out bool IsIdempotent, out bool IsPrivileged, out string? Source, out bool HasDynamicPorts, out bool SupportsDeclaredOutputs, out bool DeclaredOutputsCollect, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor!>! TypeParameters, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor!>! SubCanvases, out bool OnlyDrivesItsSubCanvases, out bool CanSuspend, out bool PortsAreResolvedElsewhere, out string? RunsWorkflowFrom) -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.Description.get -> string!
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.Description.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.DisplayName.get -> string!
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.DisplayName.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.Equals(Reeve.PluginPackaging.Declarations.BlockTypeDescriptor? other) -> bool
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.HasDynamicPorts.get -> bool
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.HasDynamicPorts.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.Inputs.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockPortDescriptor!>!
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.Inputs.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.IsIdempotent.get -> bool
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.IsIdempotent.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.IsPrivileged.get -> bool
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.IsPrivileged.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.OnlyDrivesItsSubCanvases.get -> bool
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.OnlyDrivesItsSubCanvases.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.Outputs.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockPortDescriptor!>!
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.Outputs.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.PortsAreResolvedElsewhere.get -> bool
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.PortsAreResolvedElsewhere.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.RunsWorkflowFrom.get -> string?
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.RunsWorkflowFrom.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.Source.get -> string?
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.Source.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.SubCanvases.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor!>!
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.SubCanvases.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.SupportsDeclaredOutputs.get -> bool
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.SupportsDeclaredOutputs.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.TypeParameters.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor!>!
+Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.TypeParameters.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor
+Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor!
+Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.BlockTypeParameterDescriptor(string! Name, System.Collections.Generic.IReadOnlyList<string!>! Constraints) -> void
+Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.Constraints.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.Constraints.init -> void
+Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.Deconstruct(out string! Name, out System.Collections.Generic.IReadOnlyList<string!>! Constraints) -> void
+Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.Equals(Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor? other) -> bool
+Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.Name.get -> string!
+Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.Name.init -> void
+Reeve.PluginPackaging.Declarations.DiscoveryPatternRules
+Reeve.PluginPackaging.Declarations.ManifestDeclarationReader
+Reeve.PluginPackaging.Declarations.PluginDeclaration
+Reeve.PluginPackaging.Declarations.PluginDeclaration.<Clone>$() -> Reeve.PluginPackaging.Declarations.PluginDeclaration!
+Reeve.PluginPackaging.Declarations.PluginDeclaration.Deconstruct(out int SchemaVersion, out Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor? Factory, out Reeve.PluginPackaging.Declarations.PluginPartsDescriptor! Parts) -> void
+Reeve.PluginPackaging.Declarations.PluginDeclaration.Equals(Reeve.PluginPackaging.Declarations.PluginDeclaration? other) -> bool
+Reeve.PluginPackaging.Declarations.PluginDeclaration.Factory.get -> Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor?
+Reeve.PluginPackaging.Declarations.PluginDeclaration.Factory.init -> void
+Reeve.PluginPackaging.Declarations.PluginDeclaration.Parts.get -> Reeve.PluginPackaging.Declarations.PluginPartsDescriptor!
+Reeve.PluginPackaging.Declarations.PluginDeclaration.Parts.init -> void
+Reeve.PluginPackaging.Declarations.PluginDeclaration.PluginDeclaration(int SchemaVersion, Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor? Factory, Reeve.PluginPackaging.Declarations.PluginPartsDescriptor! Parts) -> void
+Reeve.PluginPackaging.Declarations.PluginDeclaration.SchemaVersion.get -> int
+Reeve.PluginPackaging.Declarations.PluginDeclaration.SchemaVersion.init -> void
+Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext
+Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginDeclarationJsonContext() -> void
+Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginDeclarationJsonContext(System.Text.Json.JsonSerializerOptions! options) -> void
+Reeve.PluginPackaging.Declarations.PluginDeclarationReading
+Reeve.PluginPackaging.Declarations.PluginDeclarationReading.<Clone>$() -> Reeve.PluginPackaging.Declarations.PluginDeclarationReading!
+Reeve.PluginPackaging.Declarations.PluginDeclarationReading.Declaration.get -> Reeve.PluginPackaging.Declarations.PluginDeclaration?
+Reeve.PluginPackaging.Declarations.PluginDeclarationReading.Declaration.init -> void
+Reeve.PluginPackaging.Declarations.PluginDeclarationReading.Deconstruct(out Reeve.PluginPackaging.Declarations.PluginDeclaration? Declaration, out string? Problem) -> void
+Reeve.PluginPackaging.Declarations.PluginDeclarationReading.Equals(Reeve.PluginPackaging.Declarations.PluginDeclarationReading? other) -> bool
+Reeve.PluginPackaging.Declarations.PluginDeclarationReading.PluginDeclarationReading(Reeve.PluginPackaging.Declarations.PluginDeclaration? Declaration, string? Problem) -> void
+Reeve.PluginPackaging.Declarations.PluginDeclarationReading.Problem.get -> string?
+Reeve.PluginPackaging.Declarations.PluginDeclarationReading.Problem.init -> void
+Reeve.PluginPackaging.Declarations.PluginDeclarationRules
+Reeve.PluginPackaging.Declarations.PluginDeclarationSchema
+Reeve.PluginPackaging.Declarations.PluginDeclarations
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor!
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.Category.get -> Reeve.PluginAbstractions.PluginCategory
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.Category.init -> void
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.ConfigurationSchema.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigField!>!
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.ConfigurationSchema.init -> void
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.Deconstruct(out string! DisplayName, out string! Description, out Reeve.PluginAbstractions.PluginCategory Category, out System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigField!>! ConfigurationSchema, out System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.Discovery.PluginDiscoveryMatcher!>! DiscoveryMatchers, out System.Collections.Generic.IReadOnlyList<string!>! RequestedPermissions, out System.Collections.Generic.IReadOnlyList<string!>! RequestedDeviceTypes, out System.Collections.Generic.IReadOnlyList<string!>! RequestedHosts, out bool SupportsConfigFlow) -> void
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.Description.get -> string!
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.Description.init -> void
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.DiscoveryMatchers.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.Discovery.PluginDiscoveryMatcher!>!
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.DiscoveryMatchers.init -> void
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.DisplayName.get -> string!
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.DisplayName.init -> void
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.Equals(Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor? other) -> bool
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.PluginFactoryDescriptor(string! DisplayName, string! Description, Reeve.PluginAbstractions.PluginCategory Category, System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigField!>! ConfigurationSchema, System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.Discovery.PluginDiscoveryMatcher!>! DiscoveryMatchers, System.Collections.Generic.IReadOnlyList<string!>! RequestedPermissions, System.Collections.Generic.IReadOnlyList<string!>! RequestedDeviceTypes, System.Collections.Generic.IReadOnlyList<string!>! RequestedHosts, bool SupportsConfigFlow) -> void
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.RequestedDeviceTypes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.RequestedDeviceTypes.init -> void
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.RequestedHosts.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.RequestedHosts.init -> void
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.RequestedPermissions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.RequestedPermissions.init -> void
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.SupportsConfigFlow.get -> bool
+Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.SupportsConfigFlow.init -> void
+Reeve.PluginPackaging.Declarations.PluginFactoryRules
+Reeve.PluginPackaging.Declarations.PluginPartsDescriptor
+Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.PluginPartsDescriptor!
+Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.AlertSubscribers.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor!>!
+Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.AlertSubscribers.init -> void
+Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.Blocks.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockTypeDescriptor!>!
+Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.Blocks.init -> void
+Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.Deconstruct(out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockTypeDescriptor!>! Blocks, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor!>! Triggers, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor!>! AlertSubscribers) -> void
+Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.Equals(Reeve.PluginPackaging.Declarations.PluginPartsDescriptor? other) -> bool
+Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.PluginPartsDescriptor(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockTypeDescriptor!>! Blocks, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor!>! Triggers, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor!>! AlertSubscribers) -> void
+Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.Triggers.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor!>!
+Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.Triggers.init -> void
+Reeve.PluginPackaging.Declarations.PluginTypeDescriptor
+Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.PluginTypeDescriptor!
+Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.Deconstruct(out string! PluginTypeId, out Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor? Factory, out Reeve.PluginPackaging.Declarations.PluginPartsDescriptor! Parts) -> void
+Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.Equals(Reeve.PluginPackaging.Declarations.PluginTypeDescriptor? other) -> bool
+Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.Factory.get -> Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor?
+Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.Factory.init -> void
+Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.Parts.get -> Reeve.PluginPackaging.Declarations.PluginPartsDescriptor!
+Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.Parts.init -> void
+Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.PluginTypeDescriptor(string! PluginTypeId, Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor? Factory, Reeve.PluginPackaging.Declarations.PluginPartsDescriptor! Parts) -> void
+Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.PluginTypeId.get -> string!
+Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.PluginTypeId.init -> void
+Reeve.PluginPackaging.Declarations.StrictStringEnumConverter<TEnum>
+Reeve.PluginPackaging.Declarations.StrictStringEnumConverter<TEnum>.StrictStringEnumConverter() -> void
+Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor
+Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor!
+Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Deconstruct(out string! Name, out string! Type, out string! Description) -> void
+Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Description.get -> string!
+Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Description.init -> void
+Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Equals(Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor? other) -> bool
+Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Name.get -> string!
+Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Name.init -> void
+Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.TriggerPayloadFieldDescriptor(string! Name, string! Type, string! Description) -> void
+Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Type.get -> string!
+Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Type.init -> void
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor!
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.ConfigurationSchema.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigField!>!
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.ConfigurationSchema.init -> void
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.Deconstruct(out string! TriggerTypeId, out string! DisplayName, out string! Description, out System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigField!>! ConfigurationSchema, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor!>! FirePayloadSchema) -> void
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.Description.get -> string!
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.Description.init -> void
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.DisplayName.get -> string!
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.DisplayName.init -> void
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.Equals(Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor? other) -> bool
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.FirePayloadSchema.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor!>!
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.FirePayloadSchema.init -> void
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.TriggerTypeDescriptor(string! TriggerTypeId, string! DisplayName, string! Description, System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigField!>! ConfigurationSchema, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor!>! FirePayloadSchema) -> void
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.TriggerTypeId.get -> string!
+Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.TriggerTypeId.init -> void
+Reeve.PluginPackaging.Hosts.DnsHostName
+Reeve.PluginPackaging.Hosts.PluginConfigHostFault
+Reeve.PluginPackaging.Hosts.PluginConfigHostFault.<Clone>$() -> Reeve.PluginPackaging.Hosts.PluginConfigHostFault!
+Reeve.PluginPackaging.Hosts.PluginConfigHostFault.Code.get -> Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault
+Reeve.PluginPackaging.Hosts.PluginConfigHostFault.Code.init -> void
+Reeve.PluginPackaging.Hosts.PluginConfigHostFault.Deconstruct(out Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault Code, out string! Message) -> void
+Reeve.PluginPackaging.Hosts.PluginConfigHostFault.Equals(Reeve.PluginPackaging.Hosts.PluginConfigHostFault? other) -> bool
+Reeve.PluginPackaging.Hosts.PluginConfigHostFault.Message.get -> string!
+Reeve.PluginPackaging.Hosts.PluginConfigHostFault.Message.init -> void
+Reeve.PluginPackaging.Hosts.PluginConfigHostFault.PluginConfigHostFault(Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault Code, string! Message) -> void
+Reeve.PluginPackaging.Hosts.PluginConfigHostToken
+Reeve.PluginPackaging.Hosts.PluginConfigHostToken.<Clone>$() -> Reeve.PluginPackaging.Hosts.PluginConfigHostToken!
+Reeve.PluginPackaging.Hosts.PluginConfigHostToken.Deconstruct(out string! Key, out Reeve.PluginAbstractions.PluginConfigHostMode Mode) -> void
+Reeve.PluginPackaging.Hosts.PluginConfigHostToken.Equals(Reeve.PluginPackaging.Hosts.PluginConfigHostToken? other) -> bool
+Reeve.PluginPackaging.Hosts.PluginConfigHostToken.Key.get -> string!
+Reeve.PluginPackaging.Hosts.PluginConfigHostToken.Key.init -> void
+Reeve.PluginPackaging.Hosts.PluginConfigHostToken.Mode.get -> Reeve.PluginAbstractions.PluginConfigHostMode
+Reeve.PluginPackaging.Hosts.PluginConfigHostToken.Mode.init -> void
+Reeve.PluginPackaging.Hosts.PluginConfigHostToken.PluginConfigHostToken(string! Key, Reeve.PluginAbstractions.PluginConfigHostMode Mode) -> void
+Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault
+Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault.AmbiguousField = 4 -> Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault
+Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault.ConflictingModes = 6 -> Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault
+Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault.Malformed = 1 -> Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault
+Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault.NoFactory = 7 -> Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault
+Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault.None = 0 -> Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault
+Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault.UndeclaredField = 3 -> Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault
+Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault.Uninspectable = 8 -> Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault
+Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault.UnknownMode = 2 -> Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault
+Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault.UnsupportedFieldType = 5 -> Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault
+Reeve.PluginPackaging.Hosts.SsrfHostPattern
+Reeve.PluginPackaging.Hosts.SsrfHostPattern.<Clone>$() -> Reeve.PluginPackaging.Hosts.SsrfHostPattern!
+Reeve.PluginPackaging.Hosts.SsrfHostPattern.Deconstruct(out string![]! Labels, out int? Port) -> void
+Reeve.PluginPackaging.Hosts.SsrfHostPattern.Equals(Reeve.PluginPackaging.Hosts.SsrfHostPattern? other) -> bool
+Reeve.PluginPackaging.Hosts.SsrfHostPattern.Labels.get -> string![]!
+Reeve.PluginPackaging.Hosts.SsrfHostPattern.Labels.init -> void
+Reeve.PluginPackaging.Hosts.SsrfHostPattern.Matches(string! host, int port) -> bool
+Reeve.PluginPackaging.Hosts.SsrfHostPattern.MatchesHost(string! host) -> bool
+Reeve.PluginPackaging.Hosts.SsrfHostPattern.Port.get -> int?
+Reeve.PluginPackaging.Hosts.SsrfHostPattern.Port.init -> void
+Reeve.PluginPackaging.Hosts.SsrfHostPattern.SsrfHostPattern(string![]! Labels, int? Port) -> void
+Reeve.PluginPackaging.Loading.HostSharedAssemblies
+Reeve.PluginPackaging.Loading.HostTypeCheck
+Reeve.PluginPackaging.Loading.PluginFactoryScan
+Reeve.PluginPackaging.Loading.PluginLoadCodes
+Reeve.PluginPackaging.Loading.PluginLoadContext
+Reeve.PluginPackaging.Loading.PluginLoadContext.LoadPluginAssembly(string! assemblyPath) -> System.Reflection.Assembly!
+Reeve.PluginPackaging.Loading.PluginLoadContext.PluginLoadContext(string! assemblyPath, string! name) -> void
+Reeve.PluginPackaging.Loading.PluginLoadContext.Retire() -> void
+Reeve.PluginPackaging.Loading.PluginLoadException
+Reeve.PluginPackaging.Loading.PluginLoadException.Code.get -> string!
+Reeve.PluginPackaging.Loading.PluginLoadException.PluginLoadException(string! code, string! message, System.Exception? innerException = null) -> void
+Reeve.PluginPackaging.Loading.PluginReadFailure
+Reeve.PluginPackaging.Loading.PluginTypeDescriber
+Reeve.PluginPackaging.Loading.PluginTypeDescriber.ContextUsed.get -> System.Action<Reeve.PluginPackaging.Loading.PluginLoadContext!>?
+Reeve.PluginPackaging.Loading.PluginTypeDescriber.ContextUsed.init -> void
+Reeve.PluginPackaging.Loading.PluginTypeDescriber.Describe(string! assemblyPath, string! pluginTypeId) -> Reeve.PluginPackaging.Declarations.PluginTypeDescriptor!
+Reeve.PluginPackaging.Loading.PluginTypeDescriber.ExportedTypeIds(string! assemblyPath) -> System.Collections.Generic.IReadOnlyList<string!>!
+Reeve.PluginPackaging.Loading.PluginTypeDescriber.PluginTypeDescriber(Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Reeve.PluginPackaging.PluginBuildDeclaration
+Reeve.PluginPackaging.PluginBuildDeclaration.<Clone>$() -> Reeve.PluginPackaging.PluginBuildDeclaration!
+Reeve.PluginPackaging.PluginBuildDeclaration.Deconstruct(out string? TargetFramework, out string? Sha256, out string? Signature, out Reeve.PluginPackaging.SemVer? SdkFloor) -> void
+Reeve.PluginPackaging.PluginBuildDeclaration.Equals(Reeve.PluginPackaging.PluginBuildDeclaration? other) -> bool
+Reeve.PluginPackaging.PluginBuildDeclaration.FrameworkMajor.get -> int?
+Reeve.PluginPackaging.PluginBuildDeclaration.PluginBuildDeclaration(string? TargetFramework, string? Sha256, string? Signature, Reeve.PluginPackaging.SemVer? SdkFloor) -> void
+Reeve.PluginPackaging.PluginBuildDeclaration.SdkFloor.get -> Reeve.PluginPackaging.SemVer?
+Reeve.PluginPackaging.PluginBuildDeclaration.SdkFloor.init -> void
+Reeve.PluginPackaging.PluginBuildDeclaration.Sha256.get -> string?
+Reeve.PluginPackaging.PluginBuildDeclaration.Sha256.init -> void
+Reeve.PluginPackaging.PluginBuildDeclaration.Signature.get -> string?
+Reeve.PluginPackaging.PluginBuildDeclaration.Signature.init -> void
+Reeve.PluginPackaging.PluginBuildDeclaration.TargetFramework.get -> string?
+Reeve.PluginPackaging.PluginBuildDeclaration.TargetFramework.init -> void
+Reeve.PluginPackaging.PluginBuildDigest
+Reeve.PluginPackaging.PluginBuildDigestException
+Reeve.PluginPackaging.PluginBuildDigestException.PluginBuildDigestException(string! message) -> void
+Reeve.PluginPackaging.PluginBuildListing
+Reeve.PluginPackaging.PluginBuildListing.<Clone>$() -> Reeve.PluginPackaging.PluginBuildListing!
+Reeve.PluginPackaging.PluginBuildListing.Deconstruct(out string! Digest, out int FileCount, out bool EntryOnly) -> void
+Reeve.PluginPackaging.PluginBuildListing.Digest.get -> string!
+Reeve.PluginPackaging.PluginBuildListing.Digest.init -> void
+Reeve.PluginPackaging.PluginBuildListing.EntryOnly.get -> bool
+Reeve.PluginPackaging.PluginBuildListing.EntryOnly.init -> void
+Reeve.PluginPackaging.PluginBuildListing.Equals(Reeve.PluginPackaging.PluginBuildListing? other) -> bool
+Reeve.PluginPackaging.PluginBuildListing.FileCount.get -> int
+Reeve.PluginPackaging.PluginBuildListing.FileCount.init -> void
+Reeve.PluginPackaging.PluginBuildListing.PluginBuildListing(string! Digest, int FileCount, bool EntryOnly) -> void
+Reeve.PluginPackaging.PluginBuildsReader
+Reeve.PluginPackaging.PluginBuildsReading
+Reeve.PluginPackaging.PluginBuildsReading.<Clone>$() -> Reeve.PluginPackaging.PluginBuildsReading!
+Reeve.PluginPackaging.PluginBuildsReading.Builds.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>!
+Reeve.PluginPackaging.PluginBuildsReading.Builds.init -> void
+Reeve.PluginPackaging.PluginBuildsReading.Deconstruct(out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>! Builds, out bool IsList, out string? InvalidDetail) -> void
+Reeve.PluginPackaging.PluginBuildsReading.Equals(Reeve.PluginPackaging.PluginBuildsReading? other) -> bool
+Reeve.PluginPackaging.PluginBuildsReading.InvalidDetail.get -> string?
+Reeve.PluginPackaging.PluginBuildsReading.InvalidDetail.init -> void
+Reeve.PluginPackaging.PluginBuildsReading.IsList.get -> bool
+Reeve.PluginPackaging.PluginBuildsReading.IsList.init -> void
+Reeve.PluginPackaging.PluginBuildsReading.PluginBuildsReading(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>! Builds, bool IsList, string? InvalidDetail) -> void
+Reeve.PluginPackaging.PluginManifestDocument
+Reeve.PluginPackaging.PluginManifestDocument.<Clone>$() -> Reeve.PluginPackaging.PluginManifestDocument!
+Reeve.PluginPackaging.PluginManifestDocument.AbiVersion.get -> string?
+Reeve.PluginPackaging.PluginManifestDocument.AbiVersion.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.Builds.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>?
+Reeve.PluginPackaging.PluginManifestDocument.Builds.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.Capabilities.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Reeve.PluginPackaging.PluginManifestDocument.Capabilities.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.Declared.get -> Reeve.PluginPackaging.Declarations.PluginDeclaration?
+Reeve.PluginPackaging.PluginManifestDocument.Declared.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.DeclaredProblem.get -> string?
+Reeve.PluginPackaging.PluginManifestDocument.DeclaredProblem.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.Deconstruct(out string! PluginTypeId, out string! Version, out string! DisplayName, out string? DllAssetName, out string! Sha256, out System.Collections.Generic.IReadOnlyList<string!>! Capabilities, out Reeve.PluginPackaging.SemVer? SdkFloor, out string? Signature, out string? SignedBy, out Reeve.PluginAbstractions.PluginManifestPermissions! Permissions, out Reeve.PluginAbstractions.PluginLoaderKind Loader, out string? ModuleAssetName, out string? AbiVersion, out System.Text.Json.JsonElement? Deployment, out bool PluginTypeIdWasPadded, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>? Builds, out Reeve.PluginPackaging.Declarations.PluginDeclaration? Declared, out string? DeclaredProblem) -> void
+Reeve.PluginPackaging.PluginManifestDocument.Deployment.get -> System.Text.Json.JsonElement?
+Reeve.PluginPackaging.PluginManifestDocument.Deployment.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.DisplayName.get -> string!
+Reeve.PluginPackaging.PluginManifestDocument.DisplayName.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.DllAssetName.get -> string?
+Reeve.PluginPackaging.PluginManifestDocument.DllAssetName.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.Equals(Reeve.PluginPackaging.PluginManifestDocument? other) -> bool
+Reeve.PluginPackaging.PluginManifestDocument.Loader.get -> Reeve.PluginAbstractions.PluginLoaderKind
+Reeve.PluginPackaging.PluginManifestDocument.Loader.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.ModuleAssetName.get -> string?
+Reeve.PluginPackaging.PluginManifestDocument.ModuleAssetName.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.Permissions.get -> Reeve.PluginAbstractions.PluginManifestPermissions!
+Reeve.PluginPackaging.PluginManifestDocument.Permissions.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.PluginManifestDocument(string! PluginTypeId, string! Version, string! DisplayName, string? DllAssetName, string! Sha256, System.Collections.Generic.IReadOnlyList<string!>! Capabilities, Reeve.PluginPackaging.SemVer? SdkFloor, string? Signature, string? SignedBy, Reeve.PluginAbstractions.PluginManifestPermissions! Permissions, Reeve.PluginAbstractions.PluginLoaderKind Loader, string? ModuleAssetName, string? AbiVersion, System.Text.Json.JsonElement? Deployment, bool PluginTypeIdWasPadded, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>? Builds, Reeve.PluginPackaging.Declarations.PluginDeclaration? Declared, string? DeclaredProblem) -> void
+Reeve.PluginPackaging.PluginManifestDocument.PluginTypeId.get -> string!
+Reeve.PluginPackaging.PluginManifestDocument.PluginTypeId.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.PluginTypeIdWasPadded.get -> bool
+Reeve.PluginPackaging.PluginManifestDocument.PluginTypeIdWasPadded.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.SdkFloor.get -> Reeve.PluginPackaging.SemVer?
+Reeve.PluginPackaging.PluginManifestDocument.SdkFloor.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.Sha256.get -> string!
+Reeve.PluginPackaging.PluginManifestDocument.Sha256.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.Signature.get -> string?
+Reeve.PluginPackaging.PluginManifestDocument.Signature.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.SignedBy.get -> string?
+Reeve.PluginPackaging.PluginManifestDocument.SignedBy.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.Version.get -> string!
+Reeve.PluginPackaging.PluginManifestDocument.Version.init -> void
+Reeve.PluginPackaging.PluginManifestException
+Reeve.PluginPackaging.PluginManifestException.PluginManifestException(string! reason, string! message, System.Exception? innerException = null) -> void
+Reeve.PluginPackaging.PluginManifestException.Reason.get -> string!
+Reeve.PluginPackaging.PluginManifestLimits
+Reeve.PluginPackaging.PluginManifestReader
+Reeve.PluginPackaging.PluginManifestReasons
+Reeve.PluginPackaging.PluginManifestSignatureRules
+Reeve.PluginPackaging.PluginReleaseFiles
+Reeve.PluginPackaging.PluginTargetFrameworkReader
+Reeve.PluginPackaging.PluginTypeIdRule
+Reeve.PluginPackaging.PluginWasmAbi
+Reeve.PluginPackaging.SdkCompatibility
+Reeve.PluginPackaging.SdkCompatibilityOutcome
+Reeve.PluginPackaging.SdkCompatibilityOutcome.Compatible = 0 -> Reeve.PluginPackaging.SdkCompatibilityOutcome
+Reeve.PluginPackaging.SdkCompatibilityOutcome.FloorBelowBuild = 4 -> Reeve.PluginPackaging.SdkCompatibilityOutcome
+Reeve.PluginPackaging.SdkCompatibilityOutcome.FloorMissing = 3 -> Reeve.PluginPackaging.SdkCompatibilityOutcome
+Reeve.PluginPackaging.SdkCompatibilityOutcome.MajorMismatch = 2 -> Reeve.PluginPackaging.SdkCompatibilityOutcome
+Reeve.PluginPackaging.SdkCompatibilityOutcome.TooOld = 1 -> Reeve.PluginPackaging.SdkCompatibilityOutcome
+Reeve.PluginPackaging.SdkCompatibilityVerdict
+Reeve.PluginPackaging.SdkCompatibilityVerdict.<Clone>$() -> Reeve.PluginPackaging.SdkCompatibilityVerdict!
+Reeve.PluginPackaging.SdkCompatibilityVerdict.Deconstruct(out Reeve.PluginPackaging.SdkCompatibilityOutcome Outcome, out string? ReasonCode, out string? Message) -> void
+Reeve.PluginPackaging.SdkCompatibilityVerdict.Equals(Reeve.PluginPackaging.SdkCompatibilityVerdict? other) -> bool
+Reeve.PluginPackaging.SdkCompatibilityVerdict.IsCompatible.get -> bool
+Reeve.PluginPackaging.SdkCompatibilityVerdict.IsWarnable.get -> bool
+Reeve.PluginPackaging.SdkCompatibilityVerdict.Message.get -> string?
+Reeve.PluginPackaging.SdkCompatibilityVerdict.Message.init -> void
+Reeve.PluginPackaging.SdkCompatibilityVerdict.Outcome.get -> Reeve.PluginPackaging.SdkCompatibilityOutcome
+Reeve.PluginPackaging.SdkCompatibilityVerdict.Outcome.init -> void
+Reeve.PluginPackaging.SdkCompatibilityVerdict.ReasonCode.get -> string?
+Reeve.PluginPackaging.SdkCompatibilityVerdict.ReasonCode.init -> void
+Reeve.PluginPackaging.SdkCompatibilityVerdict.SdkCompatibilityVerdict(Reeve.PluginPackaging.SdkCompatibilityOutcome Outcome, string? ReasonCode, string? Message) -> void
+Reeve.PluginPackaging.SdkCompatibilityVerdict.UpgradingReeveCures.get -> bool
+Reeve.PluginPackaging.SdkCompatibilityVerdict.UpgradingReeveCures.init -> void
+Reeve.PluginPackaging.SemVer
+Reeve.PluginPackaging.SemVer.CompareTo(Reeve.PluginPackaging.SemVer other) -> int
+Reeve.PluginPackaging.SemVer.Deconstruct(out int Major, out int Minor, out int Patch, out string? Prerelease) -> void
+Reeve.PluginPackaging.SemVer.Equals(Reeve.PluginPackaging.SemVer other) -> bool
+Reeve.PluginPackaging.SemVer.Major.get -> int
+Reeve.PluginPackaging.SemVer.Major.init -> void
+Reeve.PluginPackaging.SemVer.Minor.get -> int
+Reeve.PluginPackaging.SemVer.Minor.init -> void
+Reeve.PluginPackaging.SemVer.Patch.get -> int
+Reeve.PluginPackaging.SemVer.Patch.init -> void
+Reeve.PluginPackaging.SemVer.Prerelease.get -> string?
+Reeve.PluginPackaging.SemVer.Prerelease.init -> void
+Reeve.PluginPackaging.SemVer.SemVer() -> void
+Reeve.PluginPackaging.SemVer.SemVer(int Major, int Minor, int Patch, string? Prerelease = null) -> void
+Reeve.PluginPackaging.Versioning.PluginBuildRefusal
+Reeve.PluginPackaging.Versioning.PluginBuildRefusal.NoBuilds = 0 -> Reeve.PluginPackaging.Versioning.PluginBuildRefusal
+Reeve.PluginPackaging.Versioning.PluginBuildRefusal.SdkIncompatible = 2 -> Reeve.PluginPackaging.Versioning.PluginBuildRefusal
+Reeve.PluginPackaging.Versioning.PluginBuildRefusal.TargetFrameworkUnsupported = 1 -> Reeve.PluginPackaging.Versioning.PluginBuildRefusal
+Reeve.PluginPackaging.Versioning.PluginBuildSelection
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.PluginBuildSelection(Reeve.PluginPackaging.Versioning.PluginBuildSelection! original) -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Deconstruct(out Reeve.PluginPackaging.Versioning.PluginBuildRefusal Reason, out int? RequiredRuntimeMajor, out Reeve.PluginPackaging.SemVer? RequiredSdkVersion, out Reeve.PluginPackaging.SdkCompatibilityVerdict? Verdict) -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Equals(Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused? other) -> bool
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Reason.get -> Reeve.PluginPackaging.Versioning.PluginBuildRefusal
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Reason.init -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Refused(Reeve.PluginPackaging.Versioning.PluginBuildRefusal Reason, int? RequiredRuntimeMajor, Reeve.PluginPackaging.SemVer? RequiredSdkVersion, Reeve.PluginPackaging.SdkCompatibilityVerdict? Verdict = null) -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.RequiredRuntimeMajor.get -> int?
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.RequiredRuntimeMajor.init -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.RequiredSdkVersion.get -> Reeve.PluginPackaging.SemVer?
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.RequiredSdkVersion.init -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Verdict.get -> Reeve.PluginPackaging.SdkCompatibilityVerdict?
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Verdict.init -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.Build.get -> Reeve.PluginPackaging.PluginBuildDeclaration!
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.Build.init -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.Deconstruct(out Reeve.PluginPackaging.PluginBuildDeclaration! Build, out Reeve.PluginPackaging.SemVer? UnmetFloor) -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.Equals(Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected? other) -> bool
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.Selected(Reeve.PluginPackaging.PluginBuildDeclaration! Build, Reeve.PluginPackaging.SemVer? UnmetFloor = null) -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.UnmetFloor.get -> Reeve.PluginPackaging.SemVer?
+Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.UnmetFloor.init -> void
+Reeve.PluginPackaging.Versioning.PluginBuildSelector
+abstract Reeve.PluginPackaging.Versioning.PluginBuildSelection.<Clone>$() -> Reeve.PluginPackaging.Versioning.PluginBuildSelection!
+const Reeve.PluginPackaging.Declarations.PluginDeclarationRules.MaxAlertSubscribers = 64 -> int
+const Reeve.PluginPackaging.Declarations.PluginDeclarationRules.MaxBlocks = 256 -> int
+const Reeve.PluginPackaging.Declarations.PluginDeclarationRules.MaxListEntries = 256 -> int
+const Reeve.PluginPackaging.Declarations.PluginDeclarationRules.MaxTextLength = 2048 -> int
+const Reeve.PluginPackaging.Declarations.PluginDeclarationRules.MaxTriggers = 64 -> int
+const Reeve.PluginPackaging.Declarations.PluginDeclarationSchema.Current = 1 -> int
+const Reeve.PluginPackaging.Declarations.PluginDeclarationSchema.Member = "declared" -> string!
+const Reeve.PluginPackaging.Declarations.PluginDeclarationSchema.Minimum = 1 -> int
+const Reeve.PluginPackaging.Hosts.PluginConfigHostToken.Prefix = "config:" -> string!
+const Reeve.PluginPackaging.Hosts.SsrfHostPattern.Rule = "a host name of letters, digits, '-' and '_' labels, optionally starting with a '*.' or '**.' wildcard label, or a bracketed IPv6 address, ending with an optional ':port' or ':*'; no scheme, path or spaces" -> string!
+const Reeve.PluginPackaging.Loading.PluginLoadCodes.AssemblyNotLoadable = "assembly_not_loadable" -> string!
+const Reeve.PluginPackaging.Loading.PluginLoadCodes.FactoryFailed = "factory_failed" -> string!
+const Reeve.PluginPackaging.Loading.PluginLoadCodes.HostTypeMissing = "preflight_host_type_missing" -> string!
+const Reeve.PluginPackaging.Loading.PluginLoadCodes.TypeNotFound = "type_not_found" -> string!
+const Reeve.PluginPackaging.PluginBuildDigest.PayloadPrefix = "reeve-build-v1:" -> string!
+const Reeve.PluginPackaging.PluginManifestLimits.MaxManifestBytes = 1048576 -> long
+const Reeve.PluginPackaging.PluginManifestReasons.DeclarationMissing = "declaration_missing" -> string!
+const Reeve.PluginPackaging.PluginManifestReasons.InvalidAssetName = "invalid_asset_name" -> string!
+const Reeve.PluginPackaging.PluginManifestReasons.InvalidBuild = "invalid_build" -> string!
+const Reeve.PluginPackaging.PluginManifestReasons.InvalidDeclaration = "invalid_declaration" -> string!
+const Reeve.PluginPackaging.PluginManifestReasons.InvalidManifest = "invalid_manifest" -> string!
+const Reeve.PluginPackaging.PluginManifestReasons.InvalidSha256 = "invalid_sha256" -> string!
+const Reeve.PluginPackaging.PluginManifestReasons.ManifestTooLarge = "manifest_too_large" -> string!
+const Reeve.PluginPackaging.PluginManifestReasons.UnsupportedAbi = "unsupported_abi" -> string!
+const Reeve.PluginPackaging.PluginWasmAbi.CurrentAbiMajor = 1 -> int
+const Reeve.PluginPackaging.PluginWasmAbi.CurrentAbiVersion = "1.0.0" -> string!
+const Reeve.PluginPackaging.SdkCompatibility.FloorBelowBuildCode = "sdk_floor_below_build" -> string!
+const Reeve.PluginPackaging.SdkCompatibility.FloorMissingCode = "sdk_floor_missing" -> string!
+const Reeve.PluginPackaging.SdkCompatibility.MajorMismatchCode = "sdk_major_mismatch" -> string!
+const Reeve.PluginPackaging.SdkCompatibility.TooOldCode = "sdk_too_old" -> string!
+override Reeve.PluginPackaging.CompatibilityRange.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor.ToString() -> string!
+override Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.ToString() -> string!
+override Reeve.PluginPackaging.Declarations.BlockPortDescriptor.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.BlockPortDescriptor.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.BlockPortDescriptor.ToString() -> string!
+override Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor.ToString() -> string!
+override Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.ToString() -> string!
+override Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.ToString() -> string!
+override Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.ToString() -> string!
+override Reeve.PluginPackaging.Declarations.PluginDeclaration.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.PluginDeclaration.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.PluginDeclaration.ToString() -> string!
+override Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.GetTypeInfo(System.Type! type) -> System.Text.Json.Serialization.Metadata.JsonTypeInfo?
+override Reeve.PluginPackaging.Declarations.PluginDeclarationReading.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.PluginDeclarationReading.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.PluginDeclarationReading.ToString() -> string!
+override Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.ToString() -> string!
+override Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.ToString() -> string!
+override Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.ToString() -> string!
+override Reeve.PluginPackaging.Declarations.StrictStringEnumConverter<TEnum>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> TEnum
+override Reeve.PluginPackaging.Declarations.StrictStringEnumConverter<TEnum>.Write(System.Text.Json.Utf8JsonWriter! writer, TEnum value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.ToString() -> string!
+override Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.GetHashCode() -> int
+override Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.ToString() -> string!
+override Reeve.PluginPackaging.Hosts.PluginConfigHostFault.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Hosts.PluginConfigHostFault.GetHashCode() -> int
+override Reeve.PluginPackaging.Hosts.PluginConfigHostFault.ToString() -> string!
+override Reeve.PluginPackaging.Hosts.PluginConfigHostToken.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Hosts.PluginConfigHostToken.GetHashCode() -> int
+override Reeve.PluginPackaging.Hosts.PluginConfigHostToken.ToString() -> string!
+override Reeve.PluginPackaging.Hosts.SsrfHostPattern.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Hosts.SsrfHostPattern.GetHashCode() -> int
+override Reeve.PluginPackaging.Hosts.SsrfHostPattern.ToString() -> string!
+override Reeve.PluginPackaging.PluginBuildDeclaration.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.PluginBuildDeclaration.GetHashCode() -> int
+override Reeve.PluginPackaging.PluginBuildDeclaration.ToString() -> string!
+override Reeve.PluginPackaging.PluginBuildListing.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.PluginBuildListing.GetHashCode() -> int
+override Reeve.PluginPackaging.PluginBuildListing.ToString() -> string!
+override Reeve.PluginPackaging.PluginBuildsReading.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.PluginBuildsReading.GetHashCode() -> int
+override Reeve.PluginPackaging.PluginBuildsReading.ToString() -> string!
+override Reeve.PluginPackaging.PluginManifestDocument.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.PluginManifestDocument.GetHashCode() -> int
+override Reeve.PluginPackaging.PluginManifestDocument.ToString() -> string!
+override Reeve.PluginPackaging.SdkCompatibilityVerdict.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.SdkCompatibilityVerdict.GetHashCode() -> int
+override Reeve.PluginPackaging.SdkCompatibilityVerdict.ToString() -> string!
+override Reeve.PluginPackaging.SemVer.GetHashCode() -> int
+override Reeve.PluginPackaging.SemVer.ToString() -> string!
+override Reeve.PluginPackaging.Versioning.PluginBuildSelection.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Versioning.PluginBuildSelection.GetHashCode() -> int
+override Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.<Clone>$() -> Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused!
+override Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.GetHashCode() -> int
+override Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.ToString() -> string!
+override Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.<Clone>$() -> Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected!
+override Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.GetHashCode() -> int
+override Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.ToString() -> string!
+override Reeve.PluginPackaging.Versioning.PluginBuildSelection.ToString() -> string!
+override sealed Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.Equals(Reeve.PluginPackaging.Versioning.PluginBuildSelection? other) -> bool
+override sealed Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.Equals(Reeve.PluginPackaging.Versioning.PluginBuildSelection? other) -> bool
+static Reeve.PluginPackaging.CompatibilityRange.Parse(string? minInclusive, string? maxExclusive) -> Reeve.PluginPackaging.CompatibilityRange
+static Reeve.PluginPackaging.CompatibilityRange.operator !=(Reeve.PluginPackaging.CompatibilityRange left, Reeve.PluginPackaging.CompatibilityRange right) -> bool
+static Reeve.PluginPackaging.CompatibilityRange.operator ==(Reeve.PluginPackaging.CompatibilityRange left, Reeve.PluginPackaging.CompatibilityRange right) -> bool
+static Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor.operator !=(Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor? left, Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor.operator ==(Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor? left, Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.operator !=(Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor? left, Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor.operator ==(Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor? left, Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.BlockPortDescriptor.operator !=(Reeve.PluginPackaging.Declarations.BlockPortDescriptor? left, Reeve.PluginPackaging.Declarations.BlockPortDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.BlockPortDescriptor.operator ==(Reeve.PluginPackaging.Declarations.BlockPortDescriptor? left, Reeve.PluginPackaging.Declarations.BlockPortDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor.operator !=(Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor? left, Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor.operator ==(Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor? left, Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.operator !=(Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor? left, Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor.operator ==(Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor? left, Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.operator !=(Reeve.PluginPackaging.Declarations.BlockTypeDescriptor? left, Reeve.PluginPackaging.Declarations.BlockTypeDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.BlockTypeDescriptor.operator ==(Reeve.PluginPackaging.Declarations.BlockTypeDescriptor? left, Reeve.PluginPackaging.Declarations.BlockTypeDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.operator !=(Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor? left, Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.operator ==(Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor? left, Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.DiscoveryPatternRules.IsValidPattern(string! pattern) -> bool
+static Reeve.PluginPackaging.Declarations.DiscoveryPatternRules.PatternCriterionOf(string? matcherType) -> string?
+static Reeve.PluginPackaging.Declarations.ManifestDeclarationReader.Read(System.Text.Json.JsonElement manifest, bool native, string! pluginTypeId) -> Reeve.PluginPackaging.Declarations.PluginDeclarationReading!
+static Reeve.PluginPackaging.Declarations.PluginDeclaration.operator !=(Reeve.PluginPackaging.Declarations.PluginDeclaration? left, Reeve.PluginPackaging.Declarations.PluginDeclaration? right) -> bool
+static Reeve.PluginPackaging.Declarations.PluginDeclaration.operator ==(Reeve.PluginPackaging.Declarations.PluginDeclaration? left, Reeve.PluginPackaging.Declarations.PluginDeclaration? right) -> bool
+static Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.Default.get -> Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext!
+static Reeve.PluginPackaging.Declarations.PluginDeclarationReading.operator !=(Reeve.PluginPackaging.Declarations.PluginDeclarationReading? left, Reeve.PluginPackaging.Declarations.PluginDeclarationReading? right) -> bool
+static Reeve.PluginPackaging.Declarations.PluginDeclarationReading.operator ==(Reeve.PluginPackaging.Declarations.PluginDeclarationReading? left, Reeve.PluginPackaging.Declarations.PluginDeclarationReading? right) -> bool
+static Reeve.PluginPackaging.Declarations.PluginDeclarationRules.Refusal(Reeve.PluginPackaging.Declarations.PluginDeclaration! declaration) -> string?
+static Reeve.PluginPackaging.Declarations.PluginDeclarations.Canonical(Reeve.PluginPackaging.Declarations.PluginDeclaration! declaration) -> string!
+static Reeve.PluginPackaging.Declarations.PluginDeclarations.FirstDifference(Reeve.PluginPackaging.Declarations.PluginDeclaration! expected, Reeve.PluginPackaging.Declarations.PluginDeclaration! actual) -> string?
+static Reeve.PluginPackaging.Declarations.PluginDeclarations.Of(Reeve.PluginPackaging.Declarations.PluginTypeDescriptor! descriptor) -> Reeve.PluginPackaging.Declarations.PluginDeclaration!
+static Reeve.PluginPackaging.Declarations.PluginDeclarations.Read(System.Text.Json.JsonElement section) -> Reeve.PluginPackaging.Declarations.PluginDeclarationReading!
+static Reeve.PluginPackaging.Declarations.PluginDeclarations.ToNode(Reeve.PluginPackaging.Declarations.PluginDeclaration! declaration) -> System.Text.Json.Nodes.JsonNode!
+static Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.operator !=(Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor? left, Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor.operator ==(Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor? left, Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.PluginFactoryRules.ValidateDeclared(string! pluginTypeId, Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor! factory) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.operator !=(Reeve.PluginPackaging.Declarations.PluginPartsDescriptor? left, Reeve.PluginPackaging.Declarations.PluginPartsDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.operator ==(Reeve.PluginPackaging.Declarations.PluginPartsDescriptor? left, Reeve.PluginPackaging.Declarations.PluginPartsDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.operator !=(Reeve.PluginPackaging.Declarations.PluginTypeDescriptor? left, Reeve.PluginPackaging.Declarations.PluginTypeDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.operator ==(Reeve.PluginPackaging.Declarations.PluginTypeDescriptor? left, Reeve.PluginPackaging.Declarations.PluginTypeDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.operator !=(Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor? left, Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.operator ==(Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor? left, Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.operator !=(Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor? left, Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor? right) -> bool
+static Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.operator ==(Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor? left, Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor? right) -> bool
+static Reeve.PluginPackaging.Hosts.DnsHostName.Normalize(string! host) -> string!
+static Reeve.PluginPackaging.Hosts.PluginConfigHostFault.NoFactoryFor(string! pluginTypeId) -> Reeve.PluginPackaging.Hosts.PluginConfigHostFault!
+static Reeve.PluginPackaging.Hosts.PluginConfigHostFault.Of(string! token, Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault code) -> Reeve.PluginPackaging.Hosts.PluginConfigHostFault!
+static Reeve.PluginPackaging.Hosts.PluginConfigHostFault.operator !=(Reeve.PluginPackaging.Hosts.PluginConfigHostFault? left, Reeve.PluginPackaging.Hosts.PluginConfigHostFault? right) -> bool
+static Reeve.PluginPackaging.Hosts.PluginConfigHostFault.operator ==(Reeve.PluginPackaging.Hosts.PluginConfigHostFault? left, Reeve.PluginPackaging.Hosts.PluginConfigHostFault? right) -> bool
+static Reeve.PluginPackaging.Hosts.PluginConfigHostToken.AnyIn(System.Collections.Generic.IEnumerable<string!>? hosts) -> bool
+static Reeve.PluginPackaging.Hosts.PluginConfigHostToken.CheckField(Reeve.PluginPackaging.Hosts.PluginConfigHostToken! token, System.Collections.Generic.IEnumerable<Reeve.PluginAbstractions.PluginConfigField!>! schema) -> Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault
+static Reeve.PluginPackaging.Hosts.PluginConfigHostToken.ConflictsWith(System.Collections.Generic.IDictionary<string!, Reeve.PluginAbstractions.PluginConfigHostMode>! modesByKey, Reeve.PluginPackaging.Hosts.PluginConfigHostToken! token) -> bool
+static Reeve.PluginPackaging.Hosts.PluginConfigHostToken.DeclaredFaults(Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor? factory, string! pluginTypeId, System.Collections.Generic.IEnumerable<string!>? manifestHosts) -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Hosts.PluginConfigHostFault!>!
+static Reeve.PluginPackaging.Hosts.PluginConfigHostToken.Describe(string! token, Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault fault) -> string!
+static Reeve.PluginPackaging.Hosts.PluginConfigHostToken.FieldFaults(System.Collections.Generic.IEnumerable<string!>! hosts, System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.PluginConfigField!>! schema) -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Hosts.PluginConfigHostFault!>!
+static Reeve.PluginPackaging.Hosts.PluginConfigHostToken.IsConfigToken(string? token) -> bool
+static Reeve.PluginPackaging.Hosts.PluginConfigHostToken.ParseAll(System.Collections.Generic.IEnumerable<string!>? hosts) -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Hosts.PluginConfigHostToken!>!
+static Reeve.PluginPackaging.Hosts.PluginConfigHostToken.TryParse(string? token, out Reeve.PluginPackaging.Hosts.PluginConfigHostToken? parsed, out Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault fault) -> bool
+static Reeve.PluginPackaging.Hosts.PluginConfigHostToken.operator !=(Reeve.PluginPackaging.Hosts.PluginConfigHostToken? left, Reeve.PluginPackaging.Hosts.PluginConfigHostToken? right) -> bool
+static Reeve.PluginPackaging.Hosts.PluginConfigHostToken.operator ==(Reeve.PluginPackaging.Hosts.PluginConfigHostToken? left, Reeve.PluginPackaging.Hosts.PluginConfigHostToken? right) -> bool
+static Reeve.PluginPackaging.Hosts.SsrfHostPattern.TryParse(string! entry, Microsoft.Extensions.Logging.ILogger? logger = null) -> Reeve.PluginPackaging.Hosts.SsrfHostPattern?
+static Reeve.PluginPackaging.Hosts.SsrfHostPattern.operator !=(Reeve.PluginPackaging.Hosts.SsrfHostPattern? left, Reeve.PluginPackaging.Hosts.SsrfHostPattern? right) -> bool
+static Reeve.PluginPackaging.Hosts.SsrfHostPattern.operator ==(Reeve.PluginPackaging.Hosts.SsrfHostPattern? left, Reeve.PluginPackaging.Hosts.SsrfHostPattern? right) -> bool
+static Reeve.PluginPackaging.Loading.HostSharedAssemblies.IsShared(string? assemblyName) -> bool
+static Reeve.PluginPackaging.Loading.HostSharedAssemblies.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.PluginPackaging.Loading.HostTypeCheck.Missing(string! assemblyPath) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.PluginPackaging.Loading.PluginFactoryScan.AlertSubscriberTypes(System.Reflection.Assembly! assembly) -> System.Collections.Generic.IReadOnlyList<System.Type!>!
+static Reeve.PluginPackaging.Loading.PluginFactoryScan.BlockFactories(System.Reflection.Assembly! assembly) -> System.Collections.Generic.IReadOnlyList<ReeveWorkflow.Abstractions.IWorkflowBlockFactory!>!
+static Reeve.PluginPackaging.Loading.PluginFactoryScan.Construct<T>(System.Type! type) -> T!
+static Reeve.PluginPackaging.Loading.PluginFactoryScan.Find(System.Reflection.Assembly! assembly, string! pluginTypeId) -> Reeve.PluginAbstractions.IPluginFactory!
+static Reeve.PluginPackaging.Loading.PluginFactoryScan.FindOrNone(System.Reflection.Assembly! assembly, string! pluginTypeId) -> Reeve.PluginAbstractions.IPluginFactory?
+static Reeve.PluginPackaging.Loading.PluginFactoryScan.RegistrationFailed(System.Type! registration, System.Exception! exception) -> Reeve.PluginPackaging.Loading.PluginLoadException!
+static Reeve.PluginPackaging.Loading.PluginFactoryScan.ReportPartialLoad(System.Reflection.Assembly! assembly, Microsoft.Extensions.Logging.ILogger! logger) -> void
+static Reeve.PluginPackaging.Loading.PluginFactoryScan.TriggerFactories(System.Reflection.Assembly! assembly) -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.ITriggerPluginFactory!>!
+static Reeve.PluginPackaging.Loading.PluginFactoryScan.TypeIds(System.Reflection.Assembly! assembly) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.PluginPackaging.Loading.PluginFactoryScan.TypesAssignableTo(System.Reflection.Assembly! assembly, System.Type! contract) -> System.Type![]!
+static Reeve.PluginPackaging.Loading.PluginLoadContext.Open(string! assemblyPath, string! name) -> Reeve.PluginPackaging.Loading.PluginLoadContext!
+static Reeve.PluginPackaging.Loading.PluginReadFailure.Is(System.Exception! ex) -> bool
+static Reeve.PluginPackaging.PluginBuildDeclaration.operator !=(Reeve.PluginPackaging.PluginBuildDeclaration? left, Reeve.PluginPackaging.PluginBuildDeclaration? right) -> bool
+static Reeve.PluginPackaging.PluginBuildDeclaration.operator ==(Reeve.PluginPackaging.PluginBuildDeclaration? left, Reeve.PluginPackaging.PluginBuildDeclaration? right) -> bool
+static Reeve.PluginPackaging.PluginBuildDigest.Compute(string! buildDirectory, string! entryFileName) -> Reeve.PluginPackaging.PluginBuildListing!
+static Reeve.PluginPackaging.PluginBuildDigest.Payload(string! digest) -> byte[]!
+static Reeve.PluginPackaging.PluginBuildListing.operator !=(Reeve.PluginPackaging.PluginBuildListing? left, Reeve.PluginPackaging.PluginBuildListing? right) -> bool
+static Reeve.PluginPackaging.PluginBuildListing.operator ==(Reeve.PluginPackaging.PluginBuildListing? left, Reeve.PluginPackaging.PluginBuildListing? right) -> bool
+static Reeve.PluginPackaging.PluginBuildsReader.FrameworkMajor(string! framework) -> int
+static Reeve.PluginPackaging.PluginBuildsReader.LowestFloor(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>! builds) -> Reeve.PluginPackaging.SemVer?
+static Reeve.PluginPackaging.PluginBuildsReader.NormalizeSha256(string! value) -> string!
+static Reeve.PluginPackaging.PluginBuildsReader.Read(string? manifestJson) -> Reeve.PluginPackaging.PluginBuildsReading!
+static Reeve.PluginPackaging.PluginBuildsReading.Unreadable.get -> Reeve.PluginPackaging.PluginBuildsReading!
+static Reeve.PluginPackaging.PluginBuildsReading.operator !=(Reeve.PluginPackaging.PluginBuildsReading? left, Reeve.PluginPackaging.PluginBuildsReading? right) -> bool
+static Reeve.PluginPackaging.PluginBuildsReading.operator ==(Reeve.PluginPackaging.PluginBuildsReading? left, Reeve.PluginPackaging.PluginBuildsReading? right) -> bool
+static Reeve.PluginPackaging.PluginManifestDocument.operator !=(Reeve.PluginPackaging.PluginManifestDocument? left, Reeve.PluginPackaging.PluginManifestDocument? right) -> bool
+static Reeve.PluginPackaging.PluginManifestDocument.operator ==(Reeve.PluginPackaging.PluginManifestDocument? left, Reeve.PluginPackaging.PluginManifestDocument? right) -> bool
+static Reeve.PluginPackaging.PluginManifestLimits.Refuse(string! manifestJson) -> void
+static Reeve.PluginPackaging.PluginManifestLimits.TooLarge(long bytes) -> Reeve.PluginPackaging.PluginManifestException!
+static Reeve.PluginPackaging.PluginManifestReader.Read(string! json, System.Func<System.Text.Json.JsonElement, string?>! refuseDeployment) -> Reeve.PluginPackaging.PluginManifestDocument!
+static Reeve.PluginPackaging.PluginManifestReader.RefuseDeclarationProblem(Reeve.PluginPackaging.PluginManifestDocument! manifest) -> void
+static Reeve.PluginPackaging.PluginManifestReasons.DeclarationMissingProblem(string! pluginTypeId, string? version) -> string!
+static Reeve.PluginPackaging.PluginManifestSignatureRules.ValidateSignatureFields(string? signature, string? signedBy) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.PluginPackaging.PluginReleaseFiles.IsDebugSymbols(string! path) -> bool
+static Reeve.PluginPackaging.PluginTargetFrameworkReader.Read(string! assemblyPath) -> System.Version?
+static Reeve.PluginPackaging.PluginTypeIdRule.ClaimsReservedStorageNamespace(string? pluginTypeId) -> bool
+static Reeve.PluginPackaging.PluginTypeIdRule.IsPadded(string? pluginTypeId) -> bool
+static Reeve.PluginPackaging.PluginTypeIdRule.IsUnroutable(string? pluginTypeId) -> bool
+static Reeve.PluginPackaging.PluginWasmAbi.IsSupportedAbiVersion(string? abiVersion) -> bool
+static Reeve.PluginPackaging.SdkCompatibility.BuiltAgainst(System.Text.Json.JsonElement deps) -> Reeve.PluginPackaging.SemVer?
+static Reeve.PluginPackaging.SdkCompatibility.Judge(Reeve.PluginPackaging.SemVer provided, Reeve.PluginPackaging.SemVer? floor) -> Reeve.PluginPackaging.SdkCompatibilityVerdict!
+static Reeve.PluginPackaging.SdkCompatibility.JudgeBuild(Reeve.PluginPackaging.SemVer provided, Reeve.PluginPackaging.PluginBuildDeclaration! build) -> Reeve.PluginPackaging.SdkCompatibilityVerdict!
+static Reeve.PluginPackaging.SdkCompatibility.JudgeFloorBound(Reeve.PluginPackaging.SemVer floor, Reeve.PluginPackaging.SemVer builtAgainst) -> Reeve.PluginPackaging.SdkCompatibilityVerdict!
+static Reeve.PluginPackaging.SdkCompatibilityVerdict.operator !=(Reeve.PluginPackaging.SdkCompatibilityVerdict? left, Reeve.PluginPackaging.SdkCompatibilityVerdict? right) -> bool
+static Reeve.PluginPackaging.SdkCompatibilityVerdict.operator ==(Reeve.PluginPackaging.SdkCompatibilityVerdict? left, Reeve.PluginPackaging.SdkCompatibilityVerdict? right) -> bool
+static Reeve.PluginPackaging.SemVer.TryParse(string? value, out Reeve.PluginPackaging.SemVer version) -> bool
+static Reeve.PluginPackaging.SemVer.operator !=(Reeve.PluginPackaging.SemVer left, Reeve.PluginPackaging.SemVer right) -> bool
+static Reeve.PluginPackaging.SemVer.operator <(Reeve.PluginPackaging.SemVer left, Reeve.PluginPackaging.SemVer right) -> bool
+static Reeve.PluginPackaging.SemVer.operator <=(Reeve.PluginPackaging.SemVer left, Reeve.PluginPackaging.SemVer right) -> bool
+static Reeve.PluginPackaging.SemVer.operator ==(Reeve.PluginPackaging.SemVer left, Reeve.PluginPackaging.SemVer right) -> bool
+static Reeve.PluginPackaging.SemVer.operator >(Reeve.PluginPackaging.SemVer left, Reeve.PluginPackaging.SemVer right) -> bool
+static Reeve.PluginPackaging.SemVer.operator >=(Reeve.PluginPackaging.SemVer left, Reeve.PluginPackaging.SemVer right) -> bool
+static Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.operator !=(Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused? left, Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused? right) -> bool
+static Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused.operator ==(Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused? left, Reeve.PluginPackaging.Versioning.PluginBuildSelection.Refused? right) -> bool
+static Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.operator !=(Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected? left, Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected? right) -> bool
+static Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.operator ==(Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected? left, Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected? right) -> bool
+static Reeve.PluginPackaging.Versioning.PluginBuildSelection.operator !=(Reeve.PluginPackaging.Versioning.PluginBuildSelection? left, Reeve.PluginPackaging.Versioning.PluginBuildSelection? right) -> bool
+static Reeve.PluginPackaging.Versioning.PluginBuildSelection.operator ==(Reeve.PluginPackaging.Versioning.PluginBuildSelection? left, Reeve.PluginPackaging.Versioning.PluginBuildSelection? right) -> bool
+static Reeve.PluginPackaging.Versioning.PluginBuildSelector.Select(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>! builds, int runtimeMajor, Reeve.PluginPackaging.SemVer sdkVersion, bool warnOnFloor) -> Reeve.PluginPackaging.Versioning.PluginBuildSelection!
+static readonly Reeve.PluginPackaging.Declarations.DiscoveryPatternRules.DefaultTimeout -> System.TimeSpan
+virtual Reeve.PluginPackaging.Versioning.PluginBuildSelection.EqualityContract.get -> System.Type!
+virtual Reeve.PluginPackaging.Versioning.PluginBuildSelection.Equals(Reeve.PluginPackaging.Versioning.PluginBuildSelection? other) -> bool
+virtual Reeve.PluginPackaging.Versioning.PluginBuildSelection.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.AlertSubscriberDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.BlockConfigFieldDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.BlockConfigFieldType.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.BlockConfigFieldType>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.BlockPortDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.BlockPortDescriptor>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.BlockScopeVariableDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.BlockSubCanvasDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.BlockTypeDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.BlockTypeDescriptor>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.BlockTypeParameterDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.Boolean.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<bool>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyDictionaryStringString.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyDictionary<string, string>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListAlertSubscriberDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListBlockConfigFieldDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockConfigFieldDescriptor>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListBlockPortDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockPortDescriptor>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListBlockScopeVariableDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockScopeVariableDescriptor>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListBlockSubCanvasDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockSubCanvasDescriptor>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListBlockTypeDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockTypeDescriptor>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListBlockTypeParameterDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListPluginConfigField.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigField>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListPluginConfigFieldOption.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigFieldOption>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListPluginDiscoveryMatcher.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.Discovery.PluginDiscoveryMatcher>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListString.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<string>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListTriggerPayloadFieldDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListTriggerTypeDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor>>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.Int32.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<int>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginCategory.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginAbstractions.PluginCategory>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginConfigField.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginAbstractions.PluginConfigField>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginConfigFieldOption.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginAbstractions.PluginConfigFieldOption>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginConfigFieldType.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginAbstractions.PluginConfigFieldType>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginDeclaration.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.PluginDeclaration>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginDiscoveryMatcher.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginAbstractions.Discovery.PluginDiscoveryMatcher>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginFactoryDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginPartsDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.PluginPartsDescriptor>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.String.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<string>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.TriggerPayloadFieldDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor>
+~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.TriggerTypeDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor>
+~override Reeve.PluginPackaging.CompatibilityRange.Equals(object obj) -> bool
+~override Reeve.PluginPackaging.CompatibilityRange.ToString() -> string
+~override Reeve.PluginPackaging.SemVer.Equals(object obj) -> bool
+const Reeve.PluginPackaging.PluginSignatureVerifier.PublicKeyLength = 1952 -> int
+const Reeve.PluginPackaging.PluginSignatureVerifier.SignatureBase64Length = 4412 -> int
+const Reeve.PluginPackaging.PluginSignatureVerifier.SignatureLength = 3309 -> int
+Reeve.PluginPackaging.PluginSignatureResult
+Reeve.PluginPackaging.PluginSignatureResult.IsValid.get -> bool
+Reeve.PluginPackaging.PluginSignatureResult.Message.get -> string!
+Reeve.PluginPackaging.PluginSignatureResult.PluginSignatureResult(Reeve.PluginPackaging.PluginSignatureStatus status, string! message) -> void
+Reeve.PluginPackaging.PluginSignatureResult.Status.get -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.InvalidPublicKey = 2 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.InvalidSignature = 3 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.Mismatch = 1 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.InvalidPayload = 4 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.Unsupported = 5 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.Valid = 0 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureVerifier
+static Reeve.PluginPackaging.PluginSignatureVerifier.IsSupported.get -> bool
+static Reeve.PluginPackaging.PluginSignatureVerifier.Verify(string! publicKeyBase64, System.ReadOnlySpan<byte> payload, string! signatureBase64) -> Reeve.PluginPackaging.PluginSignatureResult!
+static Reeve.PluginPackaging.PluginSignatureVerifier.VerifyBuild(string! publicKeyBase64, string! buildDigest, string! signatureBase64) -> Reeve.PluginPackaging.PluginSignatureResult!
+static Reeve.PluginPackaging.PluginSignatureVerifier.VerifySingleFile(string! publicKeyBase64, string! sha256Hex, string! signatureBase64) -> Reeve.PluginPackaging.PluginSignatureResult!
+static Reeve.PluginPackaging.PluginBuildDigest.SingleFilePayload(string! sha256Hex) -> byte[]!

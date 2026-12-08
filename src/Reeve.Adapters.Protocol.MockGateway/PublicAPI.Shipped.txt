@@ -1,1 +1,114 @@
 #nullable enable
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.AcceptedHellos.get -> System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.Session.HelloFrame!>!
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.CommandResponses() -> System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.AdapterCommandResponse!>!
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.ConnectionCount.get -> int
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.Frames.get -> System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.MockGateway.RecordedFrame!>!
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.FramesForSession(int sessionOrdinal) -> System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.MockGateway.RecordedFrame!>!
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.FramesOfType(Reeve.Adapters.Protocol.Session.SessionFrameType type) -> System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.MockGateway.RecordedFrame!>!
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.GatewayFrameRecorder() -> void
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.HelloAcks.get -> System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.Session.HelloAckFrame!>!
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.LastHello.get -> Reeve.Adapters.Protocol.Session.HelloFrame?
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.LastHelloAck.get -> Reeve.Adapters.Protocol.Session.HelloAckFrame?
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.ProtocolViolations.get -> System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.Session.SessionEnvelope!>!
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.SnapshotPrecededDataInAllSessions() -> bool
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.SnapshotPrecededDataInSession(int sessionOrdinal) -> bool
+Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder.Snapshots() -> System.Collections.Generic.IReadOnlyList<Reeve.Adapters.Protocol.Session.SnapshotPayload!>!
+Reeve.Adapters.Protocol.MockGateway.HelloConformance
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceError
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceError.InstanceIdMismatch = 3 -> Reeve.Adapters.Protocol.MockGateway.HelloConformanceError
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceError.InstanceIdNotAGuid = 2 -> Reeve.Adapters.Protocol.MockGateway.HelloConformanceError
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceError.MissingAppVersion = 4 -> Reeve.Adapters.Protocol.MockGateway.HelloConformanceError
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceError.MissingInstanceId = 1 -> Reeve.Adapters.Protocol.MockGateway.HelloConformanceError
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceError.MissingProtocol = 6 -> Reeve.Adapters.Protocol.MockGateway.HelloConformanceError
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceError.MissingProtocolMinSupported = 8 -> Reeve.Adapters.Protocol.MockGateway.HelloConformanceError
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceError.MissingProtocolVersion = 7 -> Reeve.Adapters.Protocol.MockGateway.HelloConformanceError
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceError.MissingSpecHash = 5 -> Reeve.Adapters.Protocol.MockGateway.HelloConformanceError
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceError.None = 0 -> Reeve.Adapters.Protocol.MockGateway.HelloConformanceError
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.Deconstruct(out bool IsValid, out Reeve.Adapters.Protocol.MockGateway.HelloConformanceError Error) -> void
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.Equals(Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult other) -> bool
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.Error.get -> Reeve.Adapters.Protocol.MockGateway.HelloConformanceError
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.Error.init -> void
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.HelloConformanceResult() -> void
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.HelloConformanceResult(bool IsValid, Reeve.Adapters.Protocol.MockGateway.HelloConformanceError Error) -> void
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.IsValid.get -> bool
+Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.IsValid.init -> void
+Reeve.Adapters.Protocol.MockGateway.InMemoryDuplexTransport
+Reeve.Adapters.Protocol.MockGateway.InMemoryDuplexTransport.ClientEndpoint.get -> Reeve.Adapters.Protocol.Session.Client.IWorkloadClientTransport!
+Reeve.Adapters.Protocol.MockGateway.InMemoryDuplexTransport.Disconnect() -> void
+Reeve.Adapters.Protocol.MockGateway.InMemoryDuplexTransport.InMemoryDuplexTransport() -> void
+Reeve.Adapters.Protocol.MockGateway.KestrelMockGateway
+Reeve.Adapters.Protocol.MockGateway.KestrelMockGateway.BaseAddress.get -> System.Uri!
+Reeve.Adapters.Protocol.MockGateway.KestrelMockGateway.ConnectionCount.get -> int
+Reeve.Adapters.Protocol.MockGateway.KestrelMockGateway.CurrentSession.get -> Reeve.Adapters.Protocol.MockGateway.MockGatewaySession?
+Reeve.Adapters.Protocol.MockGateway.KestrelMockGateway.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Reeve.Adapters.Protocol.MockGateway.KestrelMockGateway.ForceDisconnectAsync() -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.MockGateway.KestrelMockGateway.GatewayUrl.get -> System.Uri!
+Reeve.Adapters.Protocol.MockGateway.KestrelMockGateway.Recorder.get -> Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder!
+Reeve.Adapters.Protocol.MockGateway.KestrelMockGateway.SendCommandAsync(Reeve.Adapters.Protocol.AdapterCommand! command, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Reeve.Adapters.Protocol.MockGateway.KestrelMockGateway.SendHeartbeatAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.MockGateway.KestrelMockGateway.SendReauthAsync(string? reason = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.AckDataPlaneFrames.get -> bool
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.AckDataPlaneFrames.set -> void
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.AutoAckHello.get -> bool
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.AutoAckHello.set -> void
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.ExpectedBearerToken.get -> string?
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.ExpectedBearerToken.set -> void
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.ExpectedInstanceId.get -> System.Guid?
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.ExpectedInstanceId.set -> void
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.HeartbeatSeconds.get -> int
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.HeartbeatSeconds.set -> void
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.HoldHelloAck.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.HoldHelloAck.set -> void
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.MockGatewayOptions() -> void
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.ServerProtocol.get -> Reeve.Adapters.Protocol.Session.ProtocolRange!
+Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions.ServerProtocol.set -> void
+Reeve.Adapters.Protocol.MockGateway.MockGatewaySession
+Reeve.Adapters.Protocol.MockGateway.MockGatewaySession.AcceptedHello.get -> Reeve.Adapters.Protocol.Session.HelloFrame?
+Reeve.Adapters.Protocol.MockGateway.MockGatewaySession.IsEstablished.get -> bool
+Reeve.Adapters.Protocol.MockGateway.MockGatewaySession.SendCommandAsync(Reeve.Adapters.Protocol.AdapterCommand! command, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
+Reeve.Adapters.Protocol.MockGateway.MockGatewaySession.SendHeartbeatAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.MockGateway.MockGatewaySession.SendRawAsync(Reeve.Adapters.Protocol.Session.SessionEnvelope! envelope, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.MockGateway.MockGatewaySession.SendReauthAsync(string? reason, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.MockGateway.MockGatewaySession.SentHelloAck.get -> Reeve.Adapters.Protocol.Session.HelloAckFrame?
+Reeve.Adapters.Protocol.MockGateway.MockWorkloadGateway
+Reeve.Adapters.Protocol.MockGateway.MockWorkloadGateway.ConnectionCount.get -> int
+Reeve.Adapters.Protocol.MockGateway.MockWorkloadGateway.Create() -> Reeve.Adapters.Protocol.Session.Client.IWorkloadClientTransport!
+Reeve.Adapters.Protocol.MockGateway.MockWorkloadGateway.CurrentSession.get -> Reeve.Adapters.Protocol.MockGateway.MockGatewaySession?
+Reeve.Adapters.Protocol.MockGateway.MockWorkloadGateway.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Reeve.Adapters.Protocol.MockGateway.MockWorkloadGateway.ForceDisconnectAsync() -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.MockGateway.MockWorkloadGateway.MockWorkloadGateway(Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions? options = null, System.Func<System.DateTimeOffset>? clock = null) -> void
+Reeve.Adapters.Protocol.MockGateway.MockWorkloadGateway.Recorder.get -> Reeve.Adapters.Protocol.MockGateway.GatewayFrameRecorder!
+Reeve.Adapters.Protocol.MockGateway.MockWorkloadGateway.SendCommandAsync(Reeve.Adapters.Protocol.AdapterCommand! command, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Reeve.Adapters.Protocol.MockGateway.MockWorkloadGateway.SendHeartbeatAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.MockGateway.MockWorkloadGateway.SendRawAsync(Reeve.Adapters.Protocol.Session.SessionEnvelope! envelope, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.MockGateway.MockWorkloadGateway.SendReauthAsync(string? reason = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Reeve.Adapters.Protocol.MockGateway.RecordedFrame
+Reeve.Adapters.Protocol.MockGateway.RecordedFrame.<Clone>$() -> Reeve.Adapters.Protocol.MockGateway.RecordedFrame!
+Reeve.Adapters.Protocol.MockGateway.RecordedFrame.Deconstruct(out Reeve.Adapters.Protocol.Session.SessionEnvelope! Envelope, out System.DateTimeOffset ReceivedAtUtc, out int SessionOrdinal) -> void
+Reeve.Adapters.Protocol.MockGateway.RecordedFrame.Envelope.get -> Reeve.Adapters.Protocol.Session.SessionEnvelope!
+Reeve.Adapters.Protocol.MockGateway.RecordedFrame.Envelope.init -> void
+Reeve.Adapters.Protocol.MockGateway.RecordedFrame.Equals(Reeve.Adapters.Protocol.MockGateway.RecordedFrame? other) -> bool
+Reeve.Adapters.Protocol.MockGateway.RecordedFrame.MessageId.get -> string!
+Reeve.Adapters.Protocol.MockGateway.RecordedFrame.ReceivedAtUtc.get -> System.DateTimeOffset
+Reeve.Adapters.Protocol.MockGateway.RecordedFrame.ReceivedAtUtc.init -> void
+Reeve.Adapters.Protocol.MockGateway.RecordedFrame.RecordedFrame(Reeve.Adapters.Protocol.Session.SessionEnvelope! Envelope, System.DateTimeOffset ReceivedAtUtc, int SessionOrdinal) -> void
+Reeve.Adapters.Protocol.MockGateway.RecordedFrame.SessionOrdinal.get -> int
+Reeve.Adapters.Protocol.MockGateway.RecordedFrame.SessionOrdinal.init -> void
+Reeve.Adapters.Protocol.MockGateway.RecordedFrame.Type.get -> Reeve.Adapters.Protocol.Session.SessionFrameType
+override Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.GetHashCode() -> int
+override Reeve.Adapters.Protocol.MockGateway.RecordedFrame.Equals(object? obj) -> bool
+override Reeve.Adapters.Protocol.MockGateway.RecordedFrame.GetHashCode() -> int
+override Reeve.Adapters.Protocol.MockGateway.RecordedFrame.ToString() -> string!
+static Reeve.Adapters.Protocol.MockGateway.HelloConformance.Verify(Reeve.Adapters.Protocol.Session.HelloFrame? hello, System.Guid? expectedInstanceId = null) -> Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult
+static Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.Invalid(Reeve.Adapters.Protocol.MockGateway.HelloConformanceError error) -> Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult
+static Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.operator !=(Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult left, Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult right) -> bool
+static Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.operator ==(Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult left, Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult right) -> bool
+static Reeve.Adapters.Protocol.MockGateway.KestrelMockGateway.StartAsync(Reeve.Adapters.Protocol.MockGateway.MockGatewayOptions? options = null, System.Func<System.DateTimeOffset>? clock = null) -> System.Threading.Tasks.Task<Reeve.Adapters.Protocol.MockGateway.KestrelMockGateway!>!
+static Reeve.Adapters.Protocol.MockGateway.RecordedFrame.operator !=(Reeve.Adapters.Protocol.MockGateway.RecordedFrame? left, Reeve.Adapters.Protocol.MockGateway.RecordedFrame? right) -> bool
+static Reeve.Adapters.Protocol.MockGateway.RecordedFrame.operator ==(Reeve.Adapters.Protocol.MockGateway.RecordedFrame? left, Reeve.Adapters.Protocol.MockGateway.RecordedFrame? right) -> bool
+static readonly Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.Valid -> Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult
+~override Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.Equals(object obj) -> bool
+~override Reeve.Adapters.Protocol.MockGateway.HelloConformanceResult.ToString() -> string
