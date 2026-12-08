@@ -150,8 +150,6 @@ public static partial class PluginManifestReader
                 deployment = deploymentEl.Clone();
             }
 
-            RefuseMissingFloor(buildsReading);
-
             var declaration = ManifestDeclarationReader.Read(
                 root, loader == PluginLoaderKind.Native, pluginTypeId);
 
@@ -174,18 +172,6 @@ public static partial class PluginManifestReader
                 declaresBuilds ? buildsReading.Builds : null,
                 declaration.Declaration,
                 declaration.Problem);
-        }
-    }
-
-    private static void RefuseMissingFloor(PluginBuildsReading reading)
-    {
-        foreach (var build in reading.Builds.Where(b => b.SdkFloor is null && !b.DeclaresLegacyFloor))
-        {
-            if (reading.IsList)
-                throw new PluginManifestException(
-                    PluginManifestReasons.InvalidBuild,
-                    $"Build {build.TargetFramework} declares no 'minSdkVersion', the lowest Reeve SDK version it runs on.");
-            throw Invalid("Manifest field 'minSdkVersion' is required: it is the lowest Reeve SDK version the plugin runs on.");
         }
     }
 

@@ -4,7 +4,7 @@ public enum PluginBuildRefusal
 {
     NoBuilds,
     TargetFrameworkUnsupported,
-    SdkFloorUnmet,
+    SdkIncompatible,
 }
 
 public abstract record PluginBuildSelection
@@ -19,10 +19,14 @@ public abstract record PluginBuildSelection
 public static class PluginBuildSelector
 {
     public static PluginBuildSelection Select(
-        IReadOnlyList<PluginBuildDeclaration> builds, int runtimeMajor, SemVer? sdkVersion, bool warnOnFloor)
+        IReadOnlyList<PluginBuildDeclaration> builds, int runtimeMajor, SemVer sdkVersion, bool warnOnFloor)
     {
         if (builds.Count == 0)
             return new PluginBuildSelection.Refused(PluginBuildRefusal.NoBuilds, null, null);
+
+        if (builds.All(build => build.SdkFloor is null))
+            return new PluginBuildSelection.Refused(
+                PluginBuildRefusal.SdkIncompatible, null, null, SdkCompatibility.Judge(sdkVersion, (SemVer?)null));
 
         var candidates = builds.Where(build => build.FrameworkMajor is not { } major || major <= runtimeMajor).ToList();
         if (candidates.Count == 0)
@@ -30,9 +34,7 @@ public static class PluginBuildSelector
                 PluginBuildRefusal.TargetFrameworkUnsupported, builds.Min(build => build.FrameworkMajor), null);
 
         var judged = candidates
-            .Select(build => (Build: build, Verdict: sdkVersion is { } sdk
-                ? SdkCompatibility.JudgeBuild(sdk, build)
-                : new SdkCompatibilityVerdict(SdkCompatibilityOutcome.Compatible, null, null)))
+            .Select(build => (Build: build, Verdict: SdkCompatibility.JudgeBuild(sdkVersion, build)))
             .ToList();
 
         var meeting = judged.Where(entry => entry.Verdict.IsCompatible).Select(entry => entry.Build).ToList();
@@ -54,7 +56,7 @@ public static class PluginBuildSelector
             .ThenBy(entry => entry.Build.SdkFloor)
             .First();
         return new PluginBuildSelection.Refused(
-            PluginBuildRefusal.SdkFloorUnmet, null, refusal.Build.SdkFloor, refusal.Verdict);
+            PluginBuildRefusal.SdkIncompatible, null, refusal.Build.SdkFloor, refusal.Verdict);
     }
 
     private static PluginBuildDeclaration Highest(IReadOnlyList<PluginBuildDeclaration> builds) =>

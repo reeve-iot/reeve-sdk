@@ -73,7 +73,7 @@ public sealed class PluginBuildSelectorTests
         var selection = PluginBuildSelector.Select([Build("net10.0", "1.2.0")], 10, V("1.1.0"), warnOnFloor: false);
 
         selection.Should().BeEquivalentTo(new PluginBuildSelection.Refused(
-            PluginBuildRefusal.SdkFloorUnmet, null, V("1.2.0"), SdkCompatibility.Judge(V("1.1.0"), V("1.2.0"))));
+            PluginBuildRefusal.SdkIncompatible, null, V("1.2.0"), SdkCompatibility.Judge(V("1.1.0"), V("1.2.0"))));
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public sealed class PluginBuildSelectorTests
             [Build("net10.0", "1.4.0"), Build("net11.0", "1.2.0")], 10, V("1.0.0"), warnOnFloor: false);
 
         selection.Should().BeEquivalentTo(new PluginBuildSelection.Refused(
-            PluginBuildRefusal.SdkFloorUnmet, null, V("1.4.0"), SdkCompatibility.Judge(V("1.0.0"), V("1.4.0"))));
+            PluginBuildRefusal.SdkIncompatible, null, V("1.4.0"), SdkCompatibility.Judge(V("1.0.0"), V("1.4.0"))));
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public sealed class PluginBuildSelectorTests
             [Build("net10.0", "1.4.0"), Build("net11.0", "1.6.0")], 11, V("1.0.0"), warnOnFloor: false);
 
         selection.Should().BeEquivalentTo(new PluginBuildSelection.Refused(
-            PluginBuildRefusal.SdkFloorUnmet, null, V("1.4.0"), SdkCompatibility.Judge(V("1.0.0"), V("1.4.0"))));
+            PluginBuildRefusal.SdkIncompatible, null, V("1.4.0"), SdkCompatibility.Judge(V("1.0.0"), V("1.4.0"))));
     }
 
     [Fact]
@@ -160,7 +160,7 @@ public sealed class PluginBuildSelectorTests
         var selection = PluginBuildSelector.Select([Build("net10.0", null)], 10, V("1.9.0"), warnOnFloor: false);
 
         selection.Should().BeEquivalentTo(new PluginBuildSelection.Refused(
-            PluginBuildRefusal.SdkFloorUnmet, null, null, SdkCompatibility.Judge(V("1.9.0"), (SemVer?)null)));
+            PluginBuildRefusal.SdkIncompatible, null, null, SdkCompatibility.Judge(V("1.9.0"), (SemVer?)null)));
     }
 
     [Fact]
@@ -211,10 +211,21 @@ public sealed class PluginBuildSelectorTests
     }
 
     [Fact]
-    public void An_unknown_sdk_version_judges_no_floor()
+    public void A_release_of_floorless_builds_is_refused_as_floor_missing_before_the_framework_is_considered()
     {
-        Chosen(PluginBuildSelector.Select([Build("net10.0", "99.0.0")], 10, sdkVersion: null, warnOnFloor: false))
-            .Should().Be("net10.0");
+        var selection = PluginBuildSelector.Select([Build("net12.0", null)], 11, V("1.9.0"), warnOnFloor: false);
+
+        selection.Should().BeOfType<PluginBuildSelection.Refused>().Which.Should().Match<PluginBuildSelection.Refused>(r =>
+            r.Reason == PluginBuildRefusal.SdkIncompatible && r.Verdict!.ReasonCode == "sdk_floor_missing");
+    }
+
+    [Fact]
+    public void A_refusal_says_whether_upgrading_reeve_cures_it()
+    {
+        PluginBuildSelector.Select([Build("net10.0", "1.9.0")], 10, V("1.5.0"), warnOnFloor: false)
+            .Should().BeOfType<PluginBuildSelection.Refused>().Which.Verdict!.UpgradingReeveCures.Should().BeTrue();
+        PluginBuildSelector.Select([Build("net10.0", "1.0.0")], 10, V("2.0.0"), warnOnFloor: false)
+            .Should().BeOfType<PluginBuildSelection.Refused>().Which.Verdict!.UpgradingReeveCures.Should().BeFalse();
     }
 
     [Fact]

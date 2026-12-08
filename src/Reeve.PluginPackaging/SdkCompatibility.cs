@@ -14,6 +14,9 @@ public enum SdkCompatibilityOutcome
 
     /// <summary>The build declares no <c>minSdkVersion</c>; it was built before the SDK split.</summary>
     FloorMissing,
+
+    /// <summary>The floor is below the SDK version the build was compiled against, or in another major version.</summary>
+    FloorBelowBuild,
 }
 
 /// <summary>
@@ -34,6 +37,12 @@ public sealed record SdkCompatibilityVerdict(SdkCompatibilityOutcome Outcome, st
     /// A major mismatch and a missing floor are always refused.
     /// </summary>
     public bool IsWarnable => Outcome == SdkCompatibilityOutcome.TooOld;
+
+    /// <summary>
+    /// Whether upgrading Reeve resolves the refusal: a host below the floor, or a host in an older major version than
+    /// the floor. A host in a newer major version, a missing floor and a floor below the build are not resolved by it.
+    /// </summary>
+    public bool UpgradingReeveCures { get; init; }
 }
 
 /// <summary>
@@ -51,6 +60,9 @@ public static class SdkCompatibility
     /// <summary>The reason code for a build that declares no <c>minSdkVersion</c>.</summary>
     public const string FloorMissingCode = "sdk_floor_missing";
 
+    /// <summary>The reason code for a floor below the SDK version the build was compiled against.</summary>
+    public const string FloorBelowBuildCode = "sdk_floor_below_build";
+
     /// <summary>Judges a floor against the SDK version a host provides.</summary>
     /// <param name="provided">The version of the SDK the host provides.</param>
     /// <param name="floor">The build's <c>minSdkVersion</c>, or <see langword="null"/> when it declares none.</param>
@@ -61,7 +73,7 @@ public static class SdkCompatibility
             return new SdkCompatibilityVerdict(
                 SdkCompatibilityOutcome.FloorMissing,
                 FloorMissingCode,
-                $"This plugin was built before the Reeve SDK split and declares no minSdkVersion. "
+                $"This plugin was built before the Reeve SDK split or declares no minSdkVersion. "
                 + $"Rebuild it against Reeve SDK {provided}, the release this Reeve provides.");
         }
 
@@ -72,7 +84,10 @@ public static class SdkCompatibility
                     + $"Upgrade Reeve to a release that provides SDK {required.Major}.x."
                 : $"This plugin was built for Reeve SDK {required.Major}.x; this Reeve provides SDK {provided.Major}.x. "
                     + $"Install a release of the plugin built for SDK {provided.Major}.x.";
-            return new SdkCompatibilityVerdict(SdkCompatibilityOutcome.MajorMismatch, MajorMismatchCode, message);
+            return new SdkCompatibilityVerdict(SdkCompatibilityOutcome.MajorMismatch, MajorMismatchCode, message)
+            {
+                UpgradingReeveCures = required.Major > provided.Major,
+            };
         }
 
         if (provided < required)
@@ -81,11 +96,29 @@ public static class SdkCompatibility
                 SdkCompatibilityOutcome.TooOld,
                 TooOldCode,
                 $"This plugin needs Reeve SDK {required} or newer in the {required.Major}.x line; "
-                + $"this Reeve provides SDK {provided}. Upgrade Reeve to a release that provides SDK {required}.");
+                + $"this Reeve provides SDK {provided}. Upgrade Reeve to a release that provides SDK {required}.")
+            {
+                UpgradingReeveCures = true,
+            };
         }
 
         return new SdkCompatibilityVerdict(SdkCompatibilityOutcome.Compatible, null, null);
     }
+
+    /// <summary>
+    /// Checks a build's floor against the version of <c>Reeve.PluginAbstractions</c> its signed <c>deps.json</c> names:
+    /// the floor must be in the same major version and at or above it. A host calls it after it verified the signature.
+    /// </summary>
+    /// <param name="floor">The build's <c>minSdkVersion</c>.</param>
+    /// <param name="builtAgainst">The <c>Reeve.PluginAbstractions</c> version the build was compiled against.</param>
+    public static SdkCompatibilityVerdict JudgeFloorBound(SemVer floor, SemVer builtAgainst) =>
+        floor.Major == builtAgainst.Major && floor >= builtAgainst
+            ? new SdkCompatibilityVerdict(SdkCompatibilityOutcome.Compatible, null, null)
+            : new SdkCompatibilityVerdict(
+                SdkCompatibilityOutcome.FloorBelowBuild,
+                FloorBelowBuildCode,
+                $"The build declares minSdkVersion {floor} but was compiled against Reeve SDK {builtAgainst}. "
+                + $"Its floor must be in the {builtAgainst.Major}.x line and at or above {builtAgainst}. Pack the plugin again.");
 
     /// <summary>Judges one build declaration against the SDK version a host provides.</summary>
     public static SdkCompatibilityVerdict JudgeBuild(SemVer provided, PluginBuildDeclaration build) =>

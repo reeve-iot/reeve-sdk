@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Reeve.PluginPackaging;
 
 public sealed record PluginBuildDeclaration(
-    string? TargetFramework, string? Sha256, string? Signature, SemVer? SdkFloor, bool DeclaresLegacyFloor = false)
+    string? TargetFramework, string? Sha256, string? Signature, SemVer? SdkFloor)
 {
     public int? FrameworkMajor => TargetFramework is null ? null : PluginBuildsReader.FrameworkMajor(TargetFramework);
 }
@@ -69,7 +69,7 @@ public static partial class PluginBuildsReader
         if (floorError is not null)
             return Invalid(floorError, isList: false);
         return new PluginBuildsReading(
-            [new PluginBuildDeclaration(null, sha is null ? null : NormalizeSha256(sha), signature, floor.Floor, floor.DeclaresLegacy)],
+            [new PluginBuildDeclaration(null, sha is null ? null : NormalizeSha256(sha), signature, floor)],
             IsList: false, null);
     }
 
@@ -115,7 +115,7 @@ public static partial class PluginBuildsReader
 
             result.Add(new PluginBuildDeclaration(
                 framework, NormalizeSha256(sha), string.IsNullOrWhiteSpace(signature) ? null : signature,
-                floor.Floor, floor.DeclaresLegacy));
+                floor));
         }
 
         if (result.Any(b => b.Signature is null) && result.Any(b => b.Signature is not null))
@@ -136,23 +136,27 @@ public static partial class PluginBuildsReader
         return lowest;
     }
 
-    private static (SemVer? Floor, bool DeclaresLegacy) ReadFloor(JsonElement element, string subject, out string? error)
+    private static SemVer? ReadFloor(JsonElement element, string subject, out string? error)
     {
         error = null;
-        var legacy = element.TryGetProperty("minBackendVersion", out _);
         if (!element.TryGetProperty("minSdkVersion", out var declared))
-            return (null, legacy);
-        if (legacy)
+            return null;
+        if (element.TryGetProperty("minBackendVersion", out _))
         {
             error = $"{subject} declares both 'minSdkVersion' and 'minBackendVersion'. 'minBackendVersion' is the name from before the SDK split; remove it and keep 'minSdkVersion'.";
-            return (null, true);
+            return null;
+        }
+        if (element.TryGetProperty("compatibility", out _))
+        {
+            error = $"{subject} declares a 'compatibility' block beside 'minSdkVersion'. A plugin carries no application version range; remove the block and keep 'minSdkVersion'.";
+            return null;
         }
         if (declared.ValueKind != JsonValueKind.String || !SemVer.TryParse(declared.GetString(), out var floor))
         {
             error = $"{subject} has a 'minSdkVersion' that is not a version.";
-            return (null, false);
+            return null;
         }
-        return (floor, false);
+        return floor;
     }
 
     private static string? Text(JsonElement element, string name, out string? error)

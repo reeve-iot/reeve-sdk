@@ -29,7 +29,6 @@ public sealed class PluginBuildsReaderTests
         reading.Builds.Select(b => b.Sha256).Should().Equal(Hash10, Hash11);
         reading.Builds.Select(b => b.Signature).Should().Equal("sig10", "sig11");
         reading.Builds.Select(b => b.SdkFloor).Should().Equal(new SemVer(1, 4, 0), new SemVer(1, 5, 0));
-        reading.Builds.Should().OnlyContain(b => !b.DeclaresLegacyFloor);
     }
 
     [Fact]
@@ -56,7 +55,7 @@ public sealed class PluginBuildsReaderTests
     }
 
     [Fact]
-    public void A_build_with_only_the_pre_split_minBackendVersion_reads_without_a_floor_and_is_marked()
+    public void A_build_with_only_the_pre_split_minBackendVersion_reads_without_a_floor()
     {
         var reading = PluginBuildsReader.Read(List(
             "{\"targetFramework\":\"net10.0\",\"sha256\":\"" + Hash10 + "\",\"minBackendVersion\":\"2.17.0\"}"));
@@ -64,18 +63,16 @@ public sealed class PluginBuildsReaderTests
         reading.InvalidDetail.Should().BeNull();
         var build = reading.Builds.Single();
         build.SdkFloor.Should().BeNull();
-        build.DeclaresLegacyFloor.Should().BeTrue();
     }
 
     [Fact]
-    public void A_build_with_no_floor_field_reads_without_a_floor_and_is_not_marked()
+    public void A_build_with_no_floor_field_reads_without_a_floor()
     {
         var reading = PluginBuildsReader.Read(List(Build("net10.0", Hash10, floor: null)));
 
         reading.InvalidDetail.Should().BeNull();
         var build = reading.Builds.Single();
         build.SdkFloor.Should().BeNull();
-        build.DeclaresLegacyFloor.Should().BeFalse();
     }
 
     [Fact]
@@ -95,20 +92,29 @@ public sealed class PluginBuildsReaderTests
         reading.InvalidDetail.Should().BeNull();
         reading.IsList.Should().BeFalse();
         reading.Builds.Single().SdkFloor.Should().Be(new SemVer(1, 4, 0));
-        reading.Builds.Single().DeclaresLegacyFloor.Should().BeFalse();
     }
 
     [Fact]
-    public void A_flat_manifest_with_only_minBackendVersion_reads_without_a_floor_and_is_marked()
+    public void A_flat_manifest_with_only_minBackendVersion_reads_without_a_floor()
     {
         var reading = PluginBuildsReader.Read("{\"dllAssetName\":\"P.dll\",\"sha256\":\"" + Hash10 + "\",\"minBackendVersion\":\"1.0.0\"}");
 
         reading.InvalidDetail.Should().BeNull();
         reading.Builds.Single().SdkFloor.Should().BeNull();
-        reading.Builds.Single().DeclaresLegacyFloor.Should().BeTrue();
+    }
+
+    [Fact]
+    public void A_flat_manifest_with_only_a_compatibility_block_reads_without_a_floor()
+    {
+        var reading = PluginBuildsReader.Read(
+            "{\"dllAssetName\":\"P.dll\",\"sha256\":\"" + Hash10 + "\",\"compatibility\":{\"minAppVersion\":\"1.0.0\"}}");
+
+        reading.InvalidDetail.Should().BeNull();
+        reading.Builds.Single().SdkFloor.Should().BeNull();
     }
 
     [Theory]
+    [InlineData("\"minSdkVersion\":\"1.4.0\",\"compatibility\":{\"maxAppVersion\":\"2.0.0\"}", "compatibility")]
     [InlineData("\"minSdkVersion\":\"1.4.0\",\"minBackendVersion\":\"1.0.0\"", "minBackendVersion")]
     [InlineData("\"minSdkVersion\":\"soon\"", "minSdkVersion")]
     [InlineData("\"minSdkVersion\":5", "minSdkVersion")]

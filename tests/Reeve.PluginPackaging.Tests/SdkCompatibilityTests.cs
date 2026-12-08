@@ -94,7 +94,7 @@ public sealed class SdkCompatibilityTests
         verdict.Outcome.Should().Be(SdkCompatibilityOutcome.FloorMissing);
         verdict.ReasonCode.Should().Be("sdk_floor_missing");
         verdict.Message.Should().Be(
-            "This plugin was built before the Reeve SDK split and declares no minSdkVersion. "
+            "This plugin was built before the Reeve SDK split or declares no minSdkVersion. "
             + "Rebuild it against Reeve SDK 1.4.2, the release this Reeve provides.");
     }
 
@@ -107,5 +107,44 @@ public sealed class SdkCompatibilityTests
         SdkCompatibility.JudgeBuild(V("1.5.0"), build).IsCompatible.Should().BeTrue();
         SdkCompatibility.JudgeBuild(V("1.4.0"), build).Outcome.Should().Be(SdkCompatibilityOutcome.TooOld);
         SdkCompatibility.JudgeBuild(V("1.5.0"), floorless).Outcome.Should().Be(SdkCompatibilityOutcome.FloorMissing);
+    }
+
+    [Theory]
+    [InlineData("1.3.0", "1.4.0", true)]
+    [InlineData("1.9.0", "2.0.0", true)]
+    [InlineData("2.1.0", "1.4.0", false)]
+    [InlineData("1.4.0", "1.4.0", false)]
+    public void The_verdict_says_whether_upgrading_reeve_cures_it(string provided, string floor, bool cures)
+    {
+        SdkCompatibility.Judge(V(provided), V(floor)).UpgradingReeveCures.Should().Be(cures);
+    }
+
+    [Fact]
+    public void A_missing_floor_is_not_cured_by_upgrading_reeve()
+    {
+        SdkCompatibility.Judge(V("1.4.0"), (SemVer?)null).UpgradingReeveCures.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("1.5.0", "1.5.0")]
+    [InlineData("1.6.2", "1.5.0")]
+    public void A_floor_at_or_above_the_compiled_version_in_its_major_is_within_bounds(string floor, string builtAgainst)
+    {
+        SdkCompatibility.JudgeFloorBound(V(floor), V(builtAgainst)).IsCompatible.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("1.4.0", "1.5.0")]
+    [InlineData("2.0.0", "1.5.0")]
+    [InlineData("1.9.0", "2.0.0")]
+    public void A_floor_below_the_compiled_version_or_in_another_major_is_refused_with_its_own_code(string floor, string builtAgainst)
+    {
+        var verdict = SdkCompatibility.JudgeFloorBound(V(floor), V(builtAgainst));
+
+        verdict.IsCompatible.Should().BeFalse();
+        verdict.Outcome.Should().Be(SdkCompatibilityOutcome.FloorBelowBuild);
+        verdict.ReasonCode.Should().Be("sdk_floor_below_build");
+        verdict.IsWarnable.Should().BeFalse();
+        verdict.Message.Should().Contain(floor).And.Contain(builtAgainst);
     }
 }

@@ -71,13 +71,11 @@ public sealed class PluginManifestReaderBuildsTests
     }
 
     [Fact]
-    public void A_build_with_no_floor_field_is_refused_as_invalid_build_and_names_minSdkVersion()
+    public void A_build_with_no_floor_field_reads_without_a_floor_so_the_host_refuses_it_as_floor_missing()
     {
-        var thrown = Parse($"\"builds\": [{{\"targetFramework\":\"net10.0\",\"sha256\":\"{Hash}\"}}]")
-            .Should().Throw<PluginManifestException>().Which;
+        var manifest = Parse($"\"builds\": [{{\"targetFramework\":\"net10.0\",\"sha256\":\"{Hash}\"}}]")();
 
-        thrown.Reason.Should().Be("invalid_build");
-        thrown.Message.Should().Contain("net10.0").And.Contain("minSdkVersion");
+        manifest.Builds!.Single().SdkFloor.Should().BeNull();
     }
 
     [Fact]
@@ -87,7 +85,6 @@ public sealed class PluginManifestReaderBuildsTests
             $"\"builds\": [{{\"targetFramework\":\"net10.0\",\"sha256\":\"{Hash}\",\"minBackendVersion\":\"2.17.0\"}}]")();
 
         manifest.Builds!.Single().SdkFloor.Should().BeNull();
-        manifest.Builds!.Single().DeclaresLegacyFloor.Should().BeTrue();
     }
 
     [Fact]
@@ -100,10 +97,19 @@ public sealed class PluginManifestReaderBuildsTests
 
     [Theory]
     [InlineData("")]
+    [InlineData(", \"compatibility\": {\"minAppVersion\": \"1.0.0\"}")]
+    [InlineData(", \"minBackendVersion\": \"2.17.0\"")]
+    public void A_flat_manifest_without_minSdkVersion_reads_without_a_floor(string floorFields)
+    {
+        Parse($"\"sha256\": \"{Hash}\"{floorFields}")().SdkFloor.Should().BeNull();
+    }
+
+    [Theory]
     [InlineData(", \"minSdkVersion\": \"soon\"")]
     [InlineData(", \"minSdkVersion\": 5")]
     [InlineData(", \"minSdkVersion\": \"1.4.0\", \"minBackendVersion\": \"2.17.0\"")]
-    public void A_flat_manifest_without_a_usable_floor_is_refused_as_invalid_manifest_and_names_minSdkVersion(string floorFields)
+    [InlineData(", \"minSdkVersion\": \"1.4.0\", \"compatibility\": {\"maxAppVersion\": \"2.0.0\"}")]
+    public void A_flat_manifest_with_a_malformed_or_doubled_floor_is_refused_as_invalid_manifest(string floorFields)
     {
         var thrown = Parse($"\"sha256\": \"{Hash}\"{floorFields}").Should().Throw<PluginManifestException>().Which;
 
