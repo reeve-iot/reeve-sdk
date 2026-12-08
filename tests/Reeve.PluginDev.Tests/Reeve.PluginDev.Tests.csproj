@@ -67,4 +67,9 @@
     </ItemGroup>
   </Target>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\MlDsaVector.cs" Link="Shared\MlDsaVector.cs" />
+    <Content Include="..\Shared\MlDsaVector\*" Link="MlDsaVector\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

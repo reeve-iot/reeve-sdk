@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using AwesomeAssertions;
+using Reeve.Tests.Shared;
 using Xunit;
 
 namespace Reeve.PluginPackaging.Tests;
@@ -136,6 +137,74 @@ public sealed class PluginSignatureVerifierTests : IDisposable
         var result = PluginSignatureVerifier.VerifyBuild(Convert.ToBase64String(new byte[PluginSignatureVerifier.PublicKeyLength]), Digest, SignBuild(Digest));
 
         result.IsValid.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("abc")]
+    [InlineData("0F1E2D3C4B5A69788796A5B4C3D2E1F00F1E2D3C4B5A69788796A5B4C3D2E1F0")]
+    [InlineData("0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f")]
+    [InlineData("0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f00")]
+    [InlineData("reeve-build-v1:0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0")]
+    [InlineData("zf1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0")]
+    public void A_digest_or_hash_that_is_not_64_lowercase_hex_is_refused_by_both_methods(string value)
+    {
+        var signature = SignBuild(Digest);
+
+        PluginSignatureVerifier.VerifyBuild(PublicKey, value, signature).Status.Should().Be(PluginSignatureStatus.InvalidPayload);
+        PluginSignatureVerifier.VerifySingleFile(PublicKey, value, signature).Status.Should().Be(PluginSignatureStatus.InvalidPayload);
+    }
+
+    [Fact]
+    public void A_null_argument_is_a_refusal_and_not_an_exception()
+    {
+        var signature = SignBuild(Digest);
+
+        PluginSignatureVerifier.VerifyBuild(PublicKey, null!, signature).Status.Should().Be(PluginSignatureStatus.InvalidPayload);
+        PluginSignatureVerifier.VerifySingleFile(PublicKey, null!, signature).Status.Should().Be(PluginSignatureStatus.InvalidPayload);
+        PluginSignatureVerifier.VerifyBuild(null!, Digest, signature).Status.Should().Be(PluginSignatureStatus.InvalidPublicKey);
+        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, null!).Status.Should().Be(PluginSignatureStatus.InvalidSignature);
+    }
+
+    [Fact]
+    public void A_build_signature_does_not_verify_as_a_single_file_signature_of_the_same_hash()
+    {
+        PluginSignatureVerifier.VerifySingleFile(PublicKey, Digest, SignBuild(Digest)).Status.Should().Be(PluginSignatureStatus.Mismatch);
+    }
+
+    [Fact]
+    public void A_signature_with_surrounding_whitespace_is_refused_as_the_manifest_rules_refuse_it()
+    {
+        var signature = SignBuild(Digest);
+
+        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, signature + "\n").Status.Should().Be(PluginSignatureStatus.InvalidSignature);
+        PluginManifestSignatureRules.ValidateSignatureFields(signature + "\n", null).Should().NotBeEmpty();
+    }
+
+    [Fact]
+    public void An_oversized_signature_or_key_is_refused_without_being_decoded()
+    {
+        var huge = new string('A', 20_000_000);
+
+        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, huge).Status.Should().Be(PluginSignatureStatus.InvalidSignature);
+        PluginSignatureVerifier.VerifyBuild(huge, Digest, SignBuild(Digest)).Status.Should().Be(PluginSignatureStatus.InvalidPublicKey);
+    }
+
+    [Fact]
+    public void A_signature_OpenSSL_made_over_a_build_payload_verifies()
+    {
+        var result = PluginSignatureVerifier.VerifyBuild(MlDsaVector.PublicKeyBase64, MlDsaVector.Digest, MlDsaVector.SignatureBase64);
+
+        result.IsValid.Should().BeTrue(result.Message);
+    }
+
+    [Fact]
+    public void The_OpenSSL_signature_does_not_verify_for_another_digest_or_as_a_single_file()
+    {
+        var other = MlDsaVector.Digest[..^1] + (MlDsaVector.Digest[^1] == '0' ? "1" : "0");
+
+        PluginSignatureVerifier.VerifyBuild(MlDsaVector.PublicKeyBase64, other, MlDsaVector.SignatureBase64).Status.Should().Be(PluginSignatureStatus.Mismatch);
+        PluginSignatureVerifier.VerifySingleFile(MlDsaVector.PublicKeyBase64, MlDsaVector.Digest, MlDsaVector.SignatureBase64).Status.Should().Be(PluginSignatureStatus.Mismatch);
     }
 
     [Fact]

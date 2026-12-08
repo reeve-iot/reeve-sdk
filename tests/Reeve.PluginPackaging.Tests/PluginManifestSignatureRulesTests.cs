@@ -57,6 +57,17 @@ public sealed class PluginManifestSignatureRulesTests
         errors.Should().NotBeEmpty();
     }
 
+    [Theory]
+    [InlineData(" {0}")]
+    [InlineData("{0}\n")]
+    [InlineData("\t{0} ")]
+    public void A_signature_with_surrounding_whitespace_is_refused(string template)
+    {
+        var errors = PluginManifestSignatureRules.ValidateSignatureFields(string.Format(template, ValidSignatureBase64), null);
+
+        errors.Should().NotBeEmpty();
+    }
+
     [Fact]
     public void An_oversized_signedBy_is_refused()
     {

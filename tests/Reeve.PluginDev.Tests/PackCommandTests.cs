@@ -183,6 +183,52 @@ public sealed class PackCommandTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_key_made_by_OpenSSL_signs_and_the_signature_verifies_with_the_published_public_key()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var keyPath = Path.Combine(root, "openssl.pem");
+        await File.WriteAllTextAsync(keyPath, MlDsaVector.PrivateKeyPem);
+        var output = Path.Combine(root, "openssl-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner, ["--key", keyPath, "--signed-by", "reeve"]);
+
+        result.ExitCode.Should().Be(0, result.Error);
+        var build = JsonElement.Parse(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"))).GetProperty("builds")[0];
+        var digest = PluginBuildDigest.Compute(Path.Combine(output, FixtureFramework), "FixturePlugin.dll").Digest;
+        PluginSignatureVerifier.VerifyBuild(MlDsaVector.PublicKeyBase64, digest, build.GetProperty("signature").GetString()!).IsValid.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task An_encrypted_key_is_refused_with_a_message_that_says_how_to_decrypt_it()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        using var key = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);
+        var keyPath = Path.Combine(root, "encrypted.pem");
+        await File.WriteAllTextAsync(keyPath, key.ExportEncryptedPkcs8PrivateKeyPem("secret", new PbeParameters(PbeEncryptionAlgorithm.Aes256Cbc, HashAlgorithmName.SHA256, 1000)));
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, Path.Combine(root, "encrypted-out"), mock.Runner, ["--key", keyPath, "--signed-by", "reeve"]);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("encrypted").And.Contain("openssl pkey -in").And.NotContain("secret");
+        mock.Publishes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_key_of_another_ML_DSA_parameter_set_is_refused()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        using var key = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa44);
+        var keyPath = Path.Combine(root, "mldsa44.pem");
+        await File.WriteAllTextAsync(keyPath, key.ExportPkcs8PrivateKeyPem());
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, Path.Combine(root, "mldsa44-out"), mock.Runner, ["--key", keyPath, "--signed-by", "reeve"]);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("ML-DSA-65").And.Contain("openssl genpkey -algorithm ML-DSA-65");
+        mock.Publishes.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task A_public_key_pem_is_refused_as_a_signing_key()
     {
         var mock = new MockPack(root, FixtureFramework);

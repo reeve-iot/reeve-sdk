@@ -742,7 +742,8 @@ Reeve.PluginPackaging.PluginSignatureStatus
 Reeve.PluginPackaging.PluginSignatureStatus.InvalidPublicKey = 2 -> Reeve.PluginPackaging.PluginSignatureStatus
 Reeve.PluginPackaging.PluginSignatureStatus.InvalidSignature = 3 -> Reeve.PluginPackaging.PluginSignatureStatus
 Reeve.PluginPackaging.PluginSignatureStatus.Mismatch = 1 -> Reeve.PluginPackaging.PluginSignatureStatus
-Reeve.PluginPackaging.PluginSignatureStatus.Unsupported = 4 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.InvalidPayload = 4 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.Unsupported = 5 -> Reeve.PluginPackaging.PluginSignatureStatus
 Reeve.PluginPackaging.PluginSignatureStatus.Valid = 0 -> Reeve.PluginPackaging.PluginSignatureStatus
 Reeve.PluginPackaging.PluginSignatureVerifier
 static Reeve.PluginPackaging.PluginSignatureVerifier.IsSupported.get -> bool

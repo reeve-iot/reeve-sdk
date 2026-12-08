@@ -9,6 +9,9 @@ public sealed class PluginBuildsReaderTests
     private const string Hash10 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     private const string Hash11 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
+    private static readonly string Sig10 = Convert.ToBase64String(new byte[PluginSignatureVerifier.SignatureLength]);
+    private static readonly string Sig11 = Convert.ToBase64String(Enumerable.Repeat((byte)1, PluginSignatureVerifier.SignatureLength).ToArray());
+
     private static string Build(string framework, string hash, string? signature = null, string? floor = "1.4.0") =>
         "{\"targetFramework\":\"" + framework + "\",\"sha256\":\"" + hash + "\""
         + (signature is null ? "" : ",\"signature\":\"" + signature + "\"")
@@ -21,13 +24,13 @@ public sealed class PluginBuildsReaderTests
     public void A_list_reads_each_build_in_declared_order()
     {
         var reading = PluginBuildsReader.Read(List(
-            Build("net10.0", Hash10, "sig10", "1.4.0") + "," + Build("net11.0", Hash11, "sig11", "1.5.0")));
+            Build("net10.0", Hash10, Sig10, "1.4.0") + "," + Build("net11.0", Hash11, Sig11, "1.5.0")));
 
         reading.InvalidDetail.Should().BeNull();
         reading.IsList.Should().BeTrue();
         reading.Builds.Select(b => b.TargetFramework).Should().Equal("net10.0", "net11.0");
         reading.Builds.Select(b => b.Sha256).Should().Equal(Hash10, Hash11);
-        reading.Builds.Select(b => b.Signature).Should().Equal("sig10", "sig11");
+        reading.Builds.Select(b => b.Signature).Should().Equal(Sig10, Sig11);
         reading.Builds.Select(b => b.SdkFloor).Should().Equal(new SemVer(1, 4, 0), new SemVer(1, 5, 0));
     }
 
@@ -181,12 +184,28 @@ public sealed class PluginBuildsReaderTests
             .InvalidDetail.Should().Contain(framework);
     }
 
+    [Theory]
+    [InlineData("c2ln")]
+    [InlineData("QUJD")]
+    public void A_build_signature_of_the_wrong_length_is_invalid(string signature)
+    {
+        var reading = PluginBuildsReader.Read(List(Build("net10.0", Hash10, signature)));
+
+        reading.InvalidDetail.Should().Contain("net10.0").And.Contain("signature").And.Contain("4412");
+    }
+
+    [Fact]
+    public void A_build_signature_with_surrounding_whitespace_is_invalid()
+    {
+        PluginBuildsReader.Read(List(Build("net10.0", Hash10, Sig10 + "\\n"))).InvalidDetail.Should().Contain("signature");
+    }
+
     [Fact]
     public void A_list_mixing_signed_and_unsigned_builds_is_invalid()
     {
-        PluginBuildsReader.Read(List(Build("net10.0", Hash10, "sig") + "," + Build("net11.0", Hash11)))
+        PluginBuildsReader.Read(List(Build("net10.0", Hash10, Sig10) + "," + Build("net11.0", Hash11)))
             .InvalidDetail.Should().Contain("signed");
-        PluginBuildsReader.Read(List(Build("net10.0", Hash10) + "," + Build("net11.0", Hash11, "sig")))
+        PluginBuildsReader.Read(List(Build("net10.0", Hash10) + "," + Build("net11.0", Hash11, Sig10)))
             .InvalidDetail.Should().Contain("signed");
     }
 

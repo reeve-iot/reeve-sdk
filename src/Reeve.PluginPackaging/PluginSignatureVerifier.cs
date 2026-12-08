@@ -17,6 +17,9 @@ public enum PluginSignatureStatus
     /// <summary>The signature is not base64 or does not decode to the 3309 bytes of an ML-DSA-65 signature.</summary>
     InvalidSignature,
 
+    /// <summary>The digest or hash is not 64 lowercase hexadecimal characters.</summary>
+    InvalidPayload,
+
     /// <summary>The platform has no ML-DSA, so nothing can be verified.</summary>
     Unsupported
 }
