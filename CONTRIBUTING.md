@@ -97,8 +97,7 @@ in `Directory.Build.props`; `node/package.json` and the root of `node/package-lo
 4. Approve the `nuget` environment when the `publish-nuget` job waits for it. Only a `v*` tag can deploy to that
    environment.
 5. After the release is on nuget.org, set `PackageValidationBaselineVersion` in `Directory.Build.targets` for the
-   published libraries to that version, so that package validation compares the next packages against it. The 1.4.0
-   release is the first from this repository and has no baseline.
+   published libraries to that version, so that package validation compares the next packages against it.
 
 The tag starts `.github/workflows/release.yml`, which publishes in this order:
 
