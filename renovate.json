@@ -19,6 +19,17 @@
     "pep621",
     "pip_requirements"
   ],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/bower_components/**",
+    "**/vendor/**",
+    "**/examples/**",
+    "**/__tests__/**",
+    "**/test/**",
+    "**/tests/**",
+    "**/__fixtures__/**",
+    "tests/Fixtures/**"
+  ],
   "packageRules": [
     {
       "description": "One pull request per run for the .NET stack instead of one per package.",
