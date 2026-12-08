@@ -32,6 +32,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       wit-version: ${{ steps.version.outputs.wit-version }}
       wit-state: ${{ steps.wit.outputs.state }}
+      wit-files-sha256: ${{ steps.wit.outputs.files-sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -123,43 +124,20 @@ jobs:
             *) echo "::error::The npm registry answered $code for $VERSION."; taken=1 ;;
           esac
           exit "$taken"
-      - name: The WIT package is new or unchanged
+      - name: The WIT package is new, unchanged or the sanctioned overwrite
         id: wit
         env:
           WIT_VERSION: ${{ steps.version.outputs.wit-version }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          repository="${WIT_REPOSITORY#ghcr.io/}"
-          token="$(curl -fsS "https://ghcr.io/token?scope=repository:$repository:pull" | jq -r .token)"
-          manifest="$RUNNER_TEMP/wit-manifest.json"
-          code="$(curl -s -o "$manifest" -w '%{http_code}' -H "Authorization: Bearer $token" \
-            -H "Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json" \
-            "https://ghcr.io/v2/$repository/manifests/$WIT_VERSION")"
-          case "$code" in
-            404)
-              echo "state=absent" >> "$GITHUB_OUTPUT"
-              exit 0
-              ;;
-            200) ;;
-            *)
-              echo "::error::ghcr.io answered $code for $WIT_REPOSITORY:$WIT_VERSION."
-              exit 1
-              ;;
-          esac
-          kind="$(jq -r '[.mediaType, .artifactType] | join(" ")' "$manifest")"
-          if [[ "$kind" != "application/vnd.oci.image.manifest.v1+json application/vnd.reeve.plugin.wit.world.v1" ]]; then
-            echo "::error::$WIT_REPOSITORY:$WIT_VERSION is not a WIT package pushed by this workflow (manifest and artifact type: $kind)."
-            exit 1
-          fi
-          for file in reeve-plugin.wit README.md; do
-            published="$(jq -r --arg title "$file" '.layers[] | select(.annotations["org.opencontainers.image.title"] == $title) | .digest' "$manifest")"
-            expected="sha256:$(sha256sum "wit/$file" | cut -d' ' -f1)"
-            if [[ "$published" != "$expected" ]]; then
-              echo "::error::wit/$file changed under the published WIT package version $WIT_VERSION. A change to the WIT package needs a new WIT package version in wit/reeve-plugin.wit."
-              exit 1
-            fi
-          done
-          echo "state=identical" >> "$GITHUB_OUTPUT"
+          state="$(bash tools/wit-state.sh wit "$WIT_REPOSITORY" "$WIT_VERSION" "$VERSION")"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          {
+            echo "files-sha256<<EOF"
+            sha256sum tools/wit-state.sh wit/reeve-plugin.wit wit/README.md | awk '{print $1 "  wit/" ($2 ~ /wit-state/ ? "wit-state.sh" : substr($2, 5))}'
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
   build:
     name: Build, test and pack
@@ -208,7 +186,7 @@ jobs:
           ' CHANGELOG.md > artifacts/release-notes.md
           grep -q '[^[:space:]]' artifacts/release-notes.md
           printf '%s\n' "$WIT_VERSION" > artifacts/wit/version.txt
-          cp wit/reeve-plugin.wit wit/README.md artifacts/wit/
+          cp wit/reeve-plugin.wit wit/README.md tools/wit-state.sh artifacts/wit/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nuget
@@ -325,7 +303,7 @@ jobs:
   publish-wit:
     name: Publish the WIT package
     needs: [verify, build, build-npm, publish-nuget]
-    if: needs.verify.outputs.wit-state == 'absent'
+    if: needs.verify.outputs.wit-state == 'absent' || needs.verify.outputs.wit-state == 'replace'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -341,7 +319,23 @@ jobs:
           curl --proto '=https' --tlsv1.2 -fsSLo "$RUNNER_TEMP/oras.tar.gz" "https://github.com/oras-project/oras/releases/download/v${ORAS_VERSION}/oras_${ORAS_VERSION}_linux_amd64.tar.gz"
           echo "$ORAS_SHA256  $RUNNER_TEMP/oras.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/oras.tar.gz" -C "$RUNNER_TEMP" oras
+      - name: The artifact is the content verify hashed
+        env:
+          FILES_SHA256: ${{ needs.verify.outputs.wit-files-sha256 }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$FILES_SHA256" | sha256sum -c -
+      - name: The WIT package is still absent or replaceable
+        id: recheck
+        env:
+          WIT_VERSION: ${{ needs.verify.outputs.wit-version }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          state="$(bash wit/wit-state.sh wit "$WIT_REPOSITORY" "$WIT_VERSION" "$VERSION")"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
       - name: Push
+        if: steps.recheck.outputs.state != 'identical'
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WIT_VERSION: ${{ needs.verify.outputs.wit-version }}
@@ -350,36 +344,6 @@ jobs:
           set -euo pipefail
           oras="$RUNNER_TEMP/oras"
           printf '%s' "$REGISTRY_TOKEN" | "$oras" login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          repository="${WIT_REPOSITORY#ghcr.io/}"
-          token="$(curl -fsS "https://ghcr.io/token?scope=repository:$repository:pull" | jq -r .token)"
-          manifest="$RUNNER_TEMP/wit-manifest.json"
-          code="$(curl -s -o "$manifest" -w '%{http_code}' -H "Authorization: Bearer $token" \
-            -H "Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json" \
-            "https://ghcr.io/v2/$repository/manifests/$WIT_VERSION")"
-          case "$code" in
-            404) ;;
-            200)
-              kind="$(jq -r '[.mediaType, .artifactType] | join(" ")' "$manifest")"
-              if [[ "$kind" != "application/vnd.oci.image.manifest.v1+json application/vnd.reeve.plugin.wit.world.v1" ]]; then
-                echo "::error::$WIT_REPOSITORY:$WIT_VERSION appeared and is not a WIT package pushed by this workflow."
-                exit 1
-              fi
-              for file in reeve-plugin.wit README.md; do
-                published="$(jq -r --arg title "$file" '.layers[] | select(.annotations["org.opencontainers.image.title"] == $title) | .digest' "$manifest")"
-                expected="sha256:$(sha256sum "wit/$file" | cut -d' ' -f1)"
-                if [[ "$published" != "$expected" ]]; then
-                  echo "::error::$WIT_REPOSITORY:$WIT_VERSION appeared with different $file."
-                  exit 1
-                fi
-              done
-              echo "$WIT_REPOSITORY:$WIT_VERSION was published with this content meanwhile; nothing to push"
-              exit 0
-              ;;
-            *)
-              echo "::error::ghcr.io answered $code for $WIT_REPOSITORY:$WIT_VERSION."
-              exit 1
-              ;;
-          esac
           tags="$WIT_VERSION"
           case "$VERSION" in *-*) ;; *) tags="$WIT_VERSION,latest" ;; esac
           cd wit
