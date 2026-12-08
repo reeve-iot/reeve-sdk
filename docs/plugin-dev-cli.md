@@ -190,9 +190,7 @@ reeve-plugindev pack \
   Elsewhere it refuses `--key` and tells you to sign in CI. An encrypted key is refused; `openssl pkey -in encrypted.pem
   -out key.pem` writes an unencrypted copy. ML-DSA signing is hedged, so two signed packs of the same input differ
   in their signatures, in `reeve-plugin.json`, in `layer.tar` and in the digest of the pushed artefact; an unsigned pack
-  is reproducible. The platform's
-  [signing](https://github.com/reeve-iot/reeve/blob/main/docs/reference/plugin-distribution.md#signing) reference
-  describes Ed25519 until the host release that adopts SDK 1.4.0.
+  is reproducible.
 - `--signed-by` sets the manifest's `signedBy` label, replacing one in the committed manifest. Without it a committed
   `signedBy` is kept, and with neither, `--key` is refused. The host compares the label with the one on the trusted
   key and flags a release whose label differs from the previous one, so a repository that signs with the `reeve` key

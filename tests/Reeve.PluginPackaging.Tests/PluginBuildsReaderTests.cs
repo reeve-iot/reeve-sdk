@@ -194,6 +194,14 @@ public sealed class PluginBuildsReaderTests
         reading.InvalidDetail.Should().Contain("net10.0").And.Contain("signature").And.Contain("4412");
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void A_blank_build_signature_is_invalid(string signature)
+    {
+        PluginBuildsReader.Read(List(Build("net10.0", Hash10, signature))).InvalidDetail.Should().Contain("signature");
+    }
+
     [Fact]
     public void A_build_signature_with_surrounding_whitespace_is_invalid()
     {

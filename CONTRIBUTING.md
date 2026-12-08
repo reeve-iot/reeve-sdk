@@ -36,7 +36,7 @@ dotnet test tests/Reeve.PluginDev.IntegrationTests -c Release --no-build
 dotnet test samples/HelloWorldPlugin.Tests -c Release --no-build
 ```
 
-The signature tests need ML-DSA, which means OpenSSL 3.5 or newer (Ubuntu 26.04 or newer); on a platform without it they
+The signature tests need ML-DSA, which means Linux with OpenSSL 3.5 or newer (Ubuntu 26.04 or newer) or Windows; on a platform without it they
 fail instead of skipping.
 
 Build before testing: the tests load the plugin fixtures from `tests/Fixtures`, which the test projects build as
