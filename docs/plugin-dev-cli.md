@@ -298,7 +298,7 @@ inside `pack`. Plugins without a sidecar skip step 1 and pass `--manifest reeve-
 `PluginSignatureVerifier` in `Reeve.PluginPackaging` verifies what `pack` writes: `VerifyBuild(publicKeyBase64,
 digest, manifestJson, signatureBase64)` takes the digest `PluginBuildDigest.Compute` returns for the build's directory
 and the text of `reeve-plugin.json`, and `VerifySingleFile` takes the lowercase-hex SHA-256 of a single-file artefact
-(`<plugin.dll>` or `<module.wasm>`), whose payload is `reeve-build-v2:<hex>:<manifest digest>`, and the manifest. The
+(`<plugin.dll>` or `<module.wasm>`), whose payload is `reeve-file-v2:<hex>:<manifest digest>`, a prefix of its own so that a build signature never verifies as a single-file one, and the manifest. The
 verifier recomputes the manifest digest with `PluginManifestDigest.Compute`. A manifest that hashes to another digest
 than the one `pack` wrote into its `manifestSha256` comes back as `ManifestMismatch`, and a manifest that cannot be
 canonicalised as `InvalidManifest`. A malformed key or signature, and a platform without ML-DSA, come back as a status

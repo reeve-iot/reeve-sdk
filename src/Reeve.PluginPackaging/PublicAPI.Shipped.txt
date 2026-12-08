@@ -761,3 +761,4 @@ static Reeve.PluginPackaging.PluginManifestDigest.Canonicalize(string! manifestJ
 static Reeve.PluginPackaging.PluginManifestDigest.Compute(string! manifestJson) -> string!
 static Reeve.PluginPackaging.PluginSignatureVerifier.VerifyBuild(string! publicKeyBase64, string! buildDigest, string! manifestJson, string! signatureBase64) -> Reeve.PluginPackaging.PluginSignatureResult!
 static Reeve.PluginPackaging.PluginSignatureVerifier.VerifySingleFile(string! publicKeyBase64, string! sha256Hex, string! manifestJson, string! signatureBase64) -> Reeve.PluginPackaging.PluginSignatureResult!
+const Reeve.PluginPackaging.PluginBuildDigest.SingleFilePayloadPrefix = "reeve-file-v2:" -> string!

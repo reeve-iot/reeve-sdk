@@ -75,11 +75,18 @@ public sealed class PluginSignatureVerifierTests : IDisposable
     }
 
     [Fact]
+    public void A_build_signature_does_not_verify_as_a_single_file_signature_of_the_same_hash()
+    {
+        PluginSignatureVerifier.VerifySingleFile(PublicKey, Digest, Json, SignBuild(Digest)).Status.Should().Be(PluginSignatureStatus.Mismatch);
+    }
+
+    [Fact]
     public void A_signature_over_a_single_file_hash_verifies()
     {
         var signature = Convert.ToBase64String(key.SignData(PluginBuildDigest.SingleFilePayload(Digest, ManifestDigest)));
 
         PluginSignatureVerifier.VerifySingleFile(PublicKey, Digest, Json, signature).IsValid.Should().BeTrue();
+        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, Json, signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
     }
 
     [Fact]
@@ -195,11 +202,12 @@ public sealed class PluginSignatureVerifierTests : IDisposable
     }
 
     [Fact]
-    public void The_OpenSSL_signature_does_not_verify_for_another_digest()
+    public void The_OpenSSL_signature_does_not_verify_for_another_digest_or_as_a_single_file()
     {
         var other = MlDsaVector.Digest[..^1] + (MlDsaVector.Digest[^1] == '0' ? "1" : "0");
 
         PluginSignatureVerifier.VerifyBuild(MlDsaVector.PublicKeyBase64, other, MlDsaVector.ManifestJson, MlDsaVector.SignatureBase64).Status.Should().Be(PluginSignatureStatus.Mismatch);
+        PluginSignatureVerifier.VerifySingleFile(MlDsaVector.PublicKeyBase64, MlDsaVector.Digest, MlDsaVector.ManifestJson, MlDsaVector.SignatureBase64).Status.Should().Be(PluginSignatureStatus.Mismatch);
     }
 
     [Fact]

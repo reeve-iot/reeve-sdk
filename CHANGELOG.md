@@ -72,7 +72,7 @@ change.
   name may not repeat; `pack` refuses anything else. `PluginManifestDigest` computes the digest;
   `PluginSignatureVerifier.VerifyBuild` and `VerifySingleFile` take the manifest text and report `ManifestMismatch` or
   `InvalidManifest`; `PluginBuildDigest.Payload` and `SingleFilePayload` take the manifest digest. A `reeve-build-v1:`
-  signature is not accepted. The key is the PKCS#8 PEM that `openssl genpkey -algorithm ML-DSA-65` writes;
+  signature is not accepted. A single-file artefact signs `reeve-file-v2:<sha256 hex>:<manifest digest>`, so the two kinds never verify as each other. The key is the PKCS#8 PEM that `openssl genpkey -algorithm ML-DSA-65` writes;
   an Ed25519 key, or any other file, is refused with that command. A `signature` is 4412 base64 characters, and
   `PluginManifestSignatureRules` refuses any other length. A public key is the base64 of 1952 raw bytes. Signing needs
   a platform where .NET has ML-DSA-65: Linux with OpenSSL 3.5 or newer, or Windows with ML-DSA in CNG, not macOS.
