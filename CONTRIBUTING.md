@@ -101,8 +101,9 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
   of `node/package.json` and of `node/package-lock.json`, points at a commit on `main`, `CHANGELOG.md` has notes under
   `## <version>`, and a `ci.yml` run for the tagged commit concluded `success`. It also checks, before anything is
   published, that no NuGet package of the SDK at that version is on nuget.org, that the npm version is not on npm, and
-  that the WIT package version in `wit/reeve-plugin.wit` is either absent from `ghcr.io/reeve-iot/reeve-wit` or
-  published with the same `reeve-plugin.wit` and `README.md`. A heading in the changelog may carry a date after the
+  that the WIT package version in `wit/reeve-plugin.wit` is absent from `ghcr.io/reeve-iot/reeve-wit`,
+  published with the same `reeve-plugin.wit` and `README.md`, or is `1.0.0` with the content it had before the SDK
+  split, the one sanctioned overwrite (`tools/wit-state.sh` pins that content by digest). A heading in the changelog may carry a date after the
   version.
 - `build` builds `Reeve.Sdk.slnx`, checks the capability catalog, runs the .NET test projects that CI runs, and packs
   every NuGet package, with its symbol package, and the `Reeve.PluginTemplate` template package. `build-npm` lints,
@@ -115,7 +116,9 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
   `ghcr.io/reeve-iot/reeve-wit`, tagged with the WIT package version declared in `wit/reeve-plugin.wit`, which has its
   own ABI version and does not follow `<Version>`, and tagged `latest` for a stable release. `verify` fails when that
   WIT version is already published with different content: a change to the WIT package needs a new WIT package
-  version. When the content is identical, `publish-wit` is skipped and `latest` is left as it is.
+  version. The one exception is `1.0.0` with its pre-split content, which `publish-wit` overwrites; once `1.0.0` holds
+  the content of `wit/`, the exception no longer applies. When the content is identical, `publish-wit` is skipped and
+  `latest` is left as it is. `publish-wit` checks again just before pushing, with the same script.
 - `github-release` creates the GitHub release with the notes of the version from `CHANGELOG.md`, once the three publish
   jobs have succeeded.
 
