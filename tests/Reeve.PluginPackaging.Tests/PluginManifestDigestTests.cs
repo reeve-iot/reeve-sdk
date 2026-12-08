@@ -25,16 +25,81 @@ public sealed class PluginManifestDigestTests
     }
 
     [Fact]
-    public void The_signature_the_builds_and_the_declared_digest_are_removed_at_the_top_level_only()
+    public void A_single_file_digest_drops_the_top_level_signature_and_declared_digest_only()
     {
-        Canonical("""{"a":1,"signature":"s","builds":[{"signature":"b"}],"manifestSha256":"d","n":{"signature":"kept","builds":1}}""")
-            .Should().Be("""{"a":1,"n":{"builds":1,"signature":"kept"}}""");
+        Canonical("""{"a":1,"signature":"s","manifestSha256":"d","n":{"signature":"kept","manifestSha256":"kept"}}""")
+            .Should().Be("""{"a":1,"n":{"manifestSha256":"kept","signature":"kept"}}""");
+    }
+
+    [Fact]
+    public void A_build_digest_keeps_the_top_level_and_only_its_own_build_entry_without_signature_and_declared_digest()
+    {
+        var text = Encoding.UTF8.GetString(PluginManifestDigest.Canonicalize(
+            """{"v":1,"signature":"s","manifestSha256":"d","builds":[{"targetFramework":"net10.0","sha256":"x"},{"targetFramework":"net11.0","sha256":"y","minSdkVersion":"1.4.0","signature":"b","manifestSha256":"e"}]}""",
+            "net11.0"));
+
+        text.Should().Be("""{"builds":[{"minSdkVersion":"1.4.0","sha256":"y","targetFramework":"net11.0"}],"v":1}""");
+    }
+
+    [Fact]
+    public void The_digest_of_a_build_ignores_the_other_builds_and_follows_its_own_entry()
+    {
+        const string One = """{"v":1,"builds":[{"targetFramework":"net11.0","sha256":"y","minSdkVersion":"1.4.0"}]}""";
+        const string Two = """{"v":1,"builds":[{"targetFramework":"net11.0","sha256":"y","minSdkVersion":"1.4.0"},{"targetFramework":"net12.0","sha256":"z"}]}""";
+        const string Lowered = """{"v":1,"builds":[{"targetFramework":"net11.0","sha256":"y","minSdkVersion":"1.0.0"}]}""";
+
+        PluginManifestDigest.Compute(Two, "net11.0").Should().Be(PluginManifestDigest.Compute(One, "net11.0"));
+        PluginManifestDigest.Compute(Lowered, "net11.0").Should().NotBe(PluginManifestDigest.Compute(One, "net11.0"));
+    }
+
+    [Theory]
+    [InlineData("""{"v":1}""", "net11.0")]
+    [InlineData("""{"builds":[{"targetFramework":"net10.0"}]}""", "net11.0")]
+    [InlineData("""{"builds":[{"targetFramework":"net11.0"},{"targetFramework":"net11.0"}]}""", "net11.0")]
+    [InlineData("""{"builds":"x"}""", "net11.0")]
+    public void A_build_digest_needs_exactly_one_build_with_that_target_framework(string text, string framework)
+    {
+        var act = () => PluginManifestDigest.Compute(text, framework);
+
+        act.Should().Throw<PluginManifestDigestException>();
+    }
+
+    [Fact]
+    public void A_duplicate_member_name_inside_a_removed_member_is_refused()
+    {
+        var act = () => PluginManifestDigest.Compute("""{"builds":[{"targetFramework":"net11.0","minSdkVersion":"1","minSdkVersion":"2"}]}""", "net11.0");
+
+        act.Should().Throw<PluginManifestDigestException>().WithMessage("*'minSdkVersion'*twice*");
+    }
+
+    [Fact]
+    public void A_duplicate_member_name_in_another_build_is_refused_when_digesting_one_build()
+    {
+        var act = () => PluginManifestDigest.Compute("""{"builds":[{"targetFramework":"net11.0"},{"targetFramework":"net12.0","a":1,"a":2}]}""", "net11.0");
+
+        act.Should().Throw<PluginManifestDigestException>().WithMessage("*'a'*twice*");
+    }
+
+    [Fact]
+    public void A_non_integer_number_is_refused_in_a_removed_member_too()
+    {
+        var act = () => PluginManifestDigest.Compute("""{"signature":1.5}""");
+
+        act.Should().Throw<PluginManifestDigestException>();
+    }
+
+    [Fact]
+    public void A_text_with_a_byte_order_mark_is_refused()
+    {
+        var act = () => PluginManifestDigest.Compute("\ufeff{}");
+
+        act.Should().Throw<PluginManifestDigestException>();
     }
 
     [Fact]
     public void Escaped_and_literal_spellings_of_a_string_have_one_digest()
     {
-        PluginManifestDigest.Compute("""{"a":"Aé"}""").Should().Be(PluginManifestDigest.Compute("{\"a\":\"Aé\"}"));
+        PluginManifestDigest.Compute("""{"a":"A\u00e9"}""").Should().Be(PluginManifestDigest.Compute("{\"a\":\"Aé\"}"));
     }
 
     [Theory]
@@ -64,6 +129,14 @@ public sealed class PluginManifestDigestTests
 
     [Fact]
     public void A_duplicate_member_name_is_refused_also_when_spelled_with_an_escape()
+    {
+        var act = () => PluginManifestDigest.Compute("""{"a":1,"\u0061":2}""");
+
+        act.Should().Throw<PluginManifestDigestException>().WithMessage("*'a'*twice*");
+    }
+
+    [Fact]
+    public void A_duplicate_member_name_is_refused()
     {
         var act = () => PluginManifestDigest.Compute("""{"a":1,"a":2}""");
 

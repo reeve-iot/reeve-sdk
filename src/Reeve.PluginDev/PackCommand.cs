@@ -157,9 +157,10 @@ public static partial class PackCommand
             manifest[PluginDeclarationSchema.Member] = PluginDeclarations.ToNode(declaration);
             if (signingKey is not null)
             {
-                var manifestDigest = PluginManifestDigest.Compute(manifest.ToJsonString());
+                var coveredText = manifest.ToJsonString();
                 foreach (var (build, digest) in buildDigests)
                 {
+                    var manifestDigest = PluginManifestDigest.Compute(coveredText, build["targetFramework"]!.GetValue<string>());
                     build[PluginManifestDigest.DeclaredDigestMember] = manifestDigest;
                     build["signature"] = Convert.ToBase64String(
                         signingKey.SignData(Reeve.PluginPackaging.PluginBuildDigest.Payload(digest, manifestDigest)));
@@ -246,9 +247,10 @@ public static partial class PackCommand
           each build with --key (ML-DSA-65) and writes <out>/<tfm>/..., <out>/reeve-plugin.json and <out>/layer.tar. --signed-by sets
           the manifest's signedBy label (a signedBy already in the committed manifest is kept); the host compares it with
           the label of the trusted key. Without --key, pack refuses unless --unsigned says the release is meant to carry
-          no signature. A signature covers the build's files and the manifest: the payload is reeve-build-v2:<build digest>:<manifest
-          digest>, and the manifest digest is the SHA-256 of the RFC 8785 canonical form of reeve-plugin.json without its signature
-          and builds. Every number in the manifest must be an integer within +-2^53, and no member name may repeat.
+          no signature. A signature covers the build's files and the manifest: the payload is
+          reeve-build-v2:<build digest>:<manifest digest>, and the manifest digest is the SHA-256 of the RFC 8785 canonical
+          form of reeve-plugin.json without its signature, with builds reduced to the signed build's own entry. A signed
+          pack refuses a number that is not an integer within +-2^53 and a repeated member name.
           Make the key with: openssl genpkey -algorithm ML-DSA-65 -out key.pem (OpenSSL 3.5 or newer). The base64
           public key a host trusts is: openssl pkey -in key.pem -pubout -outform DER | tail -c 1952 | openssl base64 -A
         """;

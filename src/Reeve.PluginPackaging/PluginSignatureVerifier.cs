@@ -27,7 +27,7 @@ public enum PluginSignatureStatus
     /// <summary>The manifest differs from the one the signer signed: it hashes to another <see cref="PluginManifestDigest"/> than the digest its signer declared.</summary>
     ManifestMismatch,
 
-    /// <summary>The manifest cannot be verified: it is not valid JSON, holds a duplicate member name, or holds a number that is not an integer within ±2^53.</summary>
+    /// <summary>The manifest cannot be verified: it is not valid JSON, holds a duplicate member name or a number that is not an integer within ±2^53, or has no build with that target framework.</summary>
     InvalidManifest
 }
 
@@ -62,21 +62,22 @@ public static class PluginSignatureVerifier
     /// <summary>Verifies a signature over the payload of a native build and the manifest that declares it.</summary>
     /// <param name="publicKeyBase64">The base64 of the 1952 raw bytes of the ML-DSA-65 public key.</param>
     /// <param name="buildDigest">The digest <see cref="PluginBuildDigest.Compute"/> returns.</param>
-    /// <param name="manifestJson">The text of <c>reeve-plugin.json</c>, in which the signature is one build's <c>signature</c>.</param>
+    /// <param name="manifestJson">The decoded text of <c>reeve-plugin.json</c>, without a byte order mark.</param>
+    /// <param name="targetFramework">The <c>targetFramework</c> of the build in <c>builds</c> the signature belongs to.</param>
     /// <param name="signatureBase64">The base64 signature of the manifest's build.</param>
-    public static PluginSignatureResult VerifyBuild(string publicKeyBase64, string buildDigest, string manifestJson, string signatureBase64) =>
+    public static PluginSignatureResult VerifyBuild(string publicKeyBase64, string buildDigest, string manifestJson, string targetFramework, string signatureBase64) =>
         IsLowercaseSha256Hex(buildDigest)
-            ? VerifyWithManifest(publicKeyBase64, buildDigest, manifestJson, signatureBase64, singleFile: false)
+            ? VerifyWithManifest(publicKeyBase64, buildDigest, manifestJson, targetFramework ?? "", signatureBase64)
             : InvalidPayload("digest");
 
     /// <summary>Verifies a signature over a single-file artefact and the manifest that declares it.</summary>
     /// <param name="publicKeyBase64">The base64 of the 1952 raw bytes of the ML-DSA-65 public key.</param>
     /// <param name="sha256Hex">The lowercase hex SHA-256 of the file.</param>
-    /// <param name="manifestJson">The text of <c>reeve-plugin.json</c>, in which the signature is the top-level <c>signature</c>.</param>
+    /// <param name="manifestJson">The decoded text of <c>reeve-plugin.json</c>, without a byte order mark.</param>
     /// <param name="signatureBase64">The base64 signature of the manifest.</param>
     public static PluginSignatureResult VerifySingleFile(string publicKeyBase64, string sha256Hex, string manifestJson, string signatureBase64) =>
         IsLowercaseSha256Hex(sha256Hex)
-            ? VerifyWithManifest(publicKeyBase64, sha256Hex, manifestJson, signatureBase64, singleFile: true)
+            ? VerifyWithManifest(publicKeyBase64, sha256Hex, manifestJson, null, signatureBase64)
             : InvalidPayload("hash");
 
     /// <summary>Verifies a signature over a payload, in pure ML-DSA-65 mode with an empty context.</summary>
@@ -111,48 +112,42 @@ public static class PluginSignatureVerifier
     }
 
     private static PluginSignatureResult VerifyWithManifest(
-        string publicKeyBase64, string artefactDigest, string manifestJson, string signatureBase64, bool singleFile)
+        string publicKeyBase64, string artefactDigest, string manifestJson, string? targetFramework, string signatureBase64)
     {
         if (manifestJson is null)
             return new PluginSignatureResult(PluginSignatureStatus.InvalidManifest, "The manifest text is missing.");
 
         string manifestDigest;
-        try { manifestDigest = PluginManifestDigest.Compute(manifestJson); }
+        try { manifestDigest = PluginManifestDigest.Compute(manifestJson, targetFramework); }
         catch (PluginManifestDigestException ex)
         {
             return new PluginSignatureResult(PluginSignatureStatus.InvalidManifest, ex.Message);
         }
 
-        var payload = singleFile
+        var payload = targetFramework is null
             ? PluginBuildDigest.SingleFilePayload(artefactDigest, manifestDigest)
             : PluginBuildDigest.Payload(artefactDigest, manifestDigest);
         var result = Verify(publicKeyBase64, payload, signatureBase64);
         if (result.Status != PluginSignatureStatus.Mismatch)
             return result;
 
-        var declared = DeclaredManifestDigest(manifestJson, signatureBase64, singleFile);
+        var declared = DeclaredManifestDigest(manifestJson, targetFramework);
         return declared is not null && !string.Equals(declared, manifestDigest, StringComparison.Ordinal)
             ? new PluginSignatureResult(PluginSignatureStatus.ManifestMismatch,
                 "The manifest was changed after it was signed: its digest differs from the one the signer declared.")
             : result;
     }
 
-    private static string? DeclaredManifestDigest(string manifestJson, string signatureBase64, bool singleFile)
+    private static string? DeclaredManifestDigest(string manifestJson, string? targetFramework)
     {
         using var document = JsonDocument.Parse(manifestJson);
         var holder = document.RootElement;
-        if (!singleFile)
+        if (targetFramework is not null)
         {
-            if (!holder.TryGetProperty(PluginManifestDigest.BuildsMember, out var builds) || builds.ValueKind != JsonValueKind.Array)
+            if (!holder.TryGetProperty(PluginManifestDigest.BuildsMember, out var builds))
                 return null;
-            var match = builds.EnumerateArray().FirstOrDefault(build =>
-                build.ValueKind == JsonValueKind.Object
-                && build.TryGetProperty(PluginManifestDigest.SignatureMember, out var signature)
-                && signature.ValueKind == JsonValueKind.String
-                && string.Equals(signature.GetString(), signatureBase64, StringComparison.Ordinal));
-            if (match.ValueKind != JsonValueKind.Object)
-                return null;
-            holder = match;
+            holder = builds.EnumerateArray().First(build =>
+                build.TryGetProperty("targetFramework", out var framework) && framework.GetString() == targetFramework);
         }
 
         return holder.TryGetProperty(PluginManifestDigest.DeclaredDigestMember, out var declared) && declared.ValueKind == JsonValueKind.String

@@ -137,17 +137,26 @@ public sealed class PackCommandTests : IAsyncLifetime
         builds.Should().HaveCount(2);
         foreach (var build in builds)
         {
-            build.GetProperty("manifestSha256").GetString().Should().Be(PluginManifestDigest.Compute(manifestText));
+            var framework = build.GetProperty("targetFramework").GetString()!;
+            build.GetProperty("manifestSha256").GetString().Should().Be(PluginManifestDigest.Compute(manifestText, framework));
             var signature = build.GetProperty("signature").GetString()!;
             var digest = PluginBuildDigest.Compute(Path.Combine(output, build.GetProperty("targetFramework").GetString()!), "FixturePlugin.dll").Digest;
             signature.Should().HaveLength(PluginSignatureVerifier.SignatureBase64Length);
             PluginManifestSignatureRules.ValidateSignatureFields(signature, "reeve").Should().BeEmpty();
-            PluginSignatureVerifier.VerifyBuild(publicKey, digest, manifestText, signature).IsValid.Should().BeTrue();
-            PluginSignatureVerifier.VerifyBuild(otherPublicKey, digest, manifestText, signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
-            PluginSignatureVerifier.VerifyBuild(publicKey, digest[..^1] + (digest[^1] == '0' ? "1" : "0"), manifestText, signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
-            var lowered = JsonNode.Parse(manifestText)!.AsObject();
-            lowered["version"] = "9.9.9";
-            PluginSignatureVerifier.VerifyBuild(publicKey, digest, lowered.ToJsonString(), signature).Status.Should().Be(PluginSignatureStatus.ManifestMismatch);
+            PluginSignatureVerifier.VerifyBuild(publicKey, digest, manifestText, framework, signature).IsValid.Should().BeTrue();
+            PluginSignatureVerifier.VerifyBuild(otherPublicKey, digest, manifestText, framework, signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
+            PluginSignatureVerifier.VerifyBuild(publicKey, digest[..^1] + (digest[^1] == '0' ? "1" : "0"), manifestText, framework, signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
+            foreach (var tamper in new Action<JsonObject>[]
+            {
+                root => root["version"] = "9.9.9",
+                root => root["builds"]!.AsArray().Single(entry => entry!["targetFramework"]!.GetValue<string>() == framework)!["minSdkVersion"] = "1.9.9",
+                root => root["builds"]!.AsArray().Single(entry => entry!["targetFramework"]!.GetValue<string>() == framework)!["sha256"] = new string('0', 64),
+            })
+            {
+                var changed = JsonNode.Parse(manifestText)!.AsObject();
+                tamper(changed);
+                PluginSignatureVerifier.VerifyBuild(publicKey, digest, changed.ToJsonString(), framework, signature).Status.Should().Be(PluginSignatureStatus.ManifestMismatch);
+            }
         }
     }
 
@@ -201,7 +210,7 @@ public sealed class PackCommandTests : IAsyncLifetime
         var manifestText = await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"));
         var build = JsonElement.Parse(manifestText).GetProperty("builds")[0];
         var digest = PluginBuildDigest.Compute(Path.Combine(output, FixtureFramework), "FixturePlugin.dll").Digest;
-        PluginSignatureVerifier.VerifyBuild(MlDsaVector.PublicKeyBase64, digest, manifestText, build.GetProperty("signature").GetString()!).IsValid.Should().BeTrue();
+        PluginSignatureVerifier.VerifyBuild(MlDsaVector.PublicKeyBase64, digest, manifestText, FixtureFramework, build.GetProperty("signature").GetString()!).IsValid.Should().BeTrue();
     }
 
     [Fact]
