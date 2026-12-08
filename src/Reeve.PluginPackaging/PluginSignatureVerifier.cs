@@ -57,14 +57,18 @@ public static class PluginSignatureVerifier
     /// <param name="buildDigest">The digest <see cref="PluginBuildDigest.Compute"/> returns.</param>
     /// <param name="signatureBase64">The base64 signature of the manifest's build.</param>
     public static PluginSignatureResult VerifyBuild(string publicKeyBase64, string buildDigest, string signatureBase64) =>
-        Verify(publicKeyBase64, PluginBuildDigest.Payload(buildDigest), signatureBase64);
+        IsLowercaseSha256Hex(buildDigest)
+            ? Verify(publicKeyBase64, PluginBuildDigest.Payload(buildDigest), signatureBase64)
+            : InvalidPayload("digest");
 
     /// <summary>Verifies a signature over a single-file artefact.</summary>
     /// <param name="publicKeyBase64">The base64 of the 1952 raw bytes of the ML-DSA-65 public key.</param>
     /// <param name="sha256Hex">The lowercase hex SHA-256 of the file.</param>
     /// <param name="signatureBase64">The base64 signature of the manifest.</param>
     public static PluginSignatureResult VerifySingleFile(string publicKeyBase64, string sha256Hex, string signatureBase64) =>
-        Verify(publicKeyBase64, PluginBuildDigest.SingleFilePayload(sha256Hex), signatureBase64);
+        IsLowercaseSha256Hex(sha256Hex)
+            ? Verify(publicKeyBase64, PluginBuildDigest.SingleFilePayload(sha256Hex), signatureBase64)
+            : InvalidPayload("hash");
 
     /// <summary>Verifies a signature over a payload, in pure ML-DSA-65 mode with an empty context.</summary>
     /// <param name="publicKeyBase64">The base64 of the 1952 raw bytes of the ML-DSA-65 public key.</param>
@@ -74,7 +78,7 @@ public static class PluginSignatureVerifier
     {
         if (!MLDsa.IsSupported)
             return new PluginSignatureResult(PluginSignatureStatus.Unsupported,
-                "This platform has no ML-DSA, so a signature cannot be verified. ML-DSA needs OpenSSL 3.5 or newer.");
+                "This platform's crypto provider has no ML-DSA-65, so a signature cannot be verified.");
 
         if (!TryDecode(publicKeyBase64, PublicKeyLength, out var publicKey, out var publicKeyProblem))
             return new PluginSignatureResult(PluginSignatureStatus.InvalidPublicKey,
@@ -97,6 +101,12 @@ public static class PluginSignatureVerifier
                 : new PluginSignatureResult(PluginSignatureStatus.Mismatch, "The signature does not verify under this public key for this payload.");
     }
 
+    private static PluginSignatureResult InvalidPayload(string name) =>
+        new(PluginSignatureStatus.InvalidPayload, $"The {name} must be 64 lowercase hexadecimal characters.");
+
+    private static bool IsLowercaseSha256Hex(string? value) =>
+        value is { Length: 64 } && value.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
+
     private static bool TryDecode(string text, int expectedLength, out byte[] bytes, out string problem)
     {
         bytes = [];
@@ -104,6 +114,13 @@ public static class PluginSignatureVerifier
         if (string.IsNullOrEmpty(text) || text.Any(char.IsWhiteSpace))
         {
             problem = "it is empty or contains whitespace";
+            return false;
+        }
+
+        var maximumLength = (expectedLength + 2) / 3 * 4;
+        if (text.Length > maximumLength)
+        {
+            problem = $"it is {text.Length} characters long and at most {maximumLength} are possible";
             return false;
         }
 

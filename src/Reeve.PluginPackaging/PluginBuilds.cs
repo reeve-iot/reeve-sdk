@@ -109,6 +109,10 @@ public static partial class PluginBuildsReader
             if (signatureError is not null)
                 return Invalid($"Build {framework} has a 'signature' that is not a string.");
 
+            if (!string.IsNullOrWhiteSpace(signature)
+                && PluginManifestSignatureRules.ValidateSignatureFields(signature, null) is { Count: > 0 } signatureErrors)
+                return Invalid($"Build {framework} has an invalid 'signature': {string.Join("; ", signatureErrors)}");
+
             var floor = ReadFloor(element, $"Build {framework}", out var floorError);
             if (floorError is not null)
                 return Invalid(floorError);

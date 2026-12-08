@@ -241,7 +241,7 @@ public static partial class PackCommand
           the label of the trusted key. Without --key, pack refuses unless --unsigned says the release is meant to carry
           no signature.
           Make the key with: openssl genpkey -algorithm ML-DSA-65 -out key.pem (OpenSSL 3.5 or newer). The base64
-          public key a host trusts is: openssl pkey -in key.pem -pubout -outform DER | tail -c 1952 | base64 -w0
+          public key a host trusts is: openssl pkey -in key.pem -pubout -outform DER | tail -c 1952 | openssl base64 -A
         """;
 
     private static string? ResolveSignedBy(string? raw)
@@ -380,7 +380,9 @@ public static partial class PackCommand
     private static MLDsa ImportPrivateKey(string pem)
     {
         if (!MLDsa.IsSupported)
-            throw new PackException("This platform has no ML-DSA, so pack cannot sign. ML-DSA needs OpenSSL 3.5 or newer: run pack on a platform that has it (Ubuntu 26.04 or newer), or release with --unsigned.");
+            throw new PackException("This platform's crypto provider has no ML-DSA-65, so pack cannot sign. Sign in CI on Linux with OpenSSL 3.5 or newer, for example on ubuntu-26.04, as the plugin template's release workflow does.");
+        if (PemEncoding.TryFind(pem, out var encrypted) && pem.AsSpan(encrypted.Label).SequenceEqual("ENCRYPTED PRIVATE KEY"))
+            throw new PackException("The --key file is an encrypted private key, and pack does not accept encrypted keys. Write an unencrypted copy with: openssl pkey -in encrypted.pem -out key.pem");
         if (!PemEncoding.TryFind(pem, out var fields) || !pem.AsSpan(fields.Label).SequenceEqual("PRIVATE KEY"))
             throw new PackException($"The --key file is not a PKCS#8 PEM private key. {KeyAdvice}");
         MLDsa key;

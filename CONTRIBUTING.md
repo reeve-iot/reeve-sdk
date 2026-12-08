@@ -49,8 +49,9 @@ Open pull requests against `main`. Add a CHANGELOG entry for user-visible change
 The CI workflow (`.github/workflows/ci.yml`) runs on every pull request, on every push to `main` and `sdk-split/**`, and
 on demand. It has these jobs:
 
-- `build-and-test`: runs on `ubuntu-26.04`, which has OpenSSL 3.5. It builds `Reeve.Sdk.slnx` in Release with .NET 11, checks that the canonical capability catalog is up
-  to date, packs the packages, uploads them as the `nupkg` artifact and runs the .NET test projects.
+- `build-and-test`: runs on `ubuntu-26.04`, which has OpenSSL 3.5. It builds `Reeve.Sdk.slnx` in Release with .NET 11,
+  checks that the canonical capability catalog is up to date, packs the packages, uploads them as the `nupkg` artifact
+  and runs the .NET test projects.
 - `plugin-template`: restores the packed packages from a local feed that `packageSourceMapping` maps to every package id
   this repository packs, with nuget.org for everything else. It installs the template and, for each of the five plugin
   kinds, generates a plugin, restores the `reeve.plugindev` tool, builds, tests and runs `reeve-plugindev validate`.

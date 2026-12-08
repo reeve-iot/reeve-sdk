@@ -60,7 +60,11 @@ change.
   payload as before, in place of Ed25519. The key is the PKCS#8 PEM that `openssl genpkey -algorithm ML-DSA-65` writes;
   an Ed25519 key, or any other file, is refused with that command. A `signature` is 4412 base64 characters, and
   `PluginManifestSignatureRules` refuses any other length. A public key is the base64 of 1952 raw bytes. Signing needs a
-  platform where .NET has ML-DSA, which means OpenSSL 3.5 or newer; `pack --key` refuses elsewhere. The Ed25519 path and
+  platform where .NET has ML-DSA, which means OpenSSL 3.5 or newer; `pack --key` refuses elsewhere (macOS has none) and names signing in CI. An
+  encrypted key is refused with the `openssl pkey` command that decrypts it. Signing is hedged, so a signed pack is not
+  byte-reproducible: a second run for the same tag yields another `reeve-plugin.json`, `layer.tar` and artefact digest.
+  A build's `signature` in a `builds` list is held to the same length rule as the top-level one, and
+  `PluginSignatureVerifier` refuses a digest or hash that is not 64 lowercase hex characters (`InvalidPayload`). The Ed25519 path and
   the NSec dependency are removed. The host release that adopts SDK 1.4.0 verifies ML-DSA-65 only, so a release signed
   with an Ed25519 key no longer verifies. The plugin template's release workflow runs on `ubuntu-26.04`.
 - `Reeve.PluginPackaging` verifies build signatures: `PluginSignatureVerifier.VerifyBuild`, `VerifySingleFile` and

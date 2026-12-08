@@ -185,9 +185,14 @@ reeve-plugindev pack \
   Each build's signature is the base64 of the ML-DSA-65 signature, in pure mode with an empty context, over
   `reeve-build-v1:` followed by the digest of the listing of every file in that build's directory (4412 base64
   characters). The base64 public key a host trusts, the 1952 raw bytes, is
-  `openssl pkey -in key.pem -pubout -outform DER | tail -c 1952 | base64 -w0`. `pack` needs a platform where .NET has
-  ML-DSA, which means OpenSSL 3.5 or newer (Ubuntu 26.04 or newer); elsewhere it refuses `--key`. See
-  [signing](https://github.com/reeve-iot/reeve/blob/main/docs/reference/plugin-distribution.md#signing).
+  `openssl pkey -in key.pem -pubout -outform DER | tail -c 1952 | openssl base64 -A`. `pack` needs a platform where .NET
+  has ML-DSA-65: Linux with OpenSSL 3.5 or newer (Ubuntu 26.04 or newer) or Windows with ML-DSA in CNG, not macOS.
+  Elsewhere it refuses `--key` and tells you to sign in CI. An encrypted key is refused; `openssl pkey -in encrypted.pem
+  -out key.pem` writes an unencrypted copy. ML-DSA signing is hedged, so two signed packs of the same input differ
+  in their signatures, in `reeve-plugin.json`, in `layer.tar` and in the digest of the pushed artefact; an unsigned pack
+  is reproducible. The platform's
+  [signing](https://github.com/reeve-iot/reeve/blob/main/docs/reference/plugin-distribution.md#signing) reference
+  describes Ed25519 until the host release that adopts SDK 1.4.0.
 - `--signed-by` sets the manifest's `signedBy` label, replacing one in the committed manifest. Without it a committed
   `signedBy` is kept, and with neither, `--key` is refused. The host compares the label with the one on the trusted
   key and flags a release whose label differs from the previous one, so a repository that signs with the `reeve` key
