@@ -27,7 +27,6 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Logging.Console" />
-    <PackageReference Include="NSec.Cryptography" />
     <PackageReference Include="Reeve.Workloads.Abstractions" />
     <PackageReference Include="Reeve.Workloads.Manifest" />
     <PackageReference Include="Reeve.Workloads.Core" />

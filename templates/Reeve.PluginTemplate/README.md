@@ -57,8 +57,12 @@ pinned in `.config/dotnet-tools.json`. The generated workflow restores it and pa
 ```bash
 dotnet tool restore
 dotnet tool run reeve-plugindev pack --project MyPlugin.csproj --out pack-out --version 1.0.0 \
-    --key <ed25519-private-key.pem> --signed-by <label-of-your-trusted-key>
+    --key <ml-dsa-65-private-key.pem> --signed-by <label-of-your-trusted-key>
 ```
+
+The key is the PKCS#8 PEM that `openssl genpkey -algorithm ML-DSA-65 -out key.pem` writes (OpenSSL 3.5 or newer); keep it in
+the `REEVE_PLUGIN_SIGNING_KEY` secret. The workflow runs on `ubuntu-26.04`, because signing needs OpenSSL 3.5, which
+`ubuntu-24.04` does not have.
 
 This writes `pack-out/reeve-plugin.json` and `pack-out/layer.tar` for `oras push`. The output declares `builds`, which
 only the OCI channel accepts: a host refuses it on a GitHub or GitLab release, so publish it to a registry. `pack`

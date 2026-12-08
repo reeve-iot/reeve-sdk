@@ -56,6 +56,16 @@ change.
   `TriggerTypeResponse`, `PluginConfigFieldResponse`, `PluginConfigFieldOptionResponse` and
   `ExpressionContextSchemaNode`. The REST validation attributes `NoControlCharactersAttribute` and
   `UnboundedTextAttribute` of `Reeve.Contracts.Validation` are removed too.
+- `reeve-plugindev pack --key` signs each build with ML-DSA-65 (FIPS 204, pure mode, empty context) over the same
+  payload as before, in place of Ed25519. The key is the PKCS#8 PEM that `openssl genpkey -algorithm ML-DSA-65` writes;
+  an Ed25519 key, or any other file, is refused with that command. A `signature` is 4412 base64 characters, and
+  `PluginManifestSignatureRules` refuses any other length. A public key is the base64 of 1952 raw bytes. Signing needs a
+  platform where .NET has ML-DSA, which means OpenSSL 3.5 or newer; `pack --key` refuses elsewhere. The Ed25519 path and
+  the NSec dependency are removed. The host release that adopts SDK 1.4.0 verifies ML-DSA-65 only, so a release signed
+  with an Ed25519 key no longer verifies. The plugin template's release workflow runs on `ubuntu-26.04`.
+- `Reeve.PluginPackaging` verifies build signatures: `PluginSignatureVerifier.VerifyBuild`, `VerifySingleFile` and
+  `Verify` take the base64 public key and signature and return a `PluginSignatureResult`. `PluginBuildDigest.SingleFilePayload`
+  builds the payload of a single-file artefact beside `PluginBuildDigest.Payload`.
 
 ### Changed
 

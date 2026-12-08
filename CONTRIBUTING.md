@@ -36,6 +36,9 @@ dotnet test tests/Reeve.PluginDev.IntegrationTests -c Release --no-build
 dotnet test samples/HelloWorldPlugin.Tests -c Release --no-build
 ```
 
+The signature tests need ML-DSA, which means OpenSSL 3.5 or newer (Ubuntu 26.04 or newer); on a platform without it they
+fail instead of skipping.
+
 Build before testing: the tests load the plugin fixtures from `tests/Fixtures`, which the test projects build as
 references.
 
@@ -46,7 +49,7 @@ Open pull requests against `main`. Add a CHANGELOG entry for user-visible change
 The CI workflow (`.github/workflows/ci.yml`) runs on every pull request, on every push to `main` and `sdk-split/**`, and
 on demand. It has these jobs:
 
-- `build-and-test`: builds `Reeve.Sdk.slnx` in Release with .NET 11, checks that the canonical capability catalog is up
+- `build-and-test`: runs on `ubuntu-26.04`, which has OpenSSL 3.5. It builds `Reeve.Sdk.slnx` in Release with .NET 11, checks that the canonical capability catalog is up
   to date, packs the packages, uploads them as the `nupkg` artifact and runs the .NET test projects.
 - `plugin-template`: restores the packed packages from a local feed that `packageSourceMapping` maps to every package id
   this repository packs, with nuget.org for everything else. It installs the template and, for each of the five plugin

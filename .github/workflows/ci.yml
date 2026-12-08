@@ -23,7 +23,7 @@ env:
 jobs:
   build-and-test:
     name: Build, pack and test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     permissions:
       contents: read

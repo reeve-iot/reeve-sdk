@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 namespace Reeve.PluginPackaging;
 
 /// <summary>The outcome class of a signature verification.</summary>
@@ -45,26 +47,77 @@ public static class PluginSignatureVerifier
     public const int SignatureBase64Length = 4412;
 
     /// <summary>Whether this platform can verify and make ML-DSA signatures.</summary>
-    public static bool IsSupported => throw new NotImplementedException();
+    public static bool IsSupported => MLDsa.IsSupported;
 
     /// <summary>Verifies a signature over the payload of a native build.</summary>
     /// <param name="publicKeyBase64">The base64 of the 1952 raw bytes of the ML-DSA-65 public key.</param>
     /// <param name="buildDigest">The digest <see cref="PluginBuildDigest.Compute"/> returns.</param>
     /// <param name="signatureBase64">The base64 signature of the manifest's build.</param>
     public static PluginSignatureResult VerifyBuild(string publicKeyBase64, string buildDigest, string signatureBase64) =>
-        throw new NotImplementedException();
+        Verify(publicKeyBase64, PluginBuildDigest.Payload(buildDigest), signatureBase64);
 
     /// <summary>Verifies a signature over a single-file artefact.</summary>
     /// <param name="publicKeyBase64">The base64 of the 1952 raw bytes of the ML-DSA-65 public key.</param>
     /// <param name="sha256Hex">The lowercase hex SHA-256 of the file.</param>
     /// <param name="signatureBase64">The base64 signature of the manifest.</param>
     public static PluginSignatureResult VerifySingleFile(string publicKeyBase64, string sha256Hex, string signatureBase64) =>
-        throw new NotImplementedException();
+        Verify(publicKeyBase64, PluginBuildDigest.SingleFilePayload(sha256Hex), signatureBase64);
 
-    /// <summary>Verifies a signature over a payload.</summary>
+    /// <summary>Verifies a signature over a payload, in pure ML-DSA-65 mode with an empty context.</summary>
     /// <param name="publicKeyBase64">The base64 of the 1952 raw bytes of the ML-DSA-65 public key.</param>
     /// <param name="payload">The signed bytes.</param>
     /// <param name="signatureBase64">The base64 signature.</param>
-    public static PluginSignatureResult Verify(string publicKeyBase64, ReadOnlySpan<byte> payload, string signatureBase64) =>
-        throw new NotImplementedException();
+    public static PluginSignatureResult Verify(string publicKeyBase64, ReadOnlySpan<byte> payload, string signatureBase64)
+    {
+        if (!MLDsa.IsSupported)
+            return new PluginSignatureResult(PluginSignatureStatus.Unsupported,
+                "This platform has no ML-DSA, so a signature cannot be verified. ML-DSA needs OpenSSL 3.5 or newer.");
+
+        if (!TryDecode(publicKeyBase64, PublicKeyLength, out var publicKey, out var publicKeyProblem))
+            return new PluginSignatureResult(PluginSignatureStatus.InvalidPublicKey,
+                $"The public key must be the base64 of the {PublicKeyLength} bytes of an ML-DSA-65 public key: {publicKeyProblem}.");
+
+        if (!TryDecode(signatureBase64, SignatureLength, out var signature, out var signatureProblem))
+            return new PluginSignatureResult(PluginSignatureStatus.InvalidSignature,
+                $"The signature must be the base64 of the {SignatureLength} bytes of an ML-DSA-65 signature: {signatureProblem}.");
+
+        MLDsa verifier;
+        try { verifier = MLDsa.ImportMLDsaPublicKey(MLDsaAlgorithm.MLDsa65, publicKey); }
+        catch (CryptographicException)
+        {
+            return new PluginSignatureResult(PluginSignatureStatus.InvalidPublicKey, "The public key is not an ML-DSA-65 public key.");
+        }
+
+        using (verifier)
+            return verifier.VerifyData(payload, signature)
+                ? new PluginSignatureResult(PluginSignatureStatus.Valid, "The signature is valid.")
+                : new PluginSignatureResult(PluginSignatureStatus.Mismatch, "The signature does not verify under this public key for this payload.");
+    }
+
+    private static bool TryDecode(string text, int expectedLength, out byte[] bytes, out string problem)
+    {
+        bytes = [];
+        problem = "";
+        if (string.IsNullOrEmpty(text) || text.Any(char.IsWhiteSpace))
+        {
+            problem = "it is empty or contains whitespace";
+            return false;
+        }
+
+        var buffer = new byte[text.Length / 4 * 3 + 3];
+        if (!Convert.TryFromBase64String(text, buffer, out var written))
+        {
+            problem = "it is not valid base64";
+            return false;
+        }
+
+        if (written != expectedLength)
+        {
+            problem = $"it decodes to {written} bytes";
+            return false;
+        }
+
+        bytes = buffer[..written];
+        return true;
+    }
 }

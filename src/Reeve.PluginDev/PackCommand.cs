@@ -7,7 +7,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
-using NSec.Cryptography;
 using Reeve.PluginDev.Declare;
 using Reeve.PluginPackaging;
 using Reeve.PluginPackaging.Declarations;
@@ -21,7 +20,6 @@ public static partial class PackCommand
 {
     public const long DefaultLayerCapBytes = 50L * 1024L * 1024L;
     private const string StagingPrefix = ".pack-staging-";
-    private static readonly SignatureAlgorithm Ed25519 = SignatureAlgorithm.Ed25519;
     public delegate Task<string> ProcessRunner(string file, IEnumerable<string> arguments, string workingDirectory);
 
     [GeneratedRegex(@"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$")]
@@ -149,7 +147,7 @@ public static partial class PackCommand
                 {
                     var listing = Reeve.PluginPackaging.PluginBuildDigest.Compute(publishDir, entryName);
                     build["signature"] = Convert.ToBase64String(
-                        Ed25519.Sign(signingKey, Reeve.PluginPackaging.PluginBuildDigest.Payload(listing.Digest)));
+                        signingKey.SignData(Reeve.PluginPackaging.PluginBuildDigest.Payload(listing.Digest)));
                 }
                 builds.Add(build);
             }
@@ -236,12 +234,14 @@ public static partial class PackCommand
     }
 
     internal const string Usage = """
-        reeve-plugindev pack --project <plugin.csproj> [--manifest <path>] [--out <dir>] (--key <ed25519-pem> [--signed-by <label>] | --unsigned) [--version <semver>]
+        reeve-plugindev pack --project <plugin.csproj> [--manifest <path>] [--out <dir>] (--key <ml-dsa-65-pem> [--signed-by <label>] | --unsigned) [--version <semver>]
           Publishes every evaluated target framework, strips what the host provides and the debug symbols (.pdb), signs
-          each build with --key and writes <out>/<tfm>/..., <out>/reeve-plugin.json and <out>/layer.tar. --signed-by sets
+          each build with --key (ML-DSA-65) and writes <out>/<tfm>/..., <out>/reeve-plugin.json and <out>/layer.tar. --signed-by sets
           the manifest's signedBy label (a signedBy already in the committed manifest is kept); the host compares it with
           the label of the trusted key. Without --key, pack refuses unless --unsigned says the release is meant to carry
           no signature.
+          Make the key with: openssl genpkey -algorithm ML-DSA-65 -out key.pem (OpenSSL 3.5 or newer). The base64
+          public key a host trusts is: openssl pkey -in key.pem -pubout -outform DER | tail -c 1952 | base64 -w0
         """;
 
     private static string? ResolveSignedBy(string? raw)
@@ -375,11 +375,26 @@ public static partial class PackCommand
     private static string RequiredString(JsonObject obj, string key) => obj[key]?.GetValue<string>() is { Length: > 0 } value
         ? value : throw new PackException($"The plugin manifest requires a non-empty '{key}'.");
 
-    private static Key ImportPrivateKey(string pem)
+    private const string KeyAdvice = "Generate a signing key with: openssl genpkey -algorithm ML-DSA-65 -out key.pem (OpenSSL 3.5 or newer).";
+
+    private static MLDsa ImportPrivateKey(string pem)
     {
-        var payload = string.Concat(pem.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0 && !line.StartsWith("---", StringComparison.Ordinal)));
-        var bytes = Convert.FromBase64String(payload);
-        return Key.Import(Ed25519, bytes, KeyBlobFormat.PkixPrivateKey);
+        if (!MLDsa.IsSupported)
+            throw new PackException("This platform has no ML-DSA, so pack cannot sign. ML-DSA needs OpenSSL 3.5 or newer: run pack on a platform that has it (Ubuntu 26.04 or newer), or release with --unsigned.");
+        if (!PemEncoding.TryFind(pem, out var fields) || !pem.AsSpan(fields.Label).SequenceEqual("PRIVATE KEY"))
+            throw new PackException($"The --key file is not a PKCS#8 PEM private key. {KeyAdvice}");
+        MLDsa key;
+        try { key = MLDsa.ImportFromPem(pem); }
+        catch (Exception ex) when (ex is CryptographicException or ArgumentException)
+        {
+            throw new PackException($"The --key file is not an ML-DSA-65 private key in PKCS#8 PEM. {KeyAdvice}");
+        }
+        if (key.Algorithm != MLDsaAlgorithm.MLDsa65)
+        {
+            key.Dispose();
+            throw new PackException($"The --key file is an ML-DSA key of another parameter set; releases are signed with ML-DSA-65. {KeyAdvice}");
+        }
+        return key;
     }
 
     private static async Task WriteLayerTarAsync(string root, IReadOnlyList<string> frameworks, string manifestPath, string tarPath)
