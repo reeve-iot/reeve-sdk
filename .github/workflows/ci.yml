@@ -283,11 +283,7 @@ jobs:
           /o:"reeve-iot"
           /d:sonar.host.url="https://sonarcloud.io"
           /d:sonar.token="$SONAR_TOKEN"
-          /d:sonar.exclusions="**/Generated/**,**/*.g.cs,tests/Fixtures/**,templates/**,samples/**,artifacts/**,**/node_modules/**,**/bin/**,**/obj/**"
-          /d:sonar.coverage.exclusions="tests/**,samples/**,templates/**,tools/**,node/tools/**"
-          /d:sonar.cs.opencover.reportsPaths="**/TestResults/**/coverage.opencover.xml"
-          /d:sonar.scanner.socketTimeout=600
-          /d:sonar.scanner.responseTimeout=600
+          /s:"$GITHUB_WORKSPACE/.github/sonarqube/SonarQube.Analysis.xml"
       - if: ${{ env.SONAR_TOKEN != '' }}
         name: Build
         run: dotnet build Reeve.Sdk.slnx -c Release

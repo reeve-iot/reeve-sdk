@@ -37,13 +37,13 @@ public static class Program
         }
         catch (MissingArgumentException ex)
         {
-            Console.Error.WriteLine(ex.Message);
-            Console.Error.WriteLine(UsageText);
+            await Console.Error.WriteLineAsync(ex.Message);
+            await Console.Error.WriteLineAsync(UsageText);
             return 1;
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"reeve-plugindev failed: {ex}");
+            await Console.Error.WriteLineAsync($"reeve-plugindev failed: {ex}");
             return 1;
         }
     }

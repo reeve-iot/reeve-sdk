@@ -14,7 +14,7 @@ switch (mode)
         await RunGatewayAsync();
         return 0;
     default:
-        Console.Error.WriteLine($"unknown mode '{mode}' (expected 'fixtures' or 'gateway')");
+        await Console.Error.WriteLineAsync($"unknown mode '{mode}' (expected 'fixtures' or 'gateway')");
         return 2;
 }
 
@@ -39,7 +39,7 @@ static void EmitFixtures()
 
     var dataHealth = SessionProtocol.CreateData(new AdapterHealthMessage(
         AdapterType: "echo", InstanceId: "inst-1", Status: AdapterStatus.Online,
-        Version: "1", Capabilities: new[] { "echo" }));
+        Version: "1", Capabilities: ["echo"]));
 
     var dataOpenKind = SessionProtocol.CreateData(
         new DiscoveredDeviceMessage(ExternalId: "thread-1", Vendor: "matter"),
@@ -83,7 +83,7 @@ static async Task RunGatewayAsync()
     });
 
     Console.WriteLine($"GATEWAY_URL={gateway.GatewayUrl}");
-    Console.Out.Flush();
+    await Console.Out.FlushAsync();
 
     using var stdin = Console.OpenStandardInput();
     var buffer = new byte[16];

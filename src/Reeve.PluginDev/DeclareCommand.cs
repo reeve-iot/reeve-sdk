@@ -23,14 +23,14 @@ public static class DeclareCommand
         var parsed = CommandLineArgs.Parse(args);
         if (!parsed.TryGetValue("manifest", out var manifestArgument) || string.IsNullOrEmpty(manifestArgument) || manifestArgument == "true")
         {
-            Console.Error.WriteLine("declare: Missing required --manifest argument. Usage: " + Usage);
+            await Console.Error.WriteLineAsync("declare: Missing required --manifest argument. Usage: " + Usage);
             return 1;
         }
 
         var manifestPath = Path.GetFullPath(manifestArgument);
         if (!File.Exists(manifestPath))
         {
-            Console.Error.WriteLine($"declare: The manifest file {manifestPath} does not exist.");
+            await Console.Error.WriteLineAsync($"declare: The manifest file {manifestPath} does not exist.");
             return 2;
         }
 
@@ -51,7 +51,7 @@ public static class DeclareCommand
         }
         catch (Exception ex) when (ex is DeclareException or JsonException or IOException or UnauthorizedAccessException)
         {
-            Console.Error.WriteLine($"declare: {ex.Message}");
+            await Console.Error.WriteLineAsync($"declare: {ex.Message}");
             return 1;
         }
     }

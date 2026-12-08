@@ -58,7 +58,7 @@ public static partial class PackCommand
             if (keyPath is not null && signedBy is null
                 && !(manifest["signedBy"] is JsonValue label && label.TryGetValue<string>(out var committed) && !string.IsNullOrWhiteSpace(committed)))
                 throw new PackException("--key needs --signed-by <label> (or a signedBy in the manifest): hosts flag a release whose signer label changed.");
-            if (unsigned) Console.Error.WriteLine("pack: WARNING producing an UNSIGNED release (--unsigned); hosts that require signatures will refuse it.");
+            if (unsigned) await Console.Error.WriteLineAsync("pack: WARNING producing an UNSIGNED release (--unsigned); hosts that require signatures will refuse it.");
             var version = ResolveVersion(parsed.GetValueOrDefault("version")
                 ?? ReleaseTagFromEnvironment()
                 ?? manifest["version"]?.GetValue<string>());
@@ -205,7 +205,7 @@ public static partial class PackCommand
             or InvalidOperationException or KeyNotFoundException or CryptographicException or UnauthorizedAccessException or Win32Exception
             or Reeve.PluginPackaging.PluginBuildDigestException or PluginManifestDigestException or DeclareException)
         {
-            Console.Error.WriteLine($"pack: {ex.Message}");
+            await Console.Error.WriteLineAsync($"pack: {ex.Message}");
             return 1;
         }
         finally
