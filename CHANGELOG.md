@@ -40,10 +40,10 @@ change.
   `IScriptHostServices` use `SceneSummary`, `SceneDetail` and `SceneActivation` of `Reeve.Contracts.Scenes`;
   `IScriptHostServices` uses `Room` and `Home` of `Reeve.Contracts.Household`; `IWorkflowService`,
   `IScriptHostServices` and `WorkflowVersionRefusedException` use `NewWorkflow`, `WorkflowUpdate`, `WorkflowImport`,
-  `WorkflowCreateResult`, `WorkflowUpdateResult`, `WorkflowImportRequirements`, `CompilationDiagnostic`, `TriggerType`
-  and `ExpressionSchemaNode` of `Reeve.Contracts.Automations`. Their members are `required init` properties (inputs
-  keep optional members optional) and drop what only the SPA renders: icons, colours, sort orders and tile
-  preferences. A later release adds optional `init` properties only.
+  `WorkflowCreateResult`, `WorkflowUpdateResult`, `WorkflowImportRequirements`,
+  `WorkflowCompilationDiagnostic`, `TriggerType` and `ExpressionSchemaNode` of `Reeve.Contracts.Automations`. Their
+  members are `required init` properties (inputs keep optional members optional) and drop what only the SPA renders:
+  icons, colours, sort orders and tile preferences. A later release adds optional `init` properties only.
 - `Reeve.Contracts` no longer holds the REST DTOs `TypedDeviceSummaryResponse`, `TypedDeviceDetailResponse`,
   `DeviceCapabilityResponse`, `DeviceCommandResponse`, `DeviceCommandLogResponse`, `DeviceTelemetrySampleResponse`,
   `DeviceStateEventResponse`, `DeviceHistoryResponse`, `DeviceHistoryQuery`, `DeviceLastEventResponse`,
@@ -54,7 +54,8 @@ change.
   `DroppedWorkflowSecretResponse`, `CompilationDiagnosticResponse`, `CanvasPathSegmentResponse`,
   `CascadeValidationResult`, `DisabledAutomationInfo`, `WorkflowImportRequest`, `WorkflowImportValidationResult`,
   `TriggerTypeResponse`, `PluginConfigFieldResponse`, `PluginConfigFieldOptionResponse` and
-  `ExpressionContextSchemaNode`.
+  `ExpressionContextSchemaNode`. The REST validation attributes `NoControlCharactersAttribute` and
+  `UnboundedTextAttribute` of `Reeve.Contracts.Validation` are removed too.
 
 ### Changed
 

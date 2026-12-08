@@ -1,12 +1,4 @@
 #nullable enable
-Reeve.Contracts.Automations.CanvasPathSegment
-Reeve.Contracts.Automations.CanvasPathSegment.<Clone>$() -> Reeve.Contracts.Automations.CanvasPathSegment!
-Reeve.Contracts.Automations.CanvasPathSegment.BranchName.get -> string!
-Reeve.Contracts.Automations.CanvasPathSegment.BranchName.init -> void
-Reeve.Contracts.Automations.CanvasPathSegment.CanvasPathSegment() -> void
-Reeve.Contracts.Automations.CanvasPathSegment.Equals(Reeve.Contracts.Automations.CanvasPathSegment? other) -> bool
-Reeve.Contracts.Automations.CanvasPathSegment.NodeId.get -> string!
-Reeve.Contracts.Automations.CanvasPathSegment.NodeId.init -> void
 Reeve.Contracts.Automations.CascadeValidation
 Reeve.Contracts.Automations.CascadeValidation.<Clone>$() -> Reeve.Contracts.Automations.CascadeValidation!
 Reeve.Contracts.Automations.CascadeValidation.CascadeValidation() -> void
@@ -15,22 +7,6 @@ Reeve.Contracts.Automations.CascadeValidation.DisabledAutomations.init -> void
 Reeve.Contracts.Automations.CascadeValidation.Equals(Reeve.Contracts.Automations.CascadeValidation? other) -> bool
 Reeve.Contracts.Automations.CascadeValidation.HasErrors.get -> bool
 Reeve.Contracts.Automations.CascadeValidation.HasErrors.init -> void
-Reeve.Contracts.Automations.CompilationDiagnostic
-Reeve.Contracts.Automations.CompilationDiagnostic.<Clone>$() -> Reeve.Contracts.Automations.CompilationDiagnostic!
-Reeve.Contracts.Automations.CompilationDiagnostic.BlockSource.get -> string?
-Reeve.Contracts.Automations.CompilationDiagnostic.BlockSource.init -> void
-Reeve.Contracts.Automations.CompilationDiagnostic.CanvasPath.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.CanvasPathSegment!>!
-Reeve.Contracts.Automations.CompilationDiagnostic.CanvasPath.init -> void
-Reeve.Contracts.Automations.CompilationDiagnostic.CompilationDiagnostic() -> void
-Reeve.Contracts.Automations.CompilationDiagnostic.Equals(Reeve.Contracts.Automations.CompilationDiagnostic? other) -> bool
-Reeve.Contracts.Automations.CompilationDiagnostic.Message.get -> string!
-Reeve.Contracts.Automations.CompilationDiagnostic.Message.init -> void
-Reeve.Contracts.Automations.CompilationDiagnostic.NodeId.get -> string?
-Reeve.Contracts.Automations.CompilationDiagnostic.NodeId.init -> void
-Reeve.Contracts.Automations.CompilationDiagnostic.PortName.get -> string?
-Reeve.Contracts.Automations.CompilationDiagnostic.PortName.init -> void
-Reeve.Contracts.Automations.CompilationDiagnostic.RuleId.get -> string!
-Reeve.Contracts.Automations.CompilationDiagnostic.RuleId.init -> void
 Reeve.Contracts.Automations.DisabledAutomation
 Reeve.Contracts.Automations.DisabledAutomation.<Clone>$() -> Reeve.Contracts.Automations.DisabledAutomation!
 Reeve.Contracts.Automations.DisabledAutomation.AutomationId.get -> System.Guid
@@ -70,7 +46,7 @@ Reeve.Contracts.Automations.ExpressionSchemaNode.Name.init -> void
 Reeve.Contracts.Automations.ExpressionSchemaNode.Type.get -> string!
 Reeve.Contracts.Automations.ExpressionSchemaNode.Type.init -> void
 Reeve.Contracts.Automations.IWorkflowSaveResult
-Reeve.Contracts.Automations.IWorkflowSaveResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.CompilationDiagnostic!>!
+Reeve.Contracts.Automations.IWorkflowSaveResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.WorkflowCompilationDiagnostic!>!
 Reeve.Contracts.Automations.IWorkflowSaveResult.Outcome.get -> Reeve.Contracts.Automations.WorkflowSaveStatus
 Reeve.Contracts.Automations.IWorkflowSaveResult.PublishDeferred.get -> bool
 Reeve.Contracts.Automations.IWorkflowSaveResult.VersionId.get -> System.Guid?
@@ -146,9 +122,33 @@ Reeve.Contracts.Automations.TriggerType.Equals(Reeve.Contracts.Automations.Trigg
 Reeve.Contracts.Automations.TriggerType.TriggerType() -> void
 Reeve.Contracts.Automations.TriggerType.TriggerTypeId.get -> string!
 Reeve.Contracts.Automations.TriggerType.TriggerTypeId.init -> void
+Reeve.Contracts.Automations.WorkflowCanvasPathSegment
+Reeve.Contracts.Automations.WorkflowCanvasPathSegment.<Clone>$() -> Reeve.Contracts.Automations.WorkflowCanvasPathSegment!
+Reeve.Contracts.Automations.WorkflowCanvasPathSegment.BranchName.get -> string!
+Reeve.Contracts.Automations.WorkflowCanvasPathSegment.BranchName.init -> void
+Reeve.Contracts.Automations.WorkflowCanvasPathSegment.Equals(Reeve.Contracts.Automations.WorkflowCanvasPathSegment? other) -> bool
+Reeve.Contracts.Automations.WorkflowCanvasPathSegment.NodeId.get -> string!
+Reeve.Contracts.Automations.WorkflowCanvasPathSegment.NodeId.init -> void
+Reeve.Contracts.Automations.WorkflowCanvasPathSegment.WorkflowCanvasPathSegment() -> void
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.<Clone>$() -> Reeve.Contracts.Automations.WorkflowCompilationDiagnostic!
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.BlockSource.get -> string?
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.BlockSource.init -> void
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.CanvasPath.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.WorkflowCanvasPathSegment!>!
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.CanvasPath.init -> void
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.Equals(Reeve.Contracts.Automations.WorkflowCompilationDiagnostic? other) -> bool
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.Message.get -> string!
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.Message.init -> void
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.NodeId.get -> string?
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.NodeId.init -> void
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.PortName.get -> string?
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.PortName.init -> void
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.RuleId.get -> string!
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.RuleId.init -> void
+Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.WorkflowCompilationDiagnostic() -> void
 Reeve.Contracts.Automations.WorkflowCreateResult
 Reeve.Contracts.Automations.WorkflowCreateResult.<Clone>$() -> Reeve.Contracts.Automations.WorkflowCreateResult!
-Reeve.Contracts.Automations.WorkflowCreateResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.CompilationDiagnostic!>!
+Reeve.Contracts.Automations.WorkflowCreateResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.WorkflowCompilationDiagnostic!>!
 Reeve.Contracts.Automations.WorkflowCreateResult.Diagnostics.init -> void
 Reeve.Contracts.Automations.WorkflowCreateResult.DroppedSecrets.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.DroppedWorkflowSecret!>!
 Reeve.Contracts.Automations.WorkflowCreateResult.DroppedSecrets.init -> void
@@ -238,7 +238,7 @@ Reeve.Contracts.Automations.WorkflowUpdateResult
 Reeve.Contracts.Automations.WorkflowUpdateResult.<Clone>$() -> Reeve.Contracts.Automations.WorkflowUpdateResult!
 Reeve.Contracts.Automations.WorkflowUpdateResult.Cascade.get -> Reeve.Contracts.Automations.CascadeValidation?
 Reeve.Contracts.Automations.WorkflowUpdateResult.Cascade.init -> void
-Reeve.Contracts.Automations.WorkflowUpdateResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.CompilationDiagnostic!>!
+Reeve.Contracts.Automations.WorkflowUpdateResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.WorkflowCompilationDiagnostic!>!
 Reeve.Contracts.Automations.WorkflowUpdateResult.Diagnostics.init -> void
 Reeve.Contracts.Automations.WorkflowUpdateResult.Equals(Reeve.Contracts.Automations.WorkflowUpdateResult? other) -> bool
 Reeve.Contracts.Automations.WorkflowUpdateResult.Outcome.get -> Reeve.Contracts.Automations.WorkflowSaveStatus
@@ -1467,6 +1467,8 @@ Reeve.Contracts.Devices.EffectiveDeviceAccess.ResolutionSource.get -> string!
 Reeve.Contracts.Devices.EffectiveDeviceAccess.ResolutionSource.init -> void
 Reeve.Contracts.Household.Home
 Reeve.Contracts.Household.Home.<Clone>$() -> Reeve.Contracts.Household.Home!
+Reeve.Contracts.Household.Home.BabyMonitorEnabled.get -> bool
+Reeve.Contracts.Household.Home.BabyMonitorEnabled.init -> void
 Reeve.Contracts.Household.Home.CreatedAtUtc.get -> System.DateTimeOffset
 Reeve.Contracts.Household.Home.CreatedAtUtc.init -> void
 Reeve.Contracts.Household.Home.Currency.get -> string?
@@ -1604,13 +1606,6 @@ Reeve.Contracts.Scenes.SceneSummary.Name.init -> void
 Reeve.Contracts.Scenes.SceneSummary.SceneSummary() -> void
 Reeve.Contracts.Scenes.SceneSummary.UpdatedAtUtc.get -> System.DateTimeOffset
 Reeve.Contracts.Scenes.SceneSummary.UpdatedAtUtc.init -> void
-Reeve.Contracts.Validation.NoControlCharactersAttribute
-Reeve.Contracts.Validation.NoControlCharactersAttribute.AllowLineBreaks.get -> bool
-Reeve.Contracts.Validation.NoControlCharactersAttribute.AllowLineBreaks.set -> void
-Reeve.Contracts.Validation.NoControlCharactersAttribute.NoControlCharactersAttribute() -> void
-Reeve.Contracts.Validation.UnboundedTextAttribute
-Reeve.Contracts.Validation.UnboundedTextAttribute.Reason.get -> string!
-Reeve.Contracts.Validation.UnboundedTextAttribute.UnboundedTextAttribute(string! reason) -> void
 abstract Reeve.Contracts.Devices.Canonical.CanonicalDevice.<Clone>$() -> Reeve.Contracts.Devices.Canonical.CanonicalDevice!
 const Reeve.Contracts.DeviceEventTypeTokens.ButtonDoubleClick = "button.doubleClick" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.ButtonHold = "button.hold" -> string!
@@ -1813,15 +1808,9 @@ const Reeve.Contracts.Devices.Canonical.VacuumCommandTokens.Stop = "stop" -> str
 const Reeve.Contracts.Devices.Canonical.ValveStateTokens.Closing = "closing" -> string!
 const Reeve.Contracts.Devices.Canonical.ValveStateTokens.Opening = "opening" -> string!
 const Reeve.Contracts.Devices.Canonical.ValveStateTokens.Stopped = "stopped" -> string!
-override Reeve.Contracts.Automations.CanvasPathSegment.Equals(object? obj) -> bool
-override Reeve.Contracts.Automations.CanvasPathSegment.GetHashCode() -> int
-override Reeve.Contracts.Automations.CanvasPathSegment.ToString() -> string!
 override Reeve.Contracts.Automations.CascadeValidation.Equals(object? obj) -> bool
 override Reeve.Contracts.Automations.CascadeValidation.GetHashCode() -> int
 override Reeve.Contracts.Automations.CascadeValidation.ToString() -> string!
-override Reeve.Contracts.Automations.CompilationDiagnostic.Equals(object? obj) -> bool
-override Reeve.Contracts.Automations.CompilationDiagnostic.GetHashCode() -> int
-override Reeve.Contracts.Automations.CompilationDiagnostic.ToString() -> string!
 override Reeve.Contracts.Automations.DisabledAutomation.Equals(object? obj) -> bool
 override Reeve.Contracts.Automations.DisabledAutomation.GetHashCode() -> int
 override Reeve.Contracts.Automations.DisabledAutomation.ToString() -> string!
@@ -1843,6 +1832,12 @@ override Reeve.Contracts.Automations.TriggerConfigFieldOption.ToString() -> stri
 override Reeve.Contracts.Automations.TriggerType.Equals(object? obj) -> bool
 override Reeve.Contracts.Automations.TriggerType.GetHashCode() -> int
 override Reeve.Contracts.Automations.TriggerType.ToString() -> string!
+override Reeve.Contracts.Automations.WorkflowCanvasPathSegment.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.WorkflowCanvasPathSegment.GetHashCode() -> int
+override Reeve.Contracts.Automations.WorkflowCanvasPathSegment.ToString() -> string!
+override Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.GetHashCode() -> int
+override Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.ToString() -> string!
 override Reeve.Contracts.Automations.WorkflowCreateResult.Equals(object? obj) -> bool
 override Reeve.Contracts.Automations.WorkflowCreateResult.GetHashCode() -> int
 override Reeve.Contracts.Automations.WorkflowCreateResult.ToString() -> string!
@@ -2055,8 +2050,6 @@ override Reeve.Contracts.Scenes.SceneDetail.ToString() -> string!
 override Reeve.Contracts.Scenes.SceneSummary.Equals(object? obj) -> bool
 override Reeve.Contracts.Scenes.SceneSummary.GetHashCode() -> int
 override Reeve.Contracts.Scenes.SceneSummary.ToString() -> string!
-override Reeve.Contracts.Validation.NoControlCharactersAttribute.FormatErrorMessage(string! name) -> string!
-override Reeve.Contracts.Validation.NoControlCharactersAttribute.IsValid(object? value) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.CameraDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.ClimateDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
@@ -2077,12 +2070,8 @@ override sealed Reeve.Contracts.Devices.Canonical.SwitchDevice.Equals(Reeve.Cont
 override sealed Reeve.Contracts.Devices.Canonical.VacuumDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.ValveDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
-static Reeve.Contracts.Automations.CanvasPathSegment.operator !=(Reeve.Contracts.Automations.CanvasPathSegment? left, Reeve.Contracts.Automations.CanvasPathSegment? right) -> bool
-static Reeve.Contracts.Automations.CanvasPathSegment.operator ==(Reeve.Contracts.Automations.CanvasPathSegment? left, Reeve.Contracts.Automations.CanvasPathSegment? right) -> bool
 static Reeve.Contracts.Automations.CascadeValidation.operator !=(Reeve.Contracts.Automations.CascadeValidation? left, Reeve.Contracts.Automations.CascadeValidation? right) -> bool
 static Reeve.Contracts.Automations.CascadeValidation.operator ==(Reeve.Contracts.Automations.CascadeValidation? left, Reeve.Contracts.Automations.CascadeValidation? right) -> bool
-static Reeve.Contracts.Automations.CompilationDiagnostic.operator !=(Reeve.Contracts.Automations.CompilationDiagnostic? left, Reeve.Contracts.Automations.CompilationDiagnostic? right) -> bool
-static Reeve.Contracts.Automations.CompilationDiagnostic.operator ==(Reeve.Contracts.Automations.CompilationDiagnostic? left, Reeve.Contracts.Automations.CompilationDiagnostic? right) -> bool
 static Reeve.Contracts.Automations.DisabledAutomation.operator !=(Reeve.Contracts.Automations.DisabledAutomation? left, Reeve.Contracts.Automations.DisabledAutomation? right) -> bool
 static Reeve.Contracts.Automations.DisabledAutomation.operator ==(Reeve.Contracts.Automations.DisabledAutomation? left, Reeve.Contracts.Automations.DisabledAutomation? right) -> bool
 static Reeve.Contracts.Automations.DroppedWorkflowSecret.operator !=(Reeve.Contracts.Automations.DroppedWorkflowSecret? left, Reeve.Contracts.Automations.DroppedWorkflowSecret? right) -> bool
@@ -2097,6 +2086,10 @@ static Reeve.Contracts.Automations.TriggerConfigFieldOption.operator !=(Reeve.Co
 static Reeve.Contracts.Automations.TriggerConfigFieldOption.operator ==(Reeve.Contracts.Automations.TriggerConfigFieldOption? left, Reeve.Contracts.Automations.TriggerConfigFieldOption? right) -> bool
 static Reeve.Contracts.Automations.TriggerType.operator !=(Reeve.Contracts.Automations.TriggerType? left, Reeve.Contracts.Automations.TriggerType? right) -> bool
 static Reeve.Contracts.Automations.TriggerType.operator ==(Reeve.Contracts.Automations.TriggerType? left, Reeve.Contracts.Automations.TriggerType? right) -> bool
+static Reeve.Contracts.Automations.WorkflowCanvasPathSegment.operator !=(Reeve.Contracts.Automations.WorkflowCanvasPathSegment? left, Reeve.Contracts.Automations.WorkflowCanvasPathSegment? right) -> bool
+static Reeve.Contracts.Automations.WorkflowCanvasPathSegment.operator ==(Reeve.Contracts.Automations.WorkflowCanvasPathSegment? left, Reeve.Contracts.Automations.WorkflowCanvasPathSegment? right) -> bool
+static Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.operator !=(Reeve.Contracts.Automations.WorkflowCompilationDiagnostic? left, Reeve.Contracts.Automations.WorkflowCompilationDiagnostic? right) -> bool
+static Reeve.Contracts.Automations.WorkflowCompilationDiagnostic.operator ==(Reeve.Contracts.Automations.WorkflowCompilationDiagnostic? left, Reeve.Contracts.Automations.WorkflowCompilationDiagnostic? right) -> bool
 static Reeve.Contracts.Automations.WorkflowCreateResult.operator !=(Reeve.Contracts.Automations.WorkflowCreateResult? left, Reeve.Contracts.Automations.WorkflowCreateResult? right) -> bool
 static Reeve.Contracts.Automations.WorkflowCreateResult.operator ==(Reeve.Contracts.Automations.WorkflowCreateResult? left, Reeve.Contracts.Automations.WorkflowCreateResult? right) -> bool
 static Reeve.Contracts.Automations.WorkflowImport.operator !=(Reeve.Contracts.Automations.WorkflowImport? left, Reeve.Contracts.Automations.WorkflowImport? right) -> bool

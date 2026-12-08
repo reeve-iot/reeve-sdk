@@ -1,7 +1,6 @@
 using System.Net.Http;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using Reeve.Contracts;
 using Reeve.Contracts.Automations;
 using Reeve.Contracts.Devices;
 using Reeve.Contracts.Household;

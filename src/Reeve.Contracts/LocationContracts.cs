@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-using Reeve.Contracts.Validation;
 
 namespace Reeve.Contracts;
 

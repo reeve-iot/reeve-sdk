@@ -17,8 +17,8 @@
 //! | [`issue_raise`] | `issue_raise` | baseline | null |
 //! | [`issue_clear`] | `issue_clear` | baseline | null |
 //! | [`http_fetch`] | `http_fetch` | `http.outbound` | `{status,headers,bodyB64}` |
-//! | [`devices_list`] | `devices_list` | `devices.read` | `[TypedDeviceSummary]` |
-//! | [`devices_get`] | `devices_get` | `devices.read` | `TypedDeviceDetail \| null` |
+//! | [`devices_list`] | `devices_list` | `devices.read` | `[DeviceSummary]` |
+//! | [`devices_get`] | `devices_get` | `devices.read` | `DeviceDetail \| null` |
 //! | [`devices_control`] | `devices_control` | `devices.control` | `DeviceCommandResult` |
 //! | [`device_emit_discovered`] / [`device_emit_unknown`] | `device_emit_discovered` | baseline | null |
 //! | [`device_emit_state`] | `device_emit_state` | baseline | null |

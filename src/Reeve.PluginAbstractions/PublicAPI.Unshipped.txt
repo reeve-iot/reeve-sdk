@@ -2034,10 +2034,10 @@ Reeve.PluginAbstractions.WorkflowStartRefusedException.Reason.get -> Reeve.Plugi
 Reeve.PluginAbstractions.WorkflowStartRefusedException.WorkflowId.get -> System.Guid
 Reeve.PluginAbstractions.WorkflowStartRefusedException.WorkflowStartRefusedException(System.Guid workflowId, Reeve.PluginAbstractions.WorkflowStartRefusalReason reason, string! message, System.Exception? innerException) -> void
 Reeve.PluginAbstractions.WorkflowVersionRefusedException
-Reeve.PluginAbstractions.WorkflowVersionRefusedException.Problems.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.CompilationDiagnostic!>!
+Reeve.PluginAbstractions.WorkflowVersionRefusedException.Problems.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.WorkflowCompilationDiagnostic!>!
 Reeve.PluginAbstractions.WorkflowVersionRefusedException.RefusedVersionId.get -> System.Guid
 Reeve.PluginAbstractions.WorkflowVersionRefusedException.RefusedWorkflowId.get -> System.Guid
-Reeve.PluginAbstractions.WorkflowVersionRefusedException.WorkflowVersionRefusedException(System.Guid workflowId, Reeve.PluginAbstractions.WorkflowStartRefusalReason reason, System.Guid refusedWorkflowId, System.Guid refusedVersionId, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.CompilationDiagnostic!>! problems, string! message, System.Exception? innerException) -> void
+Reeve.PluginAbstractions.WorkflowVersionRefusedException.WorkflowVersionRefusedException(System.Guid workflowId, Reeve.PluginAbstractions.WorkflowStartRefusalReason reason, System.Guid refusedWorkflowId, System.Guid refusedVersionId, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.WorkflowCompilationDiagnostic!>! problems, string! message, System.Exception? innerException) -> void
 Reeve.PluginAbstractions.WorkloadCommandAwaitOutcome
 Reeve.PluginAbstractions.WorkloadCommandAwaitOutcome.Completed = 0 -> Reeve.PluginAbstractions.WorkloadCommandAwaitOutcome
 Reeve.PluginAbstractions.WorkloadCommandAwaitOutcome.NoSession = 2 -> Reeve.PluginAbstractions.WorkloadCommandAwaitOutcome

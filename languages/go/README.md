@@ -173,7 +173,7 @@ for binary payloads is handled internally.
 | `users_push_delete` | `users.push` | `reeve.UsersPushDelete(deviceID string) error` |
 | `oauth_client_get_token` | `oauth.client` | `reeve.OAuthClientGetToken(pluginInstanceID string) (*reeve.OAuthClientTokenSet, error)` |
 
-Device payloads (`TypedDeviceSummary` / `TypedDeviceDetail` /
+Device payloads (`DeviceSummary` / `DeviceDetail` /
 `CanonicalDeviceCommandRequest` / `DeviceCommandResult`), scene payloads
 (`SceneSummary`), peer plugin refs (`PeerPluginRef`), and push device payloads
 (`PushDeviceInfo`) are large canonical contracts for which the host is the schema

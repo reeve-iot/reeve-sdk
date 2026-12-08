@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Reeve.Contracts;
 using Reeve.Contracts.Devices;
 using Reeve.Contracts.Devices.Canonical;
 

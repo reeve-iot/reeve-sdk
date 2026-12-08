@@ -47,6 +47,9 @@ public sealed record Home
     /// <summary>The ISO 4217 currency, or null until the first onboarding completes.</summary>
     public required string? Currency { get; init; }
 
+    /// <summary>Mirrors the <c>BabyMonitor:Enabled</c> deployment option: whether the host offers the baby monitor.</summary>
+    public required bool BabyMonitorEnabled { get; init; }
+
     /// <summary>Whether the home has a location.</summary>
     public required bool HasLocation { get; init; }
 }

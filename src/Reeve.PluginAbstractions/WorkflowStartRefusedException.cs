@@ -1,4 +1,3 @@
-using Reeve.Contracts;
 using Reeve.Contracts.Automations;
 
 namespace Reeve.PluginAbstractions;
@@ -74,7 +73,7 @@ public sealed class WorkflowVersionRefusedException : WorkflowStartRefusedExcept
         WorkflowStartRefusalReason reason,
         Guid refusedWorkflowId,
         Guid refusedVersionId,
-        IReadOnlyList<CompilationDiagnostic> problems,
+        IReadOnlyList<WorkflowCompilationDiagnostic> problems,
         string message,
         Exception? innerException)
         : base(workflowId, reason, message, innerException)
@@ -95,7 +94,7 @@ public sealed class WorkflowVersionRefusedException : WorkflowStartRefusedExcept
 
     /// <summary>The compiler's findings, in its order, each with its canvas path and port; empty when the compile
     /// could not be answered.</summary>
-    public IReadOnlyList<CompilationDiagnostic> Problems { get; }
+    public IReadOnlyList<WorkflowCompilationDiagnostic> Problems { get; }
 }
 
 /// <summary>Thrown by <see cref="IScriptHostServices.TriggerWorkflowAsync"/> when the started workflow parked on a wait

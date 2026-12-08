@@ -111,7 +111,7 @@ public interface IWorkflowSaveResult
     int? VersionNumber { get; }
 
     /// <summary>The compiler's findings; empty unless the draft does not compile.</summary>
-    IReadOnlyList<CompilationDiagnostic> Diagnostics { get; }
+    IReadOnlyList<WorkflowCompilationDiagnostic> Diagnostics { get; }
 
     /// <summary>True when the written version is the current one.</summary>
     bool VersionPublished { get; }
@@ -140,7 +140,7 @@ public sealed record WorkflowUpdateResult : IWorkflowSaveResult
     public required int? VersionNumber { get; init; }
 
     /// <inheritdoc />
-    public required IReadOnlyList<CompilationDiagnostic> Diagnostics { get; init; }
+    public required IReadOnlyList<WorkflowCompilationDiagnostic> Diagnostics { get; init; }
 
     /// <inheritdoc />
     public bool VersionPublished => Outcome == WorkflowSaveStatus.Published;
@@ -166,7 +166,7 @@ public sealed record WorkflowCreateResult : IWorkflowSaveResult
     public required int? VersionNumber { get; init; }
 
     /// <inheritdoc />
-    public required IReadOnlyList<CompilationDiagnostic> Diagnostics { get; init; }
+    public required IReadOnlyList<WorkflowCompilationDiagnostic> Diagnostics { get; init; }
 
     /// <summary>The secret entries an import left out of the stored version; empty for a create.</summary>
     public required IReadOnlyList<DroppedWorkflowSecret> DroppedSecrets { get; init; }
@@ -203,7 +203,7 @@ public sealed record DroppedWorkflowSecret
 
 /// <summary>One reason a workflow version does not compile. <see cref="CanvasPath"/> is empty on the root canvas and
 /// names each sub-canvas below it as the node that owns it and the branch that names it there.</summary>
-public sealed record CompilationDiagnostic
+public sealed record WorkflowCompilationDiagnostic
 {
     /// <summary>The id of the rule that was broken.</summary>
     public required string RuleId { get; init; }
@@ -218,14 +218,14 @@ public sealed record CompilationDiagnostic
     public required string? PortName { get; init; }
 
     /// <summary>The sub-canvases between the root and the node.</summary>
-    public required IReadOnlyList<CanvasPathSegment> CanvasPath { get; init; }
+    public required IReadOnlyList<WorkflowCanvasPathSegment> CanvasPath { get; init; }
 
     /// <summary>The block source it concerns, or null.</summary>
     public required string? BlockSource { get; init; }
 }
 
 /// <summary>One step of a canvas path: the node that owns a sub-canvas and the branch that names it there.</summary>
-public sealed record CanvasPathSegment
+public sealed record WorkflowCanvasPathSegment
 {
     /// <summary>The node that owns the sub-canvas.</summary>
     public required string NodeId { get; init; }
