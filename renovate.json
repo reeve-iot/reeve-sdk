@@ -28,6 +28,13 @@
       "groupName": ".NET dependencies"
     },
     {
+      "description": "The SonarScanner for .NET is bumped with the .NET dependencies.",
+      "matchDepNames": [
+        "dotnet-sonarscanner"
+      ],
+      "groupName": ".NET dependencies"
+    },
+    {
       "description": "GitHub Actions versions land in one pull request.",
       "matchManagers": [
         "github-actions"
