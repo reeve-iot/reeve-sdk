@@ -28,6 +28,13 @@
       "groupName": ".NET dependencies"
     },
     {
+      "description": "The SonarScanner for .NET is bumped with the .NET dependencies.",
+      "matchDepNames": [
+        "dotnet-sonarscanner"
+      ],
+      "groupName": ".NET dependencies"
+    },
+    {
       "description": "GitHub Actions versions land in one pull request.",
       "matchManagers": [
         "github-actions"
@@ -124,6 +131,18 @@
         "(?<depName>tinygo\\/tinygo):(?<currentValue>\\d+(?:\\.\\d+)+)"
       ],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "The SonarScanner for .NET version that the sonar job of the CI workflow installs.",
+      "managerFilePatterns": [
+        "/^\\.github\\/workflows\\/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "SONARSCANNER_VERSION: (?<currentValue>\\d+(?:\\.\\d+)+)"
+      ],
+      "depNameTemplate": "dotnet-sonarscanner",
+      "datasourceTemplate": "nuget"
     }
   ]
 }
