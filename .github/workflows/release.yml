@@ -133,7 +133,7 @@ jobs:
           token="$(curl -fsS "https://ghcr.io/token?scope=repository:$repository:pull" | jq -r .token)"
           manifest="$RUNNER_TEMP/wit-manifest.json"
           code="$(curl -s -o "$manifest" -w '%{http_code}' -H "Authorization: Bearer $token" \
-            -H "Accept: application/vnd.oci.image.manifest.v1+json" \
+            -H "Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json" \
             "https://ghcr.io/v2/$repository/manifests/$WIT_VERSION")"
           case "$code" in
             404)
@@ -146,6 +146,11 @@ jobs:
               exit 1
               ;;
           esac
+          kind="$(jq -r '[.mediaType, .artifactType] | join(" ")' "$manifest")"
+          if [[ "$kind" != "application/vnd.oci.image.manifest.v1+json application/vnd.reeve.plugin.wit.world.v1" ]]; then
+            echo "::error::$WIT_REPOSITORY:$WIT_VERSION is not a WIT package pushed by this workflow (manifest and artifact type: $kind)."
+            exit 1
+          fi
           for file in reeve-plugin.wit README.md; do
             published="$(jq -r --arg title "$file" '.layers[] | select(.annotations["org.opencontainers.image.title"] == $title) | .digest' "$manifest")"
             expected="sha256:$(sha256sum "wit/$file" | cut -d' ' -f1)"
@@ -345,6 +350,36 @@ jobs:
           set -euo pipefail
           oras="$RUNNER_TEMP/oras"
           printf '%s' "$REGISTRY_TOKEN" | "$oras" login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          repository="${WIT_REPOSITORY#ghcr.io/}"
+          token="$(curl -fsS "https://ghcr.io/token?scope=repository:$repository:pull" | jq -r .token)"
+          manifest="$RUNNER_TEMP/wit-manifest.json"
+          code="$(curl -s -o "$manifest" -w '%{http_code}' -H "Authorization: Bearer $token" \
+            -H "Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json" \
+            "https://ghcr.io/v2/$repository/manifests/$WIT_VERSION")"
+          case "$code" in
+            404) ;;
+            200)
+              kind="$(jq -r '[.mediaType, .artifactType] | join(" ")' "$manifest")"
+              if [[ "$kind" != "application/vnd.oci.image.manifest.v1+json application/vnd.reeve.plugin.wit.world.v1" ]]; then
+                echo "::error::$WIT_REPOSITORY:$WIT_VERSION appeared and is not a WIT package pushed by this workflow."
+                exit 1
+              fi
+              for file in reeve-plugin.wit README.md; do
+                published="$(jq -r --arg title "$file" '.layers[] | select(.annotations["org.opencontainers.image.title"] == $title) | .digest' "$manifest")"
+                expected="sha256:$(sha256sum "wit/$file" | cut -d' ' -f1)"
+                if [[ "$published" != "$expected" ]]; then
+                  echo "::error::$WIT_REPOSITORY:$WIT_VERSION appeared with different $file."
+                  exit 1
+                fi
+              done
+              echo "$WIT_REPOSITORY:$WIT_VERSION was published with this content meanwhile; nothing to push"
+              exit 0
+              ;;
+            *)
+              echo "::error::ghcr.io answered $code for $WIT_REPOSITORY:$WIT_VERSION."
+              exit 1
+              ;;
+          esac
           tags="$WIT_VERSION"
           case "$VERSION" in *-*) ;; *) tags="$WIT_VERSION,latest" ;; esac
           cd wit
@@ -357,7 +392,7 @@ jobs:
   github-release:
     name: GitHub release
     needs: [verify, publish-nuget, publish-npm, publish-wit]
-    if: "!cancelled() && needs.publish-nuget.result == 'success' && needs.publish-npm.result == 'success' && needs.publish-wit.result != 'failure'"
+    if: "!cancelled() && needs.publish-nuget.result == 'success' && needs.publish-npm.result == 'success' && (needs.publish-wit.result == 'success' || needs.publish-wit.result == 'skipped')"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
