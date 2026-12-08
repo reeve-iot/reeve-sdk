@@ -32,6 +32,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       wit-version: ${{ steps.version.outputs.wit-version }}
       wit-state: ${{ steps.wit.outputs.state }}
+      wit-files-sha256: ${{ steps.wit.outputs.files-sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -127,10 +128,16 @@ jobs:
         id: wit
         env:
           WIT_VERSION: ${{ steps.version.outputs.wit-version }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          state="$(bash tools/wit-state.sh wit "$WIT_REPOSITORY" "$WIT_VERSION")"
+          state="$(bash tools/wit-state.sh wit "$WIT_REPOSITORY" "$WIT_VERSION" "$VERSION")"
           echo "state=$state" >> "$GITHUB_OUTPUT"
+          {
+            echo "files-sha256<<EOF"
+            sha256sum tools/wit-state.sh wit/reeve-plugin.wit wit/README.md | awk '{print $1 "  wit/" ($2 ~ /wit-state/ ? "wit-state.sh" : substr($2, 5))}'
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
   build:
     name: Build, test and pack
@@ -312,7 +319,23 @@ jobs:
           curl --proto '=https' --tlsv1.2 -fsSLo "$RUNNER_TEMP/oras.tar.gz" "https://github.com/oras-project/oras/releases/download/v${ORAS_VERSION}/oras_${ORAS_VERSION}_linux_amd64.tar.gz"
           echo "$ORAS_SHA256  $RUNNER_TEMP/oras.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/oras.tar.gz" -C "$RUNNER_TEMP" oras
+      - name: The artifact is the content verify hashed
+        env:
+          FILES_SHA256: ${{ needs.verify.outputs.wit-files-sha256 }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$FILES_SHA256" | sha256sum -c -
+      - name: The WIT package is still absent or replaceable
+        id: recheck
+        env:
+          WIT_VERSION: ${{ needs.verify.outputs.wit-version }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          state="$(bash wit/wit-state.sh wit "$WIT_REPOSITORY" "$WIT_VERSION" "$VERSION")"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
       - name: Push
+        if: steps.recheck.outputs.state != 'identical'
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WIT_VERSION: ${{ needs.verify.outputs.wit-version }}
@@ -321,11 +344,6 @@ jobs:
           set -euo pipefail
           oras="$RUNNER_TEMP/oras"
           printf '%s' "$REGISTRY_TOKEN" | "$oras" login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          state="$(bash wit/wit-state.sh wit "$WIT_REPOSITORY" "$WIT_VERSION")"
-          if [[ "$state" == "identical" ]]; then
-            echo "$WIT_REPOSITORY:$WIT_VERSION was published with this content meanwhile; nothing to push"
-            exit 0
-          fi
           tags="$WIT_VERSION"
           case "$VERSION" in *-*) ;; *) tags="$WIT_VERSION,latest" ;; esac
           cd wit

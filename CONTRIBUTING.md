@@ -101,10 +101,11 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
   of `node/package.json` and of `node/package-lock.json`, points at a commit on `main`, `CHANGELOG.md` has notes under
   `## <version>`, and a `ci.yml` run for the tagged commit concluded `success`. It also checks, before anything is
   published, that no NuGet package of the SDK at that version is on nuget.org, that the npm version is not on npm, and
-  that the WIT package version in `wit/reeve-plugin.wit` is absent from `ghcr.io/reeve-iot/reeve-wit`,
-  published with the same `reeve-plugin.wit` and `README.md`, or is `1.0.0` with the content it had before the SDK
-  split, the one sanctioned overwrite (`tools/wit-state.sh` pins that content by digest). A heading in the changelog may carry a date after the
-  version.
+  that the WIT package version in `wit/reeve-plugin.wit` is absent from `ghcr.io/reeve-iot/reeve-wit`, published
+  with the same layers (`reeve-plugin.wit` and `README.md`, with their media types and digests), or is `1.0.0` with
+  the content it had before the SDK split in a stable release, the sanctioned overwrite (`tools/wit-state.sh` pins
+  that content by digest). It records the sha256 of `tools/wit-state.sh`, `wit/reeve-plugin.wit` and `wit/README.md`.
+  A heading in the changelog may carry a date after the version.
 - `build` builds `Reeve.Sdk.slnx`, checks the capability catalog, runs the .NET test projects that CI runs, and packs
   every NuGet package, with its symbol package, and the `Reeve.PluginTemplate` template package. `build-npm` lints,
   builds and tests the Node.js client and packs it. Nothing is published before both succeed.
@@ -116,14 +117,16 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
   `ghcr.io/reeve-iot/reeve-wit`, tagged with the WIT package version declared in `wit/reeve-plugin.wit`, which has its
   own ABI version and does not follow `<Version>`, and tagged `latest` for a stable release. `verify` fails when that
   WIT version is already published with different content: a change to the WIT package needs a new WIT package
-  version. The one exception is `1.0.0` with its pre-split content, which `publish-wit` overwrites; once `1.0.0` holds
-  the content of `wit/`, the exception no longer applies. When the content is identical, `publish-wit` is skipped and
-  `latest` is left as it is. `publish-wit` checks again just before pushing, with the same script.
+  version. The one exception is `1.0.0` holding its pre-split content, which a stable release overwrites; it applies only
+  while `1.0.0` holds that content. When the content is identical, `publish-wit` is skipped and `latest` is left as
+  it is. `publish-wit` first checks the three files against the hashes `verify` recorded, then runs `tools/wit-state.sh`
+  again in a step without the registry token, and only then logs in to ghcr and pushes.
 - `github-release` creates the GitHub release with the notes of the version from `CHANGELOG.md`, once the three publish
   jobs have succeeded.
 
 Each job holds only the permissions it needs. The jobs that run repository code have a read-only token and no OIDC
-permission; the publish jobs run no repository code. No job retries or continues on error. A run that fails after
+permission; the publish jobs run no repository code except that `publish-wit` runs `tools/wit-state.sh`, checked
+against the hash `verify` recorded. No job retries or continues on error. A run that fails after
 `publish-nuget` is continued with "Re-run failed jobs", never "Re-run all jobs": a second `publish-nuget` fails on the
 packages that are already on nuget.org.
 

@@ -4,6 +4,7 @@ set -euo pipefail
 wit_dir="$1"
 repository="$2"
 version="$3"
+release_version="$4"
 
 sanctioned_version="1.0.0"
 sanctioned_wit="sha256:59515d6e2a632a779106f9132be9e1bb1e090aff4507a726cb74e4b467ce3a99"
@@ -39,12 +40,14 @@ published_readme="$(jq -r '.layers[] | select(.annotations["org.opencontainers.i
 expected_wit="sha256:$(sha256sum "$wit_dir/reeve-plugin.wit" | cut -d' ' -f1)"
 expected_readme="sha256:$(sha256sum "$wit_dir/README.md" | cut -d' ' -f1)"
 
-if [[ "$published_wit" == "$expected_wit" && "$published_readme" == "$expected_readme" ]]; then
+layers_exact="$(jq -r '[(.layers | length == 2), (.layers[] | select(.annotations["org.opencontainers.image.title"] == "reeve-plugin.wit") | .mediaType == "application/vnd.reeve.plugin.wit+text"), (.layers[] | select(.annotations["org.opencontainers.image.title"] == "README.md") | .mediaType == "text/markdown")] | all' "$manifest")"
+
+if [[ "$published_wit" == "$expected_wit" && "$published_readme" == "$expected_readme" && "$layers_exact" == "true" ]]; then
   echo identical
   exit 0
 fi
 
-if [[ "$version" == "$sanctioned_version" && "$published_wit" == "$sanctioned_wit" && "$published_readme" == "$sanctioned_readme" ]]; then
+if [[ "$version" == "$sanctioned_version" && "$release_version" != *-* && "$published_wit" == "$sanctioned_wit" && "$published_readme" == "$sanctioned_readme" ]]; then
   echo replace
   exit 0
 fi
