@@ -1,1 +1,18 @@
 #nullable enable
+Reeve.PluginPackaging.PluginBuildFile
+Reeve.PluginPackaging.PluginBuildFile.<Clone>$() -> Reeve.PluginPackaging.PluginBuildFile!
+Reeve.PluginPackaging.PluginBuildFile.Deconstruct(out string! RelativePath, out string! FullPath) -> void
+Reeve.PluginPackaging.PluginBuildFile.Equals(Reeve.PluginPackaging.PluginBuildFile? other) -> bool
+Reeve.PluginPackaging.PluginBuildFile.FullPath.get -> string!
+Reeve.PluginPackaging.PluginBuildFile.FullPath.init -> void
+Reeve.PluginPackaging.PluginBuildFile.PluginBuildFile(string! RelativePath, string! FullPath) -> void
+Reeve.PluginPackaging.PluginBuildFile.RelativePath.get -> string!
+Reeve.PluginPackaging.PluginBuildFile.RelativePath.init -> void
+override Reeve.PluginPackaging.PluginBuildFile.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.PluginBuildFile.GetHashCode() -> int
+override Reeve.PluginPackaging.PluginBuildFile.ToString() -> string!
+static Reeve.PluginPackaging.PluginBuildDigest.DigestOf(System.Collections.Generic.IEnumerable<(string! Sha256, string! RelativePath)>! files) -> string!
+static Reeve.PluginPackaging.PluginBuildDigest.Files(string! buildDirectory) -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildFile!>!
+static Reeve.PluginPackaging.PluginBuildDigest.IsEntryOnly(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildFile!>! files, string! entryFileName) -> bool
+static Reeve.PluginPackaging.PluginBuildFile.operator !=(Reeve.PluginPackaging.PluginBuildFile? left, Reeve.PluginPackaging.PluginBuildFile? right) -> bool
+static Reeve.PluginPackaging.PluginBuildFile.operator ==(Reeve.PluginPackaging.PluginBuildFile? left, Reeve.PluginPackaging.PluginBuildFile? right) -> bool
