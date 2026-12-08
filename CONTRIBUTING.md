@@ -71,8 +71,9 @@ on demand. It has these jobs:
   `dotnet-sonarscanner`. The Rust, Go, Python and Node.js sources get the scanner's default file analysis. The job needs
   the repository or organisation secret `SONAR_TOKEN`; every step is skipped while it is missing. No other job depends
   on it. The analysis settings live in `.github/sonarqube/SonarQube.Analysis.xml`. They exclude the throwaway test keys
-  (`tests/Shared/MlDsaVector`, `node/tests/fixtures`) and ignore each finding that is not a defect for the one rule
-  and path it occurs in:
+  (`tests/Shared/MlDsaVector`, `node/tests/fixtures`) and ignore each Sonar finding that is not a defect for the one
+  rule and path it occurs in. SonarQube's issue filters do not reach the diagnostics it imports from Roslyn, so a
+  Roslyn rule (`CA`, `SYSLIB`, `ASP`) that is not a defect is turned off for its path in `.editorconfig` instead:
 
   | Rule | Path | Why it is not a defect |
   | --- | --- | --- |
@@ -85,7 +86,8 @@ on demand. It has these jobs:
   | `CA2101`, `SYSLIB1054` | `tests/Shared/TestTempRoot.cs` | The test-only `setenv` import marshals UTF-8 explicitly. |
   | `ASP0018` | `KestrelMockGateway.cs` | The mock serves the real gateway route and accepts any instance id. |
 
-  A new finding of the same kind elsewhere is fixed, or gets its own entry here with its reason.
+  A new finding of the same kind elsewhere is fixed, or gets its own entry in the settings or `.editorconfig` and
+  here with its reason.
 
 CI builds with `ContinuousIntegrationBuild`, so every warning fails the build, except the NuGet vulnerability audit warnings (NU1901 to NU1904). The comment analyzer references
 Microsoft.CodeAnalysis 4.8 on purpose and Renovate does not update it.
