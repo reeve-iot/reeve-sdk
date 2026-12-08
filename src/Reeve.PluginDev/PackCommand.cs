@@ -95,6 +95,7 @@ public static partial class PackCommand
             Directory.CreateDirectory(staging);
             var plugin = Path.GetFileNameWithoutExtension(entryName);
             var builds = new JsonArray();
+            var buildDigests = new List<(JsonObject Build, string Digest)>();
             var described = new List<(string Framework, PluginDeclaration Declaration)>();
             var host = HostClosure.OfThisProcess();
             foreach (var framework in frameworks)
@@ -144,11 +145,7 @@ public static partial class PackCommand
                     ["minSdkVersion"] = (committedFloor >= sdkVersion ? committedFloor : sdkVersion).ToString()
                 };
                 if (signingKey is not null)
-                {
-                    var listing = Reeve.PluginPackaging.PluginBuildDigest.Compute(publishDir, entryName);
-                    build["signature"] = Convert.ToBase64String(
-                        signingKey.SignData(Reeve.PluginPackaging.PluginBuildDigest.Payload(listing.Digest)));
-                }
+                    buildDigests.Add((build, Reeve.PluginPackaging.PluginBuildDigest.Compute(publishDir, entryName).Digest));
                 builds.Add(build);
             }
 
@@ -158,6 +155,17 @@ public static partial class PackCommand
             manifest["builds"] = builds;
             var declaration = BuildDeclaration.Same(described);
             manifest[PluginDeclarationSchema.Member] = PluginDeclarations.ToNode(declaration);
+            if (signingKey is not null)
+            {
+                var coveredText = manifest.ToJsonString();
+                foreach (var (build, digest) in buildDigests)
+                {
+                    var manifestDigest = PluginManifestDigest.Compute(coveredText, build["targetFramework"]!.GetValue<string>());
+                    build[PluginManifestDigest.DeclaredDigestMember] = manifestDigest;
+                    build["signature"] = Convert.ToBase64String(
+                        signingKey.SignData(Reeve.PluginPackaging.PluginBuildDigest.Payload(digest, manifestDigest)));
+                }
+            }
             var manifestJson = manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
             var manifestText = manifestJson + Environment.NewLine;
             if (Encoding.UTF8.GetByteCount(manifestText) > PluginManifestLimits.MaxManifestBytes)
@@ -195,7 +203,7 @@ public static partial class PackCommand
         }
         catch (Exception ex) when (ex is PackException or ArgumentException or FormatException or JsonException or IOException
             or InvalidOperationException or KeyNotFoundException or CryptographicException or UnauthorizedAccessException or Win32Exception
-            or Reeve.PluginPackaging.PluginBuildDigestException or DeclareException)
+            or Reeve.PluginPackaging.PluginBuildDigestException or PluginManifestDigestException or DeclareException)
         {
             Console.Error.WriteLine($"pack: {ex.Message}");
             return 1;
@@ -239,7 +247,10 @@ public static partial class PackCommand
           each build with --key (ML-DSA-65) and writes <out>/<tfm>/..., <out>/reeve-plugin.json and <out>/layer.tar. --signed-by sets
           the manifest's signedBy label (a signedBy already in the committed manifest is kept); the host compares it with
           the label of the trusted key. Without --key, pack refuses unless --unsigned says the release is meant to carry
-          no signature.
+          no signature. A signature covers the build's files and the manifest: the payload is
+          reeve-build-v2:<build digest>:<manifest digest>, and the manifest digest is the SHA-256 of the RFC 8785 canonical
+          form of reeve-plugin.json without its signature, with builds reduced to the signed build's own entry. A signed
+          pack refuses a number that is not an integer within +-2^53 and a repeated member name.
           Make the key with: openssl genpkey -algorithm ML-DSA-65 -out key.pem (OpenSSL 3.5 or newer). The base64
           public key a host trusts is: openssl pkey -in key.pem -pubout -outform DER | tail -c 1952 | openssl base64 -A
         """;

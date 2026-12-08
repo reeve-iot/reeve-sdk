@@ -464,7 +464,7 @@ const Reeve.PluginPackaging.Loading.PluginLoadCodes.AssemblyNotLoadable = "assem
 const Reeve.PluginPackaging.Loading.PluginLoadCodes.FactoryFailed = "factory_failed" -> string!
 const Reeve.PluginPackaging.Loading.PluginLoadCodes.HostTypeMissing = "preflight_host_type_missing" -> string!
 const Reeve.PluginPackaging.Loading.PluginLoadCodes.TypeNotFound = "type_not_found" -> string!
-const Reeve.PluginPackaging.PluginBuildDigest.PayloadPrefix = "reeve-build-v1:" -> string!
+const Reeve.PluginPackaging.PluginBuildDigest.PayloadPrefix = "reeve-build-v2:" -> string!
 const Reeve.PluginPackaging.PluginManifestLimits.MaxManifestBytes = 1048576 -> long
 const Reeve.PluginPackaging.PluginManifestReasons.DeclarationMissing = "declaration_missing" -> string!
 const Reeve.PluginPackaging.PluginManifestReasons.InvalidAssetName = "invalid_asset_name" -> string!
@@ -644,7 +644,6 @@ static Reeve.PluginPackaging.Loading.PluginReadFailure.Is(System.Exception! ex) 
 static Reeve.PluginPackaging.PluginBuildDeclaration.operator !=(Reeve.PluginPackaging.PluginBuildDeclaration? left, Reeve.PluginPackaging.PluginBuildDeclaration? right) -> bool
 static Reeve.PluginPackaging.PluginBuildDeclaration.operator ==(Reeve.PluginPackaging.PluginBuildDeclaration? left, Reeve.PluginPackaging.PluginBuildDeclaration? right) -> bool
 static Reeve.PluginPackaging.PluginBuildDigest.Compute(string! buildDirectory, string! entryFileName) -> Reeve.PluginPackaging.PluginBuildListing!
-static Reeve.PluginPackaging.PluginBuildDigest.Payload(string! digest) -> byte[]!
 static Reeve.PluginPackaging.PluginBuildListing.operator !=(Reeve.PluginPackaging.PluginBuildListing? left, Reeve.PluginPackaging.PluginBuildListing? right) -> bool
 static Reeve.PluginPackaging.PluginBuildListing.operator ==(Reeve.PluginPackaging.PluginBuildListing? left, Reeve.PluginPackaging.PluginBuildListing? right) -> bool
 static Reeve.PluginPackaging.PluginBuildsReader.FrameworkMajor(string! framework) -> int
@@ -748,6 +747,18 @@ Reeve.PluginPackaging.PluginSignatureStatus.Valid = 0 -> Reeve.PluginPackaging.P
 Reeve.PluginPackaging.PluginSignatureVerifier
 static Reeve.PluginPackaging.PluginSignatureVerifier.IsSupported.get -> bool
 static Reeve.PluginPackaging.PluginSignatureVerifier.Verify(string! publicKeyBase64, System.ReadOnlySpan<byte> payload, string! signatureBase64) -> Reeve.PluginPackaging.PluginSignatureResult!
-static Reeve.PluginPackaging.PluginSignatureVerifier.VerifyBuild(string! publicKeyBase64, string! buildDigest, string! signatureBase64) -> Reeve.PluginPackaging.PluginSignatureResult!
-static Reeve.PluginPackaging.PluginSignatureVerifier.VerifySingleFile(string! publicKeyBase64, string! sha256Hex, string! signatureBase64) -> Reeve.PluginPackaging.PluginSignatureResult!
-static Reeve.PluginPackaging.PluginBuildDigest.SingleFilePayload(string! sha256Hex) -> byte[]!
+const Reeve.PluginPackaging.PluginManifestDigest.BuildsMember = "builds" -> string!
+const Reeve.PluginPackaging.PluginManifestDigest.DeclaredDigestMember = "manifestSha256" -> string!
+const Reeve.PluginPackaging.PluginManifestDigest.SignatureMember = "signature" -> string!
+Reeve.PluginPackaging.PluginManifestDigest
+Reeve.PluginPackaging.PluginManifestDigestException
+Reeve.PluginPackaging.PluginManifestDigestException.PluginManifestDigestException(string! message) -> void
+Reeve.PluginPackaging.PluginSignatureStatus.InvalidManifest = 7 -> Reeve.PluginPackaging.PluginSignatureStatus
+Reeve.PluginPackaging.PluginSignatureStatus.ManifestMismatch = 6 -> Reeve.PluginPackaging.PluginSignatureStatus
+static Reeve.PluginPackaging.PluginBuildDigest.Payload(string! digest, string! manifestDigest) -> byte[]!
+static Reeve.PluginPackaging.PluginBuildDigest.SingleFilePayload(string! sha256Hex, string! manifestDigest) -> byte[]!
+static Reeve.PluginPackaging.PluginManifestDigest.Canonicalize(string! manifestJson, string? targetFramework = null) -> byte[]!
+static Reeve.PluginPackaging.PluginManifestDigest.Compute(string! manifestJson, string? targetFramework = null) -> string!
+static Reeve.PluginPackaging.PluginSignatureVerifier.VerifyBuild(string! publicKeyBase64, string! buildDigest, string! manifestJson, string! targetFramework, string! signatureBase64) -> Reeve.PluginPackaging.PluginSignatureResult!
+static Reeve.PluginPackaging.PluginSignatureVerifier.VerifySingleFile(string! publicKeyBase64, string! sha256Hex, string! manifestJson, string! signatureBase64) -> Reeve.PluginPackaging.PluginSignatureResult!
+const Reeve.PluginPackaging.PluginBuildDigest.SingleFilePayloadPrefix = "reeve-file-v2:" -> string!

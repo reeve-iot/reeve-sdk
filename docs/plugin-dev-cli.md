@@ -182,9 +182,18 @@ reeve-plugindev pack \
   and, on an update from a verified release, raises the critical `signature_dropped` anomaly.
 - `--key` is an ML-DSA-65 private key (FIPS 204) in PKCS#8 PEM, the file `openssl genpkey -algorithm ML-DSA-65 -out
   key.pem` writes with OpenSSL 3.5 or newer. Any other key, an Ed25519 key included, is refused with that command.
-  Each build's signature is the base64 of the ML-DSA-65 signature, in pure mode with an empty context, over
-  `reeve-build-v1:` followed by the digest of the listing of every file in that build's directory (4412 base64
-  characters). The base64 public key a host trusts, the 1952 raw bytes, is
+  Each build's signature is the base64 of the ML-DSA-65 signature, in pure mode with an empty context, over the UTF-8
+  text `reeve-build-v2:<build digest>:<manifest digest>` (4412 base64 characters). The build digest is the digest of
+  the listing of every file in that build's directory. The manifest digest is the lowercase hex SHA-256 of the RFC 8785
+  (JCS) canonical JSON of `reeve-plugin.json` without its top-level `signature` and `manifestSha256`, and with `builds`
+  replaced by an array that holds only this build's entry, itself without `signature` and `manifestSha256`. The
+  signature therefore covers the top-level fields (`permissions`, the sidecar images, `version`) and this build's
+  `minSdkVersion`, `targetFramework` and `sha256`, and nothing of the other builds, so adding a build does not
+  invalidate another build's signature. Reordering members or changing whitespace changes nothing. `pack` writes the
+  manifest digest into each build as `manifestSha256`. A signed `pack` refuses a manifest that holds a number that is
+  not an integer within ±2^53 (written without a fraction or an exponent), and one that repeats a member name anywhere,
+  `builds` included; the message names the member to change. An unsigned `pack` does not check either. A
+  `reeve-build-v1:` signature is not accepted. The base64 public key a host trusts, the 1952 raw bytes, is
   `openssl pkey -in key.pem -pubout -outform DER | tail -c 1952 | openssl base64 -A`. `pack` needs a platform where .NET
   has ML-DSA-65: Linux with OpenSSL 3.5 or newer (Ubuntu 26.04 or newer) or Windows with ML-DSA in CNG, not macOS.
   Elsewhere it refuses `--key` and tells you to sign in CI. An encrypted key is refused; `openssl pkey -in encrypted.pem
@@ -290,11 +299,19 @@ oras push "$IMAGE:$VERSION" \
 inside `pack`. Plugins without a sidecar skip step 1 and pass `--manifest reeve-plugin.json`.
 
 `PluginSignatureVerifier` in `Reeve.PluginPackaging` verifies what `pack` writes: `VerifyBuild(publicKeyBase64,
-digest, signatureBase64)` takes the digest `PluginBuildDigest.Compute` returns for the build's directory, and
-`VerifySingleFile` takes the lowercase-hex SHA-256 of a single-file artefact (`<plugin.dll>` or `<module.wasm>`), whose
-signature covers that hex text. A malformed key or signature, and a platform without ML-DSA, come back as a status
-and a message, not as an exception. A directory that holds a `.pdb` has a digest that never verifies, because the host
-does not extract debug symbols.
+digest, manifestJson, targetFramework, signatureBase64)` takes the digest `PluginBuildDigest.Compute` returns for the
+build's directory, the decoded text of `reeve-plugin.json` (without a byte order mark, which is refused as invalid
+JSON) and the `targetFramework` of the build the signature belongs to. `VerifySingleFile` takes the lowercase-hex
+SHA-256 of a single-file artefact (`<plugin.dll>` or `<module.wasm>`) and the manifest. Its payload is
+`reeve-file-v2:<hex>:<manifest digest>`, a prefix of its own, so a build signature never verifies as a single-file one.
+Its manifest digest covers every top-level member except `signature` and `manifestSha256`. `pack` writes no flat
+manifest, so the publisher of a single-file artefact computes `PluginManifestDigest.Compute(manifestJson)`, signs the
+payload, and writes the digest as the top-level `manifestSha256` and the signature as `signature`. The verifier
+recomputes the manifest digest with `PluginManifestDigest.Compute`. A manifest that hashes to another digest than its
+`manifestSha256` comes back as `ManifestMismatch`, and a manifest that cannot be canonicalised, or that has no build
+with that `targetFramework`, as `InvalidManifest`. A malformed key or signature, and a platform without ML-DSA, come
+back as a status and a message, not as an exception. A directory that holds a `.pdb` has a digest that never
+verifies, because the host does not extract debug symbols.
 
 ## Output streams
 
