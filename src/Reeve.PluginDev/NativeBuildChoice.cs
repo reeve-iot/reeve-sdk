@@ -8,7 +8,7 @@ internal sealed record NativeBuildChoice(
     PluginBuildRefusal? Refusal, int? RequiredRuntimeMajor, SemVer? RequiredSdkVersion, PluginBuildDeclaration? Build,
     string? Detail = null)
 {
-    public static NativeBuildChoice Of(JsonElement root, int runtimeMajor, SemVer? sdkVersion)
+    public static NativeBuildChoice Of(JsonElement root, int runtimeMajor, SemVer sdkVersion)
     {
         if (root.ValueKind != JsonValueKind.Object)
             return new NativeBuildChoice(PluginBuildRefusal.NoBuilds, null, null, null);

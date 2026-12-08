@@ -42,6 +42,15 @@ public static class ValidateCommand
             return 2;
         }
 
+        if (!SemVer.TryParse(sdkVersion, out var providedSdk))
+        {
+            var invalid = new PreflightValidationFailure(
+                PreflightValidationFailure.Codes.SdkVersionInvalid, new[] { $"The SDK version '{sdkVersion}' is not a version." });
+            log.LogWarning("Pre-flight rejected: {Code} — {Details}", invalid.Code, string.Join("; ", invalid.Details));
+            Console.WriteLine(JsonSerializer.Serialize(invalid));
+            return 3;
+        }
+
         try
         {
             PluginManifestLimits.Refuse(await File.ReadAllTextAsync(manifestPath));
@@ -60,7 +69,7 @@ public static class ValidateCommand
             await using var stream = File.OpenRead(manifestPath);
             using var doc = await JsonDocument.ParseAsync(stream);
             var root = doc.RootElement;
-            var choice = NativeBuildChoice.Of(root, runtimeMajor, SemVer.TryParse(sdkVersion, out var asked) ? asked : null);
+            var choice = NativeBuildChoice.Of(root, runtimeMajor, providedSdk);
             if (choice.Refusal is { } selectionRefusal)
             {
                 var refusal = selectionRefusal switch
@@ -68,7 +77,7 @@ public static class ValidateCommand
                     PluginBuildRefusal.TargetFrameworkUnsupported => new PreflightValidationFailure(
                         "target_framework_unsupported",
                         new[] { $"Plugin requires .NET {choice.RequiredRuntimeMajor}; this tool runs on .NET {runtimeMajor}." }),
-                    PluginBuildRefusal.SdkFloorUnmet => new PreflightValidationFailure(
+                    PluginBuildRefusal.SdkIncompatible => new PreflightValidationFailure(
                         choice.Verdict!.ReasonCode!, new[] { choice.Verdict.Message! }),
                     _ => new PreflightValidationFailure(
                         "invalid_manifest", choice.Detail is { } detail ? new[] { detail } : NativeEntryUnselectableDetails),
@@ -85,6 +94,15 @@ public static class ValidateCommand
                     new[] { $"The build this tool selects is {chosen.TargetFramework}; --dll is not a {chosen.TargetFramework} assembly. Validate the selected build's DLL." });
                 log.LogWarning("Pre-flight rejected: {Code} — {Details}", mismatch.Code, string.Join("; ", mismatch.Details));
                 Console.WriteLine(JsonSerializer.Serialize(mismatch));
+                return 3;
+            }
+            if (choice.Build is { TargetFramework: not null, SdkFloor: { } builtFloor }
+                && DepsSdkVersion.NextTo(dllPath) is { } builtAgainst
+                && SdkCompatibility.JudgeFloorBound(builtFloor, builtAgainst) is { IsCompatible: false } belowBuild)
+            {
+                var bound = new PreflightValidationFailure(belowBuild.ReasonCode!, new[] { belowBuild.Message! });
+                log.LogWarning("Pre-flight rejected: {Code} — {Details}", bound.Code, string.Join("; ", bound.Details));
+                Console.WriteLine(JsonSerializer.Serialize(bound));
                 return 3;
             }
             var typeId = root.TryGetProperty("pluginTypeId", out var t) ? (t.GetString() ?? "") : "";

@@ -14,17 +14,25 @@ change.
   pack` requires the committed `minSdkVersion`, refuses a committed `minBackendVersion` with a message that names the
   rename, and writes each build's `minSdkVersion` as the higher of the committed floor and the
   `Reeve.PluginAbstractions` version in the build's `deps.json`. The manifest reader refuses a manifest that declares
-  neither name or both, and reads a build with only `minBackendVersion` as a build without a floor.
+  both names.
 - A build runs on a host that provides SDK `H` when `H.Major` equals the floor's major version and `H` is at or above
   the floor. `SdkCompatibility.Judge` in `Reeve.PluginPackaging` decides it and returns the reason code and message:
   `sdk_too_old`, `sdk_major_mismatch` for a different major version in either direction, and `sdk_floor_missing` for a
   build made before the SDK split. `reeve-plugindev validate` reports these codes in place of
   `preflight_min_backend_version_fail` and judges the floor before the shared assembly versions. A `--sdk-version` that
   is not a version is refused as `preflight_sdk_version_invalid`.
-- `PluginBuildDeclaration` carries `SdkFloor` and `DeclaresLegacyFloor` in place of `Compatibility`,
+- `PluginBuildDeclaration` carries `SdkFloor` in place of `Compatibility`,
   `PluginManifestDocument.SdkFloor` replaces `MinBackendVersion`, `PreflightManifest.SdkFloor` replaces
   `MinBackendVersion`, `PluginBuildsReader.LowestFloor` returns a `SemVer?` and a refusal of `PluginBuildSelector`
   carries the verdict of the floor. The selector judges a flat build's floor like any other.
+- A plugin carries no application version range. A build without `minSdkVersion`, whether it has `minBackendVersion`, a
+  `compatibility` block or no floor at all, reads as a build without a floor and is refused as `sdk_floor_missing`; a
+  manifest that declares `minSdkVersion` beside `minBackendVersion` or a `compatibility` block is invalid, and `pack`
+  refuses both and a committed floor in another major version than the `Reeve.PluginAbstractions` it builds against.
+  `CompatibilityManifest` is removed. `PluginBuildSelector.Select` takes a non-nullable SDK version, judges the floor
+  before the target framework, and its refusal is `PluginBuildRefusal.SdkIncompatible`. `SdkCompatibilityVerdict`
+  carries `UpgradingReeveCures`, and `SdkCompatibility.JudgeFloorBound` checks a floor against the SDK version in the
+  build's `deps.json` (`sdk_floor_below_build`), which `validate` applies.
 - The plugin template, the samples and the examples under `languages/` declare `minSdkVersion` 1.4.0.
 
 ### Changed

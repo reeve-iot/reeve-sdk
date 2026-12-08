@@ -72,9 +72,11 @@ reeve-plugindev validate \
   `minSdkVersion` is the SDK version a build needs, and the tool judges it against `--sdk-version` with the rule the
   host applies (see [constraints](architecture/constraints.md#the-sdk-floor)): the same major version and a floor at or
   below it. A refusal carries the host's reason code and message: `sdk_too_old`, `sdk_major_mismatch`, or
-  `sdk_floor_missing` for a manifest that still names `minBackendVersion`, as a plugin built before the SDK split does.
-  A manifest that declares neither name or both is rejected as `invalid_manifest`, and a `--sdk-version` that is not a
-  version as `preflight_sdk_version_invalid`. The floor is judged before the shared assembly versions.
+  `sdk_floor_missing` for a manifest without `minSdkVersion`, as a plugin built before the SDK split is. A manifest that
+  declares both names, or a `compatibility` block beside `minSdkVersion`, is rejected as `invalid_manifest`, and a
+  `--sdk-version` that is not a version as `preflight_sdk_version_invalid`. The floor is judged before the target
+  framework and the shared assembly versions. For a built manifest with a `deps.json` beside the DLL, a floor below
+  the `Reeve.PluginAbstractions` version in it, or in another major, is rejected as `sdk_floor_below_build`.
 - A manifest over 1 MiB is rejected first, in both modes, with `manifest_too_large` and exit code 3, the cap the
   install applies.
 - It runs the manifest through the manifest reader the backend's install uses (`invalid_manifest` and the other install
@@ -188,7 +190,9 @@ reeve-plugindev pack \
 - `pack` needs a committed `minSdkVersion` in the source manifest, the lowest Reeve SDK version the plugin runs on, and
   writes `minSdkVersion` in each build as the higher of that value and the `Reeve.PluginAbstractions` version in the
   build's `deps.json`. A source manifest that declares `minBackendVersion`, the name from before the SDK split, is
-  refused with a message that names the rename to `minSdkVersion`, and nothing is built.
+  refused with a message that names the rename to `minSdkVersion`, and so is a `compatibility` block, and nothing is
+  built. A committed floor in another major version than the `Reeve.PluginAbstractions` the project references is
+  refused too.
 - `pack` needs `pluginTypeId` in the source manifest and publishes with `-p:ReeveDeclareOnBuild=false`, so a build step
   that declares does not run inside it. After publishing and stripping each build it describes the entry assembly
   with the pool host's describer, as `declare` does, and refuses what `declare` refuses (an assembly it does not ship

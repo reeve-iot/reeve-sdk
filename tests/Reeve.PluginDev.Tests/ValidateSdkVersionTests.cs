@@ -79,12 +79,22 @@ public sealed class ValidateSdkVersionTests : IDisposable
     }
 
     [Fact]
-    public async Task A_manifest_with_no_floor_is_refused_as_invalid()
+    public async Task A_manifest_with_no_floor_is_refused_as_floor_missing()
     {
         var (exitCode, stdout) = await ValidateTextAsync(ManifestText("1.0.0").Replace("\"minSdkVersion\": \"1.0.0\",", ""));
 
         exitCode.Should().Be(3);
-        stdout.Should().Contain("invalid_manifest").And.Contain("minSdkVersion");
+        stdout.Should().Contain("sdk_floor_missing");
+    }
+
+    [Fact]
+    public async Task A_manifest_with_only_a_compatibility_block_is_refused_as_floor_missing()
+    {
+        var (exitCode, stdout) = await ValidateTextAsync(ManifestText("1.0.0").Replace(
+            "\"minSdkVersion\": \"1.0.0\",", "\"compatibility\": {\"minAppVersion\": \"1.0.0\"},"));
+
+        exitCode.Should().Be(3);
+        stdout.Should().Contain("sdk_floor_missing");
     }
 
     [Fact]
@@ -95,6 +105,25 @@ public sealed class ValidateSdkVersionTests : IDisposable
 
         exitCode.Should().Be(3);
         stdout.Should().Contain("invalid_manifest").And.Contain("minBackendVersion");
+    }
+
+    [Fact]
+    public async Task A_built_manifest_whose_floor_is_below_the_sdk_the_build_was_compiled_against_is_refused()
+    {
+        var staged = Path.Combine(dir, "bound");
+        Directory.CreateDirectory(staged);
+        foreach (var file in Directory.EnumerateFiles(Path.GetDirectoryName(FixtureDll())!))
+            File.Copy(file, Path.Combine(staged, Path.GetFileName(file)));
+        var manifestPath = Path.Combine(staged, "reeve-plugin.json");
+        await File.WriteAllTextAsync(manifestPath, $$"""
+            {"pluginTypeId":"observer-fixture","version":"1.0.0","displayName":"Observer Fixture","dllAssetName":"{{Fixture}}.dll",
+             "builds":[{"targetFramework":"net{{Environment.Version.Major}}.0","sha256":"{{new string('a', 64)}}","minSdkVersion":"1.0.0"}]}
+            """);
+
+        var (exitCode, stdout) = await RunValidateAsync(manifestPath, Path.Combine(staged, Fixture + ".dll"));
+
+        exitCode.Should().Be(3);
+        stdout.Should().Contain("sdk_floor_below_build");
     }
 
     [Fact]

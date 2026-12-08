@@ -57,18 +57,27 @@ of three reason codes:
 
 A host that is configured to warn instead of refuse may load a build that is `sdk_too_old` only
 (`SdkCompatibilityVerdict.IsWarnable`). A major mismatch and a missing floor are always refused, because the members a
-plugin binds may not exist. A build from before the SDK split names its floor `minBackendVersion`. The manifest reader
-reads it as a build without a floor, so the host refuses it with `sdk_floor_missing` and not with a parse error. A
-manifest that declares neither name is refused as invalid, and so is one that declares both. Wherever a check judges
-both the floor and the versions of the shared assemblies, it judges the floor first, so a plugin built before the split
-is told to rebuild rather than that an assembly is too new.
+plugin binds may not exist. `UpgradingReeveCures` tells the host whether upgrading Reeve resolves a refusal: it does for
+`sdk_too_old` and for a major mismatch whose floor major is above the host's, and it does not for a host in a newer
+major than the plugin.
 
-Widgets and blueprints are not plugins and keep their application-version floors; `CompatibilityManifest` and
-`CompatibilityRange` read those.
+A build with no `minSdkVersion` is pre-split whatever else it declares (`minBackendVersion`, a `compatibility` block or
+nothing), and the manifest reader reads it as a build without a floor so the host refuses it with `sdk_floor_missing`.
+A plugin carries no application version range: a manifest that declares `minSdkVersion` beside `minBackendVersion` or a
+`compatibility` block is refused as invalid, and `pack` refuses both names and the block. Wherever a check judges the
+floor and something else, it judges the floor first: `PluginBuildSelector` before the target framework, `validate`
+before the framework and the shared assembly versions. The selector takes the SDK version the host provides and never
+selects a build without judging its floor.
+
+The application-version floors of widgets and blueprints are the host's own and are not read through this SDK.
+`CompatibilityRange` stays as a plain version range.
 
 The build signature covers the files of each build directory and not the manifest, so it does not cover
-`minSdkVersion`. The floor a build cannot go below is the `Reeve.PluginAbstractions` version in the signed
-`deps.json`.
+`minSdkVersion`. The signed `deps.json` bounds the floor from below: `pack` writes at least the
+`Reeve.PluginAbstractions` version it names, in the same major. `SdkCompatibility.JudgeFloorBound(floor, builtAgainst)`
+checks that bound, returns `sdk_floor_below_build` when it does not hold, and `validate` calls it on a built manifest
+whose `deps.json` sits beside the DLL. A host calls it after it has verified the signature. A WASM build has no
+`deps.json`, so the bound does not apply to it.
 
 ## SDK projects grant their internals to nobody
 

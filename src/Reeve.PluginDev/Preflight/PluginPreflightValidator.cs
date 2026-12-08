@@ -30,6 +30,9 @@ public sealed class PluginPreflightValidator(
                         new[] { $"Plugin assembly not found at '{assemblyPath}'." })));
         }
 
+        if (JudgeSdkFloor(manifest, sdkVersion) is { } floorFailure)
+            return Task.FromResult<PreflightValidationResult>(new PreflightValidationResult.Failure(floorFailure));
+
         if (PluginTargetFrameworkReader.Read(assemblyPath) is { } framework && framework.Major > runtimeMajor)
         {
             return Task.FromResult<PreflightValidationResult>(
@@ -38,9 +41,6 @@ public sealed class PluginPreflightValidator(
                         "target_framework_unsupported",
                         new[] { $"Plugin requires .NET {framework.Major}; this host runs on .NET {runtimeMajor}." })));
         }
-
-        if (JudgeSdkFloor(manifest, sdkVersion) is { } floorFailure)
-            return Task.FromResult<PreflightValidationResult>(new PreflightValidationResult.Failure(floorFailure));
 
         try
         {

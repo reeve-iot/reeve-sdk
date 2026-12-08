@@ -67,7 +67,7 @@ public static partial class PackCommand
             if (string.Equals(manifest["loader"]?.GetValue<string>(), "wasm", StringComparison.OrdinalIgnoreCase))
                 throw new PackException("pack publishes native .NET plugin builds; WASM manifests cannot declare builds.");
             if (manifest.ContainsKey("compatibility"))
-                throw new PackException("A list manifest cannot carry a compatibility block; keep this plugin on a flat manifest.");
+                throw new PackException("A plugin manifest cannot carry a compatibility block: a plugin names only the Reeve SDK version it needs, in 'minSdkVersion'. Remove the block.");
             var committedFloor = CommittedFloor(manifest);
             var pluginTypeId = RequiredString(manifest, "pluginTypeId");
             var entryName = RequiredString(manifest, "dllAssetName");
@@ -133,6 +133,9 @@ public static partial class PackCommand
                 var dllPath = Path.Combine(publishDir, entryName);
                 if (!File.Exists(dllPath)) throw new PackException($"Publish for {framework} did not produce {entryName}.");
                 var sdkVersion = FindSdkVersion(deps.RootElement);
+                if (committedFloor.Major != sdkVersion.Major)
+                    throw new PackException($"The {framework} build references Reeve.PluginAbstractions {sdkVersion}, but the manifest's minSdkVersion is {committedFloor}. "
+                        + "The floor must be in the same major version as the SDK the plugin is built against.");
                 try { described.Add((framework, BuildDeclaration.Describe(dllPath, pluginTypeId, host))); }
                 catch (DeclareException ex) { throw new PackException($"The {framework} build: {ex.Message}"); }
                 var hash = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(dllPath))).ToLowerInvariant();
@@ -301,18 +304,9 @@ public static partial class PackCommand
         return output;
     }
 
-    private static SemVer FindSdkVersion(JsonElement deps)
-    {
-        foreach (var library in deps.GetProperty("libraries").EnumerateObject())
-            if (library.Name.StartsWith("Reeve.PluginAbstractions/", StringComparison.OrdinalIgnoreCase))
-            {
-                var version = library.Name[(library.Name.IndexOf('/') + 1)..];
-                return SemVer.TryParse(version, out var parsed)
-                    ? parsed
-                    : throw new PackException($"The build deps.json names Reeve.PluginAbstractions version '{version}', which is not a version.");
-            }
-        throw new PackException("The build deps.json does not contain Reeve.PluginAbstractions.");
-    }
+    private static SemVer FindSdkVersion(JsonElement deps) =>
+        DepsSdkVersion.Find(deps)
+            ?? throw new PackException("The build deps.json does not name a version of Reeve.PluginAbstractions.");
 
     private static SemVer CommittedFloor(JsonObject manifest)
     {

@@ -209,6 +209,33 @@ public sealed class PackCommandTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_committed_floor_in_another_major_than_the_sdk_the_plugin_builds_against_is_refused()
+    {
+        var mock = new MockPack(root, FixtureFramework) { CommittedFloor = "2.0.0" };
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, Path.Combine(root, "major-out"), runner: mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("2.0.0").And.Contain("1.0.0").And.Contain("same major");
+        Directory.Exists(Path.Combine(root, "major-out")).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_compatibility_block_is_refused_with_a_message_that_points_to_minSdkVersion()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var manifest = Path.Combine(root, "compat-reeve-plugin.json");
+        await File.WriteAllTextAsync(manifest, """
+            { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll", "minSdkVersion": "1.0.0", "compatibility": {"maxAppVersion": "2.0.0"} }
+            """);
+
+        var result = await RunPackAsync(mock.Project, manifest, Path.Combine(root, "compat-out"), runner: mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("compatibility block").And.Contain("minSdkVersion");
+    }
+
+    [Fact]
     public async Task A_build_never_carries_the_pre_split_floor_name()
     {
         var mock = new MockPack(root, FixtureFramework);
@@ -545,7 +572,7 @@ public sealed class PackCommandTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("99.0.0", true)]
+    [InlineData("1.99.0", true)]
     [InlineData("1.0.0", false)]
     public async Task A_build_on_a_newer_sdk_than_the_tool_is_refused_before_it_is_loaded(string sdkVersion, bool refused)
     {
