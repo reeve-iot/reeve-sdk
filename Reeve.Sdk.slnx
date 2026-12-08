@@ -4,6 +4,7 @@
     <Project Path="src/Reeve.Adapters.Protocol.MockGateway/Reeve.Adapters.Protocol.MockGateway.csproj" />
     <Project Path="src/Reeve.Contracts/Reeve.Contracts.csproj" />
     <Project Path="src/Reeve.Discovery.Contracts/Reeve.Discovery.Contracts.csproj" />
+    <Project Path="src/Reeve.Native/Reeve.Native.csproj" />
     <Project Path="src/Reeve.PluginAbstractions/Reeve.PluginAbstractions.csproj" />
     <Project Path="src/Reeve.PluginAuthoring/Reeve.PluginAuthoring.csproj" />
     <Project Path="src/Reeve.PluginAuthoring.TestKit/Reeve.PluginAuthoring.TestKit.csproj" />

@@ -42,6 +42,15 @@ fail instead of skipping.
 Build before testing: the tests load the plugin fixtures from `tests/Fixtures`, which the test projects build as
 references.
 
+`libreeve` (`src/Reeve.Native`) is built with NativeAOT, which needs `clang` and `zlib1g-dev`. Publish it for the
+machine's runtime identifier, link the soname, and run the Rust bindings' tests against it:
+
+```bash
+dotnet publish src/Reeve.Native -c Release -r linux-x64 -o artifacts/libreeve
+ln -sf libreeve.so artifacts/libreeve/libreeve.so.1
+REEVE_NATIVE_LIB_DIR=$PWD/artifacts/libreeve cargo test --manifest-path languages/native/rust/Cargo.toml
+```
+
 ## Pull requests
 
 Open pull requests against `main`. Add a CHANGELOG entry for user-visible changes.

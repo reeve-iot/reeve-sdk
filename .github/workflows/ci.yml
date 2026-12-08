@@ -167,6 +167,59 @@ jobs:
             perl tools/wasm-export-check.pl "$example" "$example"target/wasm32-unknown-unknown/release/*.wasm
           done
 
+  sdk-native:
+    name: SDK native library (${{ matrix.rid }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            runner: ubuntu-24.04
+          - rid: linux-arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      RID: ${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - name: Install the NativeAOT prerequisites
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang zlib1g-dev
+      - name: Publish libreeve
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          test -n "$version"
+          dotnet publish src/Reeve.Native -c Release -r "$RID" -o "$RUNNER_TEMP/publish"
+          out="$RUNNER_TEMP/libreeve"
+          mkdir -p "$out/lib" "$out/include"
+          cp "$RUNNER_TEMP/publish/libreeve.so" "$out/lib/libreeve.so.1"
+          ln -s libreeve.so.1 "$out/lib/libreeve.so"
+          cp src/Reeve.Native/include/reeve.h "$out/include/"
+          test "$(readelf -d "$out/lib/libreeve.so.1" | sed -n 's/.*soname: \[\(.*\)\]/\1/p')" = libreeve.so.1
+          exported=$(nm -D --defined-only "$out/lib/libreeve.so.1" | awk '$2 == "T" { sub(/@.*/, "", $3); print $3 }' | sort)
+          declared=$(sed -n 's/^[a-z_0-9 ]*[ *]\(reeve_[a-z_]*\)(.*/\1/p' src/Reeve.Native/include/reeve.h | sort)
+          diff <(echo "$declared") <(echo "$exported")
+          tar -C "$out" -czf "$RUNNER_TEMP/libreeve-$version-$RID.tar.gz" lib include
+          echo "REEVE_NATIVE_LIB_DIR=$out/lib" >> "$GITHUB_ENV"
+          echo "LIBREEVE_ASSET=$RUNNER_TEMP/libreeve-$version-$RID.tar.gz" >> "$GITHUB_ENV"
+      - name: Test the Rust bindings against the library
+        run: cargo test --locked --manifest-path languages/native/rust/Cargo.toml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: libreeve-${{ matrix.rid }}
+          path: ${{ env.LIBREEVE_ASSET }}
+          if-no-files-found: error
+          retention-days: 7
+
   sdk-go:
     name: SDK Go
     runs-on: ubuntu-latest

@@ -1,0 +1,17 @@
+[package]
+name = "reeve-native-sys"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+description = "Raw FFI bindings to libreeve, the Reeve plugin SDK built as a NativeAOT shared library."
+license = "MIT"
+repository = "https://github.com/reeve-iot/reeve-sdk"
+links = "reeve"
+build = "build.rs"
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = "1"
+tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
