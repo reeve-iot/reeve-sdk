@@ -21,6 +21,7 @@ public static class PluginBuildSelector
     public static PluginBuildSelection Select(
         IReadOnlyList<PluginBuildDeclaration> builds, int runtimeMajor, SemVer sdkVersion, bool warnOnFloor)
     {
+        SdkCompatibility.RequireProvided(sdkVersion);
         if (builds.Count == 0)
             return new PluginBuildSelection.Refused(PluginBuildRefusal.NoBuilds, null, null);
 

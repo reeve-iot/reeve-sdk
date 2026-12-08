@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Reeve.PluginPackaging;
 
 /// <summary>The result of comparing a plugin build's SDK floor with the SDK a host provides.</summary>
@@ -66,8 +68,10 @@ public static class SdkCompatibility
     /// <summary>Judges a floor against the SDK version a host provides.</summary>
     /// <param name="provided">The version of the SDK the host provides.</param>
     /// <param name="floor">The build's <c>minSdkVersion</c>, or <see langword="null"/> when it declares none.</param>
+    /// <exception cref="ArgumentException">The provided version is <c>default(SemVer)</c>, which is a caller bug and not a plugin verdict.</exception>
     public static SdkCompatibilityVerdict Judge(SemVer provided, SemVer? floor)
     {
+        RequireProvided(provided);
         if (floor is not { } required)
         {
             return new SdkCompatibilityVerdict(
@@ -119,6 +123,29 @@ public static class SdkCompatibility
                 FloorBelowBuildCode,
                 $"The build declares minSdkVersion {floor} but was compiled against Reeve SDK {builtAgainst}. "
                 + $"Its floor must be in the {builtAgainst.Major}.x line and at or above {builtAgainst}. Pack the plugin again.");
+
+    /// <summary>
+    /// Reads the version of <c>Reeve.PluginAbstractions</c> a build was compiled against from the root of its
+    /// <c>deps.json</c>: the version in the <c>libraries</c> key <c>Reeve.PluginAbstractions/{version}</c>. Feed it to
+    /// <see cref="JudgeFloorBound"/>.
+    /// </summary>
+    /// <returns>The version, or <see langword="null"/> when the file names none or names one that is not a version.</returns>
+    public static SemVer? BuiltAgainst(JsonElement deps)
+    {
+        if (deps.ValueKind != JsonValueKind.Object || !deps.TryGetProperty("libraries", out var libraries)
+            || libraries.ValueKind != JsonValueKind.Object)
+            return null;
+        foreach (var library in libraries.EnumerateObject())
+            if (library.Name.StartsWith("Reeve.PluginAbstractions/", StringComparison.OrdinalIgnoreCase))
+                return SemVer.TryParse(library.Name[(library.Name.IndexOf('/') + 1)..], out var version) ? version : null;
+        return null;
+    }
+
+    internal static void RequireProvided(SemVer provided)
+    {
+        if (provided == default)
+            throw new ArgumentException("The provided SDK version is 0.0.0, which no host provides; pass the version of the loaded Reeve.PluginAbstractions.", nameof(provided));
+    }
 
     /// <summary>Judges one build declaration against the SDK version a host provides.</summary>
     public static SdkCompatibilityVerdict JudgeBuild(SemVer provided, PluginBuildDeclaration build) =>

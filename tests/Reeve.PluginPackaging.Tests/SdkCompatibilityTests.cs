@@ -147,4 +147,36 @@ public sealed class SdkCompatibilityTests
         verdict.IsWarnable.Should().BeFalse();
         verdict.Message.Should().Contain(floor).And.Contain(builtAgainst);
     }
+
+    [Fact]
+    public void A_default_provided_version_is_an_argument_error_not_a_verdict()
+    {
+        var judge = () => SdkCompatibility.Judge(default, V("1.4.0"));
+        var select = () => Reeve.PluginPackaging.Versioning.PluginBuildSelector.Select([], 11, default, warnOnFloor: false);
+
+        judge.Should().Throw<ArgumentException>().WithParameterName("provided");
+        select.Should().Throw<ArgumentException>().WithParameterName("provided");
+    }
+
+    [Theory]
+    [InlineData("""{"libraries":{"Reeve.PluginAbstractions/1.5.2":{"type":"package"},"Other/9.0.0":{}}}""", "1.5.2")]
+    [InlineData("""{"libraries":{"reeve.pluginabstractions/1.4.0-rc.1":{}}}""", "1.4.0-rc.1")]
+    public void The_compiled_version_is_read_from_the_deps_libraries(string deps, string expected)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(deps);
+
+        SdkCompatibility.BuiltAgainst(document.RootElement).Should().Be(V(expected));
+    }
+
+    [Theory]
+    [InlineData("""{"libraries":{"Other/9.0.0":{}}}""")]
+    [InlineData("""{"libraries":{"Reeve.PluginAbstractions/not-a-version":{}}}""")]
+    [InlineData("""{"targets":{}}""")]
+    [InlineData("""[]""")]
+    public void A_deps_file_that_names_no_usable_sdk_version_reads_as_none(string deps)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(deps);
+
+        SdkCompatibility.BuiltAgainst(document.RootElement).Should().BeNull();
+    }
 }

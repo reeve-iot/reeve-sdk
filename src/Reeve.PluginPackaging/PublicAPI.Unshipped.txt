@@ -668,6 +668,7 @@ static Reeve.PluginPackaging.PluginTypeIdRule.ClaimsReservedStorageNamespace(str
 static Reeve.PluginPackaging.PluginTypeIdRule.IsPadded(string? pluginTypeId) -> bool
 static Reeve.PluginPackaging.PluginTypeIdRule.IsUnroutable(string? pluginTypeId) -> bool
 static Reeve.PluginPackaging.PluginWasmAbi.IsSupportedAbiVersion(string? abiVersion) -> bool
+static Reeve.PluginPackaging.SdkCompatibility.BuiltAgainst(System.Text.Json.JsonElement deps) -> Reeve.PluginPackaging.SemVer?
 static Reeve.PluginPackaging.SdkCompatibility.Judge(Reeve.PluginPackaging.SemVer provided, Reeve.PluginPackaging.SemVer? floor) -> Reeve.PluginPackaging.SdkCompatibilityVerdict!
 static Reeve.PluginPackaging.SdkCompatibility.JudgeBuild(Reeve.PluginPackaging.SemVer provided, Reeve.PluginPackaging.PluginBuildDeclaration! build) -> Reeve.PluginPackaging.SdkCompatibilityVerdict!
 static Reeve.PluginPackaging.SdkCompatibility.JudgeFloorBound(Reeve.PluginPackaging.SemVer floor, Reeve.PluginPackaging.SemVer builtAgainst) -> Reeve.PluginPackaging.SdkCompatibilityVerdict!

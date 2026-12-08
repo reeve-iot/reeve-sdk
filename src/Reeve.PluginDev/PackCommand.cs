@@ -305,7 +305,7 @@ public static partial class PackCommand
     }
 
     private static SemVer FindSdkVersion(JsonElement deps) =>
-        DepsSdkVersion.Find(deps)
+        SdkCompatibility.BuiltAgainst(deps)
             ?? throw new PackException("The build deps.json does not name a version of Reeve.PluginAbstractions.");
 
     private static SemVer CommittedFloor(JsonObject manifest)

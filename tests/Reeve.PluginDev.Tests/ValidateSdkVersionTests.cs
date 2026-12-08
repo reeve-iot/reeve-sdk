@@ -127,6 +127,26 @@ public sealed class ValidateSdkVersionTests : IDisposable
     }
 
     [Fact]
+    public async Task A_malformed_deps_json_is_refused_with_its_own_code_naming_the_file()
+    {
+        var staged = Path.Combine(dir, "baddeps");
+        Directory.CreateDirectory(staged);
+        foreach (var file in Directory.EnumerateFiles(Path.GetDirectoryName(FixtureDll())!))
+            File.Copy(file, Path.Combine(staged, Path.GetFileName(file)));
+        await File.WriteAllTextAsync(Path.Combine(staged, Fixture + ".deps.json"), "{ nope");
+        var manifestPath = Path.Combine(staged, "reeve-plugin.json");
+        await File.WriteAllTextAsync(manifestPath, $$"""
+            {"pluginTypeId":"observer-fixture","version":"1.0.0","displayName":"Observer Fixture","dllAssetName":"{{Fixture}}.dll",
+             "builds":[{"targetFramework":"net{{Environment.Version.Major}}.0","sha256":"{{new string('a', 64)}}","minSdkVersion":"1.4.0"}]}
+            """);
+
+        var (exitCode, stdout) = await RunValidateAsync(manifestPath, Path.Combine(staged, Fixture + ".dll"));
+
+        exitCode.Should().Be(3);
+        stdout.Should().Contain("preflight_deps_unreadable").And.Contain(Fixture + ".deps.json");
+    }
+
+    [Fact]
     public async Task An_explicit_sdk_version_overrides_the_default()
     {
         var (exitCode, stdout) = await ValidateAsync(ThisRelease(), "--sdk-version", "1.0.0");

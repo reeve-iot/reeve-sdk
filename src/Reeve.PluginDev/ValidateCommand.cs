@@ -96,9 +96,27 @@ public static class ValidateCommand
                 Console.WriteLine(JsonSerializer.Serialize(mismatch));
                 return 3;
             }
+            var depsPath = Path.ChangeExtension(dllPath, ".deps.json");
+            SemVer? builtAgainst = null;
+            if (choice.Build is { TargetFramework: not null } && File.Exists(depsPath))
+            {
+                try
+                {
+                    using var deps = JsonDocument.Parse(await File.ReadAllTextAsync(depsPath));
+                    builtAgainst = SdkCompatibility.BuiltAgainst(deps.RootElement);
+                }
+                catch (JsonException)
+                {
+                    var unreadable = new PreflightValidationFailure(
+                        PreflightValidationFailure.Codes.DepsUnreadable, new[] { $"'{depsPath}' is not valid JSON. Build the plugin again." });
+                    log.LogWarning("Pre-flight rejected: {Code} — {Details}", unreadable.Code, string.Join("; ", unreadable.Details));
+                    Console.WriteLine(JsonSerializer.Serialize(unreadable));
+                    return 3;
+                }
+            }
             if (choice.Build is { TargetFramework: not null, SdkFloor: { } builtFloor }
-                && DepsSdkVersion.NextTo(dllPath) is { } builtAgainst
-                && SdkCompatibility.JudgeFloorBound(builtFloor, builtAgainst) is { IsCompatible: false } belowBuild)
+                && builtAgainst is { } compiledWith
+                && SdkCompatibility.JudgeFloorBound(builtFloor, compiledWith) is { IsCompatible: false } belowBuild)
             {
                 var bound = new PreflightValidationFailure(belowBuild.ReasonCode!, new[] { belowBuild.Message! });
                 log.LogWarning("Pre-flight rejected: {Code} — {Details}", bound.Code, string.Join("; ", bound.Details));
