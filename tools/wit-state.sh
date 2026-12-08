@@ -47,7 +47,11 @@ if [[ "$published_wit" == "$expected_wit" && "$published_readme" == "$expected_r
   exit 0
 fi
 
-if [[ "$version" == "$sanctioned_version" && "$release_version" != *-* && "$published_wit" == "$sanctioned_wit" && "$published_readme" == "$sanctioned_readme" ]]; then
+if [[ "$version" == "$sanctioned_version" && "$published_wit" == "$sanctioned_wit" && "$published_readme" == "$sanctioned_readme" ]]; then
+  if [[ "$release_version" == *-* ]]; then
+    echo "::error::The overwrite of $repository:$version runs only in a stable release. Release a stable version first." >&2
+    exit 1
+  fi
   echo replace
   exit 0
 fi
