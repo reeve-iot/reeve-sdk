@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Reeve.Adapters.Protocol;
 using Reeve.Contracts;
+using Reeve.Contracts.Devices;
 using Reeve.Contracts.Devices.Canonical;
 using Reeve.PluginAbstractions.Automations;
 using Reeve.PluginAbstractions.ObjectStorage;
@@ -12,18 +13,18 @@ namespace Reeve.PluginAbstractions;
 public interface IDeviceReadAccess
 {
     /// <summary>Filtered list: own ∪ (devices.read ∧ type ∈ granted). Never the raw IDeviceService.</summary>
-    Task<IReadOnlyCollection<TypedDeviceSummaryResponse>> GetVisibleDevicesAsync(CancellationToken ct);
+    Task<IReadOnlyCollection<DeviceSummary>> GetVisibleDevicesAsync(CancellationToken ct);
 
     /// <summary>Single-op by id, RE-CHECKED (not just list-filtered): null when not visible to this plugin.</summary>
-    Task<TypedDeviceDetailResponse?> GetDeviceAsync(Guid deviceId, CancellationToken ct);
+    Task<DeviceDetail?> GetDeviceAsync(Guid deviceId, CancellationToken ct);
 
     /// <summary>Runs the read AS the supplied LOCAL <paramref name="userId"/> (RBAC) while STILL
     /// post-filtering by this plugin's ownership + granted type scope (permission) — same gate as <see cref="GetVisibleDevicesAsync"/>.</summary>
-    Task<IReadOnlyCollection<TypedDeviceSummaryResponse>> GetVisibleDevicesForUserAsync(Guid userId, CancellationToken ct);
+    Task<IReadOnlyCollection<DeviceSummary>> GetVisibleDevicesForUserAsync(Guid userId, CancellationToken ct);
 
     /// <summary>Runs as <paramref name="userId"/>, returning only devices visible to this plugin. An
     /// id the plugin may not see is silently dropped — never an out-of-scope leak.</summary>
-    Task<IReadOnlyCollection<TypedDeviceDetailResponse>> GetVisibleDevicesForUserAsync(Guid userId, IReadOnlyCollection<Guid> deviceIds, CancellationToken ct);
+    Task<IReadOnlyCollection<DeviceDetail>> GetVisibleDevicesForUserAsync(Guid userId, IReadOnlyCollection<Guid> deviceIds, CancellationToken ct);
 
     /// <summary>The device-state snapshots of the devices this plugin may see, filtered for it: never the shared
     /// feed. Each subscribed handler has its own queue of 256 snapshots and runs off the host's ingest path, one
@@ -54,12 +55,12 @@ public interface IDeviceEventContribution
 public interface IDeviceControlAccess
 {
     /// <summary>Denied (PluginPermissionDeniedException) if device not visible/controllable to this plugin.</summary>
-    Task<DeviceCommandResponse> SendCanonicalCommandAsync(Guid deviceId, CanonicalDeviceCommandRequest request, CancellationToken ct);
-    Task<DeviceCommandResponse> SetRawPropertiesAsync(Guid deviceId, IReadOnlyDictionary<string, JsonElement> properties, CancellationToken ct);
+    Task<DeviceCommandResult> SendCanonicalCommandAsync(Guid deviceId, CanonicalDeviceCommandRequest request, CancellationToken ct);
+    Task<DeviceCommandResult> SetRawPropertiesAsync(Guid deviceId, IReadOnlyDictionary<string, JsonElement> properties, CancellationToken ct);
 
     /// <summary>Dispatches AS the supplied LOCAL <paramref name="userId"/> (RBAC) while STILL enforcing
     /// this plugin's ownership + type gate (permission) — an out-of-scope device throws and the underlying service is NEVER invoked.</summary>
-    Task<DeviceCommandResponse> SendCanonicalCommandForUserAsync(Guid userId, Guid deviceId, CanonicalDeviceCommandRequest request, CancellationToken ct);
+    Task<DeviceCommandResult> SendCanonicalCommandForUserAsync(Guid userId, Guid deviceId, CanonicalDeviceCommandRequest request, CancellationToken ct);
 }
 
 /// <summary>scenes.control — wraps the scene service.</summary>
@@ -116,7 +117,7 @@ public interface IPeerPluginInvoke
     Task<string> InvokeAsync(string pluginTypeId, string payload, Guid? instanceId = null, CancellationToken ct = default);
 }
 
-/// <summary>A peer plugin this plugin may invoke. Identity-only DTO; never an IOutputPlugin handle.</summary>
+/// <summary>A peer plugin this plugin may invoke. Identity-only record; never an IOutputPlugin handle.</summary>
 public sealed record PeerPluginRef(Guid InstanceId, string PluginTypeId);
 
 /// <summary>Sends a command DOWN to this plugin's OWN managed workload instance(s) — resolution is

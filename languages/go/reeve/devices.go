@@ -36,7 +36,7 @@ func DevicesGet(deviceID string) (json.RawMessage, error) {
 	return val, nil
 }
 
-// DeviceCommandResponse JSON. command is a raw CanonicalDeviceCommandRequest JSON
+// DeviceCommandResult JSON. command is a raw CanonicalDeviceCommandRequest JSON
 // document (the SDK forwards it verbatim). Gated by "devices.control"; an
 // out-of-scope device yields a permission_denied error.
 func DevicesControl(deviceID string, command json.RawMessage) (json.RawMessage, error) {

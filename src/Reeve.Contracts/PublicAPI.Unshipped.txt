@@ -1,145 +1,258 @@
 #nullable enable
+Reeve.Contracts.Automations.CanvasPathSegment
+Reeve.Contracts.Automations.CanvasPathSegment.<Clone>$() -> Reeve.Contracts.Automations.CanvasPathSegment!
+Reeve.Contracts.Automations.CanvasPathSegment.BranchName.get -> string!
+Reeve.Contracts.Automations.CanvasPathSegment.BranchName.init -> void
+Reeve.Contracts.Automations.CanvasPathSegment.CanvasPathSegment() -> void
+Reeve.Contracts.Automations.CanvasPathSegment.Equals(Reeve.Contracts.Automations.CanvasPathSegment? other) -> bool
+Reeve.Contracts.Automations.CanvasPathSegment.NodeId.get -> string!
+Reeve.Contracts.Automations.CanvasPathSegment.NodeId.init -> void
+Reeve.Contracts.Automations.CascadeValidation
+Reeve.Contracts.Automations.CascadeValidation.<Clone>$() -> Reeve.Contracts.Automations.CascadeValidation!
+Reeve.Contracts.Automations.CascadeValidation.CascadeValidation() -> void
+Reeve.Contracts.Automations.CascadeValidation.DisabledAutomations.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.Automations.DisabledAutomation!>!
+Reeve.Contracts.Automations.CascadeValidation.DisabledAutomations.init -> void
+Reeve.Contracts.Automations.CascadeValidation.Equals(Reeve.Contracts.Automations.CascadeValidation? other) -> bool
+Reeve.Contracts.Automations.CascadeValidation.HasErrors.get -> bool
+Reeve.Contracts.Automations.CascadeValidation.HasErrors.init -> void
+Reeve.Contracts.Automations.CompilationDiagnostic
+Reeve.Contracts.Automations.CompilationDiagnostic.<Clone>$() -> Reeve.Contracts.Automations.CompilationDiagnostic!
+Reeve.Contracts.Automations.CompilationDiagnostic.BlockSource.get -> string?
+Reeve.Contracts.Automations.CompilationDiagnostic.BlockSource.init -> void
+Reeve.Contracts.Automations.CompilationDiagnostic.CanvasPath.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.CanvasPathSegment!>!
+Reeve.Contracts.Automations.CompilationDiagnostic.CanvasPath.init -> void
+Reeve.Contracts.Automations.CompilationDiagnostic.CompilationDiagnostic() -> void
+Reeve.Contracts.Automations.CompilationDiagnostic.Equals(Reeve.Contracts.Automations.CompilationDiagnostic? other) -> bool
+Reeve.Contracts.Automations.CompilationDiagnostic.Message.get -> string!
+Reeve.Contracts.Automations.CompilationDiagnostic.Message.init -> void
+Reeve.Contracts.Automations.CompilationDiagnostic.NodeId.get -> string?
+Reeve.Contracts.Automations.CompilationDiagnostic.NodeId.init -> void
+Reeve.Contracts.Automations.CompilationDiagnostic.PortName.get -> string?
+Reeve.Contracts.Automations.CompilationDiagnostic.PortName.init -> void
+Reeve.Contracts.Automations.CompilationDiagnostic.RuleId.get -> string!
+Reeve.Contracts.Automations.CompilationDiagnostic.RuleId.init -> void
+Reeve.Contracts.Automations.DisabledAutomation
+Reeve.Contracts.Automations.DisabledAutomation.<Clone>$() -> Reeve.Contracts.Automations.DisabledAutomation!
+Reeve.Contracts.Automations.DisabledAutomation.AutomationId.get -> System.Guid
+Reeve.Contracts.Automations.DisabledAutomation.AutomationId.init -> void
+Reeve.Contracts.Automations.DisabledAutomation.AutomationName.get -> string!
+Reeve.Contracts.Automations.DisabledAutomation.AutomationName.init -> void
+Reeve.Contracts.Automations.DisabledAutomation.DisabledAutomation() -> void
+Reeve.Contracts.Automations.DisabledAutomation.Equals(Reeve.Contracts.Automations.DisabledAutomation? other) -> bool
+Reeve.Contracts.Automations.DisabledAutomation.Reason.get -> string!
+Reeve.Contracts.Automations.DisabledAutomation.Reason.init -> void
+Reeve.Contracts.Automations.DroppedWorkflowSecret
+Reeve.Contracts.Automations.DroppedWorkflowSecret.<Clone>$() -> Reeve.Contracts.Automations.DroppedWorkflowSecret!
+Reeve.Contracts.Automations.DroppedWorkflowSecret.CanvasPath.get -> string!
+Reeve.Contracts.Automations.DroppedWorkflowSecret.CanvasPath.init -> void
+Reeve.Contracts.Automations.DroppedWorkflowSecret.DroppedWorkflowSecret() -> void
+Reeve.Contracts.Automations.DroppedWorkflowSecret.EdgeId.get -> string?
+Reeve.Contracts.Automations.DroppedWorkflowSecret.EdgeId.init -> void
+Reeve.Contracts.Automations.DroppedWorkflowSecret.Equals(Reeve.Contracts.Automations.DroppedWorkflowSecret? other) -> bool
+Reeve.Contracts.Automations.DroppedWorkflowSecret.Input.get -> string!
+Reeve.Contracts.Automations.DroppedWorkflowSecret.Input.init -> void
+Reeve.Contracts.Automations.DroppedWorkflowSecret.Key.get -> string!
+Reeve.Contracts.Automations.DroppedWorkflowSecret.Key.init -> void
+Reeve.Contracts.Automations.DroppedWorkflowSecret.NodeId.get -> string!
+Reeve.Contracts.Automations.DroppedWorkflowSecret.NodeId.init -> void
+Reeve.Contracts.Automations.DroppedWorkflowSecret.Reason.get -> string!
+Reeve.Contracts.Automations.DroppedWorkflowSecret.Reason.init -> void
+Reeve.Contracts.Automations.ExpressionSchemaNode
+Reeve.Contracts.Automations.ExpressionSchemaNode.<Clone>$() -> Reeve.Contracts.Automations.ExpressionSchemaNode!
+Reeve.Contracts.Automations.ExpressionSchemaNode.Children.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.ExpressionSchemaNode!>?
+Reeve.Contracts.Automations.ExpressionSchemaNode.Children.init -> void
+Reeve.Contracts.Automations.ExpressionSchemaNode.Description.get -> string?
+Reeve.Contracts.Automations.ExpressionSchemaNode.Description.init -> void
+Reeve.Contracts.Automations.ExpressionSchemaNode.Equals(Reeve.Contracts.Automations.ExpressionSchemaNode? other) -> bool
+Reeve.Contracts.Automations.ExpressionSchemaNode.ExpressionSchemaNode() -> void
+Reeve.Contracts.Automations.ExpressionSchemaNode.Name.get -> string!
+Reeve.Contracts.Automations.ExpressionSchemaNode.Name.init -> void
+Reeve.Contracts.Automations.ExpressionSchemaNode.Type.get -> string!
+Reeve.Contracts.Automations.ExpressionSchemaNode.Type.init -> void
+Reeve.Contracts.Automations.IWorkflowSaveResult
+Reeve.Contracts.Automations.IWorkflowSaveResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.CompilationDiagnostic!>!
+Reeve.Contracts.Automations.IWorkflowSaveResult.Outcome.get -> Reeve.Contracts.Automations.WorkflowSaveStatus
+Reeve.Contracts.Automations.IWorkflowSaveResult.PublishDeferred.get -> bool
+Reeve.Contracts.Automations.IWorkflowSaveResult.VersionId.get -> System.Guid?
+Reeve.Contracts.Automations.IWorkflowSaveResult.VersionNumber.get -> int?
+Reeve.Contracts.Automations.IWorkflowSaveResult.VersionPublished.get -> bool
+Reeve.Contracts.Automations.NewWorkflow
+Reeve.Contracts.Automations.NewWorkflow.<Clone>$() -> Reeve.Contracts.Automations.NewWorkflow!
+Reeve.Contracts.Automations.NewWorkflow.CheckpointPolicyJson.get -> string?
+Reeve.Contracts.Automations.NewWorkflow.CheckpointPolicyJson.init -> void
+Reeve.Contracts.Automations.NewWorkflow.DefinitionJson.get -> string!
+Reeve.Contracts.Automations.NewWorkflow.DefinitionJson.init -> void
+Reeve.Contracts.Automations.NewWorkflow.Description.get -> string?
+Reeve.Contracts.Automations.NewWorkflow.Description.init -> void
+Reeve.Contracts.Automations.NewWorkflow.Equals(Reeve.Contracts.Automations.NewWorkflow? other) -> bool
+Reeve.Contracts.Automations.NewWorkflow.ExecutionTimeoutSeconds.get -> int?
+Reeve.Contracts.Automations.NewWorkflow.ExecutionTimeoutSeconds.init -> void
+Reeve.Contracts.Automations.NewWorkflow.HostMetadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Reeve.Contracts.Automations.NewWorkflow.HostMetadata.init -> void
+Reeve.Contracts.Automations.NewWorkflow.InputParametersJson.get -> string?
+Reeve.Contracts.Automations.NewWorkflow.InputParametersJson.init -> void
+Reeve.Contracts.Automations.NewWorkflow.MaxConcurrentRuns.get -> int?
+Reeve.Contracts.Automations.NewWorkflow.MaxConcurrentRuns.init -> void
+Reeve.Contracts.Automations.NewWorkflow.MaxQueuedRuns.get -> int?
+Reeve.Contracts.Automations.NewWorkflow.MaxQueuedRuns.init -> void
+Reeve.Contracts.Automations.NewWorkflow.Mode.get -> string?
+Reeve.Contracts.Automations.NewWorkflow.Mode.init -> void
+Reeve.Contracts.Automations.NewWorkflow.Name.get -> string!
+Reeve.Contracts.Automations.NewWorkflow.Name.init -> void
+Reeve.Contracts.Automations.NewWorkflow.NewWorkflow() -> void
+Reeve.Contracts.Automations.NewWorkflow.OutputParametersJson.get -> string?
+Reeve.Contracts.Automations.NewWorkflow.OutputParametersJson.init -> void
+Reeve.Contracts.Automations.NewWorkflow.OverflowBehavior.get -> string?
+Reeve.Contracts.Automations.NewWorkflow.OverflowBehavior.init -> void
+Reeve.Contracts.Automations.NewWorkflow.RetryPolicyJson.get -> string?
+Reeve.Contracts.Automations.NewWorkflow.RetryPolicyJson.init -> void
+Reeve.Contracts.Automations.TriggerConfigField
+Reeve.Contracts.Automations.TriggerConfigField.<Clone>$() -> Reeve.Contracts.Automations.TriggerConfigField!
+Reeve.Contracts.Automations.TriggerConfigField.DefaultValue.get -> string?
+Reeve.Contracts.Automations.TriggerConfigField.DefaultValue.init -> void
+Reeve.Contracts.Automations.TriggerConfigField.Description.get -> string?
+Reeve.Contracts.Automations.TriggerConfigField.Description.init -> void
+Reeve.Contracts.Automations.TriggerConfigField.Equals(Reeve.Contracts.Automations.TriggerConfigField? other) -> bool
+Reeve.Contracts.Automations.TriggerConfigField.Label.get -> string!
+Reeve.Contracts.Automations.TriggerConfigField.Label.init -> void
+Reeve.Contracts.Automations.TriggerConfigField.Name.get -> string!
+Reeve.Contracts.Automations.TriggerConfigField.Name.init -> void
+Reeve.Contracts.Automations.TriggerConfigField.Options.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.Automations.TriggerConfigFieldOption!>?
+Reeve.Contracts.Automations.TriggerConfigField.Options.init -> void
+Reeve.Contracts.Automations.TriggerConfigField.Required.get -> bool
+Reeve.Contracts.Automations.TriggerConfigField.Required.init -> void
+Reeve.Contracts.Automations.TriggerConfigField.Sensitive.get -> bool
+Reeve.Contracts.Automations.TriggerConfigField.Sensitive.init -> void
+Reeve.Contracts.Automations.TriggerConfigField.TriggerConfigField() -> void
+Reeve.Contracts.Automations.TriggerConfigField.Type.get -> string!
+Reeve.Contracts.Automations.TriggerConfigField.Type.init -> void
+Reeve.Contracts.Automations.TriggerConfigFieldOption
+Reeve.Contracts.Automations.TriggerConfigFieldOption.<Clone>$() -> Reeve.Contracts.Automations.TriggerConfigFieldOption!
+Reeve.Contracts.Automations.TriggerConfigFieldOption.Equals(Reeve.Contracts.Automations.TriggerConfigFieldOption? other) -> bool
+Reeve.Contracts.Automations.TriggerConfigFieldOption.Label.get -> string!
+Reeve.Contracts.Automations.TriggerConfigFieldOption.Label.init -> void
+Reeve.Contracts.Automations.TriggerConfigFieldOption.TriggerConfigFieldOption() -> void
+Reeve.Contracts.Automations.TriggerConfigFieldOption.Value.get -> string!
+Reeve.Contracts.Automations.TriggerConfigFieldOption.Value.init -> void
+Reeve.Contracts.Automations.TriggerType
+Reeve.Contracts.Automations.TriggerType.<Clone>$() -> Reeve.Contracts.Automations.TriggerType!
+Reeve.Contracts.Automations.TriggerType.ConfigurationSchema.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.Automations.TriggerConfigField!>!
+Reeve.Contracts.Automations.TriggerType.ConfigurationSchema.init -> void
+Reeve.Contracts.Automations.TriggerType.Description.get -> string!
+Reeve.Contracts.Automations.TriggerType.Description.init -> void
+Reeve.Contracts.Automations.TriggerType.DisplayName.get -> string!
+Reeve.Contracts.Automations.TriggerType.DisplayName.init -> void
+Reeve.Contracts.Automations.TriggerType.Equals(Reeve.Contracts.Automations.TriggerType? other) -> bool
+Reeve.Contracts.Automations.TriggerType.TriggerType() -> void
+Reeve.Contracts.Automations.TriggerType.TriggerTypeId.get -> string!
+Reeve.Contracts.Automations.TriggerType.TriggerTypeId.init -> void
+Reeve.Contracts.Automations.WorkflowCreateResult
+Reeve.Contracts.Automations.WorkflowCreateResult.<Clone>$() -> Reeve.Contracts.Automations.WorkflowCreateResult!
+Reeve.Contracts.Automations.WorkflowCreateResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.CompilationDiagnostic!>!
+Reeve.Contracts.Automations.WorkflowCreateResult.Diagnostics.init -> void
+Reeve.Contracts.Automations.WorkflowCreateResult.DroppedSecrets.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.DroppedWorkflowSecret!>!
+Reeve.Contracts.Automations.WorkflowCreateResult.DroppedSecrets.init -> void
+Reeve.Contracts.Automations.WorkflowCreateResult.Equals(Reeve.Contracts.Automations.WorkflowCreateResult? other) -> bool
+Reeve.Contracts.Automations.WorkflowCreateResult.Outcome.get -> Reeve.Contracts.Automations.WorkflowSaveStatus
+Reeve.Contracts.Automations.WorkflowCreateResult.Outcome.init -> void
+Reeve.Contracts.Automations.WorkflowCreateResult.PublishDeferred.get -> bool
+Reeve.Contracts.Automations.WorkflowCreateResult.VersionId.get -> System.Guid?
+Reeve.Contracts.Automations.WorkflowCreateResult.VersionId.init -> void
+Reeve.Contracts.Automations.WorkflowCreateResult.VersionNumber.get -> int?
+Reeve.Contracts.Automations.WorkflowCreateResult.VersionNumber.init -> void
+Reeve.Contracts.Automations.WorkflowCreateResult.VersionPublished.get -> bool
+Reeve.Contracts.Automations.WorkflowCreateResult.Workflow.get -> ReeveWorkflow.Abstractions.WorkflowResponse!
+Reeve.Contracts.Automations.WorkflowCreateResult.Workflow.init -> void
+Reeve.Contracts.Automations.WorkflowCreateResult.WorkflowCreateResult() -> void
+Reeve.Contracts.Automations.WorkflowImport
+Reeve.Contracts.Automations.WorkflowImport.<Clone>$() -> Reeve.Contracts.Automations.WorkflowImport!
+Reeve.Contracts.Automations.WorkflowImport.Definition.get -> ReeveWorkflow.Abstractions.WorkflowExportDto!
+Reeve.Contracts.Automations.WorkflowImport.Definition.init -> void
+Reeve.Contracts.Automations.WorkflowImport.DeviceIdMapping.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Reeve.Contracts.Automations.WorkflowImport.DeviceIdMapping.init -> void
+Reeve.Contracts.Automations.WorkflowImport.Equals(Reeve.Contracts.Automations.WorkflowImport? other) -> bool
+Reeve.Contracts.Automations.WorkflowImport.FolderId.get -> System.Guid?
+Reeve.Contracts.Automations.WorkflowImport.FolderId.init -> void
+Reeve.Contracts.Automations.WorkflowImport.OverrideName.get -> string?
+Reeve.Contracts.Automations.WorkflowImport.OverrideName.init -> void
+Reeve.Contracts.Automations.WorkflowImport.RoomIdMapping.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Reeve.Contracts.Automations.WorkflowImport.RoomIdMapping.init -> void
+Reeve.Contracts.Automations.WorkflowImport.WorkflowImport() -> void
+Reeve.Contracts.Automations.WorkflowImportRequirements
+Reeve.Contracts.Automations.WorkflowImportRequirements.<Clone>$() -> Reeve.Contracts.Automations.WorkflowImportRequirements!
+Reeve.Contracts.Automations.WorkflowImportRequirements.DeviceReferenceIds.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Reeve.Contracts.Automations.WorkflowImportRequirements.DeviceReferenceIds.init -> void
+Reeve.Contracts.Automations.WorkflowImportRequirements.Equals(Reeve.Contracts.Automations.WorkflowImportRequirements? other) -> bool
+Reeve.Contracts.Automations.WorkflowImportRequirements.MissingBlockTypeIds.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Reeve.Contracts.Automations.WorkflowImportRequirements.MissingBlockTypeIds.init -> void
+Reeve.Contracts.Automations.WorkflowImportRequirements.MissingWorkflowIds.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Reeve.Contracts.Automations.WorkflowImportRequirements.MissingWorkflowIds.init -> void
+Reeve.Contracts.Automations.WorkflowImportRequirements.RoomReferenceIds.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Reeve.Contracts.Automations.WorkflowImportRequirements.RoomReferenceIds.init -> void
+Reeve.Contracts.Automations.WorkflowImportRequirements.WorkflowImportRequirements() -> void
+Reeve.Contracts.Automations.WorkflowSaveStatus
+Reeve.Contracts.Automations.WorkflowSaveStatus.DraftCompiles = 4 -> Reeve.Contracts.Automations.WorkflowSaveStatus
+Reeve.Contracts.Automations.WorkflowSaveStatus.DraftDoesNotCompile = 3 -> Reeve.Contracts.Automations.WorkflowSaveStatus
+Reeve.Contracts.Automations.WorkflowSaveStatus.DraftNotJudged = 5 -> Reeve.Contracts.Automations.WorkflowSaveStatus
+Reeve.Contracts.Automations.WorkflowSaveStatus.DraftUnchanged = 1 -> Reeve.Contracts.Automations.WorkflowSaveStatus
+Reeve.Contracts.Automations.WorkflowSaveStatus.PublishDeferred = 6 -> Reeve.Contracts.Automations.WorkflowSaveStatus
+Reeve.Contracts.Automations.WorkflowSaveStatus.Published = 2 -> Reeve.Contracts.Automations.WorkflowSaveStatus
+Reeve.Contracts.Automations.WorkflowSaveStatus.Unchanged = 0 -> Reeve.Contracts.Automations.WorkflowSaveStatus
+Reeve.Contracts.Automations.WorkflowUpdate
+Reeve.Contracts.Automations.WorkflowUpdate.<Clone>$() -> Reeve.Contracts.Automations.WorkflowUpdate!
+Reeve.Contracts.Automations.WorkflowUpdate.AutoPublish.get -> bool
+Reeve.Contracts.Automations.WorkflowUpdate.AutoPublish.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.ChangeMessage.get -> string?
+Reeve.Contracts.Automations.WorkflowUpdate.ChangeMessage.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.CheckpointPolicyJson.get -> string?
+Reeve.Contracts.Automations.WorkflowUpdate.CheckpointPolicyJson.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.DefinitionJson.get -> string!
+Reeve.Contracts.Automations.WorkflowUpdate.DefinitionJson.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.Description.get -> string?
+Reeve.Contracts.Automations.WorkflowUpdate.Description.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.Equals(Reeve.Contracts.Automations.WorkflowUpdate? other) -> bool
+Reeve.Contracts.Automations.WorkflowUpdate.ExecutionTimeoutSeconds.get -> int?
+Reeve.Contracts.Automations.WorkflowUpdate.ExecutionTimeoutSeconds.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.ExpectedRevision.get -> int?
+Reeve.Contracts.Automations.WorkflowUpdate.ExpectedRevision.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.HostMetadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Reeve.Contracts.Automations.WorkflowUpdate.HostMetadata.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.InputParametersJson.get -> string?
+Reeve.Contracts.Automations.WorkflowUpdate.InputParametersJson.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.MaxConcurrentRuns.get -> int?
+Reeve.Contracts.Automations.WorkflowUpdate.MaxConcurrentRuns.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.MaxQueuedRuns.get -> int?
+Reeve.Contracts.Automations.WorkflowUpdate.MaxQueuedRuns.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.Mode.get -> string?
+Reeve.Contracts.Automations.WorkflowUpdate.Mode.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.Name.get -> string!
+Reeve.Contracts.Automations.WorkflowUpdate.Name.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.OutputParametersJson.get -> string?
+Reeve.Contracts.Automations.WorkflowUpdate.OutputParametersJson.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.OverflowBehavior.get -> string?
+Reeve.Contracts.Automations.WorkflowUpdate.OverflowBehavior.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.RetryPolicyJson.get -> string?
+Reeve.Contracts.Automations.WorkflowUpdate.RetryPolicyJson.init -> void
+Reeve.Contracts.Automations.WorkflowUpdate.WorkflowUpdate() -> void
+Reeve.Contracts.Automations.WorkflowUpdateResult
+Reeve.Contracts.Automations.WorkflowUpdateResult.<Clone>$() -> Reeve.Contracts.Automations.WorkflowUpdateResult!
+Reeve.Contracts.Automations.WorkflowUpdateResult.Cascade.get -> Reeve.Contracts.Automations.CascadeValidation?
+Reeve.Contracts.Automations.WorkflowUpdateResult.Cascade.init -> void
+Reeve.Contracts.Automations.WorkflowUpdateResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Automations.CompilationDiagnostic!>!
+Reeve.Contracts.Automations.WorkflowUpdateResult.Diagnostics.init -> void
+Reeve.Contracts.Automations.WorkflowUpdateResult.Equals(Reeve.Contracts.Automations.WorkflowUpdateResult? other) -> bool
+Reeve.Contracts.Automations.WorkflowUpdateResult.Outcome.get -> Reeve.Contracts.Automations.WorkflowSaveStatus
+Reeve.Contracts.Automations.WorkflowUpdateResult.Outcome.init -> void
+Reeve.Contracts.Automations.WorkflowUpdateResult.PublishDeferred.get -> bool
+Reeve.Contracts.Automations.WorkflowUpdateResult.VersionId.get -> System.Guid?
+Reeve.Contracts.Automations.WorkflowUpdateResult.VersionId.init -> void
+Reeve.Contracts.Automations.WorkflowUpdateResult.VersionNumber.get -> int?
+Reeve.Contracts.Automations.WorkflowUpdateResult.VersionNumber.init -> void
+Reeve.Contracts.Automations.WorkflowUpdateResult.VersionPublished.get -> bool
+Reeve.Contracts.Automations.WorkflowUpdateResult.Workflow.get -> ReeveWorkflow.Abstractions.WorkflowResponse!
+Reeve.Contracts.Automations.WorkflowUpdateResult.Workflow.init -> void
+Reeve.Contracts.Automations.WorkflowUpdateResult.WorkflowUpdateResult() -> void
 Reeve.Contracts.CameraMotionReporting
-Reeve.Contracts.CanvasPathSegmentResponse
-Reeve.Contracts.CanvasPathSegmentResponse.<Clone>$() -> Reeve.Contracts.CanvasPathSegmentResponse!
-Reeve.Contracts.CanvasPathSegmentResponse.BranchName.get -> string!
-Reeve.Contracts.CanvasPathSegmentResponse.BranchName.init -> void
-Reeve.Contracts.CanvasPathSegmentResponse.CanvasPathSegmentResponse(string! NodeId, string! BranchName) -> void
-Reeve.Contracts.CanvasPathSegmentResponse.Deconstruct(out string! NodeId, out string! BranchName) -> void
-Reeve.Contracts.CanvasPathSegmentResponse.Equals(Reeve.Contracts.CanvasPathSegmentResponse? other) -> bool
-Reeve.Contracts.CanvasPathSegmentResponse.NodeId.get -> string!
-Reeve.Contracts.CanvasPathSegmentResponse.NodeId.init -> void
-Reeve.Contracts.CascadeValidationResult
-Reeve.Contracts.CascadeValidationResult.<Clone>$() -> Reeve.Contracts.CascadeValidationResult!
-Reeve.Contracts.CascadeValidationResult.CascadeValidationResult(bool HasErrors, System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DisabledAutomationInfo!>! DisabledAutomations) -> void
-Reeve.Contracts.CascadeValidationResult.Deconstruct(out bool HasErrors, out System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DisabledAutomationInfo!>! DisabledAutomations) -> void
-Reeve.Contracts.CascadeValidationResult.DisabledAutomations.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DisabledAutomationInfo!>!
-Reeve.Contracts.CascadeValidationResult.DisabledAutomations.init -> void
-Reeve.Contracts.CascadeValidationResult.Equals(Reeve.Contracts.CascadeValidationResult? other) -> bool
-Reeve.Contracts.CascadeValidationResult.HasErrors.get -> bool
-Reeve.Contracts.CascadeValidationResult.HasErrors.init -> void
-Reeve.Contracts.CompilationDiagnosticResponse
-Reeve.Contracts.CompilationDiagnosticResponse.<Clone>$() -> Reeve.Contracts.CompilationDiagnosticResponse!
-Reeve.Contracts.CompilationDiagnosticResponse.BlockSource.get -> string?
-Reeve.Contracts.CompilationDiagnosticResponse.BlockSource.init -> void
-Reeve.Contracts.CompilationDiagnosticResponse.CanvasPath.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.CanvasPathSegmentResponse!>!
-Reeve.Contracts.CompilationDiagnosticResponse.CanvasPath.init -> void
-Reeve.Contracts.CompilationDiagnosticResponse.CompilationDiagnosticResponse(string! RuleId, string! Message, string? NodeId, string? PortName, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.CanvasPathSegmentResponse!>! CanvasPath, string? BlockSource) -> void
-Reeve.Contracts.CompilationDiagnosticResponse.Deconstruct(out string! RuleId, out string! Message, out string? NodeId, out string? PortName, out System.Collections.Generic.IReadOnlyList<Reeve.Contracts.CanvasPathSegmentResponse!>! CanvasPath, out string? BlockSource) -> void
-Reeve.Contracts.CompilationDiagnosticResponse.Equals(Reeve.Contracts.CompilationDiagnosticResponse? other) -> bool
-Reeve.Contracts.CompilationDiagnosticResponse.Message.get -> string!
-Reeve.Contracts.CompilationDiagnosticResponse.Message.init -> void
-Reeve.Contracts.CompilationDiagnosticResponse.NodeId.get -> string?
-Reeve.Contracts.CompilationDiagnosticResponse.NodeId.init -> void
-Reeve.Contracts.CompilationDiagnosticResponse.PortName.get -> string?
-Reeve.Contracts.CompilationDiagnosticResponse.PortName.init -> void
-Reeve.Contracts.CompilationDiagnosticResponse.RuleId.get -> string!
-Reeve.Contracts.CompilationDiagnosticResponse.RuleId.init -> void
-Reeve.Contracts.CreateWorkflowRequest
-Reeve.Contracts.CreateWorkflowRequest.<Clone>$() -> Reeve.Contracts.CreateWorkflowRequest!
-Reeve.Contracts.CreateWorkflowRequest.CheckpointPolicyJson.get -> string?
-Reeve.Contracts.CreateWorkflowRequest.CheckpointPolicyJson.init -> void
-Reeve.Contracts.CreateWorkflowRequest.CreateWorkflowRequest(string! Name, string? Description, string! DefinitionJson, string? InputParametersJson, string? OutputParametersJson, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? HostMetadata = null, int? ExecutionTimeoutSeconds = null, string? RetryPolicyJson = null, string? Mode = null, int? MaxConcurrentRuns = null, int? MaxQueuedRuns = null, string? OverflowBehavior = null) -> void
-Reeve.Contracts.CreateWorkflowRequest.Deconstruct(out string! Name, out string? Description, out string! DefinitionJson, out string? InputParametersJson, out string? OutputParametersJson, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>? HostMetadata, out int? ExecutionTimeoutSeconds, out string? RetryPolicyJson, out string? Mode, out int? MaxConcurrentRuns, out int? MaxQueuedRuns, out string? OverflowBehavior) -> void
-Reeve.Contracts.CreateWorkflowRequest.DefinitionJson.get -> string!
-Reeve.Contracts.CreateWorkflowRequest.DefinitionJson.init -> void
-Reeve.Contracts.CreateWorkflowRequest.Description.get -> string?
-Reeve.Contracts.CreateWorkflowRequest.Description.init -> void
-Reeve.Contracts.CreateWorkflowRequest.Equals(Reeve.Contracts.CreateWorkflowRequest? other) -> bool
-Reeve.Contracts.CreateWorkflowRequest.ExecutionTimeoutSeconds.get -> int?
-Reeve.Contracts.CreateWorkflowRequest.ExecutionTimeoutSeconds.init -> void
-Reeve.Contracts.CreateWorkflowRequest.HostMetadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
-Reeve.Contracts.CreateWorkflowRequest.HostMetadata.init -> void
-Reeve.Contracts.CreateWorkflowRequest.InputParametersJson.get -> string?
-Reeve.Contracts.CreateWorkflowRequest.InputParametersJson.init -> void
-Reeve.Contracts.CreateWorkflowRequest.MaxConcurrentRuns.get -> int?
-Reeve.Contracts.CreateWorkflowRequest.MaxConcurrentRuns.init -> void
-Reeve.Contracts.CreateWorkflowRequest.MaxQueuedRuns.get -> int?
-Reeve.Contracts.CreateWorkflowRequest.MaxQueuedRuns.init -> void
-Reeve.Contracts.CreateWorkflowRequest.Mode.get -> string?
-Reeve.Contracts.CreateWorkflowRequest.Mode.init -> void
-Reeve.Contracts.CreateWorkflowRequest.Name.get -> string!
-Reeve.Contracts.CreateWorkflowRequest.Name.init -> void
-Reeve.Contracts.CreateWorkflowRequest.OutputParametersJson.get -> string?
-Reeve.Contracts.CreateWorkflowRequest.OutputParametersJson.init -> void
-Reeve.Contracts.CreateWorkflowRequest.OverflowBehavior.get -> string?
-Reeve.Contracts.CreateWorkflowRequest.OverflowBehavior.init -> void
-Reeve.Contracts.CreateWorkflowRequest.RetryPolicyJson.get -> string?
-Reeve.Contracts.CreateWorkflowRequest.RetryPolicyJson.init -> void
-Reeve.Contracts.CreateWorkflowResponse
-Reeve.Contracts.CreateWorkflowResponse.<Clone>$() -> Reeve.Contracts.CreateWorkflowResponse!
-Reeve.Contracts.CreateWorkflowResponse.CreateWorkflowResponse(ReeveWorkflow.Abstractions.WorkflowResponse! Workflow, Reeve.Contracts.WorkflowSaveOutcome Outcome, System.Guid? VersionId, int? VersionNumber, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.CompilationDiagnosticResponse!>! Diagnostics) -> void
-Reeve.Contracts.CreateWorkflowResponse.Deconstruct(out ReeveWorkflow.Abstractions.WorkflowResponse! Workflow, out Reeve.Contracts.WorkflowSaveOutcome Outcome, out System.Guid? VersionId, out int? VersionNumber, out System.Collections.Generic.IReadOnlyList<Reeve.Contracts.CompilationDiagnosticResponse!>! Diagnostics) -> void
-Reeve.Contracts.CreateWorkflowResponse.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.CompilationDiagnosticResponse!>!
-Reeve.Contracts.CreateWorkflowResponse.Diagnostics.init -> void
-Reeve.Contracts.CreateWorkflowResponse.DroppedSecrets.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.DroppedWorkflowSecretResponse!>!
-Reeve.Contracts.CreateWorkflowResponse.DroppedSecrets.init -> void
-Reeve.Contracts.CreateWorkflowResponse.Equals(Reeve.Contracts.CreateWorkflowResponse? other) -> bool
-Reeve.Contracts.CreateWorkflowResponse.Outcome.get -> Reeve.Contracts.WorkflowSaveOutcome
-Reeve.Contracts.CreateWorkflowResponse.Outcome.init -> void
-Reeve.Contracts.CreateWorkflowResponse.PublishDeferred.get -> bool
-Reeve.Contracts.CreateWorkflowResponse.VersionId.get -> System.Guid?
-Reeve.Contracts.CreateWorkflowResponse.VersionId.init -> void
-Reeve.Contracts.CreateWorkflowResponse.VersionNumber.get -> int?
-Reeve.Contracts.CreateWorkflowResponse.VersionNumber.init -> void
-Reeve.Contracts.CreateWorkflowResponse.VersionPublished.get -> bool
-Reeve.Contracts.CreateWorkflowResponse.Workflow.get -> ReeveWorkflow.Abstractions.WorkflowResponse!
-Reeve.Contracts.CreateWorkflowResponse.Workflow.init -> void
-Reeve.Contracts.DeviceCapabilityResponse
-Reeve.Contracts.DeviceCapabilityResponse.<Clone>$() -> Reeve.Contracts.DeviceCapabilityResponse!
-Reeve.Contracts.DeviceCapabilityResponse.AllowedValues.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
-Reeve.Contracts.DeviceCapabilityResponse.AllowedValues.init -> void
-Reeve.Contracts.DeviceCapabilityResponse.CapabilityKey.get -> string!
-Reeve.Contracts.DeviceCapabilityResponse.CapabilityKey.init -> void
-Reeve.Contracts.DeviceCapabilityResponse.Deconstruct(out string! CapabilityKey, out string! DisplayName, out string? FriendlyName, out bool IsControllable, out string? Unit, out System.Collections.Generic.IReadOnlyCollection<string!>? AllowedValues) -> void
-Reeve.Contracts.DeviceCapabilityResponse.DeviceCapabilityResponse(string! CapabilityKey, string! DisplayName, string? FriendlyName, bool IsControllable, string? Unit, System.Collections.Generic.IReadOnlyCollection<string!>? AllowedValues) -> void
-Reeve.Contracts.DeviceCapabilityResponse.DisplayName.get -> string!
-Reeve.Contracts.DeviceCapabilityResponse.DisplayName.init -> void
-Reeve.Contracts.DeviceCapabilityResponse.Equals(Reeve.Contracts.DeviceCapabilityResponse? other) -> bool
-Reeve.Contracts.DeviceCapabilityResponse.FriendlyName.get -> string?
-Reeve.Contracts.DeviceCapabilityResponse.FriendlyName.init -> void
-Reeve.Contracts.DeviceCapabilityResponse.IsControllable.get -> bool
-Reeve.Contracts.DeviceCapabilityResponse.IsControllable.init -> void
-Reeve.Contracts.DeviceCapabilityResponse.Unit.get -> string?
-Reeve.Contracts.DeviceCapabilityResponse.Unit.init -> void
-Reeve.Contracts.DeviceCommandLogResponse
-Reeve.Contracts.DeviceCommandLogResponse.<Clone>$() -> Reeve.Contracts.DeviceCommandLogResponse!
-Reeve.Contracts.DeviceCommandLogResponse.CommandName.get -> string!
-Reeve.Contracts.DeviceCommandLogResponse.CommandName.init -> void
-Reeve.Contracts.DeviceCommandLogResponse.CompletedAtUtc.get -> System.DateTimeOffset?
-Reeve.Contracts.DeviceCommandLogResponse.CompletedAtUtc.init -> void
-Reeve.Contracts.DeviceCommandLogResponse.CreatedAtUtc.get -> System.DateTimeOffset
-Reeve.Contracts.DeviceCommandLogResponse.CreatedAtUtc.init -> void
-Reeve.Contracts.DeviceCommandLogResponse.Deconstruct(out System.Guid Id, out string! CommandName, out string! Status, out string? PayloadJson, out string? FailureReason, out System.DateTimeOffset CreatedAtUtc, out System.DateTimeOffset? CompletedAtUtc) -> void
-Reeve.Contracts.DeviceCommandLogResponse.DeviceCommandLogResponse(System.Guid Id, string! CommandName, string! Status, string? PayloadJson, string? FailureReason, System.DateTimeOffset CreatedAtUtc, System.DateTimeOffset? CompletedAtUtc) -> void
-Reeve.Contracts.DeviceCommandLogResponse.Equals(Reeve.Contracts.DeviceCommandLogResponse? other) -> bool
-Reeve.Contracts.DeviceCommandLogResponse.FailureReason.get -> string?
-Reeve.Contracts.DeviceCommandLogResponse.FailureReason.init -> void
-Reeve.Contracts.DeviceCommandLogResponse.Id.get -> System.Guid
-Reeve.Contracts.DeviceCommandLogResponse.Id.init -> void
-Reeve.Contracts.DeviceCommandLogResponse.PayloadJson.get -> string?
-Reeve.Contracts.DeviceCommandLogResponse.PayloadJson.init -> void
-Reeve.Contracts.DeviceCommandLogResponse.Status.get -> string!
-Reeve.Contracts.DeviceCommandLogResponse.Status.init -> void
-Reeve.Contracts.DeviceCommandResponse
-Reeve.Contracts.DeviceCommandResponse.<Clone>$() -> Reeve.Contracts.DeviceCommandResponse!
-Reeve.Contracts.DeviceCommandResponse.CommandLogId.get -> System.Guid
-Reeve.Contracts.DeviceCommandResponse.CommandLogId.init -> void
-Reeve.Contracts.DeviceCommandResponse.CommandName.get -> string!
-Reeve.Contracts.DeviceCommandResponse.CommandName.init -> void
-Reeve.Contracts.DeviceCommandResponse.CompletedAtUtc.get -> System.DateTimeOffset?
-Reeve.Contracts.DeviceCommandResponse.CompletedAtUtc.init -> void
-Reeve.Contracts.DeviceCommandResponse.CreatedAtUtc.get -> System.DateTimeOffset
-Reeve.Contracts.DeviceCommandResponse.CreatedAtUtc.init -> void
-Reeve.Contracts.DeviceCommandResponse.Deconstruct(out System.Guid CommandLogId, out System.Guid DeviceId, out string! CommandName, out string! Status, out string? FailureReason, out System.DateTimeOffset CreatedAtUtc, out System.DateTimeOffset? CompletedAtUtc) -> void
-Reeve.Contracts.DeviceCommandResponse.DeviceCommandResponse(System.Guid CommandLogId, System.Guid DeviceId, string! CommandName, string! Status, string? FailureReason, System.DateTimeOffset CreatedAtUtc, System.DateTimeOffset? CompletedAtUtc) -> void
-Reeve.Contracts.DeviceCommandResponse.DeviceId.get -> System.Guid
-Reeve.Contracts.DeviceCommandResponse.DeviceId.init -> void
-Reeve.Contracts.DeviceCommandResponse.Equals(Reeve.Contracts.DeviceCommandResponse? other) -> bool
-Reeve.Contracts.DeviceCommandResponse.FailureReason.get -> string?
-Reeve.Contracts.DeviceCommandResponse.FailureReason.init -> void
-Reeve.Contracts.DeviceCommandResponse.Status.get -> string!
-Reeve.Contracts.DeviceCommandResponse.Status.init -> void
 Reeve.Contracts.DeviceEventOccurredEvent
 Reeve.Contracts.DeviceEventOccurredEvent.<Clone>$() -> Reeve.Contracts.DeviceEventOccurredEvent!
 Reeve.Contracts.DeviceEventOccurredEvent.Deconstruct(out System.Guid DeviceId, out string! EventType, out Reeve.Contracts.DeviceEventPayload! Payload, out System.DateTimeOffset OccurredAtUtc) -> void
@@ -183,46 +296,12 @@ Reeve.Contracts.DeviceEventPayload.SoundClass.init -> void
 Reeve.Contracts.DeviceEventPayload.Zone.get -> string?
 Reeve.Contracts.DeviceEventPayload.Zone.init -> void
 Reeve.Contracts.DeviceEventTypeTokens
-Reeve.Contracts.DeviceHistoryQuery
-Reeve.Contracts.DeviceHistoryQuery.DeviceHistoryQuery() -> void
-Reeve.Contracts.DeviceHistoryQuery.FromUtc.get -> System.DateTimeOffset?
-Reeve.Contracts.DeviceHistoryQuery.FromUtc.init -> void
-Reeve.Contracts.DeviceHistoryQuery.Limit.get -> int
-Reeve.Contracts.DeviceHistoryQuery.Limit.init -> void
-Reeve.Contracts.DeviceHistoryQuery.MetricName.get -> string?
-Reeve.Contracts.DeviceHistoryQuery.MetricName.init -> void
-Reeve.Contracts.DeviceHistoryQuery.ToUtc.get -> System.DateTimeOffset?
-Reeve.Contracts.DeviceHistoryQuery.ToUtc.init -> void
-Reeve.Contracts.DeviceHistoryResponse
-Reeve.Contracts.DeviceHistoryResponse.<Clone>$() -> Reeve.Contracts.DeviceHistoryResponse!
-Reeve.Contracts.DeviceHistoryResponse.Deconstruct(out System.Guid DeviceId, out System.DateTimeOffset FromUtc, out System.DateTimeOffset ToUtc, out System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceTelemetrySampleResponse!>! Telemetry, out System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceStateEventResponse!>! StateEvents) -> void
-Reeve.Contracts.DeviceHistoryResponse.DeviceHistoryResponse(System.Guid DeviceId, System.DateTimeOffset FromUtc, System.DateTimeOffset ToUtc, System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceTelemetrySampleResponse!>! Telemetry, System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceStateEventResponse!>! StateEvents) -> void
-Reeve.Contracts.DeviceHistoryResponse.DeviceId.get -> System.Guid
-Reeve.Contracts.DeviceHistoryResponse.DeviceId.init -> void
-Reeve.Contracts.DeviceHistoryResponse.Equals(Reeve.Contracts.DeviceHistoryResponse? other) -> bool
-Reeve.Contracts.DeviceHistoryResponse.FromUtc.get -> System.DateTimeOffset
-Reeve.Contracts.DeviceHistoryResponse.FromUtc.init -> void
-Reeve.Contracts.DeviceHistoryResponse.StateEvents.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceStateEventResponse!>!
-Reeve.Contracts.DeviceHistoryResponse.StateEvents.init -> void
-Reeve.Contracts.DeviceHistoryResponse.Telemetry.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceTelemetrySampleResponse!>!
-Reeve.Contracts.DeviceHistoryResponse.Telemetry.init -> void
-Reeve.Contracts.DeviceHistoryResponse.ToUtc.get -> System.DateTimeOffset
-Reeve.Contracts.DeviceHistoryResponse.ToUtc.init -> void
 Reeve.Contracts.DeviceKind
 Reeve.Contracts.DeviceKind.Car = 1 -> Reeve.Contracts.DeviceKind
 Reeve.Contracts.DeviceKind.External = 4 -> Reeve.Contracts.DeviceKind
 Reeve.Contracts.DeviceKind.GpsTracker = 3 -> Reeve.Contracts.DeviceKind
 Reeve.Contracts.DeviceKind.Phone = 0 -> Reeve.Contracts.DeviceKind
 Reeve.Contracts.DeviceKind.Wearable = 2 -> Reeve.Contracts.DeviceKind
-Reeve.Contracts.DeviceLastEventResponse
-Reeve.Contracts.DeviceLastEventResponse.<Clone>$() -> Reeve.Contracts.DeviceLastEventResponse!
-Reeve.Contracts.DeviceLastEventResponse.ButtonIndex.get -> int?
-Reeve.Contracts.DeviceLastEventResponse.ButtonIndex.init -> void
-Reeve.Contracts.DeviceLastEventResponse.Deconstruct(out System.DateTimeOffset OccurredAtUtc, out int? ButtonIndex) -> void
-Reeve.Contracts.DeviceLastEventResponse.DeviceLastEventResponse(System.DateTimeOffset OccurredAtUtc, int? ButtonIndex) -> void
-Reeve.Contracts.DeviceLastEventResponse.Equals(Reeve.Contracts.DeviceLastEventResponse? other) -> bool
-Reeve.Contracts.DeviceLastEventResponse.OccurredAtUtc.get -> System.DateTimeOffset
-Reeve.Contracts.DeviceLastEventResponse.OccurredAtUtc.init -> void
 Reeve.Contracts.DeviceLocationSubject
 Reeve.Contracts.DeviceLocationSubject.<Clone>$() -> Reeve.Contracts.DeviceLocationSubject!
 Reeve.Contracts.DeviceLocationSubject.Deconstruct(out System.Guid UserId, out Reeve.Contracts.DeviceKind DeviceKind, out string? ReporterLabel) -> void
@@ -234,75 +313,7 @@ Reeve.Contracts.DeviceLocationSubject.ReporterLabel.get -> string?
 Reeve.Contracts.DeviceLocationSubject.ReporterLabel.init -> void
 Reeve.Contracts.DeviceLocationSubject.UserId.get -> System.Guid
 Reeve.Contracts.DeviceLocationSubject.UserId.init -> void
-Reeve.Contracts.DeviceStateEventResponse
-Reeve.Contracts.DeviceStateEventResponse.<Clone>$() -> Reeve.Contracts.DeviceStateEventResponse!
-Reeve.Contracts.DeviceStateEventResponse.Deconstruct(out System.Guid Id, out System.DateTimeOffset OccurredAtUtc, out string! StateProperty, out string? PreviousValue, out string? NewValue, out string! EventSource) -> void
-Reeve.Contracts.DeviceStateEventResponse.DeviceStateEventResponse(System.Guid Id, System.DateTimeOffset OccurredAtUtc, string! StateProperty, string? PreviousValue, string? NewValue, string! EventSource) -> void
-Reeve.Contracts.DeviceStateEventResponse.Equals(Reeve.Contracts.DeviceStateEventResponse? other) -> bool
-Reeve.Contracts.DeviceStateEventResponse.EventSource.get -> string!
-Reeve.Contracts.DeviceStateEventResponse.EventSource.init -> void
-Reeve.Contracts.DeviceStateEventResponse.Id.get -> System.Guid
-Reeve.Contracts.DeviceStateEventResponse.Id.init -> void
-Reeve.Contracts.DeviceStateEventResponse.NewValue.get -> string?
-Reeve.Contracts.DeviceStateEventResponse.NewValue.init -> void
-Reeve.Contracts.DeviceStateEventResponse.OccurredAtUtc.get -> System.DateTimeOffset
-Reeve.Contracts.DeviceStateEventResponse.OccurredAtUtc.init -> void
-Reeve.Contracts.DeviceStateEventResponse.PreviousValue.get -> string?
-Reeve.Contracts.DeviceStateEventResponse.PreviousValue.init -> void
-Reeve.Contracts.DeviceStateEventResponse.StateProperty.get -> string!
-Reeve.Contracts.DeviceStateEventResponse.StateProperty.init -> void
-Reeve.Contracts.DeviceTelemetrySampleResponse
-Reeve.Contracts.DeviceTelemetrySampleResponse.<Clone>$() -> Reeve.Contracts.DeviceTelemetrySampleResponse!
-Reeve.Contracts.DeviceTelemetrySampleResponse.BoolValue.get -> bool?
-Reeve.Contracts.DeviceTelemetrySampleResponse.BoolValue.init -> void
-Reeve.Contracts.DeviceTelemetrySampleResponse.Deconstruct(out System.Guid Id, out System.DateTimeOffset RecordedAtUtc, out string! MetricName, out double? NumericValue, out string? TextValue, out bool? BoolValue, out string? Unit, out string? Quality) -> void
-Reeve.Contracts.DeviceTelemetrySampleResponse.DeviceTelemetrySampleResponse(System.Guid Id, System.DateTimeOffset RecordedAtUtc, string! MetricName, double? NumericValue, string? TextValue, bool? BoolValue, string? Unit, string? Quality) -> void
-Reeve.Contracts.DeviceTelemetrySampleResponse.Equals(Reeve.Contracts.DeviceTelemetrySampleResponse? other) -> bool
-Reeve.Contracts.DeviceTelemetrySampleResponse.Id.get -> System.Guid
-Reeve.Contracts.DeviceTelemetrySampleResponse.Id.init -> void
-Reeve.Contracts.DeviceTelemetrySampleResponse.MetricName.get -> string!
-Reeve.Contracts.DeviceTelemetrySampleResponse.MetricName.init -> void
-Reeve.Contracts.DeviceTelemetrySampleResponse.NumericValue.get -> double?
-Reeve.Contracts.DeviceTelemetrySampleResponse.NumericValue.init -> void
-Reeve.Contracts.DeviceTelemetrySampleResponse.Quality.get -> string?
-Reeve.Contracts.DeviceTelemetrySampleResponse.Quality.init -> void
-Reeve.Contracts.DeviceTelemetrySampleResponse.RecordedAtUtc.get -> System.DateTimeOffset
-Reeve.Contracts.DeviceTelemetrySampleResponse.RecordedAtUtc.init -> void
-Reeve.Contracts.DeviceTelemetrySampleResponse.TextValue.get -> string?
-Reeve.Contracts.DeviceTelemetrySampleResponse.TextValue.init -> void
-Reeve.Contracts.DeviceTelemetrySampleResponse.Unit.get -> string?
-Reeve.Contracts.DeviceTelemetrySampleResponse.Unit.init -> void
 Reeve.Contracts.DeviceTypes
-Reeve.Contracts.Devices.BasicTilePreferencesDto
-Reeve.Contracts.Devices.BasicTilePreferencesDto.<Clone>$() -> Reeve.Contracts.Devices.BasicTilePreferencesDto!
-Reeve.Contracts.Devices.BasicTilePreferencesDto.BasicTilePreferencesDto(string! QuickAction, Reeve.Contracts.Devices.BasicTileStateLineDto! StateLine, Reeve.Contracts.Devices.BasicTileVisibility Visibility) -> void
-Reeve.Contracts.Devices.BasicTilePreferencesDto.Deconstruct(out string! QuickAction, out Reeve.Contracts.Devices.BasicTileStateLineDto! StateLine, out Reeve.Contracts.Devices.BasicTileVisibility Visibility) -> void
-Reeve.Contracts.Devices.BasicTilePreferencesDto.Equals(Reeve.Contracts.Devices.BasicTilePreferencesDto? other) -> bool
-Reeve.Contracts.Devices.BasicTilePreferencesDto.PresentsAs.get -> Reeve.Contracts.Devices.BasicTilePresentation
-Reeve.Contracts.Devices.BasicTilePreferencesDto.PresentsAs.init -> void
-Reeve.Contracts.Devices.BasicTilePreferencesDto.QuickAction.get -> string!
-Reeve.Contracts.Devices.BasicTilePreferencesDto.QuickAction.init -> void
-Reeve.Contracts.Devices.BasicTilePreferencesDto.StateLine.get -> Reeve.Contracts.Devices.BasicTileStateLineDto!
-Reeve.Contracts.Devices.BasicTilePreferencesDto.StateLine.init -> void
-Reeve.Contracts.Devices.BasicTilePreferencesDto.Visibility.get -> Reeve.Contracts.Devices.BasicTileVisibility
-Reeve.Contracts.Devices.BasicTilePreferencesDto.Visibility.init -> void
-Reeve.Contracts.Devices.BasicTilePresentation
-Reeve.Contracts.Devices.BasicTilePresentation.Auto = 0 -> Reeve.Contracts.Devices.BasicTilePresentation
-Reeve.Contracts.Devices.BasicTilePresentation.Light = 1 -> Reeve.Contracts.Devices.BasicTilePresentation
-Reeve.Contracts.Devices.BasicTilePresentation.Outlet = 2 -> Reeve.Contracts.Devices.BasicTilePresentation
-Reeve.Contracts.Devices.BasicTilePresentationJsonConverter
-Reeve.Contracts.Devices.BasicTilePresentationJsonConverter.BasicTilePresentationJsonConverter() -> void
-Reeve.Contracts.Devices.BasicTileStateLineDto
-Reeve.Contracts.Devices.BasicTileStateLineDto.<Clone>$() -> Reeve.Contracts.Devices.BasicTileStateLineDto!
-Reeve.Contracts.Devices.BasicTileStateLineDto.CapabilityKeys.get -> System.Collections.Generic.IReadOnlyList<string!>?
-Reeve.Contracts.Devices.BasicTileStateLineDto.Equals(Reeve.Contracts.Devices.BasicTileStateLineDto? other) -> bool
-Reeve.Contracts.Devices.BasicTileStateLineDto.IsAuto.get -> bool
-Reeve.Contracts.Devices.BasicTileStateLineJsonConverter
-Reeve.Contracts.Devices.BasicTileStateLineJsonConverter.BasicTileStateLineJsonConverter() -> void
-Reeve.Contracts.Devices.BasicTileVisibility
-Reeve.Contracts.Devices.BasicTileVisibility.Auto = 0 -> Reeve.Contracts.Devices.BasicTileVisibility
-Reeve.Contracts.Devices.BasicTileVisibility.Hidden = 2 -> Reeve.Contracts.Devices.BasicTileVisibility
-Reeve.Contracts.Devices.BasicTileVisibility.Shown = 1 -> Reeve.Contracts.Devices.BasicTileVisibility
 Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice
 Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.AlarmControlPanelDevice(System.Guid Id, string! SourceId, string! FriendlyName, bool Online, System.DateTimeOffset? LastUpdateUtc, string! State, bool? BatteryLow = null, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties = null) -> void
 Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.BatteryLow.get -> bool?
@@ -1162,489 +1173,437 @@ Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.Mode.init -> void
 Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.TargetTemperature.get -> double?
 Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.TargetTemperature.init -> void
 Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.WaterHeaterDevice(System.Guid Id, string! SourceId, string! FriendlyName, bool Online, System.DateTimeOffset? LastUpdateUtc, bool IsOn, double? CurrentTemperature = null, double? TargetTemperature = null, string? Mode = null, bool? AwayMode = null, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties = null) -> void
-Reeve.Contracts.DisabledAutomationInfo
-Reeve.Contracts.DisabledAutomationInfo.<Clone>$() -> Reeve.Contracts.DisabledAutomationInfo!
-Reeve.Contracts.DisabledAutomationInfo.AutomationId.get -> System.Guid
-Reeve.Contracts.DisabledAutomationInfo.AutomationId.init -> void
-Reeve.Contracts.DisabledAutomationInfo.AutomationName.get -> string!
-Reeve.Contracts.DisabledAutomationInfo.AutomationName.init -> void
-Reeve.Contracts.DisabledAutomationInfo.Deconstruct(out System.Guid AutomationId, out string! AutomationName, out string! Reason) -> void
-Reeve.Contracts.DisabledAutomationInfo.DisabledAutomationInfo(System.Guid AutomationId, string! AutomationName, string! Reason) -> void
-Reeve.Contracts.DisabledAutomationInfo.Equals(Reeve.Contracts.DisabledAutomationInfo? other) -> bool
-Reeve.Contracts.DisabledAutomationInfo.Reason.get -> string!
-Reeve.Contracts.DisabledAutomationInfo.Reason.init -> void
-Reeve.Contracts.DroppedWorkflowSecretResponse
-Reeve.Contracts.DroppedWorkflowSecretResponse.<Clone>$() -> Reeve.Contracts.DroppedWorkflowSecretResponse!
-Reeve.Contracts.DroppedWorkflowSecretResponse.CanvasPath.get -> string!
-Reeve.Contracts.DroppedWorkflowSecretResponse.CanvasPath.init -> void
-Reeve.Contracts.DroppedWorkflowSecretResponse.Deconstruct(out string! CanvasPath, out string! NodeId, out string! Input, out string! Key, out string? EdgeId, out string! Reason) -> void
-Reeve.Contracts.DroppedWorkflowSecretResponse.DroppedWorkflowSecretResponse(string! CanvasPath, string! NodeId, string! Input, string! Key, string? EdgeId, string! Reason) -> void
-Reeve.Contracts.DroppedWorkflowSecretResponse.EdgeId.get -> string?
-Reeve.Contracts.DroppedWorkflowSecretResponse.EdgeId.init -> void
-Reeve.Contracts.DroppedWorkflowSecretResponse.Equals(Reeve.Contracts.DroppedWorkflowSecretResponse? other) -> bool
-Reeve.Contracts.DroppedWorkflowSecretResponse.Input.get -> string!
-Reeve.Contracts.DroppedWorkflowSecretResponse.Input.init -> void
-Reeve.Contracts.DroppedWorkflowSecretResponse.Key.get -> string!
-Reeve.Contracts.DroppedWorkflowSecretResponse.Key.init -> void
-Reeve.Contracts.DroppedWorkflowSecretResponse.NodeId.get -> string!
-Reeve.Contracts.DroppedWorkflowSecretResponse.NodeId.init -> void
-Reeve.Contracts.DroppedWorkflowSecretResponse.Reason.get -> string!
-Reeve.Contracts.DroppedWorkflowSecretResponse.Reason.init -> void
-Reeve.Contracts.EffectiveDeviceAccessResponse
-Reeve.Contracts.EffectiveDeviceAccessResponse.<Clone>$() -> Reeve.Contracts.EffectiveDeviceAccessResponse!
-Reeve.Contracts.EffectiveDeviceAccessResponse.CanControl.get -> bool
-Reeve.Contracts.EffectiveDeviceAccessResponse.CanControl.init -> void
-Reeve.Contracts.EffectiveDeviceAccessResponse.CanView.get -> bool
-Reeve.Contracts.EffectiveDeviceAccessResponse.CanView.init -> void
-Reeve.Contracts.EffectiveDeviceAccessResponse.Deconstruct(out System.Guid DeviceId, out bool CanView, out bool CanControl, out string! ResolutionSource, out string? OverrideMode, out bool IsTimeRestricted, out bool IsWithinAllowedWindow) -> void
-Reeve.Contracts.EffectiveDeviceAccessResponse.DeviceId.get -> System.Guid
-Reeve.Contracts.EffectiveDeviceAccessResponse.DeviceId.init -> void
-Reeve.Contracts.EffectiveDeviceAccessResponse.EffectiveDeviceAccessResponse(System.Guid DeviceId, bool CanView, bool CanControl, string! ResolutionSource, string? OverrideMode, bool IsTimeRestricted = false, bool IsWithinAllowedWindow = true) -> void
-Reeve.Contracts.EffectiveDeviceAccessResponse.Equals(Reeve.Contracts.EffectiveDeviceAccessResponse? other) -> bool
-Reeve.Contracts.EffectiveDeviceAccessResponse.IsTimeRestricted.get -> bool
-Reeve.Contracts.EffectiveDeviceAccessResponse.IsTimeRestricted.init -> void
-Reeve.Contracts.EffectiveDeviceAccessResponse.IsWithinAllowedWindow.get -> bool
-Reeve.Contracts.EffectiveDeviceAccessResponse.IsWithinAllowedWindow.init -> void
-Reeve.Contracts.EffectiveDeviceAccessResponse.OverrideMode.get -> string?
-Reeve.Contracts.EffectiveDeviceAccessResponse.OverrideMode.init -> void
-Reeve.Contracts.EffectiveDeviceAccessResponse.ResolutionSource.get -> string!
-Reeve.Contracts.EffectiveDeviceAccessResponse.ResolutionSource.init -> void
-Reeve.Contracts.ExpressionContextSchemaNode
-Reeve.Contracts.ExpressionContextSchemaNode.<Clone>$() -> Reeve.Contracts.ExpressionContextSchemaNode!
-Reeve.Contracts.ExpressionContextSchemaNode.Children.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.ExpressionContextSchemaNode!>?
-Reeve.Contracts.ExpressionContextSchemaNode.Children.init -> void
-Reeve.Contracts.ExpressionContextSchemaNode.Deconstruct(out string! Name, out string! Type, out System.Collections.Generic.IReadOnlyList<Reeve.Contracts.ExpressionContextSchemaNode!>? Children) -> void
-Reeve.Contracts.ExpressionContextSchemaNode.Description.get -> string?
-Reeve.Contracts.ExpressionContextSchemaNode.Description.init -> void
-Reeve.Contracts.ExpressionContextSchemaNode.Equals(Reeve.Contracts.ExpressionContextSchemaNode? other) -> bool
-Reeve.Contracts.ExpressionContextSchemaNode.ExpressionContextSchemaNode(string! Name, string! Type, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.ExpressionContextSchemaNode!>? Children) -> void
-Reeve.Contracts.ExpressionContextSchemaNode.Name.get -> string!
-Reeve.Contracts.ExpressionContextSchemaNode.Name.init -> void
-Reeve.Contracts.ExpressionContextSchemaNode.Type.get -> string!
-Reeve.Contracts.ExpressionContextSchemaNode.Type.init -> void
-Reeve.Contracts.HomeResponse
-Reeve.Contracts.HomeResponse.<Clone>$() -> Reeve.Contracts.HomeResponse!
-Reeve.Contracts.HomeResponse.BabyMonitorEnabled.get -> bool
-Reeve.Contracts.HomeResponse.BabyMonitorEnabled.init -> void
-Reeve.Contracts.HomeResponse.CreatedAtUtc.get -> System.DateTimeOffset
-Reeve.Contracts.HomeResponse.CreatedAtUtc.init -> void
-Reeve.Contracts.HomeResponse.Currency.get -> string?
-Reeve.Contracts.HomeResponse.Currency.init -> void
-Reeve.Contracts.HomeResponse.Deconstruct(out System.Guid Id, out string! Name, out double? Latitude, out double? Longitude, out double RadiusMeters, out string! TimeZoneId, out System.DateTimeOffset CreatedAtUtc, out string? Locale, out string? Currency) -> void
-Reeve.Contracts.HomeResponse.Equals(Reeve.Contracts.HomeResponse? other) -> bool
-Reeve.Contracts.HomeResponse.HasLocation.get -> bool
-Reeve.Contracts.HomeResponse.HasLocation.init -> void
-Reeve.Contracts.HomeResponse.HomeResponse(System.Guid Id, string! Name, double? Latitude, double? Longitude, double RadiusMeters, string! TimeZoneId, System.DateTimeOffset CreatedAtUtc, string? Locale = null, string? Currency = null) -> void
-Reeve.Contracts.HomeResponse.Id.get -> System.Guid
-Reeve.Contracts.HomeResponse.Id.init -> void
-Reeve.Contracts.HomeResponse.Latitude.get -> double?
-Reeve.Contracts.HomeResponse.Latitude.init -> void
-Reeve.Contracts.HomeResponse.Locale.get -> string?
-Reeve.Contracts.HomeResponse.Locale.init -> void
-Reeve.Contracts.HomeResponse.Longitude.get -> double?
-Reeve.Contracts.HomeResponse.Longitude.init -> void
-Reeve.Contracts.HomeResponse.Name.get -> string!
-Reeve.Contracts.HomeResponse.Name.init -> void
-Reeve.Contracts.HomeResponse.RadiusMeters.get -> double
-Reeve.Contracts.HomeResponse.RadiusMeters.init -> void
-Reeve.Contracts.HomeResponse.TimeZoneId.get -> string!
-Reeve.Contracts.HomeResponse.TimeZoneId.init -> void
-Reeve.Contracts.IWorkflowSaveAnswer
-Reeve.Contracts.IWorkflowSaveAnswer.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.CompilationDiagnosticResponse!>!
-Reeve.Contracts.IWorkflowSaveAnswer.Outcome.get -> Reeve.Contracts.WorkflowSaveOutcome
-Reeve.Contracts.IWorkflowSaveAnswer.PublishDeferred.get -> bool
-Reeve.Contracts.IWorkflowSaveAnswer.VersionId.get -> System.Guid?
-Reeve.Contracts.IWorkflowSaveAnswer.VersionNumber.get -> int?
-Reeve.Contracts.IWorkflowSaveAnswer.VersionPublished.get -> bool
-Reeve.Contracts.PluginConfigFieldOptionResponse
-Reeve.Contracts.PluginConfigFieldOptionResponse.<Clone>$() -> Reeve.Contracts.PluginConfigFieldOptionResponse!
-Reeve.Contracts.PluginConfigFieldOptionResponse.Deconstruct(out string! Value, out string! Label) -> void
-Reeve.Contracts.PluginConfigFieldOptionResponse.Equals(Reeve.Contracts.PluginConfigFieldOptionResponse? other) -> bool
-Reeve.Contracts.PluginConfigFieldOptionResponse.Label.get -> string!
-Reeve.Contracts.PluginConfigFieldOptionResponse.Label.init -> void
-Reeve.Contracts.PluginConfigFieldOptionResponse.PluginConfigFieldOptionResponse(string! Value, string! Label) -> void
-Reeve.Contracts.PluginConfigFieldOptionResponse.Value.get -> string!
-Reeve.Contracts.PluginConfigFieldOptionResponse.Value.init -> void
-Reeve.Contracts.PluginConfigFieldResponse
-Reeve.Contracts.PluginConfigFieldResponse.<Clone>$() -> Reeve.Contracts.PluginConfigFieldResponse!
-Reeve.Contracts.PluginConfigFieldResponse.Deconstruct(out string! Name, out string! Label, out string! Type, out bool Required, out bool Sensitive, out string? DefaultValue, out string? Description) -> void
-Reeve.Contracts.PluginConfigFieldResponse.DefaultValue.get -> string?
-Reeve.Contracts.PluginConfigFieldResponse.DefaultValue.init -> void
-Reeve.Contracts.PluginConfigFieldResponse.Description.get -> string?
-Reeve.Contracts.PluginConfigFieldResponse.Description.init -> void
-Reeve.Contracts.PluginConfigFieldResponse.Equals(Reeve.Contracts.PluginConfigFieldResponse? other) -> bool
-Reeve.Contracts.PluginConfigFieldResponse.Label.get -> string!
-Reeve.Contracts.PluginConfigFieldResponse.Label.init -> void
-Reeve.Contracts.PluginConfigFieldResponse.Name.get -> string!
-Reeve.Contracts.PluginConfigFieldResponse.Name.init -> void
-Reeve.Contracts.PluginConfigFieldResponse.Options.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.PluginConfigFieldOptionResponse!>?
-Reeve.Contracts.PluginConfigFieldResponse.Options.init -> void
-Reeve.Contracts.PluginConfigFieldResponse.PluginConfigFieldResponse(string! Name, string! Label, string! Type, bool Required, bool Sensitive, string? DefaultValue, string? Description) -> void
-Reeve.Contracts.PluginConfigFieldResponse.Required.get -> bool
-Reeve.Contracts.PluginConfigFieldResponse.Required.init -> void
-Reeve.Contracts.PluginConfigFieldResponse.Sensitive.get -> bool
-Reeve.Contracts.PluginConfigFieldResponse.Sensitive.init -> void
-Reeve.Contracts.PluginConfigFieldResponse.Type.get -> string!
-Reeve.Contracts.PluginConfigFieldResponse.Type.init -> void
-Reeve.Contracts.RoomResponse
-Reeve.Contracts.RoomResponse.<Clone>$() -> Reeve.Contracts.RoomResponse!
-Reeve.Contracts.RoomResponse.Deconstruct(out System.Guid Id, out string! Name, out int SortOrder, out string? Icon, out int DeviceCount, out int UtilityMeterCount) -> void
-Reeve.Contracts.RoomResponse.DeviceCount.get -> int
-Reeve.Contracts.RoomResponse.DeviceCount.init -> void
-Reeve.Contracts.RoomResponse.Equals(Reeve.Contracts.RoomResponse? other) -> bool
-Reeve.Contracts.RoomResponse.Icon.get -> string?
-Reeve.Contracts.RoomResponse.Icon.init -> void
-Reeve.Contracts.RoomResponse.Id.get -> System.Guid
-Reeve.Contracts.RoomResponse.Id.init -> void
-Reeve.Contracts.RoomResponse.Name.get -> string!
-Reeve.Contracts.RoomResponse.Name.init -> void
-Reeve.Contracts.RoomResponse.RoomResponse(System.Guid Id, string! Name, int SortOrder, string? Icon, int DeviceCount, int UtilityMeterCount) -> void
-Reeve.Contracts.RoomResponse.SortOrder.get -> int
-Reeve.Contracts.RoomResponse.SortOrder.init -> void
-Reeve.Contracts.RoomResponse.UtilityMeterCount.get -> int
-Reeve.Contracts.RoomResponse.UtilityMeterCount.init -> void
-Reeve.Contracts.SceneActivationResult
-Reeve.Contracts.SceneActivationResult.<Clone>$() -> Reeve.Contracts.SceneActivationResult!
-Reeve.Contracts.SceneActivationResult.Deconstruct(out int DispatchedActionCount, out System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.SkippedSceneAction!>! SkippedActions) -> void
-Reeve.Contracts.SceneActivationResult.DispatchedActionCount.get -> int
-Reeve.Contracts.SceneActivationResult.DispatchedActionCount.init -> void
-Reeve.Contracts.SceneActivationResult.Equals(Reeve.Contracts.SceneActivationResult? other) -> bool
-Reeve.Contracts.SceneActivationResult.SceneActivationResult(int DispatchedActionCount, System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.SkippedSceneAction!>! SkippedActions) -> void
-Reeve.Contracts.SceneActivationResult.SkippedActions.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.SkippedSceneAction!>!
-Reeve.Contracts.SceneActivationResult.SkippedActions.init -> void
-Reeve.Contracts.SceneDeviceActionResponse
-Reeve.Contracts.SceneDeviceActionResponse.<Clone>$() -> Reeve.Contracts.SceneDeviceActionResponse!
-Reeve.Contracts.SceneDeviceActionResponse.CapabilityKey.get -> string!
-Reeve.Contracts.SceneDeviceActionResponse.CapabilityKey.init -> void
-Reeve.Contracts.SceneDeviceActionResponse.CreatedAtUtc.get -> System.DateTimeOffset
-Reeve.Contracts.SceneDeviceActionResponse.CreatedAtUtc.init -> void
-Reeve.Contracts.SceneDeviceActionResponse.Deconstruct(out System.Guid Id, out System.Guid SceneId, out System.Guid DeviceId, out string? DeviceFriendlyName, out string! CapabilityKey, out string! TargetValueJson, out System.DateTimeOffset CreatedAtUtc) -> void
-Reeve.Contracts.SceneDeviceActionResponse.DeviceFriendlyName.get -> string?
-Reeve.Contracts.SceneDeviceActionResponse.DeviceFriendlyName.init -> void
-Reeve.Contracts.SceneDeviceActionResponse.DeviceId.get -> System.Guid
-Reeve.Contracts.SceneDeviceActionResponse.DeviceId.init -> void
-Reeve.Contracts.SceneDeviceActionResponse.DeviceMissing.get -> bool
-Reeve.Contracts.SceneDeviceActionResponse.DeviceMissing.init -> void
-Reeve.Contracts.SceneDeviceActionResponse.Equals(Reeve.Contracts.SceneDeviceActionResponse? other) -> bool
-Reeve.Contracts.SceneDeviceActionResponse.Id.get -> System.Guid
-Reeve.Contracts.SceneDeviceActionResponse.Id.init -> void
-Reeve.Contracts.SceneDeviceActionResponse.SceneDeviceActionResponse(System.Guid Id, System.Guid SceneId, System.Guid DeviceId, string? DeviceFriendlyName, string! CapabilityKey, string! TargetValueJson, System.DateTimeOffset CreatedAtUtc) -> void
-Reeve.Contracts.SceneDeviceActionResponse.SceneId.get -> System.Guid
-Reeve.Contracts.SceneDeviceActionResponse.SceneId.init -> void
-Reeve.Contracts.SceneDeviceActionResponse.TargetValueJson.get -> string!
-Reeve.Contracts.SceneDeviceActionResponse.TargetValueJson.init -> void
-Reeve.Contracts.SceneResponse
-Reeve.Contracts.SceneResponse.<Clone>$() -> Reeve.Contracts.SceneResponse!
-Reeve.Contracts.SceneResponse.Actions.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.SceneDeviceActionResponse!>!
-Reeve.Contracts.SceneResponse.Actions.init -> void
-Reeve.Contracts.SceneResponse.BypassExecutorPermissions.get -> bool
-Reeve.Contracts.SceneResponse.BypassExecutorPermissions.init -> void
-Reeve.Contracts.SceneResponse.Color.get -> string?
-Reeve.Contracts.SceneResponse.Color.init -> void
-Reeve.Contracts.SceneResponse.CreatedAtUtc.get -> System.DateTimeOffset
-Reeve.Contracts.SceneResponse.CreatedAtUtc.init -> void
-Reeve.Contracts.SceneResponse.Deconstruct(out System.Guid Id, out string! Name, out string? Description, out string? Icon, out string? Color, out bool IsEnabled, out bool BypassExecutorPermissions, out System.DateTimeOffset? LastActivatedAtUtc, out System.DateTimeOffset CreatedAtUtc, out System.DateTimeOffset UpdatedAtUtc, out System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.SceneDeviceActionResponse!>! Actions, out int ModelFindingCount) -> void
-Reeve.Contracts.SceneResponse.Description.get -> string?
-Reeve.Contracts.SceneResponse.Description.init -> void
-Reeve.Contracts.SceneResponse.Equals(Reeve.Contracts.SceneResponse? other) -> bool
-Reeve.Contracts.SceneResponse.Icon.get -> string?
-Reeve.Contracts.SceneResponse.Icon.init -> void
-Reeve.Contracts.SceneResponse.Id.get -> System.Guid
-Reeve.Contracts.SceneResponse.Id.init -> void
-Reeve.Contracts.SceneResponse.IsEnabled.get -> bool
-Reeve.Contracts.SceneResponse.IsEnabled.init -> void
-Reeve.Contracts.SceneResponse.LastActivatedAtUtc.get -> System.DateTimeOffset?
-Reeve.Contracts.SceneResponse.LastActivatedAtUtc.init -> void
-Reeve.Contracts.SceneResponse.ModelFindingCount.get -> int
-Reeve.Contracts.SceneResponse.ModelFindingCount.init -> void
-Reeve.Contracts.SceneResponse.ModelWarningCount.get -> int
-Reeve.Contracts.SceneResponse.ModelWarningCount.init -> void
-Reeve.Contracts.SceneResponse.Name.get -> string!
-Reeve.Contracts.SceneResponse.Name.init -> void
-Reeve.Contracts.SceneResponse.SceneResponse(System.Guid Id, string! Name, string? Description, string? Icon, string? Color, bool IsEnabled, bool BypassExecutorPermissions, System.DateTimeOffset? LastActivatedAtUtc, System.DateTimeOffset CreatedAtUtc, System.DateTimeOffset UpdatedAtUtc, System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.SceneDeviceActionResponse!>! Actions, int ModelFindingCount = 0) -> void
-Reeve.Contracts.SceneResponse.UpdatedAtUtc.get -> System.DateTimeOffset
-Reeve.Contracts.SceneResponse.UpdatedAtUtc.init -> void
-Reeve.Contracts.SceneSummaryResponse
-Reeve.Contracts.SceneSummaryResponse.<Clone>$() -> Reeve.Contracts.SceneSummaryResponse!
-Reeve.Contracts.SceneSummaryResponse.ActionCount.get -> int
-Reeve.Contracts.SceneSummaryResponse.ActionCount.init -> void
-Reeve.Contracts.SceneSummaryResponse.Color.get -> string?
-Reeve.Contracts.SceneSummaryResponse.Color.init -> void
-Reeve.Contracts.SceneSummaryResponse.CreatedAtUtc.get -> System.DateTimeOffset
-Reeve.Contracts.SceneSummaryResponse.CreatedAtUtc.init -> void
-Reeve.Contracts.SceneSummaryResponse.Deconstruct(out System.Guid Id, out string! Name, out string? Description, out string? Icon, out string? Color, out bool IsEnabled, out int ActionCount, out System.DateTimeOffset? LastActivatedAtUtc, out System.DateTimeOffset CreatedAtUtc, out System.DateTimeOffset UpdatedAtUtc) -> void
-Reeve.Contracts.SceneSummaryResponse.Description.get -> string?
-Reeve.Contracts.SceneSummaryResponse.Description.init -> void
-Reeve.Contracts.SceneSummaryResponse.Equals(Reeve.Contracts.SceneSummaryResponse? other) -> bool
-Reeve.Contracts.SceneSummaryResponse.Icon.get -> string?
-Reeve.Contracts.SceneSummaryResponse.Icon.init -> void
-Reeve.Contracts.SceneSummaryResponse.Id.get -> System.Guid
-Reeve.Contracts.SceneSummaryResponse.Id.init -> void
-Reeve.Contracts.SceneSummaryResponse.IsEnabled.get -> bool
-Reeve.Contracts.SceneSummaryResponse.IsEnabled.init -> void
-Reeve.Contracts.SceneSummaryResponse.LastActivatedAtUtc.get -> System.DateTimeOffset?
-Reeve.Contracts.SceneSummaryResponse.LastActivatedAtUtc.init -> void
-Reeve.Contracts.SceneSummaryResponse.MissingDeviceActionCount.get -> int
-Reeve.Contracts.SceneSummaryResponse.MissingDeviceActionCount.init -> void
-Reeve.Contracts.SceneSummaryResponse.ModelFindingCount.get -> int
-Reeve.Contracts.SceneSummaryResponse.ModelFindingCount.init -> void
-Reeve.Contracts.SceneSummaryResponse.ModelWarningCount.get -> int
-Reeve.Contracts.SceneSummaryResponse.ModelWarningCount.init -> void
-Reeve.Contracts.SceneSummaryResponse.Name.get -> string!
-Reeve.Contracts.SceneSummaryResponse.Name.init -> void
-Reeve.Contracts.SceneSummaryResponse.SceneSummaryResponse(System.Guid Id, string! Name, string? Description, string? Icon, string? Color, bool IsEnabled, int ActionCount, System.DateTimeOffset? LastActivatedAtUtc, System.DateTimeOffset CreatedAtUtc, System.DateTimeOffset UpdatedAtUtc) -> void
-Reeve.Contracts.SceneSummaryResponse.UpdatedAtUtc.get -> System.DateTimeOffset
-Reeve.Contracts.SceneSummaryResponse.UpdatedAtUtc.init -> void
-Reeve.Contracts.SkippedSceneAction
-Reeve.Contracts.SkippedSceneAction.<Clone>$() -> Reeve.Contracts.SkippedSceneAction!
-Reeve.Contracts.SkippedSceneAction.CapabilityKey.get -> string!
-Reeve.Contracts.SkippedSceneAction.CapabilityKey.init -> void
-Reeve.Contracts.SkippedSceneAction.Code.get -> string?
-Reeve.Contracts.SkippedSceneAction.Code.init -> void
-Reeve.Contracts.SkippedSceneAction.Deconstruct(out System.Guid DeviceId, out string! CapabilityKey, out Reeve.Contracts.SkippedSceneActionReason Reason, out string? Detail, out string? Code) -> void
-Reeve.Contracts.SkippedSceneAction.Detail.get -> string?
-Reeve.Contracts.SkippedSceneAction.Detail.init -> void
-Reeve.Contracts.SkippedSceneAction.DeviceId.get -> System.Guid
-Reeve.Contracts.SkippedSceneAction.DeviceId.init -> void
-Reeve.Contracts.SkippedSceneAction.Equals(Reeve.Contracts.SkippedSceneAction? other) -> bool
-Reeve.Contracts.SkippedSceneAction.Reason.get -> Reeve.Contracts.SkippedSceneActionReason
-Reeve.Contracts.SkippedSceneAction.Reason.init -> void
-Reeve.Contracts.SkippedSceneAction.SkippedSceneAction(System.Guid DeviceId, string! CapabilityKey, Reeve.Contracts.SkippedSceneActionReason Reason, string? Detail, string? Code = null) -> void
-Reeve.Contracts.SkippedSceneActionReason
-Reeve.Contracts.SkippedSceneActionReason.CommandFailed = 7 -> Reeve.Contracts.SkippedSceneActionReason
-Reeve.Contracts.SkippedSceneActionReason.DeviceAccessDenied = 4 -> Reeve.Contracts.SkippedSceneActionReason
-Reeve.Contracts.SkippedSceneActionReason.DeviceNotFound = 3 -> Reeve.Contracts.SkippedSceneActionReason
-Reeve.Contracts.SkippedSceneActionReason.DeviceOffline = 6 -> Reeve.Contracts.SkippedSceneActionReason
-Reeve.Contracts.SkippedSceneActionReason.DeviceTimeout = 5 -> Reeve.Contracts.SkippedSceneActionReason
-Reeve.Contracts.SkippedSceneActionReason.TypedCommandsNotSupported = 2 -> Reeve.Contracts.SkippedSceneActionReason
-Reeve.Contracts.SkippedSceneActionReason.UnparseableValue = 0 -> Reeve.Contracts.SkippedSceneActionReason
-Reeve.Contracts.SkippedSceneActionReason.ValidationRejected = 1 -> Reeve.Contracts.SkippedSceneActionReason
-Reeve.Contracts.TriggerTypeResponse
-Reeve.Contracts.TriggerTypeResponse.<Clone>$() -> Reeve.Contracts.TriggerTypeResponse!
-Reeve.Contracts.TriggerTypeResponse.ConfigurationSchema.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.PluginConfigFieldResponse!>!
-Reeve.Contracts.TriggerTypeResponse.ConfigurationSchema.init -> void
-Reeve.Contracts.TriggerTypeResponse.Deconstruct(out string! TriggerTypeId, out string! DisplayName, out string! Description, out System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.PluginConfigFieldResponse!>! ConfigurationSchema) -> void
-Reeve.Contracts.TriggerTypeResponse.Description.get -> string!
-Reeve.Contracts.TriggerTypeResponse.Description.init -> void
-Reeve.Contracts.TriggerTypeResponse.DisplayName.get -> string!
-Reeve.Contracts.TriggerTypeResponse.DisplayName.init -> void
-Reeve.Contracts.TriggerTypeResponse.Equals(Reeve.Contracts.TriggerTypeResponse? other) -> bool
-Reeve.Contracts.TriggerTypeResponse.TriggerTypeId.get -> string!
-Reeve.Contracts.TriggerTypeResponse.TriggerTypeId.init -> void
-Reeve.Contracts.TriggerTypeResponse.TriggerTypeResponse(string! TriggerTypeId, string! DisplayName, string! Description, System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.PluginConfigFieldResponse!>! ConfigurationSchema) -> void
-Reeve.Contracts.TypedDeviceDetailResponse
-Reeve.Contracts.TypedDeviceDetailResponse.Availability.get -> string!
-Reeve.Contracts.TypedDeviceDetailResponse.Availability.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.AvailabilityDescriptor.get -> Reeve.Contracts.Devices.Canonical.CapabilityAvailabilityDescriptor?
-Reeve.Contracts.TypedDeviceDetailResponse.AvailabilityDescriptor.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.BasicTilePreferences.get -> Reeve.Contracts.Devices.BasicTilePreferencesDto?
-Reeve.Contracts.TypedDeviceDetailResponse.BasicTilePreferences.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.CanonicalState.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Reeve.Contracts.Devices.Canonical.CanonicalCapabilityStateValue?>?
-Reeve.Contracts.TypedDeviceDetailResponse.CanonicalState.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.Capabilities.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceCapabilityResponse!>!
-Reeve.Contracts.TypedDeviceDetailResponse.Capabilities.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.CapturedAtUtc.get -> System.DateTimeOffset?
-Reeve.Contracts.TypedDeviceDetailResponse.CapturedAtUtc.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.CategoryId.get -> System.Guid?
-Reeve.Contracts.TypedDeviceDetailResponse.CategoryId.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.CategoryKey.get -> string?
-Reeve.Contracts.TypedDeviceDetailResponse.CategoryKey.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.CategoryName.get -> string?
-Reeve.Contracts.TypedDeviceDetailResponse.CategoryName.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.Deconstruct(out System.Guid Id, out string! SourceId, out string! FriendlyName, out string! DeviceType, out string! Availability, out System.Guid? RoomId, out string? RoomName, out System.Guid? CategoryId, out string? CategoryKey, out string? CategoryName, out System.DateTimeOffset? CapturedAtUtc, out System.DateTimeOffset? LastSeenAtUtc, out string! Freshness, out System.Text.Json.JsonElement? State, out bool IsControllable, out System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceCapabilityResponse!>! Capabilities, out Reeve.Contracts.EffectiveDeviceAccessResponse! EffectiveAccess, out System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.UnmappedPropertyResponse!>! UnmappedProperties, out System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceCommandLogResponse!>! RecentCommands, out Reeve.Contracts.Devices.Canonical.CapabilityAvailabilityDescriptor? AvailabilityDescriptor, out System.Collections.Generic.IReadOnlyDictionary<string!, Reeve.Contracts.Devices.Canonical.CanonicalCapabilityStateValue?>? CanonicalState, out string? PluginTypeId, out string? PluginDisplayName) -> void
-Reeve.Contracts.TypedDeviceDetailResponse.DeviceType.get -> string!
-Reeve.Contracts.TypedDeviceDetailResponse.DeviceType.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.EffectiveAccess.get -> Reeve.Contracts.EffectiveDeviceAccessResponse!
-Reeve.Contracts.TypedDeviceDetailResponse.EffectiveAccess.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.ExcludeFromAverageTemperature.get -> bool
-Reeve.Contracts.TypedDeviceDetailResponse.ExcludeFromAverageTemperature.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.Freshness.get -> string!
-Reeve.Contracts.TypedDeviceDetailResponse.Freshness.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.FreshnessTtlSecondsEffective.get -> int?
-Reeve.Contracts.TypedDeviceDetailResponse.FreshnessTtlSecondsEffective.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.FreshnessTtlSecondsOverride.get -> int?
-Reeve.Contracts.TypedDeviceDetailResponse.FreshnessTtlSecondsOverride.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.FriendlyName.get -> string!
-Reeve.Contracts.TypedDeviceDetailResponse.FriendlyName.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.Id.get -> System.Guid
-Reeve.Contracts.TypedDeviceDetailResponse.Id.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.IsControllable.get -> bool
-Reeve.Contracts.TypedDeviceDetailResponse.IsControllable.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.LastSeenAtUtc.get -> System.DateTimeOffset?
-Reeve.Contracts.TypedDeviceDetailResponse.LastSeenAtUtc.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.LocationSubject.get -> Reeve.Contracts.DeviceLocationSubject?
-Reeve.Contracts.TypedDeviceDetailResponse.LocationSubject.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.PluginDisplayName.get -> string?
-Reeve.Contracts.TypedDeviceDetailResponse.PluginDisplayName.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.PluginTypeId.get -> string?
-Reeve.Contracts.TypedDeviceDetailResponse.PluginTypeId.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.RecentCommands.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceCommandLogResponse!>!
-Reeve.Contracts.TypedDeviceDetailResponse.RecentCommands.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.ReplacedByDeviceId.get -> System.Guid?
-Reeve.Contracts.TypedDeviceDetailResponse.ReplacedByDeviceId.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.ReplacedByFriendlyName.get -> string?
-Reeve.Contracts.TypedDeviceDetailResponse.ReplacedByFriendlyName.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.ReplacementRemoved.get -> bool
-Reeve.Contracts.TypedDeviceDetailResponse.ReplacementRemoved.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.RetiredAtUtc.get -> System.DateTimeOffset?
-Reeve.Contracts.TypedDeviceDetailResponse.RetiredAtUtc.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.RoomId.get -> System.Guid?
-Reeve.Contracts.TypedDeviceDetailResponse.RoomId.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.RoomName.get -> string?
-Reeve.Contracts.TypedDeviceDetailResponse.RoomName.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.SourceId.get -> string!
-Reeve.Contracts.TypedDeviceDetailResponse.SourceId.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.State.get -> System.Text.Json.JsonElement?
-Reeve.Contracts.TypedDeviceDetailResponse.State.init -> void
-Reeve.Contracts.TypedDeviceDetailResponse.TypedDeviceDetailResponse(Reeve.Contracts.TypedDeviceDetailResponse! original) -> void
-Reeve.Contracts.TypedDeviceDetailResponse.TypedDeviceDetailResponse(System.Guid Id, string! SourceId, string! FriendlyName, string! DeviceType, string! Availability, System.Guid? RoomId, string? RoomName, System.Guid? CategoryId, string? CategoryKey, string? CategoryName, System.DateTimeOffset? CapturedAtUtc, System.DateTimeOffset? LastSeenAtUtc, string! Freshness, System.Text.Json.JsonElement? State, bool IsControllable, System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceCapabilityResponse!>! Capabilities, Reeve.Contracts.EffectiveDeviceAccessResponse! EffectiveAccess, System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.UnmappedPropertyResponse!>! UnmappedProperties, System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceCommandLogResponse!>! RecentCommands, Reeve.Contracts.Devices.Canonical.CapabilityAvailabilityDescriptor? AvailabilityDescriptor = null, System.Collections.Generic.IReadOnlyDictionary<string!, Reeve.Contracts.Devices.Canonical.CanonicalCapabilityStateValue?>? CanonicalState = null, string? PluginTypeId = null, string? PluginDisplayName = null) -> void
-Reeve.Contracts.TypedDeviceDetailResponse.UnmappedProperties.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.UnmappedPropertyResponse!>!
-Reeve.Contracts.TypedDeviceDetailResponse.UnmappedProperties.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse
-Reeve.Contracts.TypedDeviceSummaryResponse.Availability.get -> string!
-Reeve.Contracts.TypedDeviceSummaryResponse.Availability.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.AvailabilityDescriptor.get -> Reeve.Contracts.Devices.Canonical.CapabilityAvailabilityDescriptor?
-Reeve.Contracts.TypedDeviceSummaryResponse.AvailabilityDescriptor.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.BasicTilePreferences.get -> Reeve.Contracts.Devices.BasicTilePreferencesDto?
-Reeve.Contracts.TypedDeviceSummaryResponse.BasicTilePreferences.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.CanonicalState.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Reeve.Contracts.Devices.Canonical.CanonicalCapabilityStateValue?>?
-Reeve.Contracts.TypedDeviceSummaryResponse.CanonicalState.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.Capabilities.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceCapabilityResponse!>?
-Reeve.Contracts.TypedDeviceSummaryResponse.Capabilities.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.CapturedAtUtc.get -> System.DateTimeOffset?
-Reeve.Contracts.TypedDeviceSummaryResponse.CapturedAtUtc.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.CategoryId.get -> System.Guid?
-Reeve.Contracts.TypedDeviceSummaryResponse.CategoryId.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.CategoryKey.get -> string?
-Reeve.Contracts.TypedDeviceSummaryResponse.CategoryKey.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.CategoryName.get -> string?
-Reeve.Contracts.TypedDeviceSummaryResponse.CategoryName.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.Deconstruct(out System.Guid Id, out string! SourceId, out string! FriendlyName, out string! DeviceType, out string! Availability, out System.Guid? RoomId, out string? RoomName, out System.Guid? CategoryId, out string? CategoryKey, out string? CategoryName, out System.DateTimeOffset? CapturedAtUtc, out System.DateTimeOffset? LastSeenAtUtc, out string! Freshness, out bool IsControllable, out Reeve.Contracts.EffectiveDeviceAccessResponse! EffectiveAccess, out System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.UnmappedPropertyResponse!>! UnmappedProperties, out System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceCapabilityResponse!>? Capabilities, out Reeve.Contracts.Devices.Canonical.CapabilityAvailabilityDescriptor? AvailabilityDescriptor, out System.Collections.Generic.IReadOnlyDictionary<string!, Reeve.Contracts.Devices.Canonical.CanonicalCapabilityStateValue?>? CanonicalState, out string? PluginTypeId, out string? PluginDisplayName) -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.DeviceType.get -> string!
-Reeve.Contracts.TypedDeviceSummaryResponse.DeviceType.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.EffectiveAccess.get -> Reeve.Contracts.EffectiveDeviceAccessResponse!
-Reeve.Contracts.TypedDeviceSummaryResponse.EffectiveAccess.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.ExcludeFromAverageTemperature.get -> bool
-Reeve.Contracts.TypedDeviceSummaryResponse.ExcludeFromAverageTemperature.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.Freshness.get -> string!
-Reeve.Contracts.TypedDeviceSummaryResponse.Freshness.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.FriendlyName.get -> string!
-Reeve.Contracts.TypedDeviceSummaryResponse.FriendlyName.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.Id.get -> System.Guid
-Reeve.Contracts.TypedDeviceSummaryResponse.Id.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.IsControllable.get -> bool
-Reeve.Contracts.TypedDeviceSummaryResponse.IsControllable.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.LastEvent.get -> Reeve.Contracts.DeviceLastEventResponse?
-Reeve.Contracts.TypedDeviceSummaryResponse.LastEvent.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.LastSeenAtUtc.get -> System.DateTimeOffset?
-Reeve.Contracts.TypedDeviceSummaryResponse.LastSeenAtUtc.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.LocationSubject.get -> Reeve.Contracts.DeviceLocationSubject?
-Reeve.Contracts.TypedDeviceSummaryResponse.LocationSubject.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.PluginDisplayName.get -> string?
-Reeve.Contracts.TypedDeviceSummaryResponse.PluginDisplayName.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.PluginTypeId.get -> string?
-Reeve.Contracts.TypedDeviceSummaryResponse.PluginTypeId.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.ReplacedByDeviceId.get -> System.Guid?
-Reeve.Contracts.TypedDeviceSummaryResponse.ReplacedByDeviceId.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.ReplacedByFriendlyName.get -> string?
-Reeve.Contracts.TypedDeviceSummaryResponse.ReplacedByFriendlyName.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.ReplacementRemoved.get -> bool
-Reeve.Contracts.TypedDeviceSummaryResponse.ReplacementRemoved.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.RetiredAtUtc.get -> System.DateTimeOffset?
-Reeve.Contracts.TypedDeviceSummaryResponse.RetiredAtUtc.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.RoomId.get -> System.Guid?
-Reeve.Contracts.TypedDeviceSummaryResponse.RoomId.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.RoomName.get -> string?
-Reeve.Contracts.TypedDeviceSummaryResponse.RoomName.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.Silent.get -> bool
-Reeve.Contracts.TypedDeviceSummaryResponse.Silent.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.SourceId.get -> string!
-Reeve.Contracts.TypedDeviceSummaryResponse.SourceId.init -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.TypedDeviceSummaryResponse(Reeve.Contracts.TypedDeviceSummaryResponse! original) -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.TypedDeviceSummaryResponse(System.Guid Id, string! SourceId, string! FriendlyName, string! DeviceType, string! Availability, System.Guid? RoomId, string? RoomName, System.Guid? CategoryId, string? CategoryKey, string? CategoryName, System.DateTimeOffset? CapturedAtUtc, System.DateTimeOffset? LastSeenAtUtc, string! Freshness, bool IsControllable, Reeve.Contracts.EffectiveDeviceAccessResponse! EffectiveAccess, System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.UnmappedPropertyResponse!>! UnmappedProperties, System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.DeviceCapabilityResponse!>? Capabilities = null, Reeve.Contracts.Devices.Canonical.CapabilityAvailabilityDescriptor? AvailabilityDescriptor = null, System.Collections.Generic.IReadOnlyDictionary<string!, Reeve.Contracts.Devices.Canonical.CanonicalCapabilityStateValue?>? CanonicalState = null, string? PluginTypeId = null, string? PluginDisplayName = null) -> void
-Reeve.Contracts.TypedDeviceSummaryResponse.UnmappedProperties.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.UnmappedPropertyResponse!>!
-Reeve.Contracts.TypedDeviceSummaryResponse.UnmappedProperties.init -> void
-Reeve.Contracts.UnmappedPropertyResponse
-Reeve.Contracts.UnmappedPropertyResponse.<Clone>$() -> Reeve.Contracts.UnmappedPropertyResponse!
-Reeve.Contracts.UnmappedPropertyResponse.AllowedValues.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
-Reeve.Contracts.UnmappedPropertyResponse.AllowedValues.init -> void
-Reeve.Contracts.UnmappedPropertyResponse.CurrentValue.get -> object?
-Reeve.Contracts.UnmappedPropertyResponse.CurrentValue.init -> void
-Reeve.Contracts.UnmappedPropertyResponse.Deconstruct(out string! Key, out string! DisplayName, out string! ValueType, out object? CurrentValue, out System.Collections.Generic.IReadOnlyCollection<string!>? AllowedValues, out double? MinValue, out double? MaxValue, out bool IsReadOnly, out string? Unit, out string? Description) -> void
-Reeve.Contracts.UnmappedPropertyResponse.Description.get -> string?
-Reeve.Contracts.UnmappedPropertyResponse.Description.init -> void
-Reeve.Contracts.UnmappedPropertyResponse.DisplayName.get -> string!
-Reeve.Contracts.UnmappedPropertyResponse.DisplayName.init -> void
-Reeve.Contracts.UnmappedPropertyResponse.Equals(Reeve.Contracts.UnmappedPropertyResponse? other) -> bool
-Reeve.Contracts.UnmappedPropertyResponse.IsReadOnly.get -> bool
-Reeve.Contracts.UnmappedPropertyResponse.IsReadOnly.init -> void
-Reeve.Contracts.UnmappedPropertyResponse.Key.get -> string!
-Reeve.Contracts.UnmappedPropertyResponse.Key.init -> void
-Reeve.Contracts.UnmappedPropertyResponse.MaxValue.get -> double?
-Reeve.Contracts.UnmappedPropertyResponse.MaxValue.init -> void
-Reeve.Contracts.UnmappedPropertyResponse.MinValue.get -> double?
-Reeve.Contracts.UnmappedPropertyResponse.MinValue.init -> void
-Reeve.Contracts.UnmappedPropertyResponse.Unit.get -> string?
-Reeve.Contracts.UnmappedPropertyResponse.Unit.init -> void
-Reeve.Contracts.UnmappedPropertyResponse.UnmappedPropertyResponse(string! Key, string! DisplayName, string! ValueType, object? CurrentValue, System.Collections.Generic.IReadOnlyCollection<string!>? AllowedValues, double? MinValue, double? MaxValue, bool IsReadOnly, string? Unit, string? Description) -> void
-Reeve.Contracts.UnmappedPropertyResponse.ValueType.get -> string!
-Reeve.Contracts.UnmappedPropertyResponse.ValueType.init -> void
-Reeve.Contracts.UpdateWorkflowRequest
-Reeve.Contracts.UpdateWorkflowRequest.<Clone>$() -> Reeve.Contracts.UpdateWorkflowRequest!
-Reeve.Contracts.UpdateWorkflowRequest.AutoPublish.get -> bool
-Reeve.Contracts.UpdateWorkflowRequest.AutoPublish.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.ChangeMessage.get -> string?
-Reeve.Contracts.UpdateWorkflowRequest.ChangeMessage.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.CheckpointPolicyJson.get -> string?
-Reeve.Contracts.UpdateWorkflowRequest.CheckpointPolicyJson.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.Deconstruct(out string! Name, out string? Description, out string! DefinitionJson, out string? InputParametersJson, out string? OutputParametersJson, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>? HostMetadata, out int? ExecutionTimeoutSeconds, out string? RetryPolicyJson, out string? ChangeMessage, out bool AutoPublish, out string? Mode, out int? MaxConcurrentRuns, out int? MaxQueuedRuns, out string? OverflowBehavior) -> void
-Reeve.Contracts.UpdateWorkflowRequest.DefinitionJson.get -> string!
-Reeve.Contracts.UpdateWorkflowRequest.DefinitionJson.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.Description.get -> string?
-Reeve.Contracts.UpdateWorkflowRequest.Description.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.Equals(Reeve.Contracts.UpdateWorkflowRequest? other) -> bool
-Reeve.Contracts.UpdateWorkflowRequest.ExecutionTimeoutSeconds.get -> int?
-Reeve.Contracts.UpdateWorkflowRequest.ExecutionTimeoutSeconds.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.ExpectedRevision.get -> int?
-Reeve.Contracts.UpdateWorkflowRequest.ExpectedRevision.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.HostMetadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
-Reeve.Contracts.UpdateWorkflowRequest.HostMetadata.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.InputParametersJson.get -> string?
-Reeve.Contracts.UpdateWorkflowRequest.InputParametersJson.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.MaxConcurrentRuns.get -> int?
-Reeve.Contracts.UpdateWorkflowRequest.MaxConcurrentRuns.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.MaxQueuedRuns.get -> int?
-Reeve.Contracts.UpdateWorkflowRequest.MaxQueuedRuns.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.Mode.get -> string?
-Reeve.Contracts.UpdateWorkflowRequest.Mode.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.Name.get -> string!
-Reeve.Contracts.UpdateWorkflowRequest.Name.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.OutputParametersJson.get -> string?
-Reeve.Contracts.UpdateWorkflowRequest.OutputParametersJson.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.OverflowBehavior.get -> string?
-Reeve.Contracts.UpdateWorkflowRequest.OverflowBehavior.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.RetryPolicyJson.get -> string?
-Reeve.Contracts.UpdateWorkflowRequest.RetryPolicyJson.init -> void
-Reeve.Contracts.UpdateWorkflowRequest.UpdateWorkflowRequest(string! Name, string? Description, string! DefinitionJson, string? InputParametersJson, string? OutputParametersJson, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? HostMetadata = null, int? ExecutionTimeoutSeconds = null, string? RetryPolicyJson = null, string? ChangeMessage = null, bool AutoPublish = true, string? Mode = null, int? MaxConcurrentRuns = null, int? MaxQueuedRuns = null, string? OverflowBehavior = null) -> void
-Reeve.Contracts.UpdateWorkflowResponse
-Reeve.Contracts.UpdateWorkflowResponse.<Clone>$() -> Reeve.Contracts.UpdateWorkflowResponse!
-Reeve.Contracts.UpdateWorkflowResponse.Cascade.get -> Reeve.Contracts.CascadeValidationResult?
-Reeve.Contracts.UpdateWorkflowResponse.Cascade.init -> void
-Reeve.Contracts.UpdateWorkflowResponse.Deconstruct(out ReeveWorkflow.Abstractions.WorkflowResponse! Workflow, out Reeve.Contracts.CascadeValidationResult? Cascade, out Reeve.Contracts.WorkflowSaveOutcome Outcome, out System.Guid? VersionId, out int? VersionNumber, out System.Collections.Generic.IReadOnlyList<Reeve.Contracts.CompilationDiagnosticResponse!>! Diagnostics) -> void
-Reeve.Contracts.UpdateWorkflowResponse.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.CompilationDiagnosticResponse!>!
-Reeve.Contracts.UpdateWorkflowResponse.Diagnostics.init -> void
-Reeve.Contracts.UpdateWorkflowResponse.Equals(Reeve.Contracts.UpdateWorkflowResponse? other) -> bool
-Reeve.Contracts.UpdateWorkflowResponse.Outcome.get -> Reeve.Contracts.WorkflowSaveOutcome
-Reeve.Contracts.UpdateWorkflowResponse.Outcome.init -> void
-Reeve.Contracts.UpdateWorkflowResponse.PublishDeferred.get -> bool
-Reeve.Contracts.UpdateWorkflowResponse.UpdateWorkflowResponse(ReeveWorkflow.Abstractions.WorkflowResponse! Workflow, Reeve.Contracts.CascadeValidationResult? Cascade, Reeve.Contracts.WorkflowSaveOutcome Outcome, System.Guid? VersionId, int? VersionNumber, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.CompilationDiagnosticResponse!>! Diagnostics) -> void
-Reeve.Contracts.UpdateWorkflowResponse.VersionId.get -> System.Guid?
-Reeve.Contracts.UpdateWorkflowResponse.VersionId.init -> void
-Reeve.Contracts.UpdateWorkflowResponse.VersionNumber.get -> int?
-Reeve.Contracts.UpdateWorkflowResponse.VersionNumber.init -> void
-Reeve.Contracts.UpdateWorkflowResponse.VersionPublished.get -> bool
-Reeve.Contracts.UpdateWorkflowResponse.Workflow.get -> ReeveWorkflow.Abstractions.WorkflowResponse!
-Reeve.Contracts.UpdateWorkflowResponse.Workflow.init -> void
+Reeve.Contracts.Devices.DeviceCapability
+Reeve.Contracts.Devices.DeviceCapability.<Clone>$() -> Reeve.Contracts.Devices.DeviceCapability!
+Reeve.Contracts.Devices.DeviceCapability.AllowedValues.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
+Reeve.Contracts.Devices.DeviceCapability.AllowedValues.init -> void
+Reeve.Contracts.Devices.DeviceCapability.CapabilityKey.get -> string!
+Reeve.Contracts.Devices.DeviceCapability.CapabilityKey.init -> void
+Reeve.Contracts.Devices.DeviceCapability.DeviceCapability() -> void
+Reeve.Contracts.Devices.DeviceCapability.DisplayName.get -> string!
+Reeve.Contracts.Devices.DeviceCapability.DisplayName.init -> void
+Reeve.Contracts.Devices.DeviceCapability.Equals(Reeve.Contracts.Devices.DeviceCapability? other) -> bool
+Reeve.Contracts.Devices.DeviceCapability.FriendlyName.get -> string?
+Reeve.Contracts.Devices.DeviceCapability.FriendlyName.init -> void
+Reeve.Contracts.Devices.DeviceCapability.IsControllable.get -> bool
+Reeve.Contracts.Devices.DeviceCapability.IsControllable.init -> void
+Reeve.Contracts.Devices.DeviceCapability.Unit.get -> string?
+Reeve.Contracts.Devices.DeviceCapability.Unit.init -> void
+Reeve.Contracts.Devices.DeviceCommandLogEntry
+Reeve.Contracts.Devices.DeviceCommandLogEntry.<Clone>$() -> Reeve.Contracts.Devices.DeviceCommandLogEntry!
+Reeve.Contracts.Devices.DeviceCommandLogEntry.CommandName.get -> string!
+Reeve.Contracts.Devices.DeviceCommandLogEntry.CommandName.init -> void
+Reeve.Contracts.Devices.DeviceCommandLogEntry.CompletedAtUtc.get -> System.DateTimeOffset?
+Reeve.Contracts.Devices.DeviceCommandLogEntry.CompletedAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceCommandLogEntry.CreatedAtUtc.get -> System.DateTimeOffset
+Reeve.Contracts.Devices.DeviceCommandLogEntry.CreatedAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceCommandLogEntry.DeviceCommandLogEntry() -> void
+Reeve.Contracts.Devices.DeviceCommandLogEntry.Equals(Reeve.Contracts.Devices.DeviceCommandLogEntry? other) -> bool
+Reeve.Contracts.Devices.DeviceCommandLogEntry.FailureReason.get -> string?
+Reeve.Contracts.Devices.DeviceCommandLogEntry.FailureReason.init -> void
+Reeve.Contracts.Devices.DeviceCommandLogEntry.Id.get -> System.Guid
+Reeve.Contracts.Devices.DeviceCommandLogEntry.Id.init -> void
+Reeve.Contracts.Devices.DeviceCommandLogEntry.PayloadJson.get -> string?
+Reeve.Contracts.Devices.DeviceCommandLogEntry.PayloadJson.init -> void
+Reeve.Contracts.Devices.DeviceCommandLogEntry.Status.get -> string!
+Reeve.Contracts.Devices.DeviceCommandLogEntry.Status.init -> void
+Reeve.Contracts.Devices.DeviceCommandResult
+Reeve.Contracts.Devices.DeviceCommandResult.<Clone>$() -> Reeve.Contracts.Devices.DeviceCommandResult!
+Reeve.Contracts.Devices.DeviceCommandResult.CommandLogId.get -> System.Guid
+Reeve.Contracts.Devices.DeviceCommandResult.CommandLogId.init -> void
+Reeve.Contracts.Devices.DeviceCommandResult.CommandName.get -> string!
+Reeve.Contracts.Devices.DeviceCommandResult.CommandName.init -> void
+Reeve.Contracts.Devices.DeviceCommandResult.CompletedAtUtc.get -> System.DateTimeOffset?
+Reeve.Contracts.Devices.DeviceCommandResult.CompletedAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceCommandResult.CreatedAtUtc.get -> System.DateTimeOffset
+Reeve.Contracts.Devices.DeviceCommandResult.CreatedAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceCommandResult.DeviceCommandResult() -> void
+Reeve.Contracts.Devices.DeviceCommandResult.DeviceId.get -> System.Guid
+Reeve.Contracts.Devices.DeviceCommandResult.DeviceId.init -> void
+Reeve.Contracts.Devices.DeviceCommandResult.Equals(Reeve.Contracts.Devices.DeviceCommandResult? other) -> bool
+Reeve.Contracts.Devices.DeviceCommandResult.FailureReason.get -> string?
+Reeve.Contracts.Devices.DeviceCommandResult.FailureReason.init -> void
+Reeve.Contracts.Devices.DeviceCommandResult.Status.get -> string!
+Reeve.Contracts.Devices.DeviceCommandResult.Status.init -> void
+Reeve.Contracts.Devices.DeviceDetail
+Reeve.Contracts.Devices.DeviceDetail.<Clone>$() -> Reeve.Contracts.Devices.DeviceDetail!
+Reeve.Contracts.Devices.DeviceDetail.Availability.get -> string!
+Reeve.Contracts.Devices.DeviceDetail.Availability.init -> void
+Reeve.Contracts.Devices.DeviceDetail.AvailabilityDescriptor.get -> Reeve.Contracts.Devices.Canonical.CapabilityAvailabilityDescriptor?
+Reeve.Contracts.Devices.DeviceDetail.AvailabilityDescriptor.init -> void
+Reeve.Contracts.Devices.DeviceDetail.CanonicalState.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Reeve.Contracts.Devices.Canonical.CanonicalCapabilityStateValue?>?
+Reeve.Contracts.Devices.DeviceDetail.CanonicalState.init -> void
+Reeve.Contracts.Devices.DeviceDetail.Capabilities.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.Devices.DeviceCapability!>!
+Reeve.Contracts.Devices.DeviceDetail.Capabilities.init -> void
+Reeve.Contracts.Devices.DeviceDetail.CapturedAtUtc.get -> System.DateTimeOffset?
+Reeve.Contracts.Devices.DeviceDetail.CapturedAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceDetail.CategoryId.get -> System.Guid?
+Reeve.Contracts.Devices.DeviceDetail.CategoryId.init -> void
+Reeve.Contracts.Devices.DeviceDetail.CategoryKey.get -> string?
+Reeve.Contracts.Devices.DeviceDetail.CategoryKey.init -> void
+Reeve.Contracts.Devices.DeviceDetail.CategoryName.get -> string?
+Reeve.Contracts.Devices.DeviceDetail.CategoryName.init -> void
+Reeve.Contracts.Devices.DeviceDetail.DeviceDetail() -> void
+Reeve.Contracts.Devices.DeviceDetail.DeviceType.get -> string!
+Reeve.Contracts.Devices.DeviceDetail.DeviceType.init -> void
+Reeve.Contracts.Devices.DeviceDetail.EffectiveAccess.get -> Reeve.Contracts.Devices.EffectiveDeviceAccess!
+Reeve.Contracts.Devices.DeviceDetail.EffectiveAccess.init -> void
+Reeve.Contracts.Devices.DeviceDetail.Equals(Reeve.Contracts.Devices.DeviceDetail? other) -> bool
+Reeve.Contracts.Devices.DeviceDetail.ExcludeFromAverageTemperature.get -> bool
+Reeve.Contracts.Devices.DeviceDetail.ExcludeFromAverageTemperature.init -> void
+Reeve.Contracts.Devices.DeviceDetail.Freshness.get -> string!
+Reeve.Contracts.Devices.DeviceDetail.Freshness.init -> void
+Reeve.Contracts.Devices.DeviceDetail.FreshnessTtlSecondsEffective.get -> int?
+Reeve.Contracts.Devices.DeviceDetail.FreshnessTtlSecondsEffective.init -> void
+Reeve.Contracts.Devices.DeviceDetail.FreshnessTtlSecondsOverride.get -> int?
+Reeve.Contracts.Devices.DeviceDetail.FreshnessTtlSecondsOverride.init -> void
+Reeve.Contracts.Devices.DeviceDetail.FriendlyName.get -> string!
+Reeve.Contracts.Devices.DeviceDetail.FriendlyName.init -> void
+Reeve.Contracts.Devices.DeviceDetail.Id.get -> System.Guid
+Reeve.Contracts.Devices.DeviceDetail.Id.init -> void
+Reeve.Contracts.Devices.DeviceDetail.IsControllable.get -> bool
+Reeve.Contracts.Devices.DeviceDetail.IsControllable.init -> void
+Reeve.Contracts.Devices.DeviceDetail.LastSeenAtUtc.get -> System.DateTimeOffset?
+Reeve.Contracts.Devices.DeviceDetail.LastSeenAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceDetail.LocationSubject.get -> Reeve.Contracts.DeviceLocationSubject?
+Reeve.Contracts.Devices.DeviceDetail.LocationSubject.init -> void
+Reeve.Contracts.Devices.DeviceDetail.PluginDisplayName.get -> string?
+Reeve.Contracts.Devices.DeviceDetail.PluginDisplayName.init -> void
+Reeve.Contracts.Devices.DeviceDetail.PluginTypeId.get -> string?
+Reeve.Contracts.Devices.DeviceDetail.PluginTypeId.init -> void
+Reeve.Contracts.Devices.DeviceDetail.RecentCommands.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.Devices.DeviceCommandLogEntry!>!
+Reeve.Contracts.Devices.DeviceDetail.RecentCommands.init -> void
+Reeve.Contracts.Devices.DeviceDetail.ReplacedByDeviceId.get -> System.Guid?
+Reeve.Contracts.Devices.DeviceDetail.ReplacedByDeviceId.init -> void
+Reeve.Contracts.Devices.DeviceDetail.ReplacedByFriendlyName.get -> string?
+Reeve.Contracts.Devices.DeviceDetail.ReplacedByFriendlyName.init -> void
+Reeve.Contracts.Devices.DeviceDetail.ReplacementRemoved.get -> bool
+Reeve.Contracts.Devices.DeviceDetail.ReplacementRemoved.init -> void
+Reeve.Contracts.Devices.DeviceDetail.RetiredAtUtc.get -> System.DateTimeOffset?
+Reeve.Contracts.Devices.DeviceDetail.RetiredAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceDetail.RoomId.get -> System.Guid?
+Reeve.Contracts.Devices.DeviceDetail.RoomId.init -> void
+Reeve.Contracts.Devices.DeviceDetail.RoomName.get -> string?
+Reeve.Contracts.Devices.DeviceDetail.RoomName.init -> void
+Reeve.Contracts.Devices.DeviceDetail.SourceId.get -> string!
+Reeve.Contracts.Devices.DeviceDetail.SourceId.init -> void
+Reeve.Contracts.Devices.DeviceDetail.State.get -> System.Text.Json.JsonElement?
+Reeve.Contracts.Devices.DeviceDetail.State.init -> void
+Reeve.Contracts.Devices.DeviceDetail.UnmappedProperties.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.Devices.DeviceUnmappedProperty!>!
+Reeve.Contracts.Devices.DeviceDetail.UnmappedProperties.init -> void
+Reeve.Contracts.Devices.DeviceHistory
+Reeve.Contracts.Devices.DeviceHistory.<Clone>$() -> Reeve.Contracts.Devices.DeviceHistory!
+Reeve.Contracts.Devices.DeviceHistory.DeviceHistory() -> void
+Reeve.Contracts.Devices.DeviceHistory.DeviceId.get -> System.Guid
+Reeve.Contracts.Devices.DeviceHistory.DeviceId.init -> void
+Reeve.Contracts.Devices.DeviceHistory.Equals(Reeve.Contracts.Devices.DeviceHistory? other) -> bool
+Reeve.Contracts.Devices.DeviceHistory.FromUtc.get -> System.DateTimeOffset
+Reeve.Contracts.Devices.DeviceHistory.FromUtc.init -> void
+Reeve.Contracts.Devices.DeviceHistory.StateEvents.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.Devices.DeviceStateEvent!>!
+Reeve.Contracts.Devices.DeviceHistory.StateEvents.init -> void
+Reeve.Contracts.Devices.DeviceHistory.Telemetry.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.Devices.DeviceTelemetrySample!>!
+Reeve.Contracts.Devices.DeviceHistory.Telemetry.init -> void
+Reeve.Contracts.Devices.DeviceHistory.ToUtc.get -> System.DateTimeOffset
+Reeve.Contracts.Devices.DeviceHistory.ToUtc.init -> void
+Reeve.Contracts.Devices.DeviceHistoryFilter
+Reeve.Contracts.Devices.DeviceHistoryFilter.<Clone>$() -> Reeve.Contracts.Devices.DeviceHistoryFilter!
+Reeve.Contracts.Devices.DeviceHistoryFilter.DeviceHistoryFilter() -> void
+Reeve.Contracts.Devices.DeviceHistoryFilter.Equals(Reeve.Contracts.Devices.DeviceHistoryFilter? other) -> bool
+Reeve.Contracts.Devices.DeviceHistoryFilter.FromUtc.get -> System.DateTimeOffset?
+Reeve.Contracts.Devices.DeviceHistoryFilter.FromUtc.init -> void
+Reeve.Contracts.Devices.DeviceHistoryFilter.Limit.get -> int
+Reeve.Contracts.Devices.DeviceHistoryFilter.Limit.init -> void
+Reeve.Contracts.Devices.DeviceHistoryFilter.MetricName.get -> string?
+Reeve.Contracts.Devices.DeviceHistoryFilter.MetricName.init -> void
+Reeve.Contracts.Devices.DeviceHistoryFilter.ToUtc.get -> System.DateTimeOffset?
+Reeve.Contracts.Devices.DeviceHistoryFilter.ToUtc.init -> void
+Reeve.Contracts.Devices.DeviceLastEvent
+Reeve.Contracts.Devices.DeviceLastEvent.<Clone>$() -> Reeve.Contracts.Devices.DeviceLastEvent!
+Reeve.Contracts.Devices.DeviceLastEvent.ButtonIndex.get -> int?
+Reeve.Contracts.Devices.DeviceLastEvent.ButtonIndex.init -> void
+Reeve.Contracts.Devices.DeviceLastEvent.DeviceLastEvent() -> void
+Reeve.Contracts.Devices.DeviceLastEvent.Equals(Reeve.Contracts.Devices.DeviceLastEvent? other) -> bool
+Reeve.Contracts.Devices.DeviceLastEvent.OccurredAtUtc.get -> System.DateTimeOffset
+Reeve.Contracts.Devices.DeviceLastEvent.OccurredAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceStateEvent
+Reeve.Contracts.Devices.DeviceStateEvent.<Clone>$() -> Reeve.Contracts.Devices.DeviceStateEvent!
+Reeve.Contracts.Devices.DeviceStateEvent.DeviceStateEvent() -> void
+Reeve.Contracts.Devices.DeviceStateEvent.Equals(Reeve.Contracts.Devices.DeviceStateEvent? other) -> bool
+Reeve.Contracts.Devices.DeviceStateEvent.EventSource.get -> string!
+Reeve.Contracts.Devices.DeviceStateEvent.EventSource.init -> void
+Reeve.Contracts.Devices.DeviceStateEvent.Id.get -> System.Guid
+Reeve.Contracts.Devices.DeviceStateEvent.Id.init -> void
+Reeve.Contracts.Devices.DeviceStateEvent.NewValue.get -> string?
+Reeve.Contracts.Devices.DeviceStateEvent.NewValue.init -> void
+Reeve.Contracts.Devices.DeviceStateEvent.OccurredAtUtc.get -> System.DateTimeOffset
+Reeve.Contracts.Devices.DeviceStateEvent.OccurredAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceStateEvent.PreviousValue.get -> string?
+Reeve.Contracts.Devices.DeviceStateEvent.PreviousValue.init -> void
+Reeve.Contracts.Devices.DeviceStateEvent.StateProperty.get -> string!
+Reeve.Contracts.Devices.DeviceStateEvent.StateProperty.init -> void
+Reeve.Contracts.Devices.DeviceSummary
+Reeve.Contracts.Devices.DeviceSummary.<Clone>$() -> Reeve.Contracts.Devices.DeviceSummary!
+Reeve.Contracts.Devices.DeviceSummary.Availability.get -> string!
+Reeve.Contracts.Devices.DeviceSummary.Availability.init -> void
+Reeve.Contracts.Devices.DeviceSummary.AvailabilityDescriptor.get -> Reeve.Contracts.Devices.Canonical.CapabilityAvailabilityDescriptor?
+Reeve.Contracts.Devices.DeviceSummary.AvailabilityDescriptor.init -> void
+Reeve.Contracts.Devices.DeviceSummary.CanonicalState.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Reeve.Contracts.Devices.Canonical.CanonicalCapabilityStateValue?>?
+Reeve.Contracts.Devices.DeviceSummary.CanonicalState.init -> void
+Reeve.Contracts.Devices.DeviceSummary.Capabilities.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.Devices.DeviceCapability!>?
+Reeve.Contracts.Devices.DeviceSummary.Capabilities.init -> void
+Reeve.Contracts.Devices.DeviceSummary.CapturedAtUtc.get -> System.DateTimeOffset?
+Reeve.Contracts.Devices.DeviceSummary.CapturedAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceSummary.CategoryId.get -> System.Guid?
+Reeve.Contracts.Devices.DeviceSummary.CategoryId.init -> void
+Reeve.Contracts.Devices.DeviceSummary.CategoryKey.get -> string?
+Reeve.Contracts.Devices.DeviceSummary.CategoryKey.init -> void
+Reeve.Contracts.Devices.DeviceSummary.CategoryName.get -> string?
+Reeve.Contracts.Devices.DeviceSummary.CategoryName.init -> void
+Reeve.Contracts.Devices.DeviceSummary.DeviceSummary() -> void
+Reeve.Contracts.Devices.DeviceSummary.DeviceType.get -> string!
+Reeve.Contracts.Devices.DeviceSummary.DeviceType.init -> void
+Reeve.Contracts.Devices.DeviceSummary.EffectiveAccess.get -> Reeve.Contracts.Devices.EffectiveDeviceAccess!
+Reeve.Contracts.Devices.DeviceSummary.EffectiveAccess.init -> void
+Reeve.Contracts.Devices.DeviceSummary.Equals(Reeve.Contracts.Devices.DeviceSummary? other) -> bool
+Reeve.Contracts.Devices.DeviceSummary.ExcludeFromAverageTemperature.get -> bool
+Reeve.Contracts.Devices.DeviceSummary.ExcludeFromAverageTemperature.init -> void
+Reeve.Contracts.Devices.DeviceSummary.Freshness.get -> string!
+Reeve.Contracts.Devices.DeviceSummary.Freshness.init -> void
+Reeve.Contracts.Devices.DeviceSummary.FriendlyName.get -> string!
+Reeve.Contracts.Devices.DeviceSummary.FriendlyName.init -> void
+Reeve.Contracts.Devices.DeviceSummary.Id.get -> System.Guid
+Reeve.Contracts.Devices.DeviceSummary.Id.init -> void
+Reeve.Contracts.Devices.DeviceSummary.IsControllable.get -> bool
+Reeve.Contracts.Devices.DeviceSummary.IsControllable.init -> void
+Reeve.Contracts.Devices.DeviceSummary.LastEvent.get -> Reeve.Contracts.Devices.DeviceLastEvent?
+Reeve.Contracts.Devices.DeviceSummary.LastEvent.init -> void
+Reeve.Contracts.Devices.DeviceSummary.LastSeenAtUtc.get -> System.DateTimeOffset?
+Reeve.Contracts.Devices.DeviceSummary.LastSeenAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceSummary.LocationSubject.get -> Reeve.Contracts.DeviceLocationSubject?
+Reeve.Contracts.Devices.DeviceSummary.LocationSubject.init -> void
+Reeve.Contracts.Devices.DeviceSummary.PluginDisplayName.get -> string?
+Reeve.Contracts.Devices.DeviceSummary.PluginDisplayName.init -> void
+Reeve.Contracts.Devices.DeviceSummary.PluginTypeId.get -> string?
+Reeve.Contracts.Devices.DeviceSummary.PluginTypeId.init -> void
+Reeve.Contracts.Devices.DeviceSummary.ReplacedByDeviceId.get -> System.Guid?
+Reeve.Contracts.Devices.DeviceSummary.ReplacedByDeviceId.init -> void
+Reeve.Contracts.Devices.DeviceSummary.ReplacedByFriendlyName.get -> string?
+Reeve.Contracts.Devices.DeviceSummary.ReplacedByFriendlyName.init -> void
+Reeve.Contracts.Devices.DeviceSummary.ReplacementRemoved.get -> bool
+Reeve.Contracts.Devices.DeviceSummary.ReplacementRemoved.init -> void
+Reeve.Contracts.Devices.DeviceSummary.RetiredAtUtc.get -> System.DateTimeOffset?
+Reeve.Contracts.Devices.DeviceSummary.RetiredAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceSummary.RoomId.get -> System.Guid?
+Reeve.Contracts.Devices.DeviceSummary.RoomId.init -> void
+Reeve.Contracts.Devices.DeviceSummary.RoomName.get -> string?
+Reeve.Contracts.Devices.DeviceSummary.RoomName.init -> void
+Reeve.Contracts.Devices.DeviceSummary.Silent.get -> bool
+Reeve.Contracts.Devices.DeviceSummary.Silent.init -> void
+Reeve.Contracts.Devices.DeviceSummary.SourceId.get -> string!
+Reeve.Contracts.Devices.DeviceSummary.SourceId.init -> void
+Reeve.Contracts.Devices.DeviceSummary.UnmappedProperties.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.Devices.DeviceUnmappedProperty!>!
+Reeve.Contracts.Devices.DeviceSummary.UnmappedProperties.init -> void
+Reeve.Contracts.Devices.DeviceTelemetrySample
+Reeve.Contracts.Devices.DeviceTelemetrySample.<Clone>$() -> Reeve.Contracts.Devices.DeviceTelemetrySample!
+Reeve.Contracts.Devices.DeviceTelemetrySample.BoolValue.get -> bool?
+Reeve.Contracts.Devices.DeviceTelemetrySample.BoolValue.init -> void
+Reeve.Contracts.Devices.DeviceTelemetrySample.DeviceTelemetrySample() -> void
+Reeve.Contracts.Devices.DeviceTelemetrySample.Equals(Reeve.Contracts.Devices.DeviceTelemetrySample? other) -> bool
+Reeve.Contracts.Devices.DeviceTelemetrySample.Id.get -> System.Guid
+Reeve.Contracts.Devices.DeviceTelemetrySample.Id.init -> void
+Reeve.Contracts.Devices.DeviceTelemetrySample.MetricName.get -> string!
+Reeve.Contracts.Devices.DeviceTelemetrySample.MetricName.init -> void
+Reeve.Contracts.Devices.DeviceTelemetrySample.NumericValue.get -> double?
+Reeve.Contracts.Devices.DeviceTelemetrySample.NumericValue.init -> void
+Reeve.Contracts.Devices.DeviceTelemetrySample.Quality.get -> string?
+Reeve.Contracts.Devices.DeviceTelemetrySample.Quality.init -> void
+Reeve.Contracts.Devices.DeviceTelemetrySample.RecordedAtUtc.get -> System.DateTimeOffset
+Reeve.Contracts.Devices.DeviceTelemetrySample.RecordedAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceTelemetrySample.TextValue.get -> string?
+Reeve.Contracts.Devices.DeviceTelemetrySample.TextValue.init -> void
+Reeve.Contracts.Devices.DeviceTelemetrySample.Unit.get -> string?
+Reeve.Contracts.Devices.DeviceTelemetrySample.Unit.init -> void
+Reeve.Contracts.Devices.DeviceUnmappedProperty
+Reeve.Contracts.Devices.DeviceUnmappedProperty.<Clone>$() -> Reeve.Contracts.Devices.DeviceUnmappedProperty!
+Reeve.Contracts.Devices.DeviceUnmappedProperty.AllowedValues.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
+Reeve.Contracts.Devices.DeviceUnmappedProperty.AllowedValues.init -> void
+Reeve.Contracts.Devices.DeviceUnmappedProperty.CurrentValue.get -> object?
+Reeve.Contracts.Devices.DeviceUnmappedProperty.CurrentValue.init -> void
+Reeve.Contracts.Devices.DeviceUnmappedProperty.Description.get -> string?
+Reeve.Contracts.Devices.DeviceUnmappedProperty.Description.init -> void
+Reeve.Contracts.Devices.DeviceUnmappedProperty.DeviceUnmappedProperty() -> void
+Reeve.Contracts.Devices.DeviceUnmappedProperty.DisplayName.get -> string!
+Reeve.Contracts.Devices.DeviceUnmappedProperty.DisplayName.init -> void
+Reeve.Contracts.Devices.DeviceUnmappedProperty.Equals(Reeve.Contracts.Devices.DeviceUnmappedProperty? other) -> bool
+Reeve.Contracts.Devices.DeviceUnmappedProperty.IsReadOnly.get -> bool
+Reeve.Contracts.Devices.DeviceUnmappedProperty.IsReadOnly.init -> void
+Reeve.Contracts.Devices.DeviceUnmappedProperty.Key.get -> string!
+Reeve.Contracts.Devices.DeviceUnmappedProperty.Key.init -> void
+Reeve.Contracts.Devices.DeviceUnmappedProperty.MaxValue.get -> double?
+Reeve.Contracts.Devices.DeviceUnmappedProperty.MaxValue.init -> void
+Reeve.Contracts.Devices.DeviceUnmappedProperty.MinValue.get -> double?
+Reeve.Contracts.Devices.DeviceUnmappedProperty.MinValue.init -> void
+Reeve.Contracts.Devices.DeviceUnmappedProperty.Unit.get -> string?
+Reeve.Contracts.Devices.DeviceUnmappedProperty.Unit.init -> void
+Reeve.Contracts.Devices.DeviceUnmappedProperty.ValueType.get -> string!
+Reeve.Contracts.Devices.DeviceUnmappedProperty.ValueType.init -> void
+Reeve.Contracts.Devices.EffectiveDeviceAccess
+Reeve.Contracts.Devices.EffectiveDeviceAccess.<Clone>$() -> Reeve.Contracts.Devices.EffectiveDeviceAccess!
+Reeve.Contracts.Devices.EffectiveDeviceAccess.CanControl.get -> bool
+Reeve.Contracts.Devices.EffectiveDeviceAccess.CanControl.init -> void
+Reeve.Contracts.Devices.EffectiveDeviceAccess.CanView.get -> bool
+Reeve.Contracts.Devices.EffectiveDeviceAccess.CanView.init -> void
+Reeve.Contracts.Devices.EffectiveDeviceAccess.DeviceId.get -> System.Guid
+Reeve.Contracts.Devices.EffectiveDeviceAccess.DeviceId.init -> void
+Reeve.Contracts.Devices.EffectiveDeviceAccess.EffectiveDeviceAccess() -> void
+Reeve.Contracts.Devices.EffectiveDeviceAccess.Equals(Reeve.Contracts.Devices.EffectiveDeviceAccess? other) -> bool
+Reeve.Contracts.Devices.EffectiveDeviceAccess.IsTimeRestricted.get -> bool
+Reeve.Contracts.Devices.EffectiveDeviceAccess.IsTimeRestricted.init -> void
+Reeve.Contracts.Devices.EffectiveDeviceAccess.IsWithinAllowedWindow.get -> bool
+Reeve.Contracts.Devices.EffectiveDeviceAccess.IsWithinAllowedWindow.init -> void
+Reeve.Contracts.Devices.EffectiveDeviceAccess.OverrideMode.get -> string?
+Reeve.Contracts.Devices.EffectiveDeviceAccess.OverrideMode.init -> void
+Reeve.Contracts.Devices.EffectiveDeviceAccess.ResolutionSource.get -> string!
+Reeve.Contracts.Devices.EffectiveDeviceAccess.ResolutionSource.init -> void
+Reeve.Contracts.Household.Home
+Reeve.Contracts.Household.Home.<Clone>$() -> Reeve.Contracts.Household.Home!
+Reeve.Contracts.Household.Home.CreatedAtUtc.get -> System.DateTimeOffset
+Reeve.Contracts.Household.Home.CreatedAtUtc.init -> void
+Reeve.Contracts.Household.Home.Currency.get -> string?
+Reeve.Contracts.Household.Home.Currency.init -> void
+Reeve.Contracts.Household.Home.Equals(Reeve.Contracts.Household.Home? other) -> bool
+Reeve.Contracts.Household.Home.HasLocation.get -> bool
+Reeve.Contracts.Household.Home.HasLocation.init -> void
+Reeve.Contracts.Household.Home.Home() -> void
+Reeve.Contracts.Household.Home.Id.get -> System.Guid
+Reeve.Contracts.Household.Home.Id.init -> void
+Reeve.Contracts.Household.Home.Latitude.get -> double?
+Reeve.Contracts.Household.Home.Latitude.init -> void
+Reeve.Contracts.Household.Home.Locale.get -> string?
+Reeve.Contracts.Household.Home.Locale.init -> void
+Reeve.Contracts.Household.Home.Longitude.get -> double?
+Reeve.Contracts.Household.Home.Longitude.init -> void
+Reeve.Contracts.Household.Home.Name.get -> string!
+Reeve.Contracts.Household.Home.Name.init -> void
+Reeve.Contracts.Household.Home.RadiusMeters.get -> double
+Reeve.Contracts.Household.Home.RadiusMeters.init -> void
+Reeve.Contracts.Household.Home.TimeZoneId.get -> string!
+Reeve.Contracts.Household.Home.TimeZoneId.init -> void
+Reeve.Contracts.Household.Room
+Reeve.Contracts.Household.Room.<Clone>$() -> Reeve.Contracts.Household.Room!
+Reeve.Contracts.Household.Room.DeviceCount.get -> int
+Reeve.Contracts.Household.Room.DeviceCount.init -> void
+Reeve.Contracts.Household.Room.Equals(Reeve.Contracts.Household.Room? other) -> bool
+Reeve.Contracts.Household.Room.Id.get -> System.Guid
+Reeve.Contracts.Household.Room.Id.init -> void
+Reeve.Contracts.Household.Room.Name.get -> string!
+Reeve.Contracts.Household.Room.Name.init -> void
+Reeve.Contracts.Household.Room.Room() -> void
+Reeve.Contracts.Household.Room.UtilityMeterCount.get -> int
+Reeve.Contracts.Household.Room.UtilityMeterCount.init -> void
+Reeve.Contracts.Scenes.SceneAction
+Reeve.Contracts.Scenes.SceneAction.<Clone>$() -> Reeve.Contracts.Scenes.SceneAction!
+Reeve.Contracts.Scenes.SceneAction.CapabilityKey.get -> string!
+Reeve.Contracts.Scenes.SceneAction.CapabilityKey.init -> void
+Reeve.Contracts.Scenes.SceneAction.CreatedAtUtc.get -> System.DateTimeOffset
+Reeve.Contracts.Scenes.SceneAction.CreatedAtUtc.init -> void
+Reeve.Contracts.Scenes.SceneAction.DeviceFriendlyName.get -> string?
+Reeve.Contracts.Scenes.SceneAction.DeviceFriendlyName.init -> void
+Reeve.Contracts.Scenes.SceneAction.DeviceId.get -> System.Guid
+Reeve.Contracts.Scenes.SceneAction.DeviceId.init -> void
+Reeve.Contracts.Scenes.SceneAction.DeviceMissing.get -> bool
+Reeve.Contracts.Scenes.SceneAction.DeviceMissing.init -> void
+Reeve.Contracts.Scenes.SceneAction.Equals(Reeve.Contracts.Scenes.SceneAction? other) -> bool
+Reeve.Contracts.Scenes.SceneAction.Id.get -> System.Guid
+Reeve.Contracts.Scenes.SceneAction.Id.init -> void
+Reeve.Contracts.Scenes.SceneAction.SceneAction() -> void
+Reeve.Contracts.Scenes.SceneAction.SceneId.get -> System.Guid
+Reeve.Contracts.Scenes.SceneAction.SceneId.init -> void
+Reeve.Contracts.Scenes.SceneAction.TargetValueJson.get -> string!
+Reeve.Contracts.Scenes.SceneAction.TargetValueJson.init -> void
+Reeve.Contracts.Scenes.SceneActionSkip
+Reeve.Contracts.Scenes.SceneActionSkip.<Clone>$() -> Reeve.Contracts.Scenes.SceneActionSkip!
+Reeve.Contracts.Scenes.SceneActionSkip.CapabilityKey.get -> string!
+Reeve.Contracts.Scenes.SceneActionSkip.CapabilityKey.init -> void
+Reeve.Contracts.Scenes.SceneActionSkip.Code.get -> string?
+Reeve.Contracts.Scenes.SceneActionSkip.Code.init -> void
+Reeve.Contracts.Scenes.SceneActionSkip.Detail.get -> string?
+Reeve.Contracts.Scenes.SceneActionSkip.Detail.init -> void
+Reeve.Contracts.Scenes.SceneActionSkip.DeviceId.get -> System.Guid
+Reeve.Contracts.Scenes.SceneActionSkip.DeviceId.init -> void
+Reeve.Contracts.Scenes.SceneActionSkip.Equals(Reeve.Contracts.Scenes.SceneActionSkip? other) -> bool
+Reeve.Contracts.Scenes.SceneActionSkip.Reason.get -> Reeve.Contracts.Scenes.SceneActionSkipReason
+Reeve.Contracts.Scenes.SceneActionSkip.Reason.init -> void
+Reeve.Contracts.Scenes.SceneActionSkip.SceneActionSkip() -> void
+Reeve.Contracts.Scenes.SceneActionSkipReason
+Reeve.Contracts.Scenes.SceneActionSkipReason.CommandFailed = 7 -> Reeve.Contracts.Scenes.SceneActionSkipReason
+Reeve.Contracts.Scenes.SceneActionSkipReason.DeviceAccessDenied = 4 -> Reeve.Contracts.Scenes.SceneActionSkipReason
+Reeve.Contracts.Scenes.SceneActionSkipReason.DeviceNotFound = 3 -> Reeve.Contracts.Scenes.SceneActionSkipReason
+Reeve.Contracts.Scenes.SceneActionSkipReason.DeviceOffline = 6 -> Reeve.Contracts.Scenes.SceneActionSkipReason
+Reeve.Contracts.Scenes.SceneActionSkipReason.DeviceTimeout = 5 -> Reeve.Contracts.Scenes.SceneActionSkipReason
+Reeve.Contracts.Scenes.SceneActionSkipReason.TypedCommandsNotSupported = 2 -> Reeve.Contracts.Scenes.SceneActionSkipReason
+Reeve.Contracts.Scenes.SceneActionSkipReason.UnparseableValue = 0 -> Reeve.Contracts.Scenes.SceneActionSkipReason
+Reeve.Contracts.Scenes.SceneActionSkipReason.ValidationRejected = 1 -> Reeve.Contracts.Scenes.SceneActionSkipReason
+Reeve.Contracts.Scenes.SceneActivation
+Reeve.Contracts.Scenes.SceneActivation.<Clone>$() -> Reeve.Contracts.Scenes.SceneActivation!
+Reeve.Contracts.Scenes.SceneActivation.DispatchedActionCount.get -> int
+Reeve.Contracts.Scenes.SceneActivation.DispatchedActionCount.init -> void
+Reeve.Contracts.Scenes.SceneActivation.Equals(Reeve.Contracts.Scenes.SceneActivation? other) -> bool
+Reeve.Contracts.Scenes.SceneActivation.SceneActivation() -> void
+Reeve.Contracts.Scenes.SceneActivation.SkippedActions.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.Scenes.SceneActionSkip!>!
+Reeve.Contracts.Scenes.SceneActivation.SkippedActions.init -> void
+Reeve.Contracts.Scenes.SceneDetail
+Reeve.Contracts.Scenes.SceneDetail.<Clone>$() -> Reeve.Contracts.Scenes.SceneDetail!
+Reeve.Contracts.Scenes.SceneDetail.Actions.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.Contracts.Scenes.SceneAction!>!
+Reeve.Contracts.Scenes.SceneDetail.Actions.init -> void
+Reeve.Contracts.Scenes.SceneDetail.BypassExecutorPermissions.get -> bool
+Reeve.Contracts.Scenes.SceneDetail.BypassExecutorPermissions.init -> void
+Reeve.Contracts.Scenes.SceneDetail.CreatedAtUtc.get -> System.DateTimeOffset
+Reeve.Contracts.Scenes.SceneDetail.CreatedAtUtc.init -> void
+Reeve.Contracts.Scenes.SceneDetail.Description.get -> string?
+Reeve.Contracts.Scenes.SceneDetail.Description.init -> void
+Reeve.Contracts.Scenes.SceneDetail.Equals(Reeve.Contracts.Scenes.SceneDetail? other) -> bool
+Reeve.Contracts.Scenes.SceneDetail.Id.get -> System.Guid
+Reeve.Contracts.Scenes.SceneDetail.Id.init -> void
+Reeve.Contracts.Scenes.SceneDetail.IsEnabled.get -> bool
+Reeve.Contracts.Scenes.SceneDetail.IsEnabled.init -> void
+Reeve.Contracts.Scenes.SceneDetail.LastActivatedAtUtc.get -> System.DateTimeOffset?
+Reeve.Contracts.Scenes.SceneDetail.LastActivatedAtUtc.init -> void
+Reeve.Contracts.Scenes.SceneDetail.ModelFindingCount.get -> int
+Reeve.Contracts.Scenes.SceneDetail.ModelFindingCount.init -> void
+Reeve.Contracts.Scenes.SceneDetail.ModelWarningCount.get -> int
+Reeve.Contracts.Scenes.SceneDetail.ModelWarningCount.init -> void
+Reeve.Contracts.Scenes.SceneDetail.Name.get -> string!
+Reeve.Contracts.Scenes.SceneDetail.Name.init -> void
+Reeve.Contracts.Scenes.SceneDetail.SceneDetail() -> void
+Reeve.Contracts.Scenes.SceneDetail.UpdatedAtUtc.get -> System.DateTimeOffset
+Reeve.Contracts.Scenes.SceneDetail.UpdatedAtUtc.init -> void
+Reeve.Contracts.Scenes.SceneSummary
+Reeve.Contracts.Scenes.SceneSummary.<Clone>$() -> Reeve.Contracts.Scenes.SceneSummary!
+Reeve.Contracts.Scenes.SceneSummary.ActionCount.get -> int
+Reeve.Contracts.Scenes.SceneSummary.ActionCount.init -> void
+Reeve.Contracts.Scenes.SceneSummary.CreatedAtUtc.get -> System.DateTimeOffset
+Reeve.Contracts.Scenes.SceneSummary.CreatedAtUtc.init -> void
+Reeve.Contracts.Scenes.SceneSummary.Description.get -> string?
+Reeve.Contracts.Scenes.SceneSummary.Description.init -> void
+Reeve.Contracts.Scenes.SceneSummary.Equals(Reeve.Contracts.Scenes.SceneSummary? other) -> bool
+Reeve.Contracts.Scenes.SceneSummary.Id.get -> System.Guid
+Reeve.Contracts.Scenes.SceneSummary.Id.init -> void
+Reeve.Contracts.Scenes.SceneSummary.IsEnabled.get -> bool
+Reeve.Contracts.Scenes.SceneSummary.IsEnabled.init -> void
+Reeve.Contracts.Scenes.SceneSummary.LastActivatedAtUtc.get -> System.DateTimeOffset?
+Reeve.Contracts.Scenes.SceneSummary.LastActivatedAtUtc.init -> void
+Reeve.Contracts.Scenes.SceneSummary.MissingDeviceActionCount.get -> int
+Reeve.Contracts.Scenes.SceneSummary.MissingDeviceActionCount.init -> void
+Reeve.Contracts.Scenes.SceneSummary.ModelFindingCount.get -> int
+Reeve.Contracts.Scenes.SceneSummary.ModelFindingCount.init -> void
+Reeve.Contracts.Scenes.SceneSummary.ModelWarningCount.get -> int
+Reeve.Contracts.Scenes.SceneSummary.ModelWarningCount.init -> void
+Reeve.Contracts.Scenes.SceneSummary.Name.get -> string!
+Reeve.Contracts.Scenes.SceneSummary.Name.init -> void
+Reeve.Contracts.Scenes.SceneSummary.SceneSummary() -> void
+Reeve.Contracts.Scenes.SceneSummary.UpdatedAtUtc.get -> System.DateTimeOffset
+Reeve.Contracts.Scenes.SceneSummary.UpdatedAtUtc.init -> void
 Reeve.Contracts.Validation.NoControlCharactersAttribute
 Reeve.Contracts.Validation.NoControlCharactersAttribute.AllowLineBreaks.get -> bool
 Reeve.Contracts.Validation.NoControlCharactersAttribute.AllowLineBreaks.set -> void
@@ -1652,42 +1611,6 @@ Reeve.Contracts.Validation.NoControlCharactersAttribute.NoControlCharactersAttri
 Reeve.Contracts.Validation.UnboundedTextAttribute
 Reeve.Contracts.Validation.UnboundedTextAttribute.Reason.get -> string!
 Reeve.Contracts.Validation.UnboundedTextAttribute.UnboundedTextAttribute(string! reason) -> void
-Reeve.Contracts.WorkflowImportRequest
-Reeve.Contracts.WorkflowImportRequest.<Clone>$() -> Reeve.Contracts.WorkflowImportRequest!
-Reeve.Contracts.WorkflowImportRequest.Deconstruct(out ReeveWorkflow.Abstractions.WorkflowExportDto! Definition, out string? OverrideName, out System.Guid? FolderId, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>? DeviceIdMapping, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>? RoomIdMapping) -> void
-Reeve.Contracts.WorkflowImportRequest.Definition.get -> ReeveWorkflow.Abstractions.WorkflowExportDto!
-Reeve.Contracts.WorkflowImportRequest.Definition.init -> void
-Reeve.Contracts.WorkflowImportRequest.DeviceIdMapping.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
-Reeve.Contracts.WorkflowImportRequest.DeviceIdMapping.init -> void
-Reeve.Contracts.WorkflowImportRequest.Equals(Reeve.Contracts.WorkflowImportRequest? other) -> bool
-Reeve.Contracts.WorkflowImportRequest.FolderId.get -> System.Guid?
-Reeve.Contracts.WorkflowImportRequest.FolderId.init -> void
-Reeve.Contracts.WorkflowImportRequest.OverrideName.get -> string?
-Reeve.Contracts.WorkflowImportRequest.OverrideName.init -> void
-Reeve.Contracts.WorkflowImportRequest.RoomIdMapping.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
-Reeve.Contracts.WorkflowImportRequest.RoomIdMapping.init -> void
-Reeve.Contracts.WorkflowImportRequest.WorkflowImportRequest(ReeveWorkflow.Abstractions.WorkflowExportDto! Definition, string? OverrideName, System.Guid? FolderId, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? DeviceIdMapping, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? RoomIdMapping) -> void
-Reeve.Contracts.WorkflowImportValidationResult
-Reeve.Contracts.WorkflowImportValidationResult.<Clone>$() -> Reeve.Contracts.WorkflowImportValidationResult!
-Reeve.Contracts.WorkflowImportValidationResult.Deconstruct(out System.Collections.Generic.IReadOnlyCollection<string!>! MissingBlockTypeIds, out System.Collections.Generic.IReadOnlyCollection<string!>! DeviceReferenceIds, out System.Collections.Generic.IReadOnlyCollection<string!>! RoomReferenceIds, out System.Collections.Generic.IReadOnlyCollection<string!>! MissingWorkflowIds) -> void
-Reeve.Contracts.WorkflowImportValidationResult.DeviceReferenceIds.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
-Reeve.Contracts.WorkflowImportValidationResult.DeviceReferenceIds.init -> void
-Reeve.Contracts.WorkflowImportValidationResult.Equals(Reeve.Contracts.WorkflowImportValidationResult? other) -> bool
-Reeve.Contracts.WorkflowImportValidationResult.MissingBlockTypeIds.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
-Reeve.Contracts.WorkflowImportValidationResult.MissingBlockTypeIds.init -> void
-Reeve.Contracts.WorkflowImportValidationResult.MissingWorkflowIds.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
-Reeve.Contracts.WorkflowImportValidationResult.MissingWorkflowIds.init -> void
-Reeve.Contracts.WorkflowImportValidationResult.RoomReferenceIds.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
-Reeve.Contracts.WorkflowImportValidationResult.RoomReferenceIds.init -> void
-Reeve.Contracts.WorkflowImportValidationResult.WorkflowImportValidationResult(System.Collections.Generic.IReadOnlyCollection<string!>! MissingBlockTypeIds, System.Collections.Generic.IReadOnlyCollection<string!>! DeviceReferenceIds, System.Collections.Generic.IReadOnlyCollection<string!>! RoomReferenceIds, System.Collections.Generic.IReadOnlyCollection<string!>! MissingWorkflowIds) -> void
-Reeve.Contracts.WorkflowSaveOutcome
-Reeve.Contracts.WorkflowSaveOutcome.DraftCompiles = 4 -> Reeve.Contracts.WorkflowSaveOutcome
-Reeve.Contracts.WorkflowSaveOutcome.DraftDoesNotCompile = 3 -> Reeve.Contracts.WorkflowSaveOutcome
-Reeve.Contracts.WorkflowSaveOutcome.DraftNotJudged = 5 -> Reeve.Contracts.WorkflowSaveOutcome
-Reeve.Contracts.WorkflowSaveOutcome.DraftUnchanged = 1 -> Reeve.Contracts.WorkflowSaveOutcome
-Reeve.Contracts.WorkflowSaveOutcome.PublishDeferred = 6 -> Reeve.Contracts.WorkflowSaveOutcome
-Reeve.Contracts.WorkflowSaveOutcome.Published = 2 -> Reeve.Contracts.WorkflowSaveOutcome
-Reeve.Contracts.WorkflowSaveOutcome.Unchanged = 0 -> Reeve.Contracts.WorkflowSaveOutcome
 abstract Reeve.Contracts.Devices.Canonical.CanonicalDevice.<Clone>$() -> Reeve.Contracts.Devices.Canonical.CanonicalDevice!
 const Reeve.Contracts.DeviceEventTypeTokens.ButtonDoubleClick = "button.doubleClick" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.ButtonHold = "button.hold" -> string!
@@ -1890,61 +1813,60 @@ const Reeve.Contracts.Devices.Canonical.VacuumCommandTokens.Stop = "stop" -> str
 const Reeve.Contracts.Devices.Canonical.ValveStateTokens.Closing = "closing" -> string!
 const Reeve.Contracts.Devices.Canonical.ValveStateTokens.Opening = "opening" -> string!
 const Reeve.Contracts.Devices.Canonical.ValveStateTokens.Stopped = "stopped" -> string!
-override Reeve.Contracts.CanvasPathSegmentResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.CanvasPathSegmentResponse.GetHashCode() -> int
-override Reeve.Contracts.CanvasPathSegmentResponse.ToString() -> string!
-override Reeve.Contracts.CascadeValidationResult.Equals(object? obj) -> bool
-override Reeve.Contracts.CascadeValidationResult.GetHashCode() -> int
-override Reeve.Contracts.CascadeValidationResult.ToString() -> string!
-override Reeve.Contracts.CompilationDiagnosticResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.CompilationDiagnosticResponse.GetHashCode() -> int
-override Reeve.Contracts.CompilationDiagnosticResponse.ToString() -> string!
-override Reeve.Contracts.CreateWorkflowRequest.Equals(object? obj) -> bool
-override Reeve.Contracts.CreateWorkflowRequest.GetHashCode() -> int
-override Reeve.Contracts.CreateWorkflowRequest.ToString() -> string!
-override Reeve.Contracts.CreateWorkflowResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.CreateWorkflowResponse.GetHashCode() -> int
-override Reeve.Contracts.CreateWorkflowResponse.ToString() -> string!
-override Reeve.Contracts.DeviceCapabilityResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.DeviceCapabilityResponse.GetHashCode() -> int
-override Reeve.Contracts.DeviceCapabilityResponse.ToString() -> string!
-override Reeve.Contracts.DeviceCommandLogResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.DeviceCommandLogResponse.GetHashCode() -> int
-override Reeve.Contracts.DeviceCommandLogResponse.ToString() -> string!
-override Reeve.Contracts.DeviceCommandResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.DeviceCommandResponse.GetHashCode() -> int
-override Reeve.Contracts.DeviceCommandResponse.ToString() -> string!
+override Reeve.Contracts.Automations.CanvasPathSegment.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.CanvasPathSegment.GetHashCode() -> int
+override Reeve.Contracts.Automations.CanvasPathSegment.ToString() -> string!
+override Reeve.Contracts.Automations.CascadeValidation.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.CascadeValidation.GetHashCode() -> int
+override Reeve.Contracts.Automations.CascadeValidation.ToString() -> string!
+override Reeve.Contracts.Automations.CompilationDiagnostic.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.CompilationDiagnostic.GetHashCode() -> int
+override Reeve.Contracts.Automations.CompilationDiagnostic.ToString() -> string!
+override Reeve.Contracts.Automations.DisabledAutomation.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.DisabledAutomation.GetHashCode() -> int
+override Reeve.Contracts.Automations.DisabledAutomation.ToString() -> string!
+override Reeve.Contracts.Automations.DroppedWorkflowSecret.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.DroppedWorkflowSecret.GetHashCode() -> int
+override Reeve.Contracts.Automations.DroppedWorkflowSecret.ToString() -> string!
+override Reeve.Contracts.Automations.ExpressionSchemaNode.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.ExpressionSchemaNode.GetHashCode() -> int
+override Reeve.Contracts.Automations.ExpressionSchemaNode.ToString() -> string!
+override Reeve.Contracts.Automations.NewWorkflow.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.NewWorkflow.GetHashCode() -> int
+override Reeve.Contracts.Automations.NewWorkflow.ToString() -> string!
+override Reeve.Contracts.Automations.TriggerConfigField.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.TriggerConfigField.GetHashCode() -> int
+override Reeve.Contracts.Automations.TriggerConfigField.ToString() -> string!
+override Reeve.Contracts.Automations.TriggerConfigFieldOption.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.TriggerConfigFieldOption.GetHashCode() -> int
+override Reeve.Contracts.Automations.TriggerConfigFieldOption.ToString() -> string!
+override Reeve.Contracts.Automations.TriggerType.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.TriggerType.GetHashCode() -> int
+override Reeve.Contracts.Automations.TriggerType.ToString() -> string!
+override Reeve.Contracts.Automations.WorkflowCreateResult.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.WorkflowCreateResult.GetHashCode() -> int
+override Reeve.Contracts.Automations.WorkflowCreateResult.ToString() -> string!
+override Reeve.Contracts.Automations.WorkflowImport.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.WorkflowImport.GetHashCode() -> int
+override Reeve.Contracts.Automations.WorkflowImport.ToString() -> string!
+override Reeve.Contracts.Automations.WorkflowImportRequirements.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.WorkflowImportRequirements.GetHashCode() -> int
+override Reeve.Contracts.Automations.WorkflowImportRequirements.ToString() -> string!
+override Reeve.Contracts.Automations.WorkflowUpdate.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.WorkflowUpdate.GetHashCode() -> int
+override Reeve.Contracts.Automations.WorkflowUpdate.ToString() -> string!
+override Reeve.Contracts.Automations.WorkflowUpdateResult.Equals(object? obj) -> bool
+override Reeve.Contracts.Automations.WorkflowUpdateResult.GetHashCode() -> int
+override Reeve.Contracts.Automations.WorkflowUpdateResult.ToString() -> string!
 override Reeve.Contracts.DeviceEventOccurredEvent.Equals(object? obj) -> bool
 override Reeve.Contracts.DeviceEventOccurredEvent.GetHashCode() -> int
 override Reeve.Contracts.DeviceEventOccurredEvent.ToString() -> string!
 override Reeve.Contracts.DeviceEventPayload.Equals(object? obj) -> bool
 override Reeve.Contracts.DeviceEventPayload.GetHashCode() -> int
 override Reeve.Contracts.DeviceEventPayload.ToString() -> string!
-override Reeve.Contracts.DeviceHistoryResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.DeviceHistoryResponse.GetHashCode() -> int
-override Reeve.Contracts.DeviceHistoryResponse.ToString() -> string!
-override Reeve.Contracts.DeviceLastEventResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.DeviceLastEventResponse.GetHashCode() -> int
-override Reeve.Contracts.DeviceLastEventResponse.ToString() -> string!
 override Reeve.Contracts.DeviceLocationSubject.Equals(object? obj) -> bool
 override Reeve.Contracts.DeviceLocationSubject.GetHashCode() -> int
 override Reeve.Contracts.DeviceLocationSubject.ToString() -> string!
-override Reeve.Contracts.DeviceStateEventResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.DeviceStateEventResponse.GetHashCode() -> int
-override Reeve.Contracts.DeviceStateEventResponse.ToString() -> string!
-override Reeve.Contracts.DeviceTelemetrySampleResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.DeviceTelemetrySampleResponse.GetHashCode() -> int
-override Reeve.Contracts.DeviceTelemetrySampleResponse.ToString() -> string!
-override Reeve.Contracts.Devices.BasicTilePreferencesDto.Equals(object? obj) -> bool
-override Reeve.Contracts.Devices.BasicTilePreferencesDto.GetHashCode() -> int
-override Reeve.Contracts.Devices.BasicTilePreferencesDto.ToString() -> string!
-override Reeve.Contracts.Devices.BasicTilePresentationJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Reeve.Contracts.Devices.BasicTilePresentation
-override Reeve.Contracts.Devices.BasicTilePresentationJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Reeve.Contracts.Devices.BasicTilePresentation value, System.Text.Json.JsonSerializerOptions! options) -> void
-override Reeve.Contracts.Devices.BasicTileStateLineDto.Equals(object? obj) -> bool
-override Reeve.Contracts.Devices.BasicTileStateLineDto.GetHashCode() -> int
-override Reeve.Contracts.Devices.BasicTileStateLineDto.ToString() -> string!
-override Reeve.Contracts.Devices.BasicTileStateLineJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Reeve.Contracts.Devices.BasicTileStateLineDto!
-override Reeve.Contracts.Devices.BasicTileStateLineJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Reeve.Contracts.Devices.BasicTileStateLineDto! value, System.Text.Json.JsonSerializerOptions! options) -> void
 override Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.<Clone>$() -> Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice!
 override Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.Equals(object? obj) -> bool
 override Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.GetHashCode() -> int
@@ -2076,71 +1998,65 @@ override Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.<Clone>$() -> Reeve
 override Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.Equals(object? obj) -> bool
 override Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.GetHashCode() -> int
 override Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.ToString() -> string!
-override Reeve.Contracts.DisabledAutomationInfo.Equals(object? obj) -> bool
-override Reeve.Contracts.DisabledAutomationInfo.GetHashCode() -> int
-override Reeve.Contracts.DisabledAutomationInfo.ToString() -> string!
-override Reeve.Contracts.DroppedWorkflowSecretResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.DroppedWorkflowSecretResponse.GetHashCode() -> int
-override Reeve.Contracts.DroppedWorkflowSecretResponse.ToString() -> string!
-override Reeve.Contracts.EffectiveDeviceAccessResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.EffectiveDeviceAccessResponse.GetHashCode() -> int
-override Reeve.Contracts.EffectiveDeviceAccessResponse.ToString() -> string!
-override Reeve.Contracts.ExpressionContextSchemaNode.Equals(object? obj) -> bool
-override Reeve.Contracts.ExpressionContextSchemaNode.GetHashCode() -> int
-override Reeve.Contracts.ExpressionContextSchemaNode.ToString() -> string!
-override Reeve.Contracts.HomeResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.HomeResponse.GetHashCode() -> int
-override Reeve.Contracts.HomeResponse.ToString() -> string!
-override Reeve.Contracts.PluginConfigFieldOptionResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.PluginConfigFieldOptionResponse.GetHashCode() -> int
-override Reeve.Contracts.PluginConfigFieldOptionResponse.ToString() -> string!
-override Reeve.Contracts.PluginConfigFieldResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.PluginConfigFieldResponse.GetHashCode() -> int
-override Reeve.Contracts.PluginConfigFieldResponse.ToString() -> string!
-override Reeve.Contracts.RoomResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.RoomResponse.GetHashCode() -> int
-override Reeve.Contracts.RoomResponse.ToString() -> string!
-override Reeve.Contracts.SceneActivationResult.Equals(object? obj) -> bool
-override Reeve.Contracts.SceneActivationResult.GetHashCode() -> int
-override Reeve.Contracts.SceneActivationResult.ToString() -> string!
-override Reeve.Contracts.SceneDeviceActionResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.SceneDeviceActionResponse.GetHashCode() -> int
-override Reeve.Contracts.SceneDeviceActionResponse.ToString() -> string!
-override Reeve.Contracts.SceneResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.SceneResponse.GetHashCode() -> int
-override Reeve.Contracts.SceneResponse.ToString() -> string!
-override Reeve.Contracts.SceneSummaryResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.SceneSummaryResponse.GetHashCode() -> int
-override Reeve.Contracts.SceneSummaryResponse.ToString() -> string!
-override Reeve.Contracts.SkippedSceneAction.Equals(object? obj) -> bool
-override Reeve.Contracts.SkippedSceneAction.GetHashCode() -> int
-override Reeve.Contracts.SkippedSceneAction.ToString() -> string!
-override Reeve.Contracts.TriggerTypeResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.TriggerTypeResponse.GetHashCode() -> int
-override Reeve.Contracts.TriggerTypeResponse.ToString() -> string!
-override Reeve.Contracts.TypedDeviceDetailResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.TypedDeviceDetailResponse.GetHashCode() -> int
-override Reeve.Contracts.TypedDeviceDetailResponse.ToString() -> string!
-override Reeve.Contracts.TypedDeviceSummaryResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.TypedDeviceSummaryResponse.GetHashCode() -> int
-override Reeve.Contracts.TypedDeviceSummaryResponse.ToString() -> string!
-override Reeve.Contracts.UnmappedPropertyResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.UnmappedPropertyResponse.GetHashCode() -> int
-override Reeve.Contracts.UnmappedPropertyResponse.ToString() -> string!
-override Reeve.Contracts.UpdateWorkflowRequest.Equals(object? obj) -> bool
-override Reeve.Contracts.UpdateWorkflowRequest.GetHashCode() -> int
-override Reeve.Contracts.UpdateWorkflowRequest.ToString() -> string!
-override Reeve.Contracts.UpdateWorkflowResponse.Equals(object? obj) -> bool
-override Reeve.Contracts.UpdateWorkflowResponse.GetHashCode() -> int
-override Reeve.Contracts.UpdateWorkflowResponse.ToString() -> string!
+override Reeve.Contracts.Devices.DeviceCapability.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.DeviceCapability.GetHashCode() -> int
+override Reeve.Contracts.Devices.DeviceCapability.ToString() -> string!
+override Reeve.Contracts.Devices.DeviceCommandLogEntry.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.DeviceCommandLogEntry.GetHashCode() -> int
+override Reeve.Contracts.Devices.DeviceCommandLogEntry.ToString() -> string!
+override Reeve.Contracts.Devices.DeviceCommandResult.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.DeviceCommandResult.GetHashCode() -> int
+override Reeve.Contracts.Devices.DeviceCommandResult.ToString() -> string!
+override Reeve.Contracts.Devices.DeviceDetail.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.DeviceDetail.GetHashCode() -> int
+override Reeve.Contracts.Devices.DeviceDetail.ToString() -> string!
+override Reeve.Contracts.Devices.DeviceHistory.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.DeviceHistory.GetHashCode() -> int
+override Reeve.Contracts.Devices.DeviceHistory.ToString() -> string!
+override Reeve.Contracts.Devices.DeviceHistoryFilter.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.DeviceHistoryFilter.GetHashCode() -> int
+override Reeve.Contracts.Devices.DeviceHistoryFilter.ToString() -> string!
+override Reeve.Contracts.Devices.DeviceLastEvent.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.DeviceLastEvent.GetHashCode() -> int
+override Reeve.Contracts.Devices.DeviceLastEvent.ToString() -> string!
+override Reeve.Contracts.Devices.DeviceStateEvent.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.DeviceStateEvent.GetHashCode() -> int
+override Reeve.Contracts.Devices.DeviceStateEvent.ToString() -> string!
+override Reeve.Contracts.Devices.DeviceSummary.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.DeviceSummary.GetHashCode() -> int
+override Reeve.Contracts.Devices.DeviceSummary.ToString() -> string!
+override Reeve.Contracts.Devices.DeviceTelemetrySample.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.DeviceTelemetrySample.GetHashCode() -> int
+override Reeve.Contracts.Devices.DeviceTelemetrySample.ToString() -> string!
+override Reeve.Contracts.Devices.DeviceUnmappedProperty.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.DeviceUnmappedProperty.GetHashCode() -> int
+override Reeve.Contracts.Devices.DeviceUnmappedProperty.ToString() -> string!
+override Reeve.Contracts.Devices.EffectiveDeviceAccess.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.EffectiveDeviceAccess.GetHashCode() -> int
+override Reeve.Contracts.Devices.EffectiveDeviceAccess.ToString() -> string!
+override Reeve.Contracts.Household.Home.Equals(object? obj) -> bool
+override Reeve.Contracts.Household.Home.GetHashCode() -> int
+override Reeve.Contracts.Household.Home.ToString() -> string!
+override Reeve.Contracts.Household.Room.Equals(object? obj) -> bool
+override Reeve.Contracts.Household.Room.GetHashCode() -> int
+override Reeve.Contracts.Household.Room.ToString() -> string!
+override Reeve.Contracts.Scenes.SceneAction.Equals(object? obj) -> bool
+override Reeve.Contracts.Scenes.SceneAction.GetHashCode() -> int
+override Reeve.Contracts.Scenes.SceneAction.ToString() -> string!
+override Reeve.Contracts.Scenes.SceneActionSkip.Equals(object? obj) -> bool
+override Reeve.Contracts.Scenes.SceneActionSkip.GetHashCode() -> int
+override Reeve.Contracts.Scenes.SceneActionSkip.ToString() -> string!
+override Reeve.Contracts.Scenes.SceneActivation.Equals(object? obj) -> bool
+override Reeve.Contracts.Scenes.SceneActivation.GetHashCode() -> int
+override Reeve.Contracts.Scenes.SceneActivation.ToString() -> string!
+override Reeve.Contracts.Scenes.SceneDetail.Equals(object? obj) -> bool
+override Reeve.Contracts.Scenes.SceneDetail.GetHashCode() -> int
+override Reeve.Contracts.Scenes.SceneDetail.ToString() -> string!
+override Reeve.Contracts.Scenes.SceneSummary.Equals(object? obj) -> bool
+override Reeve.Contracts.Scenes.SceneSummary.GetHashCode() -> int
+override Reeve.Contracts.Scenes.SceneSummary.ToString() -> string!
 override Reeve.Contracts.Validation.NoControlCharactersAttribute.FormatErrorMessage(string! name) -> string!
 override Reeve.Contracts.Validation.NoControlCharactersAttribute.IsValid(object? value) -> bool
-override Reeve.Contracts.WorkflowImportRequest.Equals(object? obj) -> bool
-override Reeve.Contracts.WorkflowImportRequest.GetHashCode() -> int
-override Reeve.Contracts.WorkflowImportRequest.ToString() -> string!
-override Reeve.Contracts.WorkflowImportValidationResult.Equals(object? obj) -> bool
-override Reeve.Contracts.WorkflowImportValidationResult.GetHashCode() -> int
-override Reeve.Contracts.WorkflowImportValidationResult.ToString() -> string!
 override sealed Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.CameraDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.ClimateDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
@@ -2161,46 +2077,46 @@ override sealed Reeve.Contracts.Devices.Canonical.SwitchDevice.Equals(Reeve.Cont
 override sealed Reeve.Contracts.Devices.Canonical.VacuumDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.ValveDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
+static Reeve.Contracts.Automations.CanvasPathSegment.operator !=(Reeve.Contracts.Automations.CanvasPathSegment? left, Reeve.Contracts.Automations.CanvasPathSegment? right) -> bool
+static Reeve.Contracts.Automations.CanvasPathSegment.operator ==(Reeve.Contracts.Automations.CanvasPathSegment? left, Reeve.Contracts.Automations.CanvasPathSegment? right) -> bool
+static Reeve.Contracts.Automations.CascadeValidation.operator !=(Reeve.Contracts.Automations.CascadeValidation? left, Reeve.Contracts.Automations.CascadeValidation? right) -> bool
+static Reeve.Contracts.Automations.CascadeValidation.operator ==(Reeve.Contracts.Automations.CascadeValidation? left, Reeve.Contracts.Automations.CascadeValidation? right) -> bool
+static Reeve.Contracts.Automations.CompilationDiagnostic.operator !=(Reeve.Contracts.Automations.CompilationDiagnostic? left, Reeve.Contracts.Automations.CompilationDiagnostic? right) -> bool
+static Reeve.Contracts.Automations.CompilationDiagnostic.operator ==(Reeve.Contracts.Automations.CompilationDiagnostic? left, Reeve.Contracts.Automations.CompilationDiagnostic? right) -> bool
+static Reeve.Contracts.Automations.DisabledAutomation.operator !=(Reeve.Contracts.Automations.DisabledAutomation? left, Reeve.Contracts.Automations.DisabledAutomation? right) -> bool
+static Reeve.Contracts.Automations.DisabledAutomation.operator ==(Reeve.Contracts.Automations.DisabledAutomation? left, Reeve.Contracts.Automations.DisabledAutomation? right) -> bool
+static Reeve.Contracts.Automations.DroppedWorkflowSecret.operator !=(Reeve.Contracts.Automations.DroppedWorkflowSecret? left, Reeve.Contracts.Automations.DroppedWorkflowSecret? right) -> bool
+static Reeve.Contracts.Automations.DroppedWorkflowSecret.operator ==(Reeve.Contracts.Automations.DroppedWorkflowSecret? left, Reeve.Contracts.Automations.DroppedWorkflowSecret? right) -> bool
+static Reeve.Contracts.Automations.ExpressionSchemaNode.operator !=(Reeve.Contracts.Automations.ExpressionSchemaNode? left, Reeve.Contracts.Automations.ExpressionSchemaNode? right) -> bool
+static Reeve.Contracts.Automations.ExpressionSchemaNode.operator ==(Reeve.Contracts.Automations.ExpressionSchemaNode? left, Reeve.Contracts.Automations.ExpressionSchemaNode? right) -> bool
+static Reeve.Contracts.Automations.NewWorkflow.operator !=(Reeve.Contracts.Automations.NewWorkflow? left, Reeve.Contracts.Automations.NewWorkflow? right) -> bool
+static Reeve.Contracts.Automations.NewWorkflow.operator ==(Reeve.Contracts.Automations.NewWorkflow? left, Reeve.Contracts.Automations.NewWorkflow? right) -> bool
+static Reeve.Contracts.Automations.TriggerConfigField.operator !=(Reeve.Contracts.Automations.TriggerConfigField? left, Reeve.Contracts.Automations.TriggerConfigField? right) -> bool
+static Reeve.Contracts.Automations.TriggerConfigField.operator ==(Reeve.Contracts.Automations.TriggerConfigField? left, Reeve.Contracts.Automations.TriggerConfigField? right) -> bool
+static Reeve.Contracts.Automations.TriggerConfigFieldOption.operator !=(Reeve.Contracts.Automations.TriggerConfigFieldOption? left, Reeve.Contracts.Automations.TriggerConfigFieldOption? right) -> bool
+static Reeve.Contracts.Automations.TriggerConfigFieldOption.operator ==(Reeve.Contracts.Automations.TriggerConfigFieldOption? left, Reeve.Contracts.Automations.TriggerConfigFieldOption? right) -> bool
+static Reeve.Contracts.Automations.TriggerType.operator !=(Reeve.Contracts.Automations.TriggerType? left, Reeve.Contracts.Automations.TriggerType? right) -> bool
+static Reeve.Contracts.Automations.TriggerType.operator ==(Reeve.Contracts.Automations.TriggerType? left, Reeve.Contracts.Automations.TriggerType? right) -> bool
+static Reeve.Contracts.Automations.WorkflowCreateResult.operator !=(Reeve.Contracts.Automations.WorkflowCreateResult? left, Reeve.Contracts.Automations.WorkflowCreateResult? right) -> bool
+static Reeve.Contracts.Automations.WorkflowCreateResult.operator ==(Reeve.Contracts.Automations.WorkflowCreateResult? left, Reeve.Contracts.Automations.WorkflowCreateResult? right) -> bool
+static Reeve.Contracts.Automations.WorkflowImport.operator !=(Reeve.Contracts.Automations.WorkflowImport? left, Reeve.Contracts.Automations.WorkflowImport? right) -> bool
+static Reeve.Contracts.Automations.WorkflowImport.operator ==(Reeve.Contracts.Automations.WorkflowImport? left, Reeve.Contracts.Automations.WorkflowImport? right) -> bool
+static Reeve.Contracts.Automations.WorkflowImportRequirements.operator !=(Reeve.Contracts.Automations.WorkflowImportRequirements? left, Reeve.Contracts.Automations.WorkflowImportRequirements? right) -> bool
+static Reeve.Contracts.Automations.WorkflowImportRequirements.operator ==(Reeve.Contracts.Automations.WorkflowImportRequirements? left, Reeve.Contracts.Automations.WorkflowImportRequirements? right) -> bool
+static Reeve.Contracts.Automations.WorkflowUpdate.operator !=(Reeve.Contracts.Automations.WorkflowUpdate? left, Reeve.Contracts.Automations.WorkflowUpdate? right) -> bool
+static Reeve.Contracts.Automations.WorkflowUpdate.operator ==(Reeve.Contracts.Automations.WorkflowUpdate? left, Reeve.Contracts.Automations.WorkflowUpdate? right) -> bool
+static Reeve.Contracts.Automations.WorkflowUpdateResult.operator !=(Reeve.Contracts.Automations.WorkflowUpdateResult? left, Reeve.Contracts.Automations.WorkflowUpdateResult? right) -> bool
+static Reeve.Contracts.Automations.WorkflowUpdateResult.operator ==(Reeve.Contracts.Automations.WorkflowUpdateResult? left, Reeve.Contracts.Automations.WorkflowUpdateResult? right) -> bool
 static Reeve.Contracts.CameraMotionReporting.Hold.get -> System.TimeSpan
 static Reeve.Contracts.CameraMotionReporting.RepeatEvery.get -> System.TimeSpan
-static Reeve.Contracts.CanvasPathSegmentResponse.operator !=(Reeve.Contracts.CanvasPathSegmentResponse? left, Reeve.Contracts.CanvasPathSegmentResponse? right) -> bool
-static Reeve.Contracts.CanvasPathSegmentResponse.operator ==(Reeve.Contracts.CanvasPathSegmentResponse? left, Reeve.Contracts.CanvasPathSegmentResponse? right) -> bool
-static Reeve.Contracts.CascadeValidationResult.operator !=(Reeve.Contracts.CascadeValidationResult? left, Reeve.Contracts.CascadeValidationResult? right) -> bool
-static Reeve.Contracts.CascadeValidationResult.operator ==(Reeve.Contracts.CascadeValidationResult? left, Reeve.Contracts.CascadeValidationResult? right) -> bool
-static Reeve.Contracts.CompilationDiagnosticResponse.operator !=(Reeve.Contracts.CompilationDiagnosticResponse? left, Reeve.Contracts.CompilationDiagnosticResponse? right) -> bool
-static Reeve.Contracts.CompilationDiagnosticResponse.operator ==(Reeve.Contracts.CompilationDiagnosticResponse? left, Reeve.Contracts.CompilationDiagnosticResponse? right) -> bool
-static Reeve.Contracts.CreateWorkflowRequest.operator !=(Reeve.Contracts.CreateWorkflowRequest? left, Reeve.Contracts.CreateWorkflowRequest? right) -> bool
-static Reeve.Contracts.CreateWorkflowRequest.operator ==(Reeve.Contracts.CreateWorkflowRequest? left, Reeve.Contracts.CreateWorkflowRequest? right) -> bool
-static Reeve.Contracts.CreateWorkflowResponse.operator !=(Reeve.Contracts.CreateWorkflowResponse? left, Reeve.Contracts.CreateWorkflowResponse? right) -> bool
-static Reeve.Contracts.CreateWorkflowResponse.operator ==(Reeve.Contracts.CreateWorkflowResponse? left, Reeve.Contracts.CreateWorkflowResponse? right) -> bool
-static Reeve.Contracts.DeviceCapabilityResponse.operator !=(Reeve.Contracts.DeviceCapabilityResponse? left, Reeve.Contracts.DeviceCapabilityResponse? right) -> bool
-static Reeve.Contracts.DeviceCapabilityResponse.operator ==(Reeve.Contracts.DeviceCapabilityResponse? left, Reeve.Contracts.DeviceCapabilityResponse? right) -> bool
-static Reeve.Contracts.DeviceCommandLogResponse.operator !=(Reeve.Contracts.DeviceCommandLogResponse? left, Reeve.Contracts.DeviceCommandLogResponse? right) -> bool
-static Reeve.Contracts.DeviceCommandLogResponse.operator ==(Reeve.Contracts.DeviceCommandLogResponse? left, Reeve.Contracts.DeviceCommandLogResponse? right) -> bool
-static Reeve.Contracts.DeviceCommandResponse.operator !=(Reeve.Contracts.DeviceCommandResponse? left, Reeve.Contracts.DeviceCommandResponse? right) -> bool
-static Reeve.Contracts.DeviceCommandResponse.operator ==(Reeve.Contracts.DeviceCommandResponse? left, Reeve.Contracts.DeviceCommandResponse? right) -> bool
 static Reeve.Contracts.DeviceEventOccurredEvent.operator !=(Reeve.Contracts.DeviceEventOccurredEvent? left, Reeve.Contracts.DeviceEventOccurredEvent? right) -> bool
 static Reeve.Contracts.DeviceEventOccurredEvent.operator ==(Reeve.Contracts.DeviceEventOccurredEvent? left, Reeve.Contracts.DeviceEventOccurredEvent? right) -> bool
 static Reeve.Contracts.DeviceEventPayload.operator !=(Reeve.Contracts.DeviceEventPayload? left, Reeve.Contracts.DeviceEventPayload? right) -> bool
 static Reeve.Contracts.DeviceEventPayload.operator ==(Reeve.Contracts.DeviceEventPayload? left, Reeve.Contracts.DeviceEventPayload? right) -> bool
 static Reeve.Contracts.DeviceEventTypeTokens.All.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
 static Reeve.Contracts.DeviceEventTypeTokens.KnownTypes.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
-static Reeve.Contracts.DeviceHistoryResponse.operator !=(Reeve.Contracts.DeviceHistoryResponse? left, Reeve.Contracts.DeviceHistoryResponse? right) -> bool
-static Reeve.Contracts.DeviceHistoryResponse.operator ==(Reeve.Contracts.DeviceHistoryResponse? left, Reeve.Contracts.DeviceHistoryResponse? right) -> bool
-static Reeve.Contracts.DeviceLastEventResponse.operator !=(Reeve.Contracts.DeviceLastEventResponse? left, Reeve.Contracts.DeviceLastEventResponse? right) -> bool
-static Reeve.Contracts.DeviceLastEventResponse.operator ==(Reeve.Contracts.DeviceLastEventResponse? left, Reeve.Contracts.DeviceLastEventResponse? right) -> bool
 static Reeve.Contracts.DeviceLocationSubject.operator !=(Reeve.Contracts.DeviceLocationSubject? left, Reeve.Contracts.DeviceLocationSubject? right) -> bool
 static Reeve.Contracts.DeviceLocationSubject.operator ==(Reeve.Contracts.DeviceLocationSubject? left, Reeve.Contracts.DeviceLocationSubject? right) -> bool
-static Reeve.Contracts.DeviceStateEventResponse.operator !=(Reeve.Contracts.DeviceStateEventResponse? left, Reeve.Contracts.DeviceStateEventResponse? right) -> bool
-static Reeve.Contracts.DeviceStateEventResponse.operator ==(Reeve.Contracts.DeviceStateEventResponse? left, Reeve.Contracts.DeviceStateEventResponse? right) -> bool
-static Reeve.Contracts.DeviceTelemetrySampleResponse.operator !=(Reeve.Contracts.DeviceTelemetrySampleResponse? left, Reeve.Contracts.DeviceTelemetrySampleResponse? right) -> bool
-static Reeve.Contracts.DeviceTelemetrySampleResponse.operator ==(Reeve.Contracts.DeviceTelemetrySampleResponse? left, Reeve.Contracts.DeviceTelemetrySampleResponse? right) -> bool
-static Reeve.Contracts.Devices.BasicTilePreferencesDto.operator !=(Reeve.Contracts.Devices.BasicTilePreferencesDto? left, Reeve.Contracts.Devices.BasicTilePreferencesDto? right) -> bool
-static Reeve.Contracts.Devices.BasicTilePreferencesDto.operator ==(Reeve.Contracts.Devices.BasicTilePreferencesDto? left, Reeve.Contracts.Devices.BasicTilePreferencesDto? right) -> bool
-static Reeve.Contracts.Devices.BasicTileStateLineDto.Auto.get -> Reeve.Contracts.Devices.BasicTileStateLineDto!
-static Reeve.Contracts.Devices.BasicTileStateLineDto.FromKeys(System.Collections.Generic.IReadOnlyList<string!>! keys) -> Reeve.Contracts.Devices.BasicTileStateLineDto!
-static Reeve.Contracts.Devices.BasicTileStateLineDto.operator !=(Reeve.Contracts.Devices.BasicTileStateLineDto? left, Reeve.Contracts.Devices.BasicTileStateLineDto? right) -> bool
-static Reeve.Contracts.Devices.BasicTileStateLineDto.operator ==(Reeve.Contracts.Devices.BasicTileStateLineDto? left, Reeve.Contracts.Devices.BasicTileStateLineDto? right) -> bool
 static Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.operator !=(Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice? left, Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice? right) -> bool
 static Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.operator ==(Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice? left, Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice? right) -> bool
 static Reeve.Contracts.Devices.Canonical.AlarmControlPanelStateTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -2345,58 +2261,44 @@ static Reeve.Contracts.Devices.Canonical.ValveDevice.operator ==(Reeve.Contracts
 static Reeve.Contracts.Devices.Canonical.ValveStateTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.operator !=(Reeve.Contracts.Devices.Canonical.WaterHeaterDevice? left, Reeve.Contracts.Devices.Canonical.WaterHeaterDevice? right) -> bool
 static Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.operator ==(Reeve.Contracts.Devices.Canonical.WaterHeaterDevice? left, Reeve.Contracts.Devices.Canonical.WaterHeaterDevice? right) -> bool
-static Reeve.Contracts.DisabledAutomationInfo.operator !=(Reeve.Contracts.DisabledAutomationInfo? left, Reeve.Contracts.DisabledAutomationInfo? right) -> bool
-static Reeve.Contracts.DisabledAutomationInfo.operator ==(Reeve.Contracts.DisabledAutomationInfo? left, Reeve.Contracts.DisabledAutomationInfo? right) -> bool
-static Reeve.Contracts.DroppedWorkflowSecretResponse.From(System.Collections.Generic.IEnumerable<ReeveWorkflow.Abstractions.WorkflowDroppedSecret!>! dropped) -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.DroppedWorkflowSecretResponse!>!
-static Reeve.Contracts.DroppedWorkflowSecretResponse.operator !=(Reeve.Contracts.DroppedWorkflowSecretResponse? left, Reeve.Contracts.DroppedWorkflowSecretResponse? right) -> bool
-static Reeve.Contracts.DroppedWorkflowSecretResponse.operator ==(Reeve.Contracts.DroppedWorkflowSecretResponse? left, Reeve.Contracts.DroppedWorkflowSecretResponse? right) -> bool
-static Reeve.Contracts.EffectiveDeviceAccessResponse.operator !=(Reeve.Contracts.EffectiveDeviceAccessResponse? left, Reeve.Contracts.EffectiveDeviceAccessResponse? right) -> bool
-static Reeve.Contracts.EffectiveDeviceAccessResponse.operator ==(Reeve.Contracts.EffectiveDeviceAccessResponse? left, Reeve.Contracts.EffectiveDeviceAccessResponse? right) -> bool
-static Reeve.Contracts.ExpressionContextSchemaNode.operator !=(Reeve.Contracts.ExpressionContextSchemaNode? left, Reeve.Contracts.ExpressionContextSchemaNode? right) -> bool
-static Reeve.Contracts.ExpressionContextSchemaNode.operator ==(Reeve.Contracts.ExpressionContextSchemaNode? left, Reeve.Contracts.ExpressionContextSchemaNode? right) -> bool
-static Reeve.Contracts.HomeResponse.operator !=(Reeve.Contracts.HomeResponse? left, Reeve.Contracts.HomeResponse? right) -> bool
-static Reeve.Contracts.HomeResponse.operator ==(Reeve.Contracts.HomeResponse? left, Reeve.Contracts.HomeResponse? right) -> bool
-static Reeve.Contracts.PluginConfigFieldOptionResponse.operator !=(Reeve.Contracts.PluginConfigFieldOptionResponse? left, Reeve.Contracts.PluginConfigFieldOptionResponse? right) -> bool
-static Reeve.Contracts.PluginConfigFieldOptionResponse.operator ==(Reeve.Contracts.PluginConfigFieldOptionResponse? left, Reeve.Contracts.PluginConfigFieldOptionResponse? right) -> bool
-static Reeve.Contracts.PluginConfigFieldResponse.operator !=(Reeve.Contracts.PluginConfigFieldResponse? left, Reeve.Contracts.PluginConfigFieldResponse? right) -> bool
-static Reeve.Contracts.PluginConfigFieldResponse.operator ==(Reeve.Contracts.PluginConfigFieldResponse? left, Reeve.Contracts.PluginConfigFieldResponse? right) -> bool
-static Reeve.Contracts.RoomResponse.operator !=(Reeve.Contracts.RoomResponse? left, Reeve.Contracts.RoomResponse? right) -> bool
-static Reeve.Contracts.RoomResponse.operator ==(Reeve.Contracts.RoomResponse? left, Reeve.Contracts.RoomResponse? right) -> bool
-static Reeve.Contracts.SceneActivationResult.operator !=(Reeve.Contracts.SceneActivationResult? left, Reeve.Contracts.SceneActivationResult? right) -> bool
-static Reeve.Contracts.SceneActivationResult.operator ==(Reeve.Contracts.SceneActivationResult? left, Reeve.Contracts.SceneActivationResult? right) -> bool
-static Reeve.Contracts.SceneDeviceActionResponse.operator !=(Reeve.Contracts.SceneDeviceActionResponse? left, Reeve.Contracts.SceneDeviceActionResponse? right) -> bool
-static Reeve.Contracts.SceneDeviceActionResponse.operator ==(Reeve.Contracts.SceneDeviceActionResponse? left, Reeve.Contracts.SceneDeviceActionResponse? right) -> bool
-static Reeve.Contracts.SceneResponse.operator !=(Reeve.Contracts.SceneResponse? left, Reeve.Contracts.SceneResponse? right) -> bool
-static Reeve.Contracts.SceneResponse.operator ==(Reeve.Contracts.SceneResponse? left, Reeve.Contracts.SceneResponse? right) -> bool
-static Reeve.Contracts.SceneSummaryResponse.operator !=(Reeve.Contracts.SceneSummaryResponse? left, Reeve.Contracts.SceneSummaryResponse? right) -> bool
-static Reeve.Contracts.SceneSummaryResponse.operator ==(Reeve.Contracts.SceneSummaryResponse? left, Reeve.Contracts.SceneSummaryResponse? right) -> bool
-static Reeve.Contracts.SkippedSceneAction.operator !=(Reeve.Contracts.SkippedSceneAction? left, Reeve.Contracts.SkippedSceneAction? right) -> bool
-static Reeve.Contracts.SkippedSceneAction.operator ==(Reeve.Contracts.SkippedSceneAction? left, Reeve.Contracts.SkippedSceneAction? right) -> bool
-static Reeve.Contracts.TriggerTypeResponse.operator !=(Reeve.Contracts.TriggerTypeResponse? left, Reeve.Contracts.TriggerTypeResponse? right) -> bool
-static Reeve.Contracts.TriggerTypeResponse.operator ==(Reeve.Contracts.TriggerTypeResponse? left, Reeve.Contracts.TriggerTypeResponse? right) -> bool
-static Reeve.Contracts.TypedDeviceDetailResponse.operator !=(Reeve.Contracts.TypedDeviceDetailResponse? left, Reeve.Contracts.TypedDeviceDetailResponse? right) -> bool
-static Reeve.Contracts.TypedDeviceDetailResponse.operator ==(Reeve.Contracts.TypedDeviceDetailResponse? left, Reeve.Contracts.TypedDeviceDetailResponse? right) -> bool
-static Reeve.Contracts.TypedDeviceSummaryResponse.operator !=(Reeve.Contracts.TypedDeviceSummaryResponse? left, Reeve.Contracts.TypedDeviceSummaryResponse? right) -> bool
-static Reeve.Contracts.TypedDeviceSummaryResponse.operator ==(Reeve.Contracts.TypedDeviceSummaryResponse? left, Reeve.Contracts.TypedDeviceSummaryResponse? right) -> bool
-static Reeve.Contracts.UnmappedPropertyResponse.operator !=(Reeve.Contracts.UnmappedPropertyResponse? left, Reeve.Contracts.UnmappedPropertyResponse? right) -> bool
-static Reeve.Contracts.UnmappedPropertyResponse.operator ==(Reeve.Contracts.UnmappedPropertyResponse? left, Reeve.Contracts.UnmappedPropertyResponse? right) -> bool
-static Reeve.Contracts.UpdateWorkflowRequest.operator !=(Reeve.Contracts.UpdateWorkflowRequest? left, Reeve.Contracts.UpdateWorkflowRequest? right) -> bool
-static Reeve.Contracts.UpdateWorkflowRequest.operator ==(Reeve.Contracts.UpdateWorkflowRequest? left, Reeve.Contracts.UpdateWorkflowRequest? right) -> bool
-static Reeve.Contracts.UpdateWorkflowResponse.operator !=(Reeve.Contracts.UpdateWorkflowResponse? left, Reeve.Contracts.UpdateWorkflowResponse? right) -> bool
-static Reeve.Contracts.UpdateWorkflowResponse.operator ==(Reeve.Contracts.UpdateWorkflowResponse? left, Reeve.Contracts.UpdateWorkflowResponse? right) -> bool
-static Reeve.Contracts.WorkflowImportRequest.operator !=(Reeve.Contracts.WorkflowImportRequest? left, Reeve.Contracts.WorkflowImportRequest? right) -> bool
-static Reeve.Contracts.WorkflowImportRequest.operator ==(Reeve.Contracts.WorkflowImportRequest? left, Reeve.Contracts.WorkflowImportRequest? right) -> bool
-static Reeve.Contracts.WorkflowImportValidationResult.From(ReeveWorkflow.Abstractions.WorkflowImportValidationResult! library) -> Reeve.Contracts.WorkflowImportValidationResult!
-static Reeve.Contracts.WorkflowImportValidationResult.operator !=(Reeve.Contracts.WorkflowImportValidationResult? left, Reeve.Contracts.WorkflowImportValidationResult? right) -> bool
-static Reeve.Contracts.WorkflowImportValidationResult.operator ==(Reeve.Contracts.WorkflowImportValidationResult? left, Reeve.Contracts.WorkflowImportValidationResult? right) -> bool
+static Reeve.Contracts.Devices.DeviceCapability.operator !=(Reeve.Contracts.Devices.DeviceCapability? left, Reeve.Contracts.Devices.DeviceCapability? right) -> bool
+static Reeve.Contracts.Devices.DeviceCapability.operator ==(Reeve.Contracts.Devices.DeviceCapability? left, Reeve.Contracts.Devices.DeviceCapability? right) -> bool
+static Reeve.Contracts.Devices.DeviceCommandLogEntry.operator !=(Reeve.Contracts.Devices.DeviceCommandLogEntry? left, Reeve.Contracts.Devices.DeviceCommandLogEntry? right) -> bool
+static Reeve.Contracts.Devices.DeviceCommandLogEntry.operator ==(Reeve.Contracts.Devices.DeviceCommandLogEntry? left, Reeve.Contracts.Devices.DeviceCommandLogEntry? right) -> bool
+static Reeve.Contracts.Devices.DeviceCommandResult.operator !=(Reeve.Contracts.Devices.DeviceCommandResult? left, Reeve.Contracts.Devices.DeviceCommandResult? right) -> bool
+static Reeve.Contracts.Devices.DeviceCommandResult.operator ==(Reeve.Contracts.Devices.DeviceCommandResult? left, Reeve.Contracts.Devices.DeviceCommandResult? right) -> bool
+static Reeve.Contracts.Devices.DeviceDetail.operator !=(Reeve.Contracts.Devices.DeviceDetail? left, Reeve.Contracts.Devices.DeviceDetail? right) -> bool
+static Reeve.Contracts.Devices.DeviceDetail.operator ==(Reeve.Contracts.Devices.DeviceDetail? left, Reeve.Contracts.Devices.DeviceDetail? right) -> bool
+static Reeve.Contracts.Devices.DeviceHistory.operator !=(Reeve.Contracts.Devices.DeviceHistory? left, Reeve.Contracts.Devices.DeviceHistory? right) -> bool
+static Reeve.Contracts.Devices.DeviceHistory.operator ==(Reeve.Contracts.Devices.DeviceHistory? left, Reeve.Contracts.Devices.DeviceHistory? right) -> bool
+static Reeve.Contracts.Devices.DeviceHistoryFilter.operator !=(Reeve.Contracts.Devices.DeviceHistoryFilter? left, Reeve.Contracts.Devices.DeviceHistoryFilter? right) -> bool
+static Reeve.Contracts.Devices.DeviceHistoryFilter.operator ==(Reeve.Contracts.Devices.DeviceHistoryFilter? left, Reeve.Contracts.Devices.DeviceHistoryFilter? right) -> bool
+static Reeve.Contracts.Devices.DeviceLastEvent.operator !=(Reeve.Contracts.Devices.DeviceLastEvent? left, Reeve.Contracts.Devices.DeviceLastEvent? right) -> bool
+static Reeve.Contracts.Devices.DeviceLastEvent.operator ==(Reeve.Contracts.Devices.DeviceLastEvent? left, Reeve.Contracts.Devices.DeviceLastEvent? right) -> bool
+static Reeve.Contracts.Devices.DeviceStateEvent.operator !=(Reeve.Contracts.Devices.DeviceStateEvent? left, Reeve.Contracts.Devices.DeviceStateEvent? right) -> bool
+static Reeve.Contracts.Devices.DeviceStateEvent.operator ==(Reeve.Contracts.Devices.DeviceStateEvent? left, Reeve.Contracts.Devices.DeviceStateEvent? right) -> bool
+static Reeve.Contracts.Devices.DeviceSummary.operator !=(Reeve.Contracts.Devices.DeviceSummary? left, Reeve.Contracts.Devices.DeviceSummary? right) -> bool
+static Reeve.Contracts.Devices.DeviceSummary.operator ==(Reeve.Contracts.Devices.DeviceSummary? left, Reeve.Contracts.Devices.DeviceSummary? right) -> bool
+static Reeve.Contracts.Devices.DeviceTelemetrySample.operator !=(Reeve.Contracts.Devices.DeviceTelemetrySample? left, Reeve.Contracts.Devices.DeviceTelemetrySample? right) -> bool
+static Reeve.Contracts.Devices.DeviceTelemetrySample.operator ==(Reeve.Contracts.Devices.DeviceTelemetrySample? left, Reeve.Contracts.Devices.DeviceTelemetrySample? right) -> bool
+static Reeve.Contracts.Devices.DeviceUnmappedProperty.operator !=(Reeve.Contracts.Devices.DeviceUnmappedProperty? left, Reeve.Contracts.Devices.DeviceUnmappedProperty? right) -> bool
+static Reeve.Contracts.Devices.DeviceUnmappedProperty.operator ==(Reeve.Contracts.Devices.DeviceUnmappedProperty? left, Reeve.Contracts.Devices.DeviceUnmappedProperty? right) -> bool
+static Reeve.Contracts.Devices.EffectiveDeviceAccess.operator !=(Reeve.Contracts.Devices.EffectiveDeviceAccess? left, Reeve.Contracts.Devices.EffectiveDeviceAccess? right) -> bool
+static Reeve.Contracts.Devices.EffectiveDeviceAccess.operator ==(Reeve.Contracts.Devices.EffectiveDeviceAccess? left, Reeve.Contracts.Devices.EffectiveDeviceAccess? right) -> bool
+static Reeve.Contracts.Household.Home.operator !=(Reeve.Contracts.Household.Home? left, Reeve.Contracts.Household.Home? right) -> bool
+static Reeve.Contracts.Household.Home.operator ==(Reeve.Contracts.Household.Home? left, Reeve.Contracts.Household.Home? right) -> bool
+static Reeve.Contracts.Household.Room.operator !=(Reeve.Contracts.Household.Room? left, Reeve.Contracts.Household.Room? right) -> bool
+static Reeve.Contracts.Household.Room.operator ==(Reeve.Contracts.Household.Room? left, Reeve.Contracts.Household.Room? right) -> bool
+static Reeve.Contracts.Scenes.SceneAction.operator !=(Reeve.Contracts.Scenes.SceneAction? left, Reeve.Contracts.Scenes.SceneAction? right) -> bool
+static Reeve.Contracts.Scenes.SceneAction.operator ==(Reeve.Contracts.Scenes.SceneAction? left, Reeve.Contracts.Scenes.SceneAction? right) -> bool
+static Reeve.Contracts.Scenes.SceneActionSkip.operator !=(Reeve.Contracts.Scenes.SceneActionSkip? left, Reeve.Contracts.Scenes.SceneActionSkip? right) -> bool
+static Reeve.Contracts.Scenes.SceneActionSkip.operator ==(Reeve.Contracts.Scenes.SceneActionSkip? left, Reeve.Contracts.Scenes.SceneActionSkip? right) -> bool
+static Reeve.Contracts.Scenes.SceneActivation.operator !=(Reeve.Contracts.Scenes.SceneActivation? left, Reeve.Contracts.Scenes.SceneActivation? right) -> bool
+static Reeve.Contracts.Scenes.SceneActivation.operator ==(Reeve.Contracts.Scenes.SceneActivation? left, Reeve.Contracts.Scenes.SceneActivation? right) -> bool
+static Reeve.Contracts.Scenes.SceneDetail.operator !=(Reeve.Contracts.Scenes.SceneDetail? left, Reeve.Contracts.Scenes.SceneDetail? right) -> bool
+static Reeve.Contracts.Scenes.SceneDetail.operator ==(Reeve.Contracts.Scenes.SceneDetail? left, Reeve.Contracts.Scenes.SceneDetail? right) -> bool
+static Reeve.Contracts.Scenes.SceneSummary.operator !=(Reeve.Contracts.Scenes.SceneSummary? left, Reeve.Contracts.Scenes.SceneSummary? right) -> bool
+static Reeve.Contracts.Scenes.SceneSummary.operator ==(Reeve.Contracts.Scenes.SceneSummary? left, Reeve.Contracts.Scenes.SceneSummary? right) -> bool
 virtual Reeve.Contracts.Devices.Canonical.CanonicalDevice.EqualityContract.get -> System.Type!
 virtual Reeve.Contracts.Devices.Canonical.CanonicalDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 virtual Reeve.Contracts.Devices.Canonical.CanonicalDevice.PrintMembers(System.Text.StringBuilder! builder) -> bool
-virtual Reeve.Contracts.TypedDeviceDetailResponse.<Clone>$() -> Reeve.Contracts.TypedDeviceDetailResponse!
-virtual Reeve.Contracts.TypedDeviceDetailResponse.EqualityContract.get -> System.Type!
-virtual Reeve.Contracts.TypedDeviceDetailResponse.Equals(Reeve.Contracts.TypedDeviceDetailResponse? other) -> bool
-virtual Reeve.Contracts.TypedDeviceDetailResponse.PrintMembers(System.Text.StringBuilder! builder) -> bool
-virtual Reeve.Contracts.TypedDeviceSummaryResponse.<Clone>$() -> Reeve.Contracts.TypedDeviceSummaryResponse!
-virtual Reeve.Contracts.TypedDeviceSummaryResponse.EqualityContract.get -> System.Type!
-virtual Reeve.Contracts.TypedDeviceSummaryResponse.Equals(Reeve.Contracts.TypedDeviceSummaryResponse? other) -> bool
-virtual Reeve.Contracts.TypedDeviceSummaryResponse.PrintMembers(System.Text.StringBuilder! builder) -> bool

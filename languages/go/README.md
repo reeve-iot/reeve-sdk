@@ -174,7 +174,7 @@ for binary payloads is handled internally.
 | `oauth_client_get_token` | `oauth.client` | `reeve.OAuthClientGetToken(pluginInstanceID string) (*reeve.OAuthClientTokenSet, error)` |
 
 Device payloads (`TypedDeviceSummary` / `TypedDeviceDetail` /
-`CanonicalDeviceCommandRequest` / `DeviceCommandResponse`), scene payloads
+`CanonicalDeviceCommandRequest` / `DeviceCommandResult`), scene payloads
 (`SceneSummary`), peer plugin refs (`PeerPluginRef`), and push device payloads
 (`PushDeviceInfo`) are large canonical contracts for which the host is the schema
 authority, so they cross as raw `json.RawMessage` — decode them into your own structs.

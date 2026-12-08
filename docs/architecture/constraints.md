@@ -96,6 +96,19 @@ properties, and add a new facade query as a default-implemented member rather th
 device records in `Reeve.Contracts` are the exception and grow in their primary constructor, because plugins only read
 them.
 
+No REST DTO is on the plugin ABI. Every member a plugin can reach on `Reeve.PluginAbstractions` takes and returns the
+canonical device model, SDK-owned records, types of `ReeveWorkflow.Abstractions`, the runtime and the
+`Microsoft.Extensions` abstractions the library already depends on, never a type the host declares for its REST or SPA
+surface. The records the facades `IDeviceReadAccess`, `IDeviceControlAccess`, `ISceneService`, `IWorkflowService`,
+`IDeviceService` and `IScriptHostServices` take and return live in `Reeve.Contracts` (`Reeve.Contracts.Devices`,
+`.Scenes`, `.Household` and `.Automations`). They are sealed records whose members are `required init` properties and
+carry what a plugin needs, not what the SPA renders. They grow by optional `init` properties only, never by a new
+`required` member, so a plugin or a test that constructs one keeps compiling and loading. The records a plugin builds as
+input (`NewWorkflow`, `WorkflowUpdate`, `WorkflowImport` and `DeviceHistoryFilter`) keep optional members optional.
+`PluginAbstractionsSurfaceTests` in `tests/Reeve.Contracts.Tests` walks every public and protected member of
+`Reeve.PluginAbstractions`, recursively through SDK-declared types, and fails with the member and the type when one
+reaches an assembly outside its allowlist.
+
 Every published library tracks its public API with `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`, checked by
 `Microsoft.CodeAnalysis.PublicApiAnalyzers` with `RS0016`, `RS0017`, `RS0022`, `RS0024`, `RS0025`, `RS0026`, `RS0027`,
 `RS0036`, `RS0037` and `RS0041` as errors. The generated JSON serializer contexts `AdapterProtocolJsonContext` and

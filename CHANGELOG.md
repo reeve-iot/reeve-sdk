@@ -34,6 +34,27 @@ change.
   carries `UpgradingReeveCures`, and `SdkCompatibility.JudgeFloorBound` checks a floor against the SDK version in the
   build's `deps.json` (`sdk_floor_below_build`), which `validate` applies.
 - The plugin template, the samples and the examples under `languages/` declare `minSdkVersion` 1.4.0.
+- The plugin host-service facades take and return SDK-owned records instead of the host's REST DTOs. `IDeviceReadAccess`,
+  `IDeviceControlAccess`, `IDeviceService` and `IScriptHostServices` use `DeviceSummary`, `DeviceDetail`,
+  `DeviceCommandResult`, `DeviceHistory` and `DeviceHistoryFilter` of `Reeve.Contracts.Devices`; `ISceneService` and
+  `IScriptHostServices` use `SceneSummary`, `SceneDetail` and `SceneActivation` of `Reeve.Contracts.Scenes`;
+  `IScriptHostServices` uses `Room` and `Home` of `Reeve.Contracts.Household`; `IWorkflowService`,
+  `IScriptHostServices` and `WorkflowVersionRefusedException` use `NewWorkflow`, `WorkflowUpdate`, `WorkflowImport`,
+  `WorkflowCreateResult`, `WorkflowUpdateResult`, `WorkflowImportRequirements`, `CompilationDiagnostic`, `TriggerType`
+  and `ExpressionSchemaNode` of `Reeve.Contracts.Automations`. Their members are `required init` properties (inputs
+  keep optional members optional) and drop what only the SPA renders: icons, colours, sort orders and tile
+  preferences. A later release adds optional `init` properties only.
+- `Reeve.Contracts` no longer holds the REST DTOs `TypedDeviceSummaryResponse`, `TypedDeviceDetailResponse`,
+  `DeviceCapabilityResponse`, `DeviceCommandResponse`, `DeviceCommandLogResponse`, `DeviceTelemetrySampleResponse`,
+  `DeviceStateEventResponse`, `DeviceHistoryResponse`, `DeviceHistoryQuery`, `DeviceLastEventResponse`,
+  `UnmappedPropertyResponse`, `EffectiveDeviceAccessResponse`, `BasicTilePreferencesDto` with its tile types,
+  `SceneSummaryResponse`, `SceneResponse`, `SceneDeviceActionResponse`, `SceneActivationResult`, `SkippedSceneAction`,
+  `SkippedSceneActionReason`, `RoomResponse`, `HomeResponse`, `CreateWorkflowRequest`, `UpdateWorkflowRequest`,
+  `CreateWorkflowResponse`, `UpdateWorkflowResponse`, `IWorkflowSaveAnswer`, `WorkflowSaveOutcome`,
+  `DroppedWorkflowSecretResponse`, `CompilationDiagnosticResponse`, `CanvasPathSegmentResponse`,
+  `CascadeValidationResult`, `DisabledAutomationInfo`, `WorkflowImportRequest`, `WorkflowImportValidationResult`,
+  `TriggerTypeResponse`, `PluginConfigFieldResponse`, `PluginConfigFieldOptionResponse` and
+  `ExpressionContextSchemaNode`.
 
 ### Changed
 
