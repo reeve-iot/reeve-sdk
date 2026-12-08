@@ -132,17 +132,22 @@ public sealed class PackCommandTests : IAsyncLifetime
         var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner, ["--key", keyPath, "--signed-by", "reeve"]);
 
         result.ExitCode.Should().Be(0, result.Error);
-        var builds = JsonElement.Parse(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"))).GetProperty("builds").EnumerateArray().ToArray();
+        var manifestText = await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"));
+        var builds = JsonElement.Parse(manifestText).GetProperty("builds").EnumerateArray().ToArray();
         builds.Should().HaveCount(2);
         foreach (var build in builds)
         {
+            build.GetProperty("manifestSha256").GetString().Should().Be(PluginManifestDigest.Compute(manifestText));
             var signature = build.GetProperty("signature").GetString()!;
             var digest = PluginBuildDigest.Compute(Path.Combine(output, build.GetProperty("targetFramework").GetString()!), "FixturePlugin.dll").Digest;
             signature.Should().HaveLength(PluginSignatureVerifier.SignatureBase64Length);
             PluginManifestSignatureRules.ValidateSignatureFields(signature, "reeve").Should().BeEmpty();
-            PluginSignatureVerifier.VerifyBuild(publicKey, digest, signature).IsValid.Should().BeTrue();
-            PluginSignatureVerifier.VerifyBuild(otherPublicKey, digest, signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
-            PluginSignatureVerifier.VerifyBuild(publicKey, digest[..^1] + (digest[^1] == '0' ? "1" : "0"), signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
+            PluginSignatureVerifier.VerifyBuild(publicKey, digest, manifestText, signature).IsValid.Should().BeTrue();
+            PluginSignatureVerifier.VerifyBuild(otherPublicKey, digest, manifestText, signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
+            PluginSignatureVerifier.VerifyBuild(publicKey, digest[..^1] + (digest[^1] == '0' ? "1" : "0"), manifestText, signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
+            var lowered = JsonNode.Parse(manifestText)!.AsObject();
+            lowered["version"] = "9.9.9";
+            PluginSignatureVerifier.VerifyBuild(publicKey, digest, lowered.ToJsonString(), signature).Status.Should().Be(PluginSignatureStatus.ManifestMismatch);
         }
     }
 
@@ -193,9 +198,10 @@ public sealed class PackCommandTests : IAsyncLifetime
         var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner, ["--key", keyPath, "--signed-by", "reeve"]);
 
         result.ExitCode.Should().Be(0, result.Error);
-        var build = JsonElement.Parse(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"))).GetProperty("builds")[0];
+        var manifestText = await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"));
+        var build = JsonElement.Parse(manifestText).GetProperty("builds")[0];
         var digest = PluginBuildDigest.Compute(Path.Combine(output, FixtureFramework), "FixturePlugin.dll").Digest;
-        PluginSignatureVerifier.VerifyBuild(MlDsaVector.PublicKeyBase64, digest, build.GetProperty("signature").GetString()!).IsValid.Should().BeTrue();
+        PluginSignatureVerifier.VerifyBuild(MlDsaVector.PublicKeyBase64, digest, manifestText, build.GetProperty("signature").GetString()!).IsValid.Should().BeTrue();
     }
 
     [Fact]
@@ -635,6 +641,24 @@ public sealed class PackCommandTests : IAsyncLifetime
 
         result.ExitCode.Should().Be(1);
         result.Error.Should().Contain("would refuse the written manifest (invalid_build)");
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_signed_pack_refuses_a_manifest_number_that_is_not_an_integer_and_names_it()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var (keyPath, _) = await CreateKeyAsync("float");
+        var manifest = Path.Combine(root, "float-reeve-plugin.json");
+        await File.WriteAllTextAsync(manifest, """
+            { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "FixturePlugin.dll", "minSdkVersion": "1.0.0", "ratio": 0.5 }
+            """);
+        var output = Path.Combine(root, "float-out");
+
+        var result = await RunPackAsync(mock.Project, manifest, output, mock.Runner, ["--key", keyPath, "--signed-by", "reeve"]);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("0.5").And.Contain("$.ratio").And.Contain("integer");
         Directory.Exists(output).Should().BeFalse();
     }
 

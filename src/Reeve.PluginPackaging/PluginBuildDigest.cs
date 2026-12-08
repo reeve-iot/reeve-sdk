@@ -9,8 +9,9 @@ namespace Reeve.PluginPackaging;
 /// <remarks>
 /// The listing is one line per regular file below the build directory, in the format <c>sha256sum</c> prints:
 /// <c>&lt;lowercase hex SHA-256&gt;  &lt;path relative to the build directory, '/' separated&gt;\n</c>, ordered by the
-/// path's UTF-8 bytes. The digest is the lowercase hex SHA-256 of that listing, and the signed payload is
-/// <see cref="PayloadPrefix"/> followed by the digest, UTF-8 encoded. Two files at the top of the build directory are left
+/// path's UTF-8 bytes. The digest is the lowercase hex SHA-256 of that listing. The signed payload is
+/// <see cref="PayloadPrefix"/>, the digest, a colon and the <see cref="PluginManifestDigest"/> of the manifest, UTF-8
+/// encoded, so a signature covers the manifest as well as the files. Two files at the top of the build directory are left
 /// out because the host writes them itself: <c>reeve-plugin.json</c> (it carries the signature) and
 /// <c>.artifact-sha256</c>. Symbolic links, and paths containing a backslash or a line break, are refused, so the
 /// listing is unambiguous and matches <c>find . -type f -printf '%P\0' | LC_ALL=C sort -z | xargs -0 sha256sum</c>.
@@ -19,7 +20,8 @@ namespace Reeve.PluginPackaging;
 /// </remarks>
 public static class PluginBuildDigest
 {
-    public const string PayloadPrefix = "reeve-build-v1:";
+    /// <summary>The text a signed payload starts with.</summary>
+    public const string PayloadPrefix = "reeve-build-v2:";
 
     private static readonly string[] HostWrittenTopLevelFiles = ["reeve-plugin.json", ".artifact-sha256"];
 
@@ -67,13 +69,17 @@ public static class PluginBuildDigest
         return new PluginBuildListing(digest, files.Count, entryOnly);
     }
 
-    /// <summary>The bytes a native build's signature covers: <see cref="PayloadPrefix"/> and the digest, UTF-8 encoded.</summary>
+    /// <summary>The bytes a native build's signature covers: <see cref="PayloadPrefix"/>, the digest, a colon and the manifest digest, UTF-8 encoded.</summary>
     /// <param name="digest">The digest <see cref="Compute"/> returns.</param>
-    public static byte[] Payload(string digest) => Encoding.UTF8.GetBytes(PayloadPrefix + digest);
+    /// <param name="manifestDigest">The digest <see cref="PluginManifestDigest.Compute"/> returns.</param>
+    public static byte[] Payload(string digest, string manifestDigest) =>
+        Encoding.UTF8.GetBytes($"{PayloadPrefix}{digest}:{manifestDigest}");
 
-    /// <summary>The bytes a single-file artefact's signature covers: its lowercase hex SHA-256, UTF-8 encoded.</summary>
+    /// <summary>The bytes a single-file artefact's signature covers: <see cref="PayloadPrefix"/>, its lowercase hex SHA-256, a colon and the manifest digest, UTF-8 encoded.</summary>
     /// <param name="sha256Hex">The lowercase hex SHA-256 of the file.</param>
-    public static byte[] SingleFilePayload(string sha256Hex) => Encoding.UTF8.GetBytes(sha256Hex);
+    /// <param name="manifestDigest">The digest <see cref="PluginManifestDigest.Compute"/> returns.</param>
+    public static byte[] SingleFilePayload(string sha256Hex, string manifestDigest) =>
+        Encoding.UTF8.GetBytes($"{PayloadPrefix}{sha256Hex}:{manifestDigest}");
 
     private static string Relative(string root, string path) =>
         Path.GetRelativePath(root, path).Replace(Path.DirectorySeparatorChar, '/');

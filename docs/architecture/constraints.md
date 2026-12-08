@@ -72,8 +72,8 @@ selects a build without judging its floor.
 The application-version floors of widgets and blueprints are the host's own and are not read through this SDK.
 `CompatibilityRange` stays as a plain version range.
 
-The build signature covers the files of each build directory and not the manifest, so it does not cover
-`minSdkVersion`. The signed `deps.json` bounds the floor from below: `pack` writes at least the
+The build signature covers the files of each build directory and the manifest (`reeve-build-v2:<build digest>:<manifest
+digest>`, see `docs/plugin-dev-cli.md`), so `minSdkVersion` is signed. The signed `deps.json` still bounds the floor from below: `pack` writes at least the
 `Reeve.PluginAbstractions` version it names, in the same major. `SdkCompatibility.JudgeFloorBound(floor, builtAgainst)`
 checks that bound, returns `sdk_floor_below_build` when it does not hold, and `validate` calls it on a built manifest
 whose `deps.json` sits beside the DLL. A host calls it after it has verified the signature. A WASM build has no

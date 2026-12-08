@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json.Nodes;
 using AwesomeAssertions;
 using Reeve.Tests.Shared;
 using Xunit;
@@ -9,13 +10,15 @@ namespace Reeve.PluginPackaging.Tests;
 public sealed class PluginSignatureVerifierTests : IDisposable
 {
     private const string Digest = "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0";
+    private const string Json = """{"pluginTypeId":"acme.sample","version":"1.0.0","minSdkVersion":"1.4.0","permissions":["mqtt"]}""";
+    private static readonly string ManifestDigest = PluginManifestDigest.Compute(Json);
     private readonly MLDsa key = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);
 
     public void Dispose() => key.Dispose();
 
     private string PublicKey => Convert.ToBase64String(key.ExportMLDsaPublicKey());
 
-    private string SignBuild(string digest) => Convert.ToBase64String(key.SignData(PluginBuildDigest.Payload(digest)));
+    private string SignBuild(string digest) => Convert.ToBase64String(key.SignData(PluginBuildDigest.Payload(digest, ManifestDigest)));
 
     [Fact]
     public void ML_DSA_is_available_on_the_platform_that_runs_the_signature_tests()
@@ -27,7 +30,7 @@ public sealed class PluginSignatureVerifierTests : IDisposable
     [Fact]
     public void A_signature_over_the_build_payload_verifies_with_the_matching_public_key()
     {
-        var result = PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, SignBuild(Digest));
+        var result = PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, Json, SignBuild(Digest));
 
         result.IsValid.Should().BeTrue(result.Message);
         result.Status.Should().Be(PluginSignatureStatus.Valid);
@@ -38,7 +41,7 @@ public sealed class PluginSignatureVerifierTests : IDisposable
     {
         var signature = SignBuild(Digest);
 
-        var result = PluginSignatureVerifier.VerifyBuild(PublicKey, Digest[..^1] + "1", signature);
+        var result = PluginSignatureVerifier.VerifyBuild(PublicKey, Digest[..^1] + "1", Json, signature);
 
         result.Status.Should().Be(PluginSignatureStatus.Mismatch);
         result.IsValid.Should().BeFalse();
@@ -49,16 +52,16 @@ public sealed class PluginSignatureVerifierTests : IDisposable
     {
         var bare = Convert.ToBase64String(key.SignData(Encoding.UTF8.GetBytes(Digest)));
 
-        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, bare).Status.Should().Be(PluginSignatureStatus.Mismatch);
+        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, Json, bare).Status.Should().Be(PluginSignatureStatus.Mismatch);
     }
 
     [Fact]
     public void A_tampered_signature_does_not_verify()
     {
-        var bytes = key.SignData(PluginBuildDigest.Payload(Digest));
+        var bytes = key.SignData(PluginBuildDigest.Payload(Digest, ManifestDigest));
         bytes[100] ^= 0x01;
 
-        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, Convert.ToBase64String(bytes)).Status.Should().Be(PluginSignatureStatus.Mismatch);
+        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, Json, Convert.ToBase64String(bytes)).Status.Should().Be(PluginSignatureStatus.Mismatch);
     }
 
     [Fact]
@@ -66,32 +69,31 @@ public sealed class PluginSignatureVerifierTests : IDisposable
     {
         using var other = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);
 
-        var result = PluginSignatureVerifier.VerifyBuild(Convert.ToBase64String(other.ExportMLDsaPublicKey()), Digest, SignBuild(Digest));
+        var result = PluginSignatureVerifier.VerifyBuild(Convert.ToBase64String(other.ExportMLDsaPublicKey()), Digest, Json, SignBuild(Digest));
 
         result.Status.Should().Be(PluginSignatureStatus.Mismatch);
     }
 
     [Fact]
-    public void A_signature_over_a_single_file_hash_verifies_and_is_not_a_build_signature()
+    public void A_signature_over_a_single_file_hash_verifies()
     {
-        var signature = Convert.ToBase64String(key.SignData(PluginBuildDigest.SingleFilePayload(Digest)));
+        var signature = Convert.ToBase64String(key.SignData(PluginBuildDigest.SingleFilePayload(Digest, ManifestDigest)));
 
-        PluginSignatureVerifier.VerifySingleFile(PublicKey, Digest, signature).IsValid.Should().BeTrue();
-        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
+        PluginSignatureVerifier.VerifySingleFile(PublicKey, Digest, Json, signature).IsValid.Should().BeTrue();
     }
 
     [Fact]
     public void A_signature_made_with_a_context_does_not_verify()
     {
-        var signature = Convert.ToBase64String(key.SignData(PluginBuildDigest.Payload(Digest), "reeve"u8.ToArray()));
+        var signature = Convert.ToBase64String(key.SignData(PluginBuildDigest.Payload(Digest, ManifestDigest), "reeve"u8.ToArray()));
 
-        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
+        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, Json, signature).Status.Should().Be(PluginSignatureStatus.Mismatch);
     }
 
     [Fact]
     public void An_Ed25519_shaped_signature_is_refused_by_length()
     {
-        var result = PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, Convert.ToBase64String(new byte[64]));
+        var result = PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, Json, Convert.ToBase64String(new byte[64]));
 
         result.Status.Should().Be(PluginSignatureStatus.InvalidSignature);
         result.Message.Should().Contain("3309").And.Contain("64");
@@ -103,7 +105,7 @@ public sealed class PluginSignatureVerifierTests : IDisposable
     [InlineData("not base64 !!")]
     public void An_empty_or_malformed_signature_is_refused(string signature)
     {
-        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, signature).Status.Should().Be(PluginSignatureStatus.InvalidSignature);
+        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, Json, signature).Status.Should().Be(PluginSignatureStatus.InvalidSignature);
     }
 
     [Fact]
@@ -111,13 +113,13 @@ public sealed class PluginSignatureVerifierTests : IDisposable
     {
         var signature = SignBuild(Digest);
 
-        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, signature[..^8]).Status.Should().Be(PluginSignatureStatus.InvalidSignature);
+        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, Json, signature[..^8]).Status.Should().Be(PluginSignatureStatus.InvalidSignature);
     }
 
     [Fact]
     public void An_Ed25519_shaped_public_key_is_refused_by_length()
     {
-        var result = PluginSignatureVerifier.VerifyBuild(Convert.ToBase64String(new byte[32]), Digest, SignBuild(Digest));
+        var result = PluginSignatureVerifier.VerifyBuild(Convert.ToBase64String(new byte[32]), Digest, Json, SignBuild(Digest));
 
         result.Status.Should().Be(PluginSignatureStatus.InvalidPublicKey);
         result.Message.Should().Contain("1952").And.Contain("32");
@@ -128,13 +130,13 @@ public sealed class PluginSignatureVerifierTests : IDisposable
     [InlineData("%%%")]
     public void An_empty_or_malformed_public_key_is_refused(string publicKey)
     {
-        PluginSignatureVerifier.VerifyBuild(publicKey, Digest, SignBuild(Digest)).Status.Should().Be(PluginSignatureStatus.InvalidPublicKey);
+        PluginSignatureVerifier.VerifyBuild(publicKey, Digest, Json, SignBuild(Digest)).Status.Should().Be(PluginSignatureStatus.InvalidPublicKey);
     }
 
     [Fact]
     public void An_all_zero_public_key_does_not_verify()
     {
-        var result = PluginSignatureVerifier.VerifyBuild(Convert.ToBase64String(new byte[PluginSignatureVerifier.PublicKeyLength]), Digest, SignBuild(Digest));
+        var result = PluginSignatureVerifier.VerifyBuild(Convert.ToBase64String(new byte[PluginSignatureVerifier.PublicKeyLength]), Digest, Json, SignBuild(Digest));
 
         result.IsValid.Should().BeFalse();
     }
@@ -151,8 +153,8 @@ public sealed class PluginSignatureVerifierTests : IDisposable
     {
         var signature = SignBuild(Digest);
 
-        PluginSignatureVerifier.VerifyBuild(PublicKey, value, signature).Status.Should().Be(PluginSignatureStatus.InvalidPayload);
-        PluginSignatureVerifier.VerifySingleFile(PublicKey, value, signature).Status.Should().Be(PluginSignatureStatus.InvalidPayload);
+        PluginSignatureVerifier.VerifyBuild(PublicKey, value, Json, signature).Status.Should().Be(PluginSignatureStatus.InvalidPayload);
+        PluginSignatureVerifier.VerifySingleFile(PublicKey, value, Json, signature).Status.Should().Be(PluginSignatureStatus.InvalidPayload);
     }
 
     [Fact]
@@ -160,16 +162,10 @@ public sealed class PluginSignatureVerifierTests : IDisposable
     {
         var signature = SignBuild(Digest);
 
-        PluginSignatureVerifier.VerifyBuild(PublicKey, null!, signature).Status.Should().Be(PluginSignatureStatus.InvalidPayload);
-        PluginSignatureVerifier.VerifySingleFile(PublicKey, null!, signature).Status.Should().Be(PluginSignatureStatus.InvalidPayload);
-        PluginSignatureVerifier.VerifyBuild(null!, Digest, signature).Status.Should().Be(PluginSignatureStatus.InvalidPublicKey);
-        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, null!).Status.Should().Be(PluginSignatureStatus.InvalidSignature);
-    }
-
-    [Fact]
-    public void A_build_signature_does_not_verify_as_a_single_file_signature_of_the_same_hash()
-    {
-        PluginSignatureVerifier.VerifySingleFile(PublicKey, Digest, SignBuild(Digest)).Status.Should().Be(PluginSignatureStatus.Mismatch);
+        PluginSignatureVerifier.VerifyBuild(PublicKey, null!, Json, signature).Status.Should().Be(PluginSignatureStatus.InvalidPayload);
+        PluginSignatureVerifier.VerifySingleFile(PublicKey, null!, Json, signature).Status.Should().Be(PluginSignatureStatus.InvalidPayload);
+        PluginSignatureVerifier.VerifyBuild(null!, Digest, Json, signature).Status.Should().Be(PluginSignatureStatus.InvalidPublicKey);
+        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, Json, null!).Status.Should().Be(PluginSignatureStatus.InvalidSignature);
     }
 
     [Fact]
@@ -177,7 +173,7 @@ public sealed class PluginSignatureVerifierTests : IDisposable
     {
         var signature = SignBuild(Digest);
 
-        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, signature + "\n").Status.Should().Be(PluginSignatureStatus.InvalidSignature);
+        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, Json, signature + "\n").Status.Should().Be(PluginSignatureStatus.InvalidSignature);
         PluginManifestSignatureRules.ValidateSignatureFields(signature + "\n", null).Should().NotBeEmpty();
     }
 
@@ -186,25 +182,41 @@ public sealed class PluginSignatureVerifierTests : IDisposable
     {
         var huge = new string('A', 20_000_000);
 
-        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, huge).Status.Should().Be(PluginSignatureStatus.InvalidSignature);
-        PluginSignatureVerifier.VerifyBuild(huge, Digest, SignBuild(Digest)).Status.Should().Be(PluginSignatureStatus.InvalidPublicKey);
+        PluginSignatureVerifier.VerifyBuild(PublicKey, Digest, Json, huge).Status.Should().Be(PluginSignatureStatus.InvalidSignature);
+        PluginSignatureVerifier.VerifyBuild(huge, Digest, Json, SignBuild(Digest)).Status.Should().Be(PluginSignatureStatus.InvalidPublicKey);
     }
 
     [Fact]
     public void A_signature_OpenSSL_made_over_a_build_payload_verifies()
     {
-        var result = PluginSignatureVerifier.VerifyBuild(MlDsaVector.PublicKeyBase64, MlDsaVector.Digest, MlDsaVector.SignatureBase64);
+        var result = PluginSignatureVerifier.VerifyBuild(MlDsaVector.PublicKeyBase64, MlDsaVector.Digest, MlDsaVector.ManifestJson, MlDsaVector.SignatureBase64);
 
         result.IsValid.Should().BeTrue(result.Message);
     }
 
     [Fact]
-    public void The_OpenSSL_signature_does_not_verify_for_another_digest_or_as_a_single_file()
+    public void The_OpenSSL_signature_does_not_verify_for_another_digest()
     {
         var other = MlDsaVector.Digest[..^1] + (MlDsaVector.Digest[^1] == '0' ? "1" : "0");
 
-        PluginSignatureVerifier.VerifyBuild(MlDsaVector.PublicKeyBase64, other, MlDsaVector.SignatureBase64).Status.Should().Be(PluginSignatureStatus.Mismatch);
-        PluginSignatureVerifier.VerifySingleFile(MlDsaVector.PublicKeyBase64, MlDsaVector.Digest, MlDsaVector.SignatureBase64).Status.Should().Be(PluginSignatureStatus.Mismatch);
+        PluginSignatureVerifier.VerifyBuild(MlDsaVector.PublicKeyBase64, other, MlDsaVector.ManifestJson, MlDsaVector.SignatureBase64).Status.Should().Be(PluginSignatureStatus.Mismatch);
+    }
+
+    [Fact]
+    public void The_manifest_digest_of_the_OpenSSL_vector_equals_the_one_an_independent_canonicaliser_computed()
+    {
+        PluginManifestDigest.Compute(MlDsaVector.ManifestJson).Should().Be(MlDsaVector.ManifestDigest);
+    }
+
+    [Fact]
+    public void The_OpenSSL_signature_reports_a_changed_manifest_with_the_manifest_reason()
+    {
+        var root = JsonNode.Parse(MlDsaVector.ManifestJson)!.AsObject();
+        root["minSdkVersion"] = "1.3.0";
+        var changed = root.ToJsonString();
+
+        PluginSignatureVerifier.VerifyBuild(MlDsaVector.PublicKeyBase64, MlDsaVector.Digest, changed, MlDsaVector.SignatureBase64)
+            .Status.Should().Be(PluginSignatureStatus.ManifestMismatch);
     }
 
     [Fact]

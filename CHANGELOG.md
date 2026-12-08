@@ -63,8 +63,16 @@ change.
   `TriggerTypeResponse`, `PluginConfigFieldResponse`, `PluginConfigFieldOptionResponse` and
   `ExpressionContextSchemaNode`. The REST validation attributes `NoControlCharactersAttribute` and
   `UnboundedTextAttribute` of `Reeve.Contracts.Validation` are removed too.
-- `reeve-plugindev pack --key` signs each build with ML-DSA-65 (FIPS 204, pure mode, empty context) over the same
-  payload as before, in place of Ed25519. The key is the PKCS#8 PEM that `openssl genpkey -algorithm ML-DSA-65` writes;
+- `reeve-plugindev pack --key` signs each build with ML-DSA-65 (FIPS 204, pure mode, empty context), in place of
+  Ed25519, and the signature covers the manifest. The payload is the UTF-8 text `reeve-build-v2:<build digest>:<manifest
+  digest>`. The manifest digest is the lowercase hex SHA-256 of the RFC 8785 canonical JSON of `reeve-plugin.json`
+  without its top-level `signature`, `manifestSha256` and `builds`, so `minSdkVersion`, the permissions, the sidecar
+  images and every other field are signed, and adding a build leaves the other builds' signatures valid. `pack` writes
+  the digest into each build as `manifestSha256`. A number in the manifest must be an integer within ±2^53 and a member
+  name may not repeat; `pack` refuses anything else. `PluginManifestDigest` computes the digest;
+  `PluginSignatureVerifier.VerifyBuild` and `VerifySingleFile` take the manifest text and report `ManifestMismatch` or
+  `InvalidManifest`; `PluginBuildDigest.Payload` and `SingleFilePayload` take the manifest digest. A `reeve-build-v1:`
+  signature is not accepted. The key is the PKCS#8 PEM that `openssl genpkey -algorithm ML-DSA-65` writes;
   an Ed25519 key, or any other file, is refused with that command. A `signature` is 4412 base64 characters, and
   `PluginManifestSignatureRules` refuses any other length. A public key is the base64 of 1952 raw bytes. Signing needs
   a platform where .NET has ML-DSA-65: Linux with OpenSSL 3.5 or newer, or Windows with ML-DSA in CNG, not macOS.
@@ -78,6 +86,7 @@ change.
 - `Reeve.PluginPackaging` verifies build signatures: `PluginSignatureVerifier.VerifyBuild`, `VerifySingleFile` and
   `Verify` take the base64 public key and signature and return a `PluginSignatureResult`.
   `PluginBuildDigest.SingleFilePayload` builds the payload of a single-file artefact beside `PluginBuildDigest.Payload`.
+  `PluginBuildsReader` accepts `manifestSha256` in a build.
 
 ### Changed
 

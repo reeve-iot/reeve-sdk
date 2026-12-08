@@ -19,7 +19,7 @@ public static partial class PluginBuildsReader
 {
     private static readonly string[] TopLevelBuildFields =
         ["sha256", "signature", "minSdkVersion", "minBackendVersion", "compatibility"];
-    private static readonly string[] BuildFields = ["targetFramework", "sha256", "signature", "minSdkVersion", "minBackendVersion"];
+    private static readonly string[] BuildFields = ["targetFramework", "sha256", "signature", "manifestSha256", "minSdkVersion", "minBackendVersion"];
 
     [GeneratedRegex(@"^net([1-9][0-9]{0,2})\.0$")]
     private static partial Regex FrameworkName();
@@ -112,6 +112,10 @@ public static partial class PluginBuildsReader
             if (signature is not null
                 && PluginManifestSignatureRules.ValidateSignatureFields(signature, null) is { Count: > 0 } signatureErrors)
                 return Invalid($"Build {framework} has an invalid 'signature': {string.Join("; ", signatureErrors)}");
+
+            var manifestSha = Text(element, PluginManifestDigest.DeclaredDigestMember, out var manifestShaError);
+            if (manifestShaError is not null || manifestSha is not null && !Hex64().IsMatch(manifestSha))
+                return Invalid($"Build {framework} has a '{PluginManifestDigest.DeclaredDigestMember}' that is not 64 lowercase hex characters.");
 
             var floor = ReadFloor(element, $"Build {framework}", out var floorError);
             if (floorError is not null)
