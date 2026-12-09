@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Microsoft.Extensions.Logging;
 using Reeve.PluginAbstractions;
@@ -7,6 +8,11 @@ namespace Reeve.PluginObservation;
 
 internal sealed class ReplayPluginCopy : IAsyncDisposable
 {
+    internal const string UnreferencedCodeMessage =
+        "Loads the plugin assembly from a path and finds and instantiates its factory by reflection; the trimmer cannot see the plugin's types.";
+    internal const string DynamicCodeMessage =
+        "Loads and JIT-compiles the plugin assembly at runtime, which NativeAOT does not support.";
+
     private readonly PluginLoadContext _context;
 
     private ReplayPluginCopy(PluginLoadContext context, ObserveHostServices host, IReevePlugin plugin,
@@ -35,6 +41,8 @@ internal sealed class ReplayPluginCopy : IAsyncDisposable
     public IAdapterObservationConsumer Consumer { get; }
     public IAdapterObservationCheckpointSource? Checkpoints { get; }
 
+    [RequiresUnreferencedCode(UnreferencedCodeMessage)]
+    [RequiresDynamicCode(DynamicCodeMessage)]
     public static ReplayPluginCopy Load(string dllPath, string replicaId, Guid instanceId, ILogger logger, bool follower)
     {
         var context = new PluginLoadContext(dllPath, $"observe-{replicaId}");
@@ -56,6 +64,7 @@ internal sealed class ReplayPluginCopy : IAsyncDisposable
         _context.Retire();
     }
 
+    [RequiresUnreferencedCode(UnreferencedCodeMessage)]
     private static Type[] Types(Assembly assembly)
     {
         try
