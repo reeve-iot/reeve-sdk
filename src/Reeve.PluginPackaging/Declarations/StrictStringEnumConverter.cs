@@ -9,7 +9,7 @@ public sealed class StrictStringEnumConverter<TEnum> : JsonConverter<TEnum>
     where TEnum : struct, Enum
 {
     private static readonly JsonConverter<TEnum> Names = (JsonConverter<TEnum>)new JsonStringEnumConverter<TEnum>(namingPolicy: null, allowIntegerValues: false)
-        .CreateConverter(typeof(TEnum), new JsonSerializerOptions())!;
+        .CreateConverter(typeof(TEnum), new JsonSerializerOptions());
 
     private static readonly FrozenDictionary<string, TEnum> ValuesByName = Enum.GetValues<TEnum>()
         .Distinct()

@@ -12,6 +12,11 @@ public static class PluginDeclarationRules
     public const int MaxListEntries = 256;
     public const int MaxTextLength = 2048;
 
+    private const string DisplayNameSuffix = ".displayName";
+    private const string DescriptionSuffix = ".description";
+    private const string NameSuffix = ".name";
+    private const string TypeSuffix = ".type";
+
     public static string? Refusal(PluginDeclaration declaration)
     {
         var root = PluginDeclarationSchema.Member;
@@ -36,8 +41,8 @@ public static class PluginDeclarationRules
     }
 
     private static string? Factory(PluginFactoryDescriptor factory, string path) =>
-        Text(factory.DisplayName, path + ".displayName")
-        ?? Text(factory.Description, path + ".description")
+        Text(factory.DisplayName, path + DisplayNameSuffix)
+        ?? Text(factory.Description, path + DescriptionSuffix)
         ?? List(factory.ConfigurationSchema, path + ".configurationSchema", MaxListEntries, ConfigField)
         ?? List(factory.DiscoveryMatchers, path + ".discoveryMatchers", MaxListEntries, Matcher)
         ?? Texts(factory.RequestedPermissions, path + ".requestedPermissions")
@@ -46,8 +51,8 @@ public static class PluginDeclarationRules
 
     private static string? Block(BlockTypeDescriptor block, string path) =>
         Text(block.BlockTypeId, path + ".blockTypeId")
-        ?? Text(block.DisplayName, path + ".displayName")
-        ?? Text(block.Description, path + ".description")
+        ?? Text(block.DisplayName, path + DisplayNameSuffix)
+        ?? Text(block.Description, path + DescriptionSuffix)
         ?? Text(block.Category, path + ".category")
         ?? List(block.Inputs, path + ".inputs", MaxListEntries, Port)
         ?? List(block.Outputs, path + ".outputs", MaxListEntries, Port)
@@ -59,51 +64,51 @@ public static class PluginDeclarationRules
 
     private static string? Trigger(TriggerTypeDescriptor trigger, string path) =>
         Text(trigger.TriggerTypeId, path + ".triggerTypeId")
-        ?? Text(trigger.DisplayName, path + ".displayName")
-        ?? Text(trigger.Description, path + ".description")
+        ?? Text(trigger.DisplayName, path + DisplayNameSuffix)
+        ?? Text(trigger.Description, path + DescriptionSuffix)
         ?? List(trigger.ConfigurationSchema, path + ".configurationSchema", MaxListEntries, ConfigField)
         ?? List(trigger.FirePayloadSchema, path + ".firePayloadSchema", MaxListEntries, PayloadField);
 
     private static string? Port(BlockPortDescriptor port, string path) =>
-        Text(port.Name, path + ".name")
-        ?? Text(port.DisplayName, path + ".displayName")
-        ?? Text(port.Type, path + ".type")
+        Text(port.Name, path + NameSuffix)
+        ?? Text(port.DisplayName, path + DisplayNameSuffix)
+        ?? Text(port.Type, path + TypeSuffix)
         ?? OptionalTexts(port.AllowedValues, path + ".allowedValues")
         ?? List(port.ScopeVariables, path + ".scopeVariables", MaxListEntries, ScopeVariable);
 
     private static string? ScopeVariable(BlockScopeVariableDescriptor variable, string path) =>
-        Text(variable.Name, path + ".name") ?? Text(variable.Type, path + ".type");
+        Text(variable.Name, path + NameSuffix) ?? Text(variable.Type, path + TypeSuffix);
 
     private static string? BlockField(BlockConfigFieldDescriptor field, string path) =>
-        Text(field.Name, path + ".name")
+        Text(field.Name, path + NameSuffix)
         ?? Text(field.Label, path + ".label")
         ?? Text(field.DefaultValue, path + ".defaultValue")
-        ?? Text(field.Description, path + ".description")
+        ?? Text(field.Description, path + DescriptionSuffix)
         ?? OptionalTexts(field.AllowedValues, path + ".allowedValues");
 
     private static string? TypeParameter(BlockTypeParameterDescriptor parameter, string path) =>
-        Text(parameter.Name, path + ".name") ?? Texts(parameter.Constraints, path + ".constraints");
+        Text(parameter.Name, path + NameSuffix) ?? Texts(parameter.Constraints, path + ".constraints");
 
     private static string? SubCanvas(BlockSubCanvasDescriptor canvas, string path) =>
-        Text(canvas.Name, path + ".name")
+        Text(canvas.Name, path + NameSuffix)
         ?? List(canvas.Inputs, path + ".inputs", MaxListEntries, Port)
         ?? List(canvas.Outputs, path + ".outputs", MaxListEntries, Port);
 
     private static string? PayloadField(TriggerPayloadFieldDescriptor field, string path) =>
-        Text(field.Name, path + ".name") ?? Text(field.Type, path + ".type") ?? Text(field.Description, path + ".description");
+        Text(field.Name, path + NameSuffix) ?? Text(field.Type, path + TypeSuffix) ?? Text(field.Description, path + DescriptionSuffix);
 
     private static string? ConfigField(PluginConfigField field, string path) =>
-        Text(field.Name, path + ".name")
+        Text(field.Name, path + NameSuffix)
         ?? Text(field.Label, path + ".label")
         ?? Text(field.DefaultValue, path + ".defaultValue")
-        ?? Text(field.Description, path + ".description")
+        ?? Text(field.Description, path + DescriptionSuffix)
         ?? (field.Options is null ? null : List(field.Options, path + ".options", MaxListEntries, Option));
 
     private static string? Option(PluginConfigFieldOption option, string path) =>
         Text(option.Value, path + ".value") ?? Text(option.Label, path + ".label");
 
     private static string? Matcher(PluginDiscoveryMatcher matcher, string path) =>
-        Text(matcher.Type, path + ".type")
+        Text(matcher.Type, path + TypeSuffix)
         ?? Map(matcher.Criteria, path + ".criteria")
         ?? (matcher.Prefill is null ? null : Map(matcher.Prefill, path + ".prefill"));
 

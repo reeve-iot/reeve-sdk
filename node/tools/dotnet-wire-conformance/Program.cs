@@ -3,6 +3,8 @@ using Reeve.Adapters.Protocol;
 using Reeve.Adapters.Protocol.Session;
 using Reeve.Adapters.Protocol.MockGateway;
 
+const string DeviceId = "dev-1";
+
 var mode = args.Length > 0 ? args[0] : "fixtures";
 
 switch (mode)
@@ -31,11 +33,11 @@ static void EmitFixtures()
         "6f9619ff-8b86-d011-b42d-00cf4fc964ff", "1.2.3", "spec-hash", new ProtocolRange("1", "1")));
 
     var dataState = SessionProtocol.CreateData(new DeviceStateMessage(
-        ExternalId: "dev-1",
+        ExternalId: DeviceId,
         Telemetry: new Dictionary<string, object> { ["level"] = 42, ["on"] = true }));
 
     var dataDiscovered = SessionProtocol.CreateData(new DiscoveredDeviceMessage(
-        ExternalId: "dev-1", Vendor: "acme", FriendlyName: "Lamp"));
+        ExternalId: DeviceId, Vendor: "acme", FriendlyName: "Lamp"));
 
     var dataHealth = SessionProtocol.CreateData(new AdapterHealthMessage(
         AdapterType: "echo", InstanceId: "inst-1", Status: AdapterStatus.Online,
@@ -52,8 +54,8 @@ static void EmitFixtures()
     var ack = SessionProtocol.CreateAck("orig-123");
     var heartbeat = SessionProtocol.CreateHeartbeat();
     var snapshot = SessionProtocol.CreateSnapshot(new SnapshotPayload(
-        new[] { new DiscoveredDeviceMessage("dev-1", "acme") },
-        new[] { new DeviceStateMessage("dev-1", new Dictionary<string, object> { ["on"] = false }) }));
+        new[] { new DiscoveredDeviceMessage(DeviceId, "acme") },
+        new[] { new DeviceStateMessage(DeviceId, new Dictionary<string, object> { ["on"] = false }) }));
     var commandResponse = SessionProtocol.CreateCommandResponse(new AdapterCommandResponse(
         CorrelationId: Guid.Parse("11111111-2222-3333-4444-555555555555"), Success: true));
 

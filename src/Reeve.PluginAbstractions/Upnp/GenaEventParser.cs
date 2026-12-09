@@ -6,8 +6,6 @@ namespace Reeve.PluginAbstractions.Upnp;
 /// the DLNA and Sonos drivers would otherwise each re-implement.</summary>
 public static class GenaEventParser
 {
-    private const string EventNamespace = "urn:schemas-upnp-org:event-1-0";
-
     /// <summary>Matches by LOCAL name, so namespace prefixes are irrelevant; a <c>LastChange</c> value is
     /// un-escaped nested XML for the driver to parse further. Malformed XML yields an empty map.</summary>
     public static IReadOnlyDictionary<string, string> ParsePropertySet(string xml)

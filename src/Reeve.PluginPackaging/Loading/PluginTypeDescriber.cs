@@ -132,26 +132,6 @@ public sealed class PluginTypeDescriber(ILogger? logger = null)
         }
     }
 
-    private static BlockPortDescriptor CopyPort(BlockPortDefinition port) =>
-        new(
-            port.Name,
-            port.DisplayName,
-            port.Type.Name,
-            port.IsRequired,
-            port.AllowedValues?.ToList(),
-            port.ScopeVariables.Select(variable => new BlockScopeVariableDescriptor(variable.Name, variable.Type)).ToList(),
-            port.SecretValues);
-
-    private static BlockConfigFieldDescriptor CopyBlockField(BlockConfigFieldDefinition field) =>
-        new(
-            field.Name,
-            field.Label,
-            Enum.Parse<BlockConfigFieldType>(field.Type.ToString()),
-            field.Required,
-            field.DefaultValue,
-            field.Description,
-            field.AllowedValues?.ToList());
-
     private static PluginFactoryDescriptor Copy(IPluginFactory factory)
     {
         try
@@ -174,6 +154,26 @@ public sealed class PluginTypeDescriber(ILogger? logger = null)
                 $"The factory {factory.GetType().FullName} failed to describe itself: {PluginExceptionText.MessageOf(exception.GetBaseException())}");
         }
     }
+
+    private static BlockPortDescriptor CopyPort(BlockPortDefinition port) =>
+        new(
+            port.Name,
+            port.DisplayName,
+            port.Type.Name,
+            port.IsRequired,
+            port.AllowedValues?.ToList(),
+            port.ScopeVariables.Select(variable => new BlockScopeVariableDescriptor(variable.Name, variable.Type)).ToList(),
+            port.SecretValues);
+
+    private static BlockConfigFieldDescriptor CopyBlockField(BlockConfigFieldDefinition field) =>
+        new(
+            field.Name,
+            field.Label,
+            Enum.Parse<BlockConfigFieldType>(field.Type.ToString()),
+            field.Required,
+            field.DefaultValue,
+            field.Description,
+            field.AllowedValues?.ToList());
 
     private static PluginConfigField CopyField(PluginConfigField field) =>
         field with { Options = field.Options?.Select(option => new PluginConfigFieldOption(option.Value, option.Label)).ToList() };

@@ -84,7 +84,7 @@ internal static class WatchCommand
         CancellationToken ct)
     {
         log.LogInformation("Rebuilding...");
-        var buildCode = await RunProcessAsync("dotnet", $"build \"{projectPath}\"", log, ct);
+        var buildCode = await RunProcessAsync("dotnet", $"build \"{projectPath}\"", ct);
         if (buildCode != 0)
         {
             log.LogWarning("Build failed (exit {Code}); skipping reload.", buildCode);
@@ -112,7 +112,7 @@ internal static class WatchCommand
         }
     }
 
-    private static async Task<int> RunProcessAsync(string filename, string args, ILogger log, CancellationToken ct)
+    private static async Task<int> RunProcessAsync(string filename, string args, CancellationToken ct)
     {
         var psi = new ProcessStartInfo(filename, args)
         {
@@ -133,7 +133,7 @@ internal static class WatchCommand
     private sealed class Debouncer : IDisposable
     {
         private readonly TimeSpan delay;
-        private readonly object gate = new();
+        private readonly Lock gate = new();
         private CancellationTokenSource? pending;
 
         public Debouncer(TimeSpan delay) { this.delay = delay; }

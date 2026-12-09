@@ -14,7 +14,7 @@ public sealed partial class PoolFixturePlugin
     {
         switch (Setting("discovery", ""))
         {
-            case "throw":
+            case ThrowMode:
                 throw new InvalidOperationException("discovery refused");
             case "wait":
                 Probe("discover-waiting");
@@ -61,7 +61,7 @@ public sealed partial class PoolFixturePlugin
 
     private OnboardingContext FixtureOnboardingContext()
     {
-        if (Setting("onboarding", "") == "throw")
+        if (Setting("onboarding", "") == ThrowMode)
         {
             throw new InvalidOperationException("onboarding context refused");
         }
@@ -75,7 +75,7 @@ public sealed partial class PoolFixturePlugin
     {
         switch (Setting("commission", ""))
         {
-            case "throw":
+            case ThrowMode:
                 throw new InvalidOperationException("commission refused");
             case "wait":
                 Probe("commission-waiting");
@@ -104,7 +104,7 @@ public sealed partial class PoolFixturePlugin
     {
         switch (Setting("http", ""))
         {
-            case "throw":
+            case ThrowMode:
                 throw new InvalidOperationException("http refused");
             case "wait":
                 Probe("http-waiting");
