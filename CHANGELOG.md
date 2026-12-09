@@ -7,6 +7,8 @@ change.
 
 ## Unreleased
 
+## 1.5.1
+
 ### Changed
 
 - `Reeve.PluginDeployment` and `Reeve.PluginObservation` are AOT-compatible: they are trimmable and build with the
