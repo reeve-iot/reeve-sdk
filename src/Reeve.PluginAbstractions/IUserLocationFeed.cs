@@ -17,7 +17,7 @@ public sealed record GeofenceEvent(
     string GeofenceName,
     GeofenceEventType EventType);
 
-[JsonConverter(typeof(JsonStringEnumConverter))]
+[JsonConverter(typeof(JsonStringEnumConverter<GeofenceEventType>))]
 public enum GeofenceEventType
 {
     Enter,

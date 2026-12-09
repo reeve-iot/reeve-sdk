@@ -147,7 +147,7 @@ stable version is published once; to correct a bad release, publish the next ver
   identity of the assemblies. `FileVersion` is the numeric core of `<Version>` with a trailing `.0`, and
   `InformationalVersion` is `<Version>` as written.
 - Every published library sets `EnablePackageValidation`. `PackageValidationBaselineVersion` is the last release on
-  nuget.org (1.4.0), and package validation fails the pack of a later package that breaks the API of the baseline.
+  nuget.org (1.5.0), and package validation fails the pack of a later package that breaks the API of the baseline.
 - The packages that depend on `Reeve.Workloads.*` and `ReeveWorkflow.Abstractions` take them as ranges bounded below by
   the version the SDK builds against and above by the next major version, so a plugin repository can move within the
   major version without a new SDK release.

@@ -13,6 +13,8 @@
     <Description>Sidecar deployment declarations of Reeve plugins: parsing, validation and rendering of the deployment section for the Docker, Kubernetes and manual workload providers.</Description>
     <PackageTags>reeve plugin sdk</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <WarningsAsErrors>$(WarningsAsErrors);$(ReeveAotAnalyzerErrors)</WarningsAsErrors>
     <ReeveSdkWorkloads>true</ReeveSdkWorkloads>
   </PropertyGroup>
 

@@ -13,7 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MyPlugin.csproj" />
-    <PackageReference Include="Reeve.PluginAuthoring.TestKit" Version="1.5.0" />
+    <PackageReference Include="Reeve.PluginAuthoring.TestKit" Version="1.5.1" />
   </ItemGroup>
 
   <ItemGroup>
