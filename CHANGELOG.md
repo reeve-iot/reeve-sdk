@@ -7,6 +7,16 @@ change.
 
 ## Unreleased
 
+## 1.5.2 - 2026-12-09
+
+### Changed
+
+- `FakePluginHostServices.With<T>` names its `impl` parameter in the `ArgumentException` it throws for a type that is
+  not an interface, where it named the type parameter `T`.
+- The SDK code is clean under the Sonar way comprehensive profile for C#: private helpers lost unused parameters and
+  fields, a repeated literal became a constant and a best-effort wait on a task no longer needs an empty `catch`. The
+  public API is unchanged.
+
 ## 1.5.1
 
 ### Changed
