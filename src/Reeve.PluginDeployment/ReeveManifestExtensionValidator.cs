@@ -10,8 +10,6 @@ public sealed class ReeveManifestExtensionValidator : IWorkloadExtensionValidato
     public static readonly IReadOnlyList<IWorkloadExtensionValidator> Registered =
         new IWorkloadExtensionValidator[] { new ReeveManifestExtensionValidator() };
 
-    private const string BootstrapPrefix = "bootstrap:";
-
     private static readonly HashSet<string> Keys = new(StringComparer.Ordinal) { "protocol", "apiSchema" };
 
     private static readonly HashSet<string> ProtocolKeys = new(StringComparer.Ordinal) { "version", "minSupported" };

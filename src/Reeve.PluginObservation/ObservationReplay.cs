@@ -68,7 +68,7 @@ public static class ObservationReplay
             await DeliverAsync(recorder, observation, observerTimeout, logger, ct).ConfigureAwait(false);
         }
 
-        var ownerState = (await owner.Checkpoints!.CreateCheckpointAsync(instance, ct).ConfigureAwait(false))?.Json;
+        var ownerState = (await owner.Checkpoints.CreateCheckpointAsync(instance, ct).ConfigureAwait(false))?.Json;
         var followerState = (await follower.Checkpoints!.CreateCheckpointAsync(instance, ct).ConfigureAwait(false))?.Json;
         if (ownerState is null && followerState is null)
             throw ObservationReplayException.Unusable("Neither copy published a checkpoint, so there is no state to compare.");

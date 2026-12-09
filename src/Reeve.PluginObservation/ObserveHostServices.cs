@@ -243,14 +243,14 @@ internal sealed class ObserveHostServices(string replicaId, bool owns, ILogger l
             DateTimeOffset updatedAtUtc, CancellationToken cancellationToken) =>
             effects.EffectTask($"{Store}.{nameof(SaveValueAsync)}");
 
+        public Task SaveValueAsync<TValue>(string integrationKey, string settingKey, TValue value,
+            JsonTypeInfo<TValue> typeInfo, DateTimeOffset updatedAtUtc, CancellationToken cancellationToken) =>
+            effects.EffectTask($"{Store}.{nameof(SaveValueAsync)}");
+
         [RequiresUnreferencedCode(ReflectionValueMessage)]
         [RequiresDynamicCode(ReflectionValueMessage)]
         public Task<TValue?> GetValueAsync<TValue>(string integrationKey, string settingKey, CancellationToken cancellationToken) =>
             Task.FromResult<TValue?>(default);
-
-        public Task SaveValueAsync<TValue>(string integrationKey, string settingKey, TValue value,
-            JsonTypeInfo<TValue> typeInfo, DateTimeOffset updatedAtUtc, CancellationToken cancellationToken) =>
-            effects.EffectTask($"{Store}.{nameof(SaveValueAsync)}");
 
         public Task<TValue?> GetValueAsync<TValue>(string integrationKey, string settingKey,
             JsonTypeInfo<TValue> typeInfo, CancellationToken cancellationToken) =>

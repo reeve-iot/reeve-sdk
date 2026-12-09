@@ -8,7 +8,7 @@ public sealed class MessageDeduplicator
     public const int DefaultCapacity = 4096;
 
     private readonly int _capacity;
-    private readonly object _gate = new();
+    private readonly Lock _gate = new();
     private readonly HashSet<string> _seen;
     private readonly Queue<string> _order;
 

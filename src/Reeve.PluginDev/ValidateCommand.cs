@@ -12,6 +12,8 @@ namespace Reeve.PluginDev;
 
 public static class ValidateCommand
 {
+    private const string PreflightRejected = "Pre-flight rejected: {Code} — {Details}";
+
     public static string DefaultSdkVersion => ToolSdkVersion.Current
         ?? throw new InvalidOperationException("This reeve-plugindev carries a Reeve.PluginAbstractions without a version.");
 
@@ -46,7 +48,7 @@ public static class ValidateCommand
         {
             var invalid = new PreflightValidationFailure(
                 PreflightValidationFailure.Codes.SdkVersionInvalid, new[] { $"The SDK version '{sdkVersion}' is not a version." });
-            log.LogWarning("Pre-flight rejected: {Code} — {Details}", invalid.Code, string.Join("; ", invalid.Details));
+            log.LogWarning(PreflightRejected, invalid.Code, string.Join("; ", invalid.Details));
             Console.WriteLine(JsonSerializer.Serialize(invalid));
             return 3;
         }
@@ -58,7 +60,7 @@ public static class ValidateCommand
         catch (PluginManifestException ex)
         {
             var tooLarge = new PreflightValidationFailure(ex.Reason, new[] { ex.Message });
-            log.LogWarning("Pre-flight rejected: {Code} — {Details}", tooLarge.Code, string.Join("; ", tooLarge.Details));
+            log.LogWarning(PreflightRejected, tooLarge.Code, string.Join("; ", tooLarge.Details));
             Console.WriteLine(JsonSerializer.Serialize(tooLarge));
             return 3;
         }
@@ -82,7 +84,7 @@ public static class ValidateCommand
                     _ => new PreflightValidationFailure(
                         "invalid_manifest", choice.Detail is { } detail ? new[] { detail } : NativeEntryUnselectableDetails),
                 };
-                log.LogWarning("Pre-flight rejected: {Code} — {Details}", refusal.Code, string.Join("; ", refusal.Details));
+                log.LogWarning(PreflightRejected, refusal.Code, string.Join("; ", refusal.Details));
                 Console.WriteLine(JsonSerializer.Serialize(refusal));
                 return 3;
             }
@@ -92,7 +94,7 @@ public static class ValidateCommand
                 var mismatch = new PreflightValidationFailure(
                     "dll_is_not_the_selected_build",
                     new[] { $"The build this tool selects is {chosen.TargetFramework}; --dll is not a {chosen.TargetFramework} assembly. Validate the selected build's DLL." });
-                log.LogWarning("Pre-flight rejected: {Code} — {Details}", mismatch.Code, string.Join("; ", mismatch.Details));
+                log.LogWarning(PreflightRejected, mismatch.Code, string.Join("; ", mismatch.Details));
                 Console.WriteLine(JsonSerializer.Serialize(mismatch));
                 return 3;
             }
@@ -109,7 +111,7 @@ public static class ValidateCommand
                 {
                     var unreadable = new PreflightValidationFailure(
                         PreflightValidationFailure.Codes.DepsUnreadable, new[] { $"'{depsPath}' is not valid JSON. Build the plugin again." });
-                    log.LogWarning("Pre-flight rejected: {Code} — {Details}", unreadable.Code, string.Join("; ", unreadable.Details));
+                    log.LogWarning(PreflightRejected, unreadable.Code, string.Join("; ", unreadable.Details));
                     Console.WriteLine(JsonSerializer.Serialize(unreadable));
                     return 3;
                 }
@@ -119,7 +121,7 @@ public static class ValidateCommand
                 && SdkCompatibility.JudgeFloorBound(builtFloor, compiledWith) is { IsCompatible: false } belowBuild)
             {
                 var bound = new PreflightValidationFailure(belowBuild.ReasonCode!, new[] { belowBuild.Message! });
-                log.LogWarning("Pre-flight rejected: {Code} — {Details}", bound.Code, string.Join("; ", bound.Details));
+                log.LogWarning(PreflightRejected, bound.Code, string.Join("; ", bound.Details));
                 Console.WriteLine(JsonSerializer.Serialize(bound));
                 return 3;
             }
@@ -148,7 +150,7 @@ public static class ValidateCommand
             var reason = new PreflightValidationFailure(
                 PreflightValidationFailure.Codes.PaddedTypeId,
                 new[] { $"pluginTypeId '{manifest.PluginTypeId}' has leading or trailing whitespace; the host stores it trimmed and refuses the install." });
-            log.LogWarning("Pre-flight rejected: {Code} — {Details}", reason.Code, string.Join("; ", reason.Details));
+            log.LogWarning(PreflightRejected, reason.Code, string.Join("; ", reason.Details));
             Console.WriteLine(JsonSerializer.Serialize(reason));
             return 3;
         }
@@ -158,7 +160,7 @@ public static class ValidateCommand
             var reason = new PreflightValidationFailure(
                 PreflightValidationFailure.Codes.UnroutableTypeId,
                 new[] { $"pluginTypeId '{manifest.PluginTypeId}' contains '/'; every per-type route under api/plugins binds a single path segment, so the host refuses the install." });
-            log.LogWarning("Pre-flight rejected: {Code} — {Details}", reason.Code, string.Join("; ", reason.Details));
+            log.LogWarning(PreflightRejected, reason.Code, string.Join("; ", reason.Details));
             Console.WriteLine(JsonSerializer.Serialize(reason));
             return 3;
         }
@@ -168,7 +170,7 @@ public static class ValidateCommand
             var reason = new PreflightValidationFailure(
                 PreflightValidationFailure.Codes.ReservedStorageNamespace,
                 new[] { $"pluginTypeId '{manifest.PluginTypeId}' contains ':' or is a dot segment; the type id is the plugin's object-storage namespace and ':' is reserved for the host's own namespaces, so the host refuses the install." });
-            log.LogWarning("Pre-flight rejected: {Code} — {Details}", reason.Code, string.Join("; ", reason.Details));
+            log.LogWarning(PreflightRejected, reason.Code, string.Join("; ", reason.Details));
             Console.WriteLine(JsonSerializer.Serialize(reason));
             return 3;
         }
@@ -176,7 +178,7 @@ public static class ValidateCommand
         var (refusedByInstaller, document, isSource) = await InstallerRefusalAsync(manifestPath, dllPath);
         if (refusedByInstaller is not null)
         {
-            log.LogWarning("Pre-flight rejected: {Code} — {Details}", refusedByInstaller.Code, string.Join("; ", refusedByInstaller.Details));
+            log.LogWarning(PreflightRejected, refusedByInstaller.Code, string.Join("; ", refusedByInstaller.Details));
             Console.WriteLine(JsonSerializer.Serialize(refusedByInstaller));
             return 3;
         }
@@ -211,7 +213,7 @@ public static class ValidateCommand
                 Console.WriteLine("{\"status\":\"ok\"}");
                 return 0;
             case PreflightValidationResult.Failure f:
-                log.LogWarning("Pre-flight rejected: {Code} — {Details}", f.Reason.Code, string.Join("; ", f.Reason.Details));
+                log.LogWarning(PreflightRejected, f.Reason.Code, string.Join("; ", f.Reason.Details));
                 Console.WriteLine(JsonSerializer.Serialize(f.Reason));
                 return 3;
             default:

@@ -242,7 +242,7 @@ internal static class CanonicalModel
         var list = new List<string>();
         foreach (var v in values)
         {
-            list.Add((string)v!);
+            list.Add((string)v);
         }
 
         return list;

@@ -11,13 +11,12 @@ public sealed class ClientWebSocketTransport : IWorkloadClientTransport
     private const int ReceiveChunkBytes = 8192;
 
     private readonly Uri gatewayUri;
-    private readonly string bearerToken;
     private readonly ClientWebSocket socket;
 
     public ClientWebSocketTransport(Uri gatewayUri, string bearerToken)
     {
         this.gatewayUri = gatewayUri ?? throw new ArgumentNullException(nameof(gatewayUri));
-        this.bearerToken = bearerToken ?? throw new ArgumentNullException(nameof(bearerToken));
+        ArgumentNullException.ThrowIfNull(bearerToken);
         socket = new ClientWebSocket();
         socket.Options.SetRequestHeader("Authorization", $"Bearer {bearerToken}");
     }

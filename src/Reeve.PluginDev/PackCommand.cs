@@ -19,6 +19,7 @@ internal sealed class PackException(string message) : Exception(message);
 public static partial class PackCommand
 {
     public const long DefaultLayerCapBytes = 50L * 1024L * 1024L;
+    private const string ManifestFileName = "reeve-plugin.json";
     private const string StagingPrefix = ".pack-staging-";
     public delegate Task<string> ProcessRunner(string file, IEnumerable<string> arguments, string workingDirectory);
 
@@ -40,7 +41,7 @@ public static partial class PackCommand
         {
             var project = Path.GetFullPath(parsed.Require("project"));
             var manifestPath = Path.GetFullPath(parsed.GetValueOrDefault("manifest")
-                ?? Path.Combine(Path.GetDirectoryName(project)!, "reeve-plugin.json"));
+                ?? Path.Combine(Path.GetDirectoryName(project)!, ManifestFileName));
             output = Path.GetFullPath(parsed.GetValueOrDefault("out") ?? "reeve-plugin-pack");
             var keyPath = parsed.GetValueOrDefault("key");
             var unsigned = parsed.ContainsKey("unsigned");
@@ -126,7 +127,7 @@ public static partial class PackCommand
                     removed.Count, framework, string.Join(", ", removed));
                 foreach (var path in Directory.EnumerateFiles(publishDir, "*", SearchOption.AllDirectories))
                     if (sharedNames.Contains(Path.GetFileNameWithoutExtension(path)) || PluginReleaseFiles.IsDebugSymbols(path)) File.Delete(path);
-                foreach (var path in Directory.EnumerateFiles(publishDir, "reeve-plugin.json", SearchOption.AllDirectories)) File.Delete(path);
+                foreach (var path in Directory.EnumerateFiles(publishDir, ManifestFileName, SearchOption.AllDirectories)) File.Delete(path);
                 PackLayerStrip.VerifyClosure(publishDir, plugin, sharedNames, deps.RootElement);
 
                 var dllPath = Path.Combine(publishDir, entryName);
@@ -185,7 +186,7 @@ public static partial class PackCommand
                     throw new PackException("The backend would refuse the build (invalid_manifest): Manifest 'hosts': "
                         + string.Join("; ", faults.Select(f => $"{f.Code}: {f.Message}")));
             }
-            var stagedManifest = Path.Combine(staging, "reeve-plugin.json");
+            var stagedManifest = Path.Combine(staging, ManifestFileName);
             await File.WriteAllTextAsync(stagedManifest, manifestText);
             var stagedTar = Path.Combine(staging, "layer.tar");
             await WriteLayerTarAsync(staging, frameworks, stagedManifest, stagedTar);
@@ -196,7 +197,7 @@ public static partial class PackCommand
             foreach (var old in previousOutput)
                 if (Directory.Exists(old)) Directory.Delete(old, recursive: true); else File.Delete(old);
             foreach (var framework in frameworks) Directory.Move(Path.Combine(staging, framework), Path.Combine(output, framework));
-            File.Move(stagedManifest, Path.Combine(output, "reeve-plugin.json"));
+            File.Move(stagedManifest, Path.Combine(output, ManifestFileName));
             File.Move(stagedTar, Path.Combine(output, "layer.tar"));
             log.LogInformation("Packed {FrameworkCount} framework build(s) into {Output}", frameworks.Length, output);
             return 0;
@@ -225,18 +226,18 @@ public static partial class PackCommand
     {
         if (File.Exists(output)) throw new PackException($"The output path is a file: {output}");
         if (!Directory.Exists(output)) return [];
-        if (string.Equals(Path.Combine(output, "reeve-plugin.json"), manifestPath, StringComparison.Ordinal))
+        if (string.Equals(Path.Combine(output, ManifestFileName), manifestPath, StringComparison.Ordinal))
             throw new PackException($"The output directory {output} holds the committed manifest; refusing to replace it.");
         var entries = Directory.GetFileSystemEntries(output);
-        bool Owned(string path)
+        static bool Owned(string path)
         {
             var name = Path.GetFileName(path);
             return Directory.Exists(path)
                 ? FrameworkName().IsMatch(name) || name.StartsWith(StagingPrefix, StringComparison.Ordinal)
-                : name is "reeve-plugin.json" or "layer.tar";
+                : name is ManifestFileName or "layer.tar";
         }
         var onlyStaging = entries.All(path => Directory.Exists(path) && Path.GetFileName(path).StartsWith(StagingPrefix, StringComparison.Ordinal));
-        if (entries.Length > 0 && (!entries.All(Owned) || !(onlyStaging || File.Exists(Path.Combine(output, "reeve-plugin.json")))))
+        if (entries.Length > 0 && (!entries.All(Owned) || !(onlyStaging || File.Exists(Path.Combine(output, ManifestFileName)))))
             throw new PackException($"The output directory {output} is not empty and does not hold a previous pack output; refusing to delete its content.");
         return [.. entries];
     }
@@ -338,27 +339,29 @@ public static partial class PackCommand
     {
         var libraries = deps.GetProperty("libraries");
         foreach (var target in deps.GetProperty("targets").EnumerateObject())
-        foreach (var library in target.Value.EnumerateObject())
         {
-            if (!libraries.TryGetProperty(library.Name, out var metadata)
-                || !string.Equals(metadata.TryGetProperty("type", out var type) ? type.GetString() : null, "package", StringComparison.OrdinalIgnoreCase)) continue;
-            foreach (var assetKind in new[] { "runtime", "runtimeTargets" })
+            foreach (var library in target.Value.EnumerateObject())
             {
-                if (!library.Value.TryGetProperty(assetKind, out var files)) continue;
-                foreach (var asset in files.EnumerateObject())
+                if (!libraries.TryGetProperty(library.Name, out var metadata)
+                    || !string.Equals(metadata.TryGetProperty("type", out var type) ? type.GetString() : null, "package", StringComparison.OrdinalIgnoreCase)) continue;
+                foreach (var assetKind in new[] { "runtime", "runtimeTargets" })
                 {
-                    var assemblyName = Path.GetFileNameWithoutExtension(asset.Name);
-                    if (!sharedNames.Contains(assemblyName) || !frameworkAssemblies.TryGetValue(assemblyName, out var provided)) continue;
-                    if (!asset.Value.TryGetProperty("assemblyVersion", out var versionText) || !Version.TryParse(versionText.GetString(), out var referenced)) continue;
-                    if (referenced > provided)
-                        throw new PackException($"{framework} references host-shared assembly {assemblyName} {referenced}, above the {provided} its framework provides: "
-                            + DescribePuller(target.Value, libraries, library.Name, plugin));
+                    if (!library.Value.TryGetProperty(assetKind, out var files)) continue;
+                    foreach (var asset in files.EnumerateObject())
+                    {
+                        var assemblyName = Path.GetFileNameWithoutExtension(asset.Name);
+                        if (!sharedNames.Contains(assemblyName) || !frameworkAssemblies.TryGetValue(assemblyName, out var provided)) continue;
+                        if (!asset.Value.TryGetProperty("assemblyVersion", out var versionText) || !Version.TryParse(versionText.GetString(), out var referenced)) continue;
+                        if (referenced > provided)
+                            throw new PackException($"{framework} references host-shared assembly {assemblyName} {referenced}, above the {provided} its framework provides: "
+                                + DescribePuller(target.Value, library.Name, plugin));
+                    }
                 }
             }
         }
     }
 
-    private static string DescribePuller(JsonElement target, JsonElement libraries, string offending, string plugin)
+    private static string DescribePuller(JsonElement target, string offending, string plugin)
     {
         var rootKey = target.EnumerateObject().Select(p => p.Name).FirstOrDefault(key => key.StartsWith(plugin + "/", StringComparison.OrdinalIgnoreCase));
         if (rootKey is null) return $"package {offending}.";

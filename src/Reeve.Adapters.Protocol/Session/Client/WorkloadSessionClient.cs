@@ -506,13 +506,7 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
             response = new AdapterCommandResponse(command.CorrelationId, false, ErrorCode: "handler_error", ErrorMessage: ex.Message);
         }
 
-        try
-        {
-            await SendControlAsync(transport, sendLock, SessionProtocol.CreateCommandResponse(response), token).ConfigureAwait(false);
-        }
-        catch (Exception)
-        {
-        }
+        await SendControlAsync(transport, sendLock, SessionProtocol.CreateCommandResponse(response), token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
     }
 
     private sealed class InboundCommandScope(int maxConcurrency) : IDisposable
@@ -560,13 +554,7 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
 
         public async Task DrainAsync()
         {
-            try
-            {
-                await Task.WhenAll(inFlight.Keys.ToArray()).ConfigureAwait(false);
-            }
-            catch (Exception)
-            {
-            }
+            await Task.WhenAll(inFlight.Keys.ToArray()).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
 
         public void Dispose() => gate.Dispose();
@@ -593,13 +581,7 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
 
     private static async Task Swallow(Task task)
     {
-        try
-        {
-            await task.ConfigureAwait(false);
-        }
-        catch
-        {
-        }
+        await task.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
     }
 
     public ValueTask DisposeAsync()
