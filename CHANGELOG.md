@@ -7,6 +7,14 @@ change.
 
 ## Unreleased
 
+## 1.5.3 - 2026-12-09
+
+### Changed
+
+- The SDK packages and the `reeve-plugindev` tool take `ReeveWorkflow.Abstractions` from 1.3.1, and the Trigger and
+  Block templates pin 1.3.1. A plugin built against `ReeveWorkflow.Abstractions` 1.3 now loads in `reeve-plugindev
+  declare`, which shipped 1.2.0 and failed with a missing `ReeveWorkflow.Abstractions` assembly.
+
 ## 1.5.2 - 2026-12-09
 
 ### Changed

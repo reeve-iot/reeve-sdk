@@ -82,7 +82,7 @@
       "groupName": "Python dependencies"
     },
     {
-      "description": "The plugin template is versioned with the SDK: a release sets the pins of the package ids this repository packs, and of the reeve.plugindev tool, under templates/ to the <Version> in Directory.Build.props.",
+      "description": "The plugin template is versioned with the SDK: a release sets the pins of the package ids this repository packs, and of the reeve.plugindev tool, under templates/ to the <Version> in Directory.Build.props, and the ReeveWorkflow.Abstractions pin to the lower bound of its range in Directory.Packages.props.",
       "matchFileNames": [
         "templates/**"
       ],
@@ -97,7 +97,8 @@
         "Reeve.PluginDeployment",
         "Reeve.PluginDev",
         "Reeve.PluginObservation",
-        "Reeve.PluginPackaging"
+        "Reeve.PluginPackaging",
+        "ReeveWorkflow.Abstractions"
       ],
       "enabled": false
     },

@@ -118,6 +118,20 @@ jobs:
             echo '</configuration>'
           } > "$RUNNER_TEMP/plugin-test/nuget.config"
           cat "$RUNNER_TEMP/plugin-test/nuget.config"
+      - name: Check that the template pins the workflow contract at the SDK's lower bound
+        run: |
+          set -euo pipefail
+          floor=$(sed -n 's:.*Include="ReeveWorkflow.Abstractions" Version="\[\([^,]*\),.*:\1:p' Directory.Packages.props)
+          test -n "$floor"
+          status=0
+          for project in templates/Reeve.PluginTemplate/content/*/MyPlugin.csproj; do
+            pin=$(sed -n 's:.*Include="ReeveWorkflow.Abstractions" Version="\([^"]*\)".*:\1:p' "$project")
+            if [ -n "$pin" ] && [ "$pin" != "$floor" ]; then
+              echo "::error file=$project::ReeveWorkflow.Abstractions is pinned at $pin but must be $floor, the lower bound in Directory.Packages.props and the version the reeve-plugindev tool ships; the tool cannot load a plugin built against a later version."
+              status=1
+            fi
+          done
+          exit $status
       - name: Generate, build and test every kind
         run: |
           set -euo pipefail

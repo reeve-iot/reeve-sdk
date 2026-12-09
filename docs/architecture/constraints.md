@@ -149,8 +149,11 @@ stable version is published once; to correct a bad release, publish the next ver
 - Every published library sets `EnablePackageValidation`. `PackageValidationBaselineVersion` is the last release on
   nuget.org (1.5.1), and package validation fails the pack of a later package that breaks the API of the baseline.
 - The packages that depend on `Reeve.Workloads.*` and `ReeveWorkflow.Abstractions` take them as ranges bounded below by
-  the version the SDK builds against and above by the next major version, so a plugin repository can move within the
-  major version without a new SDK release.
+  the version the SDK builds against and above by the next major version, so a plugin repository can move
+  `Reeve.Workloads.*` within the major version without a new SDK release. `ReeveWorkflow.Abstractions` is shared with
+  the plugin's load context, and a plugin built against a later minor version loads only in a host and a
+  `reeve-plugindev` tool that carry that version or a later one. The tool ships the lower bound, so the plugin template
+  pins the lower bound, and a plugin that needs a later version waits for an SDK release that raises it.
 - A library bump that is not additive is a major release of the SDK.
 
 ## What the build enforces
