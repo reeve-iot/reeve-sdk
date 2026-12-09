@@ -141,8 +141,10 @@ in `Directory.Build.props`; `node/package.json` and the root of `node/package-lo
    `#nullable enable` as the only line of the Unshipped file.
 2. Set every SDK package pin under `templates/` to the same version: `Reeve.PluginAbstractions` and
    `Reeve.PluginAuthoring.TestKit` in the `MyPlugin.csproj` and `MyPlugin.Tests.csproj` files, and `reeve.plugindev` in
-   each `.config/dotnet-tools.json`. The template job of CI fails when a pin differs from `<Version>`. Renovate does
-   not update these pins; third-party pins under `templates/` stay with Renovate.
+   each `.config/dotnet-tools.json`. The template job of CI fails when a pin differs from `<Version>`. The
+   `ReeveWorkflow.Abstractions` pin in the Trigger and Block `MyPlugin.csproj` equals the lower bound of its range in
+   `Directory.Packages.props`, the version the `reeve-plugindev` tool ships, and the template job fails when it
+   differs. Renovate does not update these pins; third-party pins under `templates/` stay with Renovate.
 3. Merge to `main`, then push the tag `v<version>`.
 4. Approve the `nuget` environment when the `publish-nuget` job waits for it. Only a `v*` tag can deploy to that
    environment.
