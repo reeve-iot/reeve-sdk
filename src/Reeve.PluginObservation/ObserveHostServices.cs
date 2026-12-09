@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Caching.Memory;
@@ -223,6 +224,8 @@ internal sealed class ObserveHostServices(string replicaId, bool owns, ILogger l
     private sealed class SettingsStore(ObserveEffects effects) : IIntegrationSettingsStore
     {
         private const string Store = nameof(IIntegrationSettingsStore);
+        private const string ReflectionValueMessage =
+            "The host binds TValue by reflection. Pass a JsonTypeInfo<TValue> from a source-generated context (web defaults).";
 
         public Task<IReadOnlyDictionary<string, string>> GetInstanceConfigAsync(Guid instanceId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string>(StringComparer.Ordinal));
@@ -234,10 +237,14 @@ internal sealed class ObserveHostServices(string replicaId, bool owns, ILogger l
         public Task DeleteInstanceConfigAsync(Guid instanceId, CancellationToken cancellationToken = default) =>
             effects.EffectTask($"{Store}.{nameof(DeleteInstanceConfigAsync)}");
 
+        [RequiresUnreferencedCode(ReflectionValueMessage)]
+        [RequiresDynamicCode(ReflectionValueMessage)]
         public Task SaveValueAsync<TValue>(string integrationKey, string settingKey, TValue value,
             DateTimeOffset updatedAtUtc, CancellationToken cancellationToken) =>
             effects.EffectTask($"{Store}.{nameof(SaveValueAsync)}");
 
+        [RequiresUnreferencedCode(ReflectionValueMessage)]
+        [RequiresDynamicCode(ReflectionValueMessage)]
         public Task<TValue?> GetValueAsync<TValue>(string integrationKey, string settingKey, CancellationToken cancellationToken) =>
             Task.FromResult<TValue?>(default);
 

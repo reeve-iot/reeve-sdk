@@ -7,6 +7,18 @@ change.
 
 ## Unreleased
 
+## 1.5.1
+
+### Changed
+
+- `Reeve.PluginDeployment` and `Reeve.PluginObservation` are AOT-compatible: they are trimmable and build with the
+  trimming and AOT analyzers as errors. `ObservationReplay.RunAsync` is marked `RequiresUnreferencedCode` and
+  `RequiresDynamicCode`, because it loads the plugin assembly from disk and constructs its factory by reflection; a
+  NativeAOT host gets a build warning where it calls it.
+- `GeofenceEventType` uses `JsonStringEnumConverter<GeofenceEventType>`, so a source-generated or NativeAOT serializer
+  handles `GeofenceEvent` without reflection. The wire format is unchanged: the type is written by its member name and
+  read from its name or its number.
+
 ## 1.5.0
 
 ### Added

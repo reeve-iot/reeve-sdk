@@ -14,6 +14,8 @@
     <Description>Plugin observation capture and replay for Reeve: the records and checkpoints the host and the reeve-plugindev tool exchange.</Description>
     <PackageTags>reeve plugin sdk</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <WarningsAsErrors>$(WarningsAsErrors);$(ReeveAotAnalyzerErrors)</WarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>

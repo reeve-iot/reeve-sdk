@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Reeve.Adapters.Protocol;
@@ -8,6 +9,8 @@ namespace Reeve.PluginObservation;
 
 public static class ObservationReplay
 {
+    [RequiresUnreferencedCode(ReplayPluginCopy.UnreferencedCodeMessage)]
+    [RequiresDynamicCode(ReplayPluginCopy.DynamicCodeMessage)]
     public static async Task<ObservationReplayReport> RunAsync(string pluginPath, Guid instanceId,
         IReadOnlyList<ReplayFrame> frames, TimeSpan observerTimeout, ILogger logger, CancellationToken ct)
     {
