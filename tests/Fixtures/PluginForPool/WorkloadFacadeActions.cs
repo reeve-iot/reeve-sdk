@@ -9,11 +9,11 @@ public sealed class WorkloadFacadeActions : IFixtureFacadeActions
     public IReadOnlyDictionary<string, FixtureFacadeAction> Actions { get; } = new Dictionary<string, FixtureFacadeAction>
     {
         ["workloads.send"] = context => Run(context, async (request, token) =>
-            await Sender(context).SendAdapterCommandAsync(request.WorkloadId, request.ToCommand(), token)),
+            await SenderOf(context).SendAdapterCommandAsync(request.WorkloadId, request.ToCommand(), token)),
         ["workloads.send-await"] = context => Run(context, async (request, token) =>
-            await Sender(context).SendAdapterCommandAndAwaitAsync(request.WorkloadId, request.ToCommand(), TimeSpan.FromMilliseconds(request.TimeoutMs), token)),
+            await SenderOf(context).SendAdapterCommandAndAwaitAsync(request.WorkloadId, request.ToCommand(), TimeSpan.FromMilliseconds(request.TimeoutMs), token)),
         ["workloads.ownership"] = context => Run(context, async (request, token) =>
-            await Sender(context).GetSessionOwnershipAsync(request.WorkloadId, token)),
+            await SenderOf(context).GetSessionOwnershipAsync(request.WorkloadId, token)),
         ["workloads.endpoint"] = context => Run(context, async (request, token) =>
             new EndpointResult(await context.Host.TryGet<IWorkloadEndpointResolver>()!.TryResolveWorkloadHostAsync(request.WorkloadId, token))),
         ["workloads.has"] = context => Task.FromResult<object?>(new Held(
@@ -21,19 +21,19 @@ public sealed class WorkloadFacadeActions : IFixtureFacadeActions
             context.Host.TryGet<IWorkloadObservationView>() is not null,
             context.Host.TryGet<IWorkloadEndpointResolver>() is not null)),
         ["observation.freshness"] = context => Run(context, async (request, token) =>
-            await View(context).GetFreshnessAsync(request.Instance, token)),
+            await ViewOf(context).GetFreshnessAsync(request.Instance, token)),
         ["observation.catch-up"] = context => Run(context, async (request, token) =>
-            await View(context).CatchUpAsync(request.Instance, TimeSpan.FromMilliseconds(request.TimeoutMs), token)),
+            await ViewOf(context).CatchUpAsync(request.Instance, TimeSpan.FromMilliseconds(request.TimeoutMs), token)),
         ["observation.checkpoint"] = context => Run(context, async (request, token) =>
         {
-            await View(context).RequestCheckpointAsync(request.Instance, token);
+            await ViewOf(context).RequestCheckpointAsync(request.Instance, token);
             return "requested";
         }),
     };
 
-    private static IWorkloadCommandSender Sender(FacadeContext context) => context.Host.TryGet<IWorkloadCommandSender>()!;
+    private static IWorkloadCommandSender SenderOf(FacadeContext context) => context.Host.TryGet<IWorkloadCommandSender>()!;
 
-    private static IWorkloadObservationView View(FacadeContext context) => context.Host.TryGet<IWorkloadObservationView>()!;
+    private static IWorkloadObservationView ViewOf(FacadeContext context) => context.Host.TryGet<IWorkloadObservationView>()!;
 
     private static async Task<object?> Run(FacadeContext context, Func<WorkloadArg, CancellationToken, Task<object?>> call)
     {

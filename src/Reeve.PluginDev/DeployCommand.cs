@@ -29,8 +29,8 @@ public static class DeployCommand
         var rest = args[1..];
         return verb switch
         {
-            "validate" => Task.FromResult(RunValidate(rest, log)),
-            "render" => Task.FromResult(RunRender(rest, log)),
+            "validate" => Task.FromResult(RunValidate(rest)),
+            "render" => Task.FromResult(RunRender(rest)),
             _ => UnknownVerb(verb),
         };
     }
@@ -42,7 +42,7 @@ public static class DeployCommand
     }
 
 
-    private static int RunValidate(string[] args, ILogger log)
+    private static int RunValidate(string[] args)
     {
         var parsed = CommandLineArgs.Parse(args);
         var manifestPath = ResolveManifestArg(args, parsed);
@@ -152,7 +152,7 @@ public static class DeployCommand
     }
 
 
-    private static int RunRender(string[] args, ILogger log)
+    private static int RunRender(string[] args)
     {
         var parsed = CommandLineArgs.Parse(args);
         var manifestPath = ResolveManifestArg(args, parsed);

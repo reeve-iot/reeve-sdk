@@ -69,7 +69,7 @@ public sealed partial class PoolFixturePlugin :
     {
         Interlocked.Increment(ref _menuReads);
         var mode = Setting($"{member}-mode", "");
-        if (mode == "throw")
+        if (mode == ThrowMode)
         {
             throw new InvalidOperationException($"{member} refused");
         }
@@ -90,7 +90,7 @@ public sealed partial class PoolFixturePlugin :
             Probe("fact-read");
         }
 
-        return Setting("facts", "") == "throw" ? throw new InvalidOperationException("facts refused") : value;
+        return Setting("facts", "") == ThrowMode ? throw new InvalidOperationException("facts refused") : value;
     }
 
     private sealed class FixtureActionFlow(string label, FixtureFlowLog log) : IInstanceActionFlow

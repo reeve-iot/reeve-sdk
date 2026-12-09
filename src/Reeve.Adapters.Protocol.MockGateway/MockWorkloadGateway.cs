@@ -84,13 +84,7 @@ public sealed class MockWorkloadGateway : IWorkloadClientTransportFactory, IAsyn
 
         if (serverTask is not null)
         {
-            try
-            {
-                await serverTask.ConfigureAwait(false);
-            }
-            catch
-            {
-            }
+            await serverTask.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 
@@ -130,13 +124,7 @@ public sealed class MockWorkloadGateway : IWorkloadClientTransportFactory, IAsyn
 
         if (serverTask is not null)
         {
-            try
-            {
-                await serverTask.ConfigureAwait(false);
-            }
-            catch
-            {
-            }
+            await serverTask.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 }

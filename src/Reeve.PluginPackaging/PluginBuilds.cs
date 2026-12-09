@@ -17,9 +17,12 @@ public sealed record PluginBuildsReading(
 
 public static partial class PluginBuildsReader
 {
+    private const string Sha256Field = "sha256";
+    private const string SignatureField = "signature";
+
     private static readonly string[] TopLevelBuildFields =
-        ["sha256", "signature", "minSdkVersion", "minBackendVersion", "compatibility"];
-    private static readonly string[] BuildFields = ["targetFramework", "sha256", "signature", "manifestSha256", "minSdkVersion", "minBackendVersion"];
+        [Sha256Field, SignatureField, "minSdkVersion", "minBackendVersion", "compatibility"];
+    private static readonly string[] BuildFields = ["targetFramework", Sha256Field, SignatureField, "manifestSha256", "minSdkVersion", "minBackendVersion"];
 
     [GeneratedRegex(@"^net([1-9][0-9]{0,2})\.0$")]
     private static partial Regex FrameworkName();
@@ -63,8 +66,8 @@ public static partial class PluginBuildsReader
 
     private static PluginBuildsReading ReadFlat(JsonElement root)
     {
-        var sha = root.TryGetProperty("sha256", out var s) && s.ValueKind == JsonValueKind.String ? s.GetString() : null;
-        var signature = root.TryGetProperty("signature", out var g) && g.ValueKind == JsonValueKind.String ? g.GetString() : null;
+        var sha = root.TryGetProperty(Sha256Field, out var s) && s.ValueKind == JsonValueKind.String ? s.GetString() : null;
+        var signature = root.TryGetProperty(SignatureField, out var g) && g.ValueKind == JsonValueKind.String ? g.GetString() : null;
         var floor = ReadFloor(root, "The manifest", out var floorError);
         if (floorError is not null)
             return Invalid(floorError, isList: false);
@@ -101,11 +104,11 @@ public static partial class PluginBuildsReader
             if (!frameworks.Add(framework))
                 return Invalid($"Two builds declare targetFramework '{framework}'.");
 
-            var sha = Text(element, "sha256", out var shaError);
+            var sha = Text(element, Sha256Field, out var shaError);
             if (shaError is not null || sha is null || !Hex64().IsMatch(NormalizeSha256(sha)))
                 return Invalid($"Build {framework} requires a 'sha256' of 64 hex characters.");
 
-            var signature = Text(element, "signature", out var signatureError);
+            var signature = Text(element, SignatureField, out var signatureError);
             if (signatureError is not null)
                 return Invalid($"Build {framework} has a 'signature' that is not a string.");
 

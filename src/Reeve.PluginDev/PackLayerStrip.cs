@@ -46,8 +46,18 @@ internal static class PackLayerStrip
 
         var claims = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         foreach (var (key, paths) in owns)
+        {
             foreach (var path in paths)
-                (claims.TryGetValue(path, out var list) ? list : claims[path] = []).Add(key);
+            {
+                if (!claims.TryGetValue(path, out var list))
+                {
+                    list = [];
+                    claims[path] = list;
+                }
+
+                list.Add(key);
+            }
+        }
 
         var doomed = Directory.GetFiles(dir, "*", SearchOption.AllDirectories)
             .Select(file => Path.GetRelativePath(dir, file))

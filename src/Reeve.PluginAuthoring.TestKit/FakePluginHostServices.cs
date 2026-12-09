@@ -89,7 +89,7 @@ public sealed class FakePluginHostServices : IPluginHostServices, IDisposable
         if (!typeof(T).IsInterface)
             throw new ArgumentException(
                 $"With<{typeof(T).Name}> keys the capability by a class, so TryGet of its interface would not find it. Name the capability interface: With<IMyCapability>(impl).",
-                nameof(T));
+                nameof(impl));
         capabilities[typeof(T)] = impl;
         return this;
     }

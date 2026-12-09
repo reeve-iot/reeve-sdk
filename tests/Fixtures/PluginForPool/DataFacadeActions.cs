@@ -16,6 +16,8 @@ public sealed record FixtureDerived(string Name, string Extra) : FixtureBase(Nam
 
 public sealed class DataFacadeActions : IFixtureFacadeActions
 {
+    private const string IntegrationKey = "integration";
+
     private static readonly DateTimeOffset Stamp = new(2026, 5, 6, 7, 8, 9, TimeSpan.Zero);
 
     public IReadOnlyDictionary<string, FixtureFacadeAction> Actions { get; } = new Dictionary<string, FixtureFacadeAction>
@@ -64,10 +66,10 @@ public sealed class DataFacadeActions : IFixtureFacadeActions
             return await Settings(context).WithSettingsStoreAsync(
                 async (store, token) =>
                 {
-                    await store.SaveValueAsync("integration", "reflection", value, Stamp, token);
-                    var viaReflection = await store.GetValueAsync<FixtureSetting>("integration", "reflection", token);
-                    await store.SaveValueAsync("integration", "typed", value, FixtureSettingJson.Default.FixtureSetting, Stamp, token);
-                    var viaTypeInfo = await store.GetValueAsync("integration", "typed", FixtureSettingJson.Default.FixtureSetting, token);
+                    await store.SaveValueAsync(IntegrationKey, "reflection", value, Stamp, token);
+                    var viaReflection = await store.GetValueAsync<FixtureSetting>(IntegrationKey, "reflection", token);
+                    await store.SaveValueAsync(IntegrationKey, "typed", value, FixtureSettingJson.Default.FixtureSetting, Stamp, token);
+                    var viaTypeInfo = await store.GetValueAsync(IntegrationKey, "typed", FixtureSettingJson.Default.FixtureSetting, token);
                     return new { viaReflection, viaTypeInfo };
                 },
                 context.Token);
@@ -77,7 +79,7 @@ public sealed class DataFacadeActions : IFixtureFacadeActions
                 async (store, token) =>
                 {
                     FixtureBase value = new FixtureDerived("lamp", "extra");
-                    await store.SaveValueAsync("integration", "declared", value, Stamp, token);
+                    await store.SaveValueAsync(IntegrationKey, "declared", value, Stamp, token);
                     return "saved";
                 },
                 context.Token),
@@ -85,8 +87,8 @@ public sealed class DataFacadeActions : IFixtureFacadeActions
             await Settings(context).WithSettingsStoreAsync(
                 async (store, token) =>
                 {
-                    var reflection = await store.GetValueAsync<FixtureSetting>("integration", "absent", token);
-                    var typed = await store.GetValueAsync("integration", "absent", FixtureSettingJson.Default.FixtureSetting, token);
+                    var reflection = await store.GetValueAsync<FixtureSetting>(IntegrationKey, "absent", token);
+                    var typed = await store.GetValueAsync(IntegrationKey, "absent", FixtureSettingJson.Default.FixtureSetting, token);
                     return new { reflection, typed };
                 },
                 context.Token),

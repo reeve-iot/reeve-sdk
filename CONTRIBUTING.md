@@ -70,10 +70,34 @@ on demand. It has these jobs:
   coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
   `dotnet-sonarscanner`. The Rust, Go, Python and Node.js sources get the scanner's default file analysis. The job needs
   the repository or organisation secret `SONAR_TOKEN`; every step is skipped while it is missing. No other job depends
-  on it. The analysis settings live in `.github/sonarqube/SonarQube.Analysis.xml`. They exclude the throwaway test keys
-  (`tests/Shared/MlDsaVector`, `node/tests/fixtures`) and ignore each Sonar finding that is not a defect for the one
-  rule and path it occurs in. SonarQube's issue filters do not reach the diagnostics it imports from Roslyn, so a
-  Roslyn rule (`CA`, `SYSLIB`, `ASP`) that is not a defect is turned off for its path in `.editorconfig` instead:
+  on it. The project uses the built-in **Sonar way comprehensive** quality profile for C#, and everything else lives in
+  `.github/sonarqube/SonarQube.Analysis.xml`, which the scanner reads through `/s:`. The settings exclude the throwaway
+  test keys (`tests/Shared/MlDsaVector`, `node/tests/fixtures`), turn off the rules in the first table below for the
+  whole repository, and ignore each other Sonar finding that is not a defect for the one rule and path it occurs in
+  (the second table). SonarQube's issue filters do not reach the diagnostics it imports from Roslyn, so a
+  Roslyn rule (`CA`, `SYSLIB`, `ASP`) that is not a defect is turned off for its path in `.editorconfig` instead.
+
+  | Rule | Why it is off |
+  |---|---|
+  | S108 empty block | An empty `catch` of a named exception is the deliberate form here, and the rule asks for a comment, which the code does not carry. Swallowing a generic exception is still caught by S2486. |
+  | S3267 loop to LINQ | A plain loop is kept where it allocates less; the choice is not a defect. |
+  | S3358 nested ternary | Style only. |
+  | S2325 could be static | Duplicates CA1822, which the build already reports. |
+  | S3265 bitwise on a non-flags enum | Npgsql composes `NpgsqlDbType.Array` with an element type by bitwise or; that is its API. |
+  | S1994 loop counter not in the condition | Flags the `for (var attempt = 1; ; attempt++)` retry form. |
+  | S3871 exception type not public | Internal exceptions that never leave the assembly are deliberate. |
+  | S1075 hard-coded path | Flags documented default paths and URIs. |
+  | S2094 empty class | Flags marker types. |
+  | S2699 test without an assertion | Tests prove behaviour through awaited signals and shared helpers that the rule does not recognise. |
+  | S3236 caller information passed explicitly | A guard on a member of an argument passes the argument's name, so `ParamName` names a parameter, as S3928 asks. |
+  | S6667 exception not passed to the log call | An expected condition, such as a timeout the code waits for or a lost race, is logged as a sentence; its stack trace says nothing. |
+  | S3776 cognitive complexity | Engine and reconcile loops keep one decision in one method on purpose. Splitting it to meet a fixed threshold, which only the quality profile can change, scatters that decision across helpers. |
+  | S107 too many parameters | Constructors take their injected dependencies, and internal helpers take the state they work on explicitly. A parameter object made only to lower the count adds a type without making the code clearer. |
+
+  A rule is turned off here, with its reason in this table, never in the SonarQube Cloud quality profile. A single
+  finding that is wrong, or one the code keeps on purpose, is marked as a false positive or won't fix in SonarQube Cloud.
+
+  The rules that are turned off for one path only:
 
   | Rule | Path | Why it is not a defect |
   | --- | --- | --- |
