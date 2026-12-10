@@ -11,6 +11,10 @@ export default defineConfig({
       ...(includeDotnet ? [] : ['**/*.dotnet.test.ts']),
     ],
     environment: 'node',
+    coverage: {
+      include: ['src/**'],
+      reporter: ['text', ['lcov', { projectRoot: '..' }]],
+    },
     globals: false,
     ...(includeDotnet ? { globalSetup: ['./tests/helpers/globalDotnetBuild.ts'] } : {}),
   },
