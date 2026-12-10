@@ -47,7 +47,7 @@ public static class SchemaEvaluator
 
             failed.Add((result.GetEvaluationLocationText(), new Failure(
                 result.GetDocumentEvaluationLocationText(),
-                Keyword(result.GetSchemaEvaluationLocationText()),
+                KeywordAt(result.GetSchemaEvaluationLocationText()),
                 result.GetMessageText())));
         }
 
@@ -109,7 +109,7 @@ public static class SchemaEvaluator
         return rewritten.ToString();
     }
 
-    private static string Keyword(string schemaLocation)
+    private static string KeywordAt(string schemaLocation)
         => schemaLocation[(schemaLocation.LastIndexOf('/') + 1)..]
             .Replace("~1", "/", StringComparison.Ordinal)
             .Replace("~0", "~", StringComparison.Ordinal);

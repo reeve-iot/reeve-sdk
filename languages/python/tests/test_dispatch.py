@@ -11,7 +11,7 @@ def setup_function(_):
 
 def test_bind_collects_host_prefixed_callables():
     def __host_cache_get(req): return json.dumps({"ok": True, "value": "v"})
-    def not_a_host(): pass
+    def not_a_host(): return None
     dispatch.bind_host_imports({"__host_cache_get": __host_cache_get, "not_a_host": not_a_host})
     assert "cache_get" in dispatch._REGISTRY
     assert "not_a_host" not in dispatch._REGISTRY

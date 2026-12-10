@@ -25,7 +25,7 @@ func describe() int32 {
 }
 
 //go:wasmexport handle_request
-func handle_request() int32 {
+func handleRequest() int32 {
 	return reeve.HandleRequest(func(req reeve.EndpointRequest) (reeve.EndpointResponse, error) {
 		body, err := json.Marshal(map[string]string{
 			"method": req.Method,

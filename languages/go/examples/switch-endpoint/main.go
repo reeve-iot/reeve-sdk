@@ -27,7 +27,7 @@ func announce() error {
 func describe() int32 { return reeve.Describe(descriptor()) }
 
 //go:wasmexport handle_request
-func handle_request() int32 {
+func handleRequest() int32 {
 	return reeve.HandleRequest(func(req reeve.EndpointRequest) (reeve.EndpointResponse, error) {
 		if !strings.EqualFold(req.Method, "POST") || strings.Trim(req.Path, "/") != "switch" {
 			return reeve.EndpointResponse{Status: 404}, nil

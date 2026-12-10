@@ -7,6 +7,14 @@ change.
 
 ## Unreleased
 
+## 1.5.4 - 2026-12-10
+
+### Changed
+
+- The Node.js client, the Go and Python guest SDKs and the .NET packages carry small internal cleanups from the static
+  analysis pass; behaviour and the public API are unchanged. `IIntegrationSettingsStore` lists its `SaveValueAsync`
+  and `GetValueAsync` overloads next to each other.
+
 ## 1.5.3 - 2026-12-09
 
 ### Changed
