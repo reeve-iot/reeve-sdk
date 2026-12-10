@@ -77,9 +77,13 @@ on demand. It has these jobs:
   `npm pack --dry-run`. A missing .NET SDK or protocol project fails the run.
 - `sonar`: on pushes and manual runs, builds `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover
   coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
-  `dotnet-sonarscanner`. The Rust, Go, Python and Node.js sources get the scanner's default file analysis. The job needs
+  `dotnet-sonarscanner`. It also runs the Node.js client tests (Vitest, LCOV report at `node/coverage/lcov.info`, written
+  with paths relative to the repository root), the Go tests (`languages/go/coverage.out`) and the Python tests
+  (`languages/python/coverage.xml`, from the hash-pinned `coverage` in `languages/python/tools/requirements.txt`) with
+  coverage, and reads all three through the settings file. The Rust sources get the scanner's default file analysis and
+  report no coverage. The job needs
   the repository or organisation secret `SONAR_TOKEN`; every step is skipped while it is missing. No other job depends
-  on it. The project uses the built-in **Sonar way comprehensive** quality profile for C#, and everything else lives in
+  on it. The project uses the built-in **Sonar way comprehensive** quality profile for every language, and everything else lives in
   `.github/sonarqube/SonarQube.Analysis.xml`, which the scanner reads through `/s:`. The settings exclude the throwaway
   test keys (`tests/Shared/MlDsaVector`, `node/tests/fixtures`), turn off the rules in the first table below for the
   whole repository, and ignore each other Sonar finding that is not a defect for the one rule and path it occurs in
@@ -102,6 +106,16 @@ on demand. It has these jobs:
   | S6667 exception not passed to the log call | An expected condition, such as a timeout the code waits for or a lost race, is logged as a sentence; its stack trace says nothing. |
   | S3776 cognitive complexity | Engine and reconcile loops keep one decision in one method on purpose. Splitting it to meet a fixed threshold, which only the quality profile can change, scatters that decision across helpers. |
   | S107 too many parameters | Constructors take their injected dependencies, and internal helpers take the state they work on explicitly. A parameter object made only to lower the count adds a type without making the code clearer. |
+
+  The rules turned off in the other languages:
+
+  | Rule | Where | Why it is off |
+  |---|---|---|
+  | S3358 nested conditional | TypeScript, Python | Style only, as in C#. |
+  | S3776 cognitive complexity | TypeScript, Python | As in C#: the session client and the CLI keep one decision in one function rather than splitting it to meet a fixed threshold. |
+  | S107 too many parameters | Python | As in C#. |
+  | S7679 shell function parameters assigned to locals | shell | Style only; short functions read `$1` directly. |
+  | S8707 path traversal | `languages/python/src/reeve_plugin/__main__.py` | `reeve-plugin scaffold -o <file>` writes where the person who runs it points it; there is no untrusted caller. |
 
   A rule is turned off here, with its reason in this table, never in the SonarQube Cloud quality profile. A single
   finding that is wrong, or one the code keeps on purpose, is marked as a false positive or won't fix in SonarQube Cloud.

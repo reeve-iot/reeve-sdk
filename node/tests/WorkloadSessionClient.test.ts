@@ -112,10 +112,10 @@ describe('HELLO handshake', () => {
     client.start();
 
     await waitFor(() => delays.pendingCount > 0);
-    expect(factory.connections.length).toBe(1);
+    expect(factory.connections).toHaveLength(1);
     delays.fireNext();
     await waitFor(() => owner.snapshotCalls === 1);
-    expect(factory.connections.length).toBe(2);
+    expect(factory.connections).toHaveLength(2);
   });
 });
 
@@ -157,7 +157,7 @@ describe('snapshot-before-DATA on connect AND reconnect', () => {
     const secondTypes = secondConn.received.map((f) => f.type);
     expect(secondTypes[0]).toBe(SessionFrameType.Hello);
     expect(secondTypes[1]).toBe(SessionFrameType.Snapshot);
-    expect(secondConn.frames(SessionFrameType.Data).length).toBe(0);
+    expect(secondConn.frames(SessionFrameType.Data)).toHaveLength(0);
   });
 });
 
@@ -296,7 +296,7 @@ describe('command → commandResponse round-trip + de-dupe', () => {
     const acksForCmd = factory.current!
       .frames(SessionFrameType.Ack)
       .filter((f) => (f.payload as { ackedMessageId: string }).ackedMessageId === cmdEnv.messageId);
-    expect(acksForCmd.length).toBe(2);
+    expect(acksForCmd).toHaveLength(2);
   });
 
   it('surfaces a throwing handler as an unsuccessful handler_error response', async () => {
@@ -336,8 +336,8 @@ describe('reauth + close drive a reconnect', () => {
     firstConn.serverReauth('near-expiry');
     await fireUntil(delays, () => owner.snapshotCalls === 2);
     expect(reauthReason).toBe('near-expiry');
-    expect(factory.connections.length).toBe(2);
-    expect(firstConn.frames(SessionFrameType.Hello).length).toBe(1);
+    expect(factory.connections).toHaveLength(2);
+    expect(firstConn.frames(SessionFrameType.Hello)).toHaveLength(1);
   });
 
   it('a server CLOSE frame reconnects', async () => {

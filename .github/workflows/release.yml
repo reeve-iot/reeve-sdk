@@ -104,7 +104,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          status() { curl -s -o /dev/null -w '%{http_code}' --retry 3 "$1"; }
+          status() { local url="$1"; curl -s -o /dev/null -w '%{http_code}' --retry 3 "$url"; }
           ids=(Reeve.PluginTemplate)
           for dir in src/*/; do ids+=("$(basename "$dir")"); done
           taken=0
@@ -374,6 +374,6 @@ jobs:
         run: |
           set -euo pipefail
           flags=()
-          case "$VERSION" in *-*) flags+=(--prerelease) ;; esac
+          case "$VERSION" in *-*) flags+=(--prerelease) ;; *) ;; esac
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Reeve SDK $VERSION" \
             --notes-file release/release-notes.md "${flags[@]}"

@@ -16,7 +16,7 @@ public sealed class GeofenceEventWireTests
         var reflected = JsonSerializer.Serialize(Leaving, JsonSerializerOptions.Web);
 
         generated.Should().Be(reflected);
-        JsonDocument.Parse(generated).RootElement.GetProperty("eventType").GetString().Should().Be("Leave");
+        JsonElement.Parse(generated).GetProperty("eventType").GetString().Should().Be("Leave");
     }
 
     [Theory]

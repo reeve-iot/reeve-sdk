@@ -10,6 +10,9 @@ TestResults/
 node_modules/
 node/dist/
 node/coverage/
+languages/go/coverage.out
+languages/python/coverage.xml
+.coverage
 languages/rust/target/
 languages/native/rust/target/
 languages/python/**/__pycache__/

@@ -14,7 +14,7 @@ import (
 // never used as values (illegal for //go:wasmimport); the `host*` forwarders
 
 //go:wasmimport extism:host/user log
-func hostLog(level uint64, msgPtr uint64)
+func hostLog(level, msgPtr uint64)
 
 //go:wasmimport extism:host/user secret_protect
 func wasmSecretProtect(reqPtr uint64) uint64

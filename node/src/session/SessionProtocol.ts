@@ -194,7 +194,7 @@ export const SessionProtocol = {
     }
 
     const rawPayload = obj['payload'];
-    const payload = rawPayload === null || rawPayload === undefined ? undefined : rawPayload;
+    const payload = rawPayload ?? undefined;
 
     let dataKind: SessionDataKind | undefined;
     if (frameType === SessionFrameType.Data && typeof obj['dataKind'] === 'string') {

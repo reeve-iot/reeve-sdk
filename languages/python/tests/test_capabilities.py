@@ -155,7 +155,8 @@ def test_http_fetch_round_trips_request_and_response():
         return json.dumps({"ok": True, "value": {"status": 200, "headers": {}, "bodyB64": body}})
     bind("http_fetch", responder)
     resp = capabilities.http_fetch(HttpRequest.post("https://x", b"ping"))
-    assert resp.status == 200 and resp.text() == "pong"
+    assert resp.status == 200
+    assert resp.text() == "pong"
 
 
 

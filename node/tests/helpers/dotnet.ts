@@ -55,7 +55,7 @@ export async function startDotnetGateway(readyTimeoutMs = 60_000): Promise<Gatew
     let buf = '';
     proc.stdout.on('data', (chunk: Buffer) => {
       buf += chunk.toString('utf-8');
-      const m = buf.match(/GATEWAY_URL=(\S+)/);
+      const m = /GATEWAY_URL=(\S+)/.exec(buf);
       if (m) {
         clearTimeout(timer);
         resolvePromise(m[1]!);

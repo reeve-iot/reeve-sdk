@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestParseEnvelope_OK(t *testing.T) {
+func TestParseEnvelopeOK(t *testing.T) {
 	val, err := parseEnvelope([]byte(`{"ok":true,"value":{"status":200}}`))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -15,7 +15,7 @@ func TestParseEnvelope_OK(t *testing.T) {
 	}
 }
 
-func TestParseEnvelope_OKNullValue(t *testing.T) {
+func TestParseEnvelopeOKNullValue(t *testing.T) {
 	val, err := parseEnvelope([]byte(`{"ok":true,"value":null}`))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -25,7 +25,7 @@ func TestParseEnvelope_OKNullValue(t *testing.T) {
 	}
 }
 
-func TestParseEnvelope_PermissionDenied(t *testing.T) {
+func TestParseEnvelopePermissionDenied(t *testing.T) {
 	_, err := parseEnvelope([]byte(
 		`{"ok":false,"error":"permission_denied","code":"http.outbound","message":"nope"}`))
 	if err == nil {
@@ -42,7 +42,7 @@ func TestParseEnvelope_PermissionDenied(t *testing.T) {
 	}
 }
 
-func TestParseEnvelope_OtherErrorsAreNotPermissionDenied(t *testing.T) {
+func TestParseEnvelopeOtherErrorsAreNotPermissionDenied(t *testing.T) {
 	for _, reason := range []string{ErrInvalidRequestCode, ErrHostErrorCode, ErrNotSupportedCode} {
 		_, err := parseEnvelope([]byte(`{"ok":false,"error":"` + reason + `","message":"x"}`))
 		if err == nil {
@@ -57,7 +57,7 @@ func TestParseEnvelope_OtherErrorsAreNotPermissionDenied(t *testing.T) {
 	}
 }
 
-func TestParseEnvelope_Malformed(t *testing.T) {
+func TestParseEnvelopeMalformed(t *testing.T) {
 	_, err := parseEnvelope([]byte(`not json`))
 	if err == nil {
 		t.Fatal("expected error on malformed envelope")

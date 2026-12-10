@@ -146,7 +146,7 @@ def _test(input_str):
         return [{"success": False, "errorMessage": f"permission_denied code={e.permission_code}: {e}"}]
 
 def _send(input_str):
-    pass
+    return None
 
 def _handle_peer_call(caller_type_id, caller_instance_id, payload):
     return ""
