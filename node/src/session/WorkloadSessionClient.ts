@@ -562,8 +562,7 @@ function negotiateHeartbeatMs(heartbeatSeconds: number): number {
   if (!(heartbeatSeconds > 0)) {
     return DEFAULT_HEARTBEAT_MS;
   }
-  const ms = heartbeatSeconds * 1000;
-  return ms < MIN_HEARTBEAT_MS ? MIN_HEARTBEAT_MS : ms;
+  return Math.max(MIN_HEARTBEAT_MS, heartbeatSeconds * 1000);
 }
 
 function realDelay(ms: number, signal: AbortSignal): Promise<void> {

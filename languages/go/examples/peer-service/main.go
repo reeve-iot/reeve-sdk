@@ -35,7 +35,7 @@ func test() int32 {
 }
 
 //go:wasmexport handle_peer_call
-func handle_peer_call() int32 {
+func handlePeerCall() int32 {
 	return reeve.HandlePeerCall(func(callerPluginTypeID, payload string) (string, error) {
 		reply, err := json.Marshal(map[string]string{
 			"from":     "peer-service",

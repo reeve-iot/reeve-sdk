@@ -113,7 +113,7 @@ function parseSelfConfig(body: unknown, status: number): WorkloadSelfConfig {
 /** Drops trailing slashes in one pass; a `/\/+$/` replace is quadratic on a long run of slashes. */
 function withoutTrailingSlashes(value: string): string {
   let end = value.length;
-  while (end > 0 && value.charCodeAt(end - 1) === 0x2f) end--;
+  while (end > 0 && value.codePointAt(end - 1) === 0x2f) end--;
   return value.slice(0, end);
 }
 
@@ -153,14 +153,14 @@ export class WorkloadRestClient {
     fetchImpl?: FetchLike,
   ): WorkloadRestClient {
     const backendBaseUrl = env[WorkloadRestEnvVars.BackendBaseUrl];
-    if (!backendBaseUrl || !backendBaseUrl.trim()) {
+    if (!backendBaseUrl?.trim()) {
       throw new WorkloadRestError(
         `Required workload environment variable '${WorkloadRestEnvVars.BackendBaseUrl}' is missing or blank.`,
         0,
       );
     }
     const token = env[WorkloadRestEnvVars.WorkloadToken];
-    if (!token || !token.trim()) {
+    if (!token?.trim()) {
       throw new WorkloadRestError(
         `Required workload environment variable '${WorkloadRestEnvVars.WorkloadToken}' is missing or blank.`,
         0,

@@ -10,7 +10,7 @@ export class CaCertificateError extends Error {
 }
 
 export function readCaCertificates(value: string): string[] {
-  const normalized = value.replace(/\\n/g, '\n').replace(/\r/g, '');
+  const normalized = value.replaceAll('\\n', '\n').replaceAll('\r', '');
   const blocks = [...normalized.matchAll(CERTIFICATE_BLOCK)];
   const remainder = normalized.replace(CERTIFICATE_BLOCK, '').trim();
 

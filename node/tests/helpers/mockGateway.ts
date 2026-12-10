@@ -39,7 +39,7 @@ export class MockGatewayTransport implements WorkloadClientTransport {
     }
     const env = parsed.envelope;
     this.received.push(env);
-    await this.onClientFrame(env);
+    this.onClientFrame(env);
   }
 
   receive(signal: AbortSignal): Promise<Uint8Array | null> {
@@ -108,7 +108,7 @@ export class MockGatewayTransport implements WorkloadClientTransport {
     return this.received.filter((f) => f.type === type);
   }
 
-  private async onClientFrame(env: SessionEnvelope): Promise<void> {
+  private onClientFrame(env: SessionEnvelope): void {
     switch (env.type) {
       case SessionFrameType.Hello: {
         this.acceptedHello = env.payload as HelloFrame;
@@ -160,7 +160,7 @@ export interface MockGatewayOptions {
 /** Mints a fresh {@link MockGatewayTransport} per connection attempt and records the connection sequence. */
 export class MockGatewayFactory implements WorkloadClientTransportFactory {
   readonly connections: MockGatewayTransport[] = [];
-  private optionsFor: (attempt: number) => MockGatewayOptions;
+  private readonly optionsFor: (attempt: number) => MockGatewayOptions;
 
   constructor(optionsFor: MockGatewayOptions | ((attempt: number) => MockGatewayOptions)) {
     this.optionsFor = typeof optionsFor === 'function' ? optionsFor : () => optionsFor;
@@ -174,7 +174,7 @@ export class MockGatewayFactory implements WorkloadClientTransportFactory {
 
   /** The most recent connection, or undefined before the first connect. */
   get current(): MockGatewayTransport | undefined {
-    return this.connections[this.connections.length - 1];
+    return this.connections.at(-1);
   }
 }
 

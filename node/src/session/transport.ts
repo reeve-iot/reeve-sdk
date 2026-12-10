@@ -80,8 +80,7 @@ export class WsWorkloadClientTransport implements WorkloadClientTransport {
       }
       signal.addEventListener('abort', onAbort, { once: true });
 
-      socket.on('message', (data: Buffer | ArrayBuffer | Buffer[], isBinary: boolean) => {
-        void isBinary;
+      socket.on('message', (data: Buffer | ArrayBuffer | Buffer[]) => {
         const bytes = toBytes(data);
         this.enqueue(bytes);
       });
@@ -93,7 +92,6 @@ export class WsWorkloadClientTransport implements WorkloadClientTransport {
   }
 
   send(utf8Frame: Uint8Array, _signal: AbortSignal): Promise<void> {
-    void _signal;
     return new Promise<void>((resolve, reject) => {
       const socket = this.socket;
       if (socket === undefined || socket.readyState !== WebSocket.OPEN) {

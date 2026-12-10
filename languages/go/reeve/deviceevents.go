@@ -5,7 +5,7 @@ package reeve
 // DeviceEmitState pushes a canonical state update for a virtual device owned
 // by this plugin. stateJSON is the canonical device record named by its type, e.g.
 // {"type":"Switch","channels":[{"index":1,"isOn":true}]}; without a type it is raw state.
-func DeviceEmitState(deviceSourceID string, stateJSON string) error {
+func DeviceEmitState(deviceSourceID, stateJSON string) error {
 	req := struct {
 		DeviceSourceID string `json:"deviceSourceId"`
 		StateJSON      string `json:"stateJson"`
