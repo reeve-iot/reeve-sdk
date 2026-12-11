@@ -40,6 +40,8 @@ public sealed class SensorDeviceBuilder : CanonicalDeviceBuilderBase<SensorDevic
     private double? _nitrogenDioxide;
     private double? _ozone;
     private double? _radon;
+    private bool? _rainDetected;
+    private bool? _freezeDetected;
 
     internal SensorDeviceBuilder(Guid id, string sourceId, string friendlyName)
         : base(id, sourceId, friendlyName)
@@ -261,6 +263,20 @@ public sealed class SensorDeviceBuilder : CanonicalDeviceBuilderBase<SensorDevic
         return this;
     }
 
+    /// <summary>Sets whether rain is detected (<c>sensor.rainDetected</c>).</summary>
+    public SensorDeviceBuilder WithRainDetected(bool? detected)
+    {
+        _rainDetected = detected;
+        return this;
+    }
+
+    /// <summary>Sets whether freezing water is detected (<c>sensor.freezeDetected</c>).</summary>
+    public SensorDeviceBuilder WithFreezeDetected(bool? detected)
+    {
+        _freezeDetected = detected;
+        return this;
+    }
+
     /// <summary>Builds the canonical <see cref="SensorDevice"/>.</summary>
     /// <returns>A real <see cref="SensorDevice"/> instance carrying the configured readings.</returns>
     public SensorDevice Build() =>
@@ -275,5 +291,6 @@ public sealed class SensorDeviceBuilder : CanonicalDeviceBuilderBase<SensorDevic
             VibrationDetected: _vibrationDetected, TamperDetected: _tamperDetected, GasDetected: _gasDetected)
         {
             Flow = _flow, CarbonMonoxide = _carbonMonoxide, NitrogenDioxide = _nitrogenDioxide, Ozone = _ozone, Radon = _radon,
+            RainDetected = _rainDetected, FreezeDetected = _freezeDetected,
         };
 }

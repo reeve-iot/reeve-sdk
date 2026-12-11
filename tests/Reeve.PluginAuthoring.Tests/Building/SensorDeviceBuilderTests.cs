@@ -22,7 +22,8 @@ public sealed class SensorDeviceBuilderTests
             .WithPower(watts: 17, wattHours: 18, volts: 19, amperes: 20)
             .WithOccupancyDetected(false).WithPresenceDetected(true).WithLeakDetected(false)
             .WithVibrationDetected(true).WithTamperDetected(false).WithGasDetected(true)
-            .WithFlow(21).WithCarbonMonoxide(22).WithNitrogenDioxide(23).WithOzone(24).WithRadon(25);
+            .WithFlow(21).WithCarbonMonoxide(22).WithNitrogenDioxide(23).WithOzone(24).WithRadon(25)
+            .WithRainDetected(true).WithFreezeDetected(false);
 
     [Fact]
     public void Every_reading_lands_in_its_own_member()
@@ -38,6 +39,7 @@ public sealed class SensorDeviceBuilderTests
             VibrationDetected: true, TamperDetected: false, GasDetected: true)
         {
             Flow = 21, CarbonMonoxide = 22, NitrogenDioxide = 23, Ozone = 24, Radon = 25,
+            RainDetected = true, FreezeDetected = false,
         };
 
         EveryReading().Build().Should().Be(expected);

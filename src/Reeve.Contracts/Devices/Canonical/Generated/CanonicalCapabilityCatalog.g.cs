@@ -58,7 +58,7 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("outlet.indicatorMode", CapabilityKind.OpenEnum, "Indicator mode") { Role = CapabilityRole.Setting },
     };
 
-    /// <summary>Canonical capabilities for <see cref="DeviceType.Sensor"/> (34).</summary>
+    /// <summary>Canonical capabilities for <see cref="DeviceType.Sensor"/> (36).</summary>
     public static IReadOnlyList<CanonicalCapabilityDescriptor> Sensor { get; } = new CanonicalCapabilityDescriptor[]
     {
         new CanonicalCapabilityDescriptor("sensor.temperature", CapabilityKind.Number, "Temperature", Unit: "celsius"),
@@ -95,6 +95,8 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("sensor.nitrogenDioxide", CapabilityKind.Number, "Nitrogen dioxide", Unit: "microgram_per_cubic_meter"),
         new CanonicalCapabilityDescriptor("sensor.ozone", CapabilityKind.Number, "Ozone", Unit: "microgram_per_cubic_meter"),
         new CanonicalCapabilityDescriptor("sensor.radon", CapabilityKind.Number, "Radon", Unit: "becquerel_per_cubic_meter"),
+        new CanonicalCapabilityDescriptor("sensor.rainDetected", CapabilityKind.Toggle, "Rain detected"),
+        new CanonicalCapabilityDescriptor("sensor.freezeDetected", CapabilityKind.Toggle, "Freeze detected"),
     };
 
     /// <summary>Canonical capabilities for <see cref="DeviceType.Climate"/> (30).</summary>
@@ -323,6 +325,14 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("camera.chimeSound", CapabilityKind.OpenEnum, "Chime sound") { Role = CapabilityRole.Setting },
     };
 
+    /// <summary>Canonical capabilities for <see cref="DeviceType.Chime"/> (3).</summary>
+    public static IReadOnlyList<CanonicalCapabilityDescriptor> Chime { get; } = new CanonicalCapabilityDescriptor[]
+    {
+        new CanonicalCapabilityDescriptor("chime.command", CapabilityKind.Enum, "Command", AllowedTokens: new[] { "play" }) { IsCommand = true },
+        new CanonicalCapabilityDescriptor("chime.sound", CapabilityKind.OpenEnum, "Sound") { Role = CapabilityRole.Setting },
+        new CanonicalCapabilityDescriptor("chime.enabled", CapabilityKind.Toggle, "Enabled") { Role = CapabilityRole.Setting },
+    };
+
     /// <summary>All real device types mapped to their canonical capability lists (DeviceType enum order).</summary>
     public static IReadOnlyDictionary<DeviceType, IReadOnlyList<CanonicalCapabilityDescriptor>> All { get; } =
         new Dictionary<DeviceType, IReadOnlyList<CanonicalCapabilityDescriptor>>
@@ -347,5 +357,6 @@ public static class CanonicalCapabilityCatalog
             [DeviceType.MediaPlayer] = MediaPlayer,
             [DeviceType.AlarmControlPanel] = AlarmControlPanel,
             [DeviceType.Camera] = Camera,
+            [DeviceType.Chime] = Chime,
         };
 }

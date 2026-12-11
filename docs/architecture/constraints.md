@@ -95,8 +95,9 @@ its tests reach the behaviour through the public entry points.
 A built plugin binds to the exact signatures it was compiled against. Never widen a compiled contract by appending to a
 positional record's primary constructor: it breaks every built plugin with a `MissingMethodException`. Add init-only
 properties, and add a new facade query as a default-implemented member rather than a new sub-facade. The canonical
-device records in `Reeve.Contracts` are the exception and grow in their primary constructor, because plugins only read
-them.
+device records in `Reeve.Contracts` follow the same rule: a plugin builds them through the `Reeve.PluginAuthoring`
+builders, so a new member of an existing record is an init-only property and only a new record gets a new primary
+constructor.
 
 No REST DTO is on the plugin ABI. Every member a plugin can reach on `Reeve.PluginAbstractions` takes and returns the
 canonical device model, SDK-owned records, types of `ReeveWorkflow.Abstractions`, the runtime and the
