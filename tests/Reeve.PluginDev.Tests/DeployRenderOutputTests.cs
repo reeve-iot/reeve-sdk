@@ -100,7 +100,8 @@ public sealed class DeployRenderOutputTests : IDisposable
         var (exit, output, _) = await RunAsync("render", Bluetooth, "--provider", "env", "--gateway-url", "wss://gateway.test/gw", "--plugin-type-id", "acme.frobnicator");
 
         exit.Should().Be(0);
-        output.Should().Contain("  gateway-url: wss://gateway.test/gw").And.Contain("REEVE_GATEWAY_URL=wss://gateway.test/gw");
+        output.Should().Contain("  gateway-url: wss://gateway.test/gw").And.Contain("REEVE_GATEWAY_URL=wss://gateway.test/gw")
+            .And.Contain("reeve-wl-acme-frobnicator-");
     }
 
     private static async Task<(int ExitCode, string Output, string Error)> RunAsync(params string[] args)
