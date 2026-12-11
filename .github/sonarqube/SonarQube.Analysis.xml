@@ -8,7 +8,7 @@
   <Property Name="sonar.python.coverage.reportPaths">languages/python/coverage.xml</Property>
   <Property Name="sonar.scanner.socketTimeout">600</Property>
   <Property Name="sonar.scanner.responseTimeout">600</Property>
-  <Property Name="sonar.issue.ignore.multicriteria">ssdp,uuidv5,devpath,nodepath,emptyblock,linqloop,nestedternary,makestatic,flagsenum,forcounter,publicexception,hardcodedpath,emptyclass,testassertion,callerinfo,catchlogging,complexity,parameters,tsnestedternary,tscomplexity,pynestedternary,pycomplexity,pyparameters,shelllocals,scaffoldpath</Property>
+  <Property Name="sonar.issue.ignore.multicriteria">ssdp,uuidv5,devpath,nodepath,emptyblock,linqloop,nestedternary,makestatic,flagsenum,forcounter,publicexception,hardcodedpath,emptyclass,testassertion,callerinfo,catchlogging,parameters,tsnestedternary,pynestedternary,pyparameters,shelllocals,scaffoldpath</Property>
   <Property Name="sonar.issue.ignore.multicriteria.ssdp.ruleKey">csharpsquid:S1313</Property>
   <Property Name="sonar.issue.ignore.multicriteria.ssdp.resourceKey">src/Reeve.PluginAbstractions/Discovery/LanDiscoveryHelper.cs</Property>
   <Property Name="sonar.issue.ignore.multicriteria.uuidv5.ruleKey">csharpsquid:S4790</Property>
@@ -41,18 +41,12 @@
   <Property Name="sonar.issue.ignore.multicriteria.callerinfo.resourceKey">**/*</Property>
   <Property Name="sonar.issue.ignore.multicriteria.catchlogging.ruleKey">csharpsquid:S6667</Property>
   <Property Name="sonar.issue.ignore.multicriteria.catchlogging.resourceKey">**/*</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.complexity.ruleKey">csharpsquid:S3776</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.complexity.resourceKey">**/*</Property>
   <Property Name="sonar.issue.ignore.multicriteria.parameters.ruleKey">csharpsquid:S107</Property>
   <Property Name="sonar.issue.ignore.multicriteria.parameters.resourceKey">**/*</Property>
   <Property Name="sonar.issue.ignore.multicriteria.tsnestedternary.ruleKey">typescript:S3358</Property>
   <Property Name="sonar.issue.ignore.multicriteria.tsnestedternary.resourceKey">**/*</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.tscomplexity.ruleKey">typescript:S3776</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.tscomplexity.resourceKey">**/*</Property>
   <Property Name="sonar.issue.ignore.multicriteria.pynestedternary.ruleKey">python:S3358</Property>
   <Property Name="sonar.issue.ignore.multicriteria.pynestedternary.resourceKey">**/*</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.pycomplexity.ruleKey">python:S3776</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.pycomplexity.resourceKey">**/*</Property>
   <Property Name="sonar.issue.ignore.multicriteria.pyparameters.ruleKey">python:S107</Property>
   <Property Name="sonar.issue.ignore.multicriteria.pyparameters.resourceKey">**/*</Property>
   <Property Name="sonar.issue.ignore.multicriteria.shelllocals.ruleKey">shell:S7679</Property>

@@ -8,6 +8,7 @@ using Reeve.PluginPackaging.Declarations;
 
 namespace Reeve.PluginDev.Tests;
 
+[Collection("Console")]
 public sealed class ValidateManifestAndPartKindsTests : IDisposable
 {
     private const string BlockOnly = """

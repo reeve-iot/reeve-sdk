@@ -163,36 +163,46 @@ export class WsWorkloadClientTransport implements WorkloadClientTransport {
     if (waiter !== undefined) {
       this.inboundWaiter = undefined;
       waiter(value);
+      return;
+    }
+    if (value !== null && this.exceedsHardCap(value)) {
+      this.closeOnOverflow();
+      return;
+    }
+    this.inbound.push(value);
+    if (value !== null) this.inboundBytes += value.byteLength;
+    this.pauseAtHighWater();
+  }
+
+  private exceedsHardCap(value: Uint8Array): boolean {
+    return (
+      this.inbound.length + 1 > INBOUND_HARD_CAP_FRAMES || this.inboundBytes + value.byteLength > INBOUND_HARD_CAP_BYTES
+    );
+  }
+
+  private closeOnOverflow(): void {
+    this.closed = true;
+    if (this.onInboundQueueOverflow === undefined) {
+      console.warn(
+        `Workload WebSocket inbound queue exceeded ${INBOUND_HARD_CAP_FRAMES} frames or ${INBOUND_HARD_CAP_BYTES} bytes; closing session`,
+      );
     } else {
-      if (
-        value !== null &&
-        (this.inbound.length + 1 > INBOUND_HARD_CAP_FRAMES ||
-          this.inboundBytes + value.byteLength > INBOUND_HARD_CAP_BYTES)
-      ) {
-        this.closed = true;
-        if (this.onInboundQueueOverflow === undefined) {
-          console.warn(
-            `Workload WebSocket inbound queue exceeded ${INBOUND_HARD_CAP_FRAMES} frames or ${INBOUND_HARD_CAP_BYTES} bytes; closing session`,
-          );
-        } else {
-          try {
-            this.onInboundQueueOverflow();
-          } catch {
-          }
-        }
-        this.inbound.push(null);
-        this.socket?.close(1013, 'inbound queue limit exceeded');
-        return;
+      try {
+        this.onInboundQueueOverflow();
+      } catch {
       }
-      this.inbound.push(value);
-      if (value !== null) this.inboundBytes += value.byteLength;
-      if (
-        !this.pausedByUs &&
-        (this.inbound.length >= INBOUND_HIGH_WATER_FRAMES || this.inboundBytes >= INBOUND_HIGH_WATER_BYTES)
-      ) {
-        this.pausedByUs = true;
-        this.socket?.pause();
-      }
+    }
+    this.inbound.push(null);
+    this.socket?.close(1013, 'inbound queue limit exceeded');
+  }
+
+  private pauseAtHighWater(): void {
+    if (
+      !this.pausedByUs &&
+      (this.inbound.length >= INBOUND_HIGH_WATER_FRAMES || this.inboundBytes >= INBOUND_HIGH_WATER_BYTES)
+    ) {
+      this.pausedByUs = true;
+      this.socket?.pause();
     }
   }
 }

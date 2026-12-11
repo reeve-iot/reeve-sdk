@@ -90,6 +90,11 @@ on demand. It has these jobs:
   (the second table). SonarQube's issue filters do not reach the diagnostics it imports from Roslyn, so a
   Roslyn rule (`CA`, `SYSLIB`, `ASP`) that is not a defect is turned off for its path in `.editorconfig` instead.
 
+  No method may exceed a cognitive complexity of 15 (S3776) in any language. After the analysis, the job asks
+  SonarQube Cloud for open S3776 issues on the analysed branch and fails if there is one; split the method rather than
+  raising the limit. An issue marked Accepted or False positive in SonarQube Cloud does not count, so that is the one
+  deliberate way past the check.
+
   | Rule | Why it is off |
   |---|---|
   | S108 empty block | An empty `catch` of a named exception is the deliberate form here, and the rule asks for a comment, which the code does not carry. Swallowing a generic exception is still caught by S2486. |
@@ -104,7 +109,6 @@ on demand. It has these jobs:
   | S2699 test without an assertion | Tests prove behaviour through awaited signals and shared helpers that the rule does not recognise. |
   | S3236 caller information passed explicitly | A guard on a member of an argument passes the argument's name, so `ParamName` names a parameter, as S3928 asks. |
   | S6667 exception not passed to the log call | An expected condition, such as a timeout the code waits for or a lost race, is logged as a sentence; its stack trace says nothing. |
-  | S3776 cognitive complexity | Engine and reconcile loops keep one decision in one method on purpose. Splitting it to meet a fixed threshold, which only the quality profile can change, scatters that decision across helpers. |
   | S107 too many parameters | Constructors take their injected dependencies, and internal helpers take the state they work on explicitly. A parameter object made only to lower the count adds a type without making the code clearer. |
 
   The rules turned off in the other languages:
@@ -112,7 +116,6 @@ on demand. It has these jobs:
   | Rule | Where | Why it is off |
   |---|---|---|
   | S3358 nested conditional | TypeScript, Python | Style only, as in C#. |
-  | S3776 cognitive complexity | TypeScript, Python | As in C#: the session client and the CLI keep one decision in one function rather than splitting it to meet a fixed threshold. |
   | S107 too many parameters | Python | As in C#. |
   | S7679 shell function parameters assigned to locals | shell | Style only; short functions read `$1` directly. |
   | S8707 path traversal | `languages/python/src/reeve_plugin/__main__.py` | `reeve-plugin scaffold -o <file>` writes where the person who runs it points it; there is no untrusted caller. |

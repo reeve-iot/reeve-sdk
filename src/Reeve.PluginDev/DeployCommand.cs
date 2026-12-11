@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Reeve.Workloads.Abstractions.Contracts;
+using Reeve.Workloads.Abstractions.Contracts.Deployment;
 using Reeve.Workloads.Abstractions.Rendering;
 using Reeve.Workloads.Core.Rendering;
 using Reeve.Workloads.Manifest;
@@ -152,9 +153,31 @@ public static class DeployCommand
     }
 
 
+    private sealed record RenderPlan(
+        WorkloadArtifactFormatId Format,
+        WorkloadProviderId Provider,
+        string ProviderLabel,
+        IReadOnlyList<WorkloadManifest> Workloads,
+        string GatewayUrl,
+        string PluginTypeId,
+        bool RevealToken,
+        IReadOnlyDictionary<string, string?> OperatorValues);
+
     private static int RunRender(string[] args)
     {
         var parsed = CommandLineArgs.Parse(args);
+        if (PlanRender(args, parsed, out var plan) is { } exitCode)
+        {
+            return exitCode;
+        }
+
+        Render(plan!, parsed.GetValueOrDefault("out"));
+        return 0;
+    }
+
+    private static int? PlanRender(string[] args, IReadOnlyDictionary<string, string> parsed, out RenderPlan? plan)
+    {
+        plan = null;
         var manifestPath = ResolveManifestArg(args, parsed);
         if (manifestPath is null)
         {
@@ -176,6 +199,34 @@ public static class DeployCommand
             return 2;
         }
 
+        if (LoadDeployment(manifestPath, out var workloads) is { } loadExit)
+        {
+            return loadExit;
+        }
+
+        var rawGatewayUrl = parsed.GetValueOrDefault("gateway-url") ?? DeploySpecBuilder.PlaceholderGatewayUrl;
+        var gatewayUrl = WorkloadGatewayRoute.TryParseBase(rawGatewayUrl, out var parsedGatewayUrl) ? parsedGatewayUrl.ToString() : rawGatewayUrl;
+        var pluginTypeId = parsed.GetValueOrDefault("plugin-type-id") ?? DeploySpecBuilder.DefaultPluginTypeId;
+        var revealToken = parsed.ContainsKey("reveal-token");
+
+        IReadOnlyDictionary<string, string?> operatorValues;
+        try
+        {
+            operatorValues = ParseParams(parsed.GetValueOrDefault("params"));
+        }
+        catch (DeployManifestException ex)
+        {
+            Console.Error.WriteLine($"FAIL: {ex.Message}");
+            return 1;
+        }
+
+        plan = new RenderPlan(format, provider, providerLabel, workloads!, gatewayUrl, pluginTypeId, revealToken, operatorValues);
+        return null;
+    }
+
+    private static int? LoadDeployment(string manifestPath, out IReadOnlyList<WorkloadManifest>? workloads)
+    {
+        workloads = null;
         DeployManifestLoader.DeploymentSection section;
         try
         {
@@ -199,93 +250,97 @@ public static class DeployCommand
             return 1;
         }
 
-        var rawGatewayUrl = parsed.GetValueOrDefault("gateway-url") ?? DeploySpecBuilder.PlaceholderGatewayUrl;
-        var gatewayUrl = WorkloadGatewayRoute.TryParseBase(rawGatewayUrl, out var parsedGatewayUrl) ? parsedGatewayUrl.ToString() : rawGatewayUrl;
-        var pluginTypeId = parsed.GetValueOrDefault("plugin-type-id") ?? DeploySpecBuilder.DefaultPluginTypeId;
-        var revealToken = parsed.ContainsKey("reveal-token");
+        workloads = deployment.Workloads;
+        return null;
+    }
 
-        IReadOnlyDictionary<string, string?> operatorValues;
-        try
-        {
-            operatorValues = ParseParams(parsed.GetValueOrDefault("params"));
-        }
-        catch (DeployManifestException ex)
-        {
-            Console.Error.WriteLine($"FAIL: {ex.Message}");
-            return 1;
-        }
-
+    private static void Render(RenderPlan plan, string? outDir)
+    {
         var options = new WorkloadArtifactRenderOptions
         {
-            RevealedCredentials = revealToken
+            RevealedCredentials = plan.RevealToken
                 ? new Dictionary<string, string>(StringComparer.Ordinal)
                 {
                     [ReeveCredentials.GatewayToken] = PlaceholderToken,
                 }
                 : new Dictionary<string, string>(StringComparer.Ordinal),
-            ExternalSecretMode = !revealToken,
+            ExternalSecretMode = !plan.RevealToken,
         };
 
         var registry = BuildRendererRegistry();
 
-        var outDir = parsed.GetValueOrDefault("out");
         if (!string.IsNullOrEmpty(outDir))
         {
             Directory.CreateDirectory(outDir);
         }
 
-        Console.WriteLine($"Rendering {deployment.Workloads.Count} workload(s) as provider '{providerLabel}' ({format}).");
-        Console.WriteLine($"  gateway-url: {gatewayUrl}");
-        Console.WriteLine($"  token:       {(revealToken ? $"{PlaceholderToken} (author placeholder — NOT a real token)" : "external-secret mode (no token emitted)")}");
+        var workloads = plan.Workloads;
+        Console.WriteLine($"Rendering {workloads.Count} workload(s) as provider '{plan.ProviderLabel}' ({plan.Format}).");
+        Console.WriteLine($"  gateway-url: {plan.GatewayUrl}");
+        Console.WriteLine($"  token:       {(plan.RevealToken ? $"{PlaceholderToken} (author placeholder — NOT a real token)" : "external-secret mode (no token emitted)")}");
         Console.WriteLine();
 
         var trustedCaCertificates = TrustedCaBundle.Normalize(
             Environment.GetEnvironmentVariable("Tls__TrustedCaCertificates"));
-        foreach (var workload in deployment.Workloads.OrderBy(w => w.Id, StringComparer.Ordinal))
+        foreach (var workload in workloads.OrderBy(w => w.Id, StringComparer.Ordinal))
         {
-            var spec = DeploySpecBuilder.Build(workload, deployment.Workloads, provider, gatewayUrl, pluginTypeId, operatorValues, trustedCaCertificates);
-            var rendered = registry.Render(format, spec, options);
+            var spec = DeploySpecBuilder.Build(workload, workloads, plan.Provider, plan.GatewayUrl, plan.PluginTypeId, plan.OperatorValues, trustedCaCertificates);
+            var rendered = registry.Render(plan.Format, spec, options);
 
-            Console.WriteLine($"# ---- workload '{workload.Id}' ({format}) ----");
+            Console.WriteLine($"# ---- workload '{workload.Id}' ({plan.Format}) ----");
             if (!string.IsNullOrEmpty(outDir))
             {
-                var fileName = $"{workload.Id}.{FileExtension(format)}";
-                var path = Path.Combine(outDir, fileName);
-                File.WriteAllText(path, rendered.PrimaryContent);
-                Console.WriteLine($"  wrote {path}");
-
-                if (rendered.SecretOneLiner is not null)
-                {
-                    var secretPath = Path.Combine(outDir, $"{workload.Id}.secret.sh");
-                    File.WriteAllText(secretPath, rendered.SecretOneLiner + Environment.NewLine);
-                    Console.WriteLine($"  wrote {secretPath} (out-of-band secret one-liner — never commit)");
-                }
+                WriteArtifacts(outDir, workload.Id, plan.Format, rendered);
             }
             else
             {
-                Console.WriteLine(rendered.PrimaryContent);
-                if (rendered.SecretOneLiner is not null)
-                {
-                    Console.WriteLine();
-                    Console.WriteLine("# secret (out-of-band — never commit this into the manifest YAML):");
-                    Console.WriteLine($"#   {rendered.SecretOneLiner}");
-                }
+                PrintArtifacts(rendered);
             }
 
-            if (rendered.Notes.Count > 0)
-            {
-                Console.WriteLine();
-                Console.WriteLine("# notes:");
-                foreach (var note in rendered.Notes)
-                {
-                    Console.WriteLine($"#   - {note}");
-                }
-            }
-
+            PrintNotes(rendered);
             Console.WriteLine();
         }
+    }
 
-        return 0;
+    private static void WriteArtifacts(string outDir, string workloadId, WorkloadArtifactFormatId format, RenderedWorkloadArtifact rendered)
+    {
+        var fileName = $"{workloadId}.{FileExtension(format)}";
+        var path = Path.Combine(outDir, fileName);
+        File.WriteAllText(path, rendered.PrimaryContent);
+        Console.WriteLine($"  wrote {path}");
+
+        if (rendered.SecretOneLiner is not null)
+        {
+            var secretPath = Path.Combine(outDir, $"{workloadId}.secret.sh");
+            File.WriteAllText(secretPath, rendered.SecretOneLiner + Environment.NewLine);
+            Console.WriteLine($"  wrote {secretPath} (out-of-band secret one-liner — never commit)");
+        }
+    }
+
+    private static void PrintArtifacts(RenderedWorkloadArtifact rendered)
+    {
+        Console.WriteLine(rendered.PrimaryContent);
+        if (rendered.SecretOneLiner is not null)
+        {
+            Console.WriteLine();
+            Console.WriteLine("# secret (out-of-band — never commit this into the manifest YAML):");
+            Console.WriteLine($"#   {rendered.SecretOneLiner}");
+        }
+    }
+
+    private static void PrintNotes(RenderedWorkloadArtifact rendered)
+    {
+        if (rendered.Notes.Count == 0)
+        {
+            return;
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("# notes:");
+        foreach (var note in rendered.Notes)
+        {
+            Console.WriteLine($"#   - {note}");
+        }
     }
 
     public static IWorkloadArtifactRendererRegistry BuildRendererRegistry()

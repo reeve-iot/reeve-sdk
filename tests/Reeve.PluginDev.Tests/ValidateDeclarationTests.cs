@@ -9,6 +9,7 @@ using Reeve.Tests.Shared;
 
 namespace Reeve.PluginDev.Tests;
 
+[Collection("Console")]
 public sealed class ValidateDeclarationTests : IDisposable
 {
     private readonly string root = Path.Combine(Path.GetTempPath(), "Reeve PluginDev Validate " + Guid.NewGuid().ToString("N"));

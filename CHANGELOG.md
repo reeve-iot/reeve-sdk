@@ -15,6 +15,14 @@ change.
   `reeve-native-sys` under `languages/native/rust` binds it. Neither is released yet: CI builds the library and
   keeps the tarball as a workflow artifact.
 
+### Changed
+
+- `reeve-plugindev` (`pack`, `validate`, `deploy render`, the pre-flight validator), the manifest, build-list and
+  host-pattern readers in `Reeve.PluginPackaging`, the capability option filter in `Reeve.PluginAuthoring`, the
+  contracts code generator and the Node.js client's inbound queue are split into smaller methods so that none exceeds a
+  cognitive complexity of 15, and CI now enforces that limit in every language. Behaviour, CLI output, exit codes, pack
+  layout and the public API are unchanged.
+
 ## 1.5.4 - 2026-12-10
 
 ### Changed
