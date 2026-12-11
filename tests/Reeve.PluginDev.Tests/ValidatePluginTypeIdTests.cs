@@ -4,6 +4,7 @@ using Reeve.PluginDev;
 
 namespace Reeve.PluginDev.Tests;
 
+[Collection("Console")]
 public sealed class ValidatePluginTypeIdTests : IDisposable
 {
     private readonly string dir =

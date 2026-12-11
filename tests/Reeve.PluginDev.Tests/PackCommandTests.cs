@@ -17,6 +17,7 @@ using static Reeve.PluginDev.TestSupport.PackHarness;
 
 namespace Reeve.PluginDev.Tests;
 
+[Collection("Console")]
 public sealed class PackCommandTests : IAsyncLifetime
 {
     private static string FixtureFramework => TestBuildOutput.FixtureTargetFramework;

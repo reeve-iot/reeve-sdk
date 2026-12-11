@@ -7,6 +7,7 @@ using Reeve.Tests.Shared;
 
 namespace Reeve.PluginDev.Tests;
 
+[Collection("Console")]
 public sealed class ValidateSdkVersionTests : IDisposable
 {
     private const string Fixture = "PluginWithObserver";
