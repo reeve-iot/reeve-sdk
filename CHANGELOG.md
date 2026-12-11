@@ -15,13 +15,28 @@ change.
   `reeve-native-sys` under `languages/native/rust` binds it. Neither is released yet: CI builds the library and
   keeps the tarball as a workflow artifact.
 
+## 1.6.0 - 2026-12-12
+
+### Added
+
+- `SensorDevice` carries `RainDetected` (`sensor.rainDetected`) and `FreezeDetected` (`sensor.freezeDetected`),
+  `DiscoveredSensorDevice` declares them as toggle features, and `SensorDeviceBuilder` sets them with
+  `WithRainDetected` and `WithFreezeDetected`.
+- The `Chime` device type (`DeviceType.Chime = 21`, `ChimeDevice`, `DiscoveredChimeDevice`) models a chime that plays
+  one of its installed sounds once on command and keeps no on/off state: `chime.command` takes the `play` verb
+  (`ChimeCommandTokens`), `chime.sound` selects the sound from the ones the device offers and `chime.enabled` turns
+  it on or off.
+
 ### Changed
 
+- The constraints state that the primary constructors of the canonical device records are frozen like every other
+  plugin contract, as `CanonicalRecordConstructorSignatureTests` already enforced; a new member of an existing record
+  is an init-only property.
 - `reeve-plugindev` (`pack`, `validate`, `deploy render`, the pre-flight validator), the manifest, build-list and
   host-pattern readers in `Reeve.PluginPackaging`, the capability option filter in `Reeve.PluginAuthoring`, the
   contracts code generator and the Node.js client's inbound queue are split into smaller methods so that none exceeds a
-  cognitive complexity of 15, and CI now enforces that limit in every language. Behaviour, CLI output, exit codes, pack
-  layout and the public API are unchanged.
+  cognitive complexity of 15, and SonarQube Cloud now reports a method above that limit in every language. Behaviour,
+  CLI output, exit codes, pack layout and the public API are unchanged.
 
 ## 1.5.4 - 2026-12-10
 

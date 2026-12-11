@@ -74,5 +74,9 @@ public enum DeviceType
 
     /// <summary>A camera / video device, modelled by <see cref="CameraDevice"/>. Appended after
     /// <see cref="Unknown"/> because ordinals are the on-disk format and are append-only.</summary>
-    Camera = 20
+    Camera = 20,
+
+    /// <summary>A chime that plays one of its installed sounds once on command and keeps no on/off state,
+    /// modelled by <see cref="ChimeDevice"/>.</summary>
+    Chime = 21
 }

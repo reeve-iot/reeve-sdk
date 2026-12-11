@@ -612,6 +612,17 @@ Reeve.Contracts.Devices.Canonical.ChannelLabel.Index.init -> void
 Reeve.Contracts.Devices.Canonical.ChannelLabel.Label.get -> string!
 Reeve.Contracts.Devices.Canonical.ChannelLabel.Label.init -> void
 Reeve.Contracts.Devices.Canonical.ChildLockTokens
+Reeve.Contracts.Devices.Canonical.ChimeCommandTokens
+Reeve.Contracts.Devices.Canonical.ChimeDevice
+Reeve.Contracts.Devices.Canonical.ChimeDevice.ChimeDevice(System.Guid Id, string! SourceId, string! FriendlyName, bool Online, System.DateTimeOffset? LastUpdateUtc, string? Command = null, string? Sound = null, bool? Enabled = null, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties = null) -> void
+Reeve.Contracts.Devices.Canonical.ChimeDevice.Command.get -> string?
+Reeve.Contracts.Devices.Canonical.ChimeDevice.Command.init -> void
+Reeve.Contracts.Devices.Canonical.ChimeDevice.Deconstruct(out System.Guid Id, out string! SourceId, out string! FriendlyName, out bool Online, out System.DateTimeOffset? LastUpdateUtc, out string? Command, out string? Sound, out bool? Enabled, out System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties) -> void
+Reeve.Contracts.Devices.Canonical.ChimeDevice.Enabled.get -> bool?
+Reeve.Contracts.Devices.Canonical.ChimeDevice.Enabled.init -> void
+Reeve.Contracts.Devices.Canonical.ChimeDevice.Equals(Reeve.Contracts.Devices.Canonical.ChimeDevice? other) -> bool
+Reeve.Contracts.Devices.Canonical.ChimeDevice.Sound.get -> string?
+Reeve.Contracts.Devices.Canonical.ChimeDevice.Sound.init -> void
 Reeve.Contracts.Devices.Canonical.ClimateDevice
 Reeve.Contracts.Devices.Canonical.ClimateDevice.AutoLock.get -> string?
 Reeve.Contracts.Devices.Canonical.ClimateDevice.AutoLock.init -> void
@@ -779,6 +790,7 @@ Reeve.Contracts.Devices.Canonical.DeviceCommandValue.TokensValue.init -> void
 Reeve.Contracts.Devices.Canonical.DeviceType
 Reeve.Contracts.Devices.Canonical.DeviceType.AlarmControlPanel = 18 -> Reeve.Contracts.Devices.Canonical.DeviceType
 Reeve.Contracts.Devices.Canonical.DeviceType.Camera = 20 -> Reeve.Contracts.Devices.Canonical.DeviceType
+Reeve.Contracts.Devices.Canonical.DeviceType.Chime = 21 -> Reeve.Contracts.Devices.Canonical.DeviceType
 Reeve.Contracts.Devices.Canonical.DeviceType.Climate = 4 -> Reeve.Contracts.Devices.Canonical.DeviceType
 Reeve.Contracts.Devices.Canonical.DeviceType.Coordinator = 11 -> Reeve.Contracts.Devices.Canonical.DeviceType
 Reeve.Contracts.Devices.Canonical.DeviceType.Cover = 5 -> Reeve.Contracts.Devices.Canonical.DeviceType
@@ -1004,6 +1016,8 @@ Reeve.Contracts.Devices.Canonical.SensorDevice.Flow.get -> double?
 Reeve.Contracts.Devices.Canonical.SensorDevice.Flow.init -> void
 Reeve.Contracts.Devices.Canonical.SensorDevice.Formaldehyde.get -> double?
 Reeve.Contracts.Devices.Canonical.SensorDevice.Formaldehyde.init -> void
+Reeve.Contracts.Devices.Canonical.SensorDevice.FreezeDetected.get -> bool?
+Reeve.Contracts.Devices.Canonical.SensorDevice.FreezeDetected.init -> void
 Reeve.Contracts.Devices.Canonical.SensorDevice.GasDetected.get -> bool?
 Reeve.Contracts.Devices.Canonical.SensorDevice.GasDetected.init -> void
 Reeve.Contracts.Devices.Canonical.SensorDevice.Humidity.get -> double?
@@ -1038,6 +1052,8 @@ Reeve.Contracts.Devices.Canonical.SensorDevice.Pressure.get -> double?
 Reeve.Contracts.Devices.Canonical.SensorDevice.Pressure.init -> void
 Reeve.Contracts.Devices.Canonical.SensorDevice.Radon.get -> double?
 Reeve.Contracts.Devices.Canonical.SensorDevice.Radon.init -> void
+Reeve.Contracts.Devices.Canonical.SensorDevice.RainDetected.get -> bool?
+Reeve.Contracts.Devices.Canonical.SensorDevice.RainDetected.init -> void
 Reeve.Contracts.Devices.Canonical.SensorDevice.SensorDevice(System.Guid Id, string! SourceId, string! FriendlyName, bool Online, System.DateTimeOffset? LastUpdateUtc, double? Temperature = null, double? Humidity = null, double? Illuminance = null, double? Pressure = null, bool? MotionDetected = null, double? BatteryLevel = null, bool? BatteryLow = null, int? LinkQuality = null, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties = null, bool? ContactOpen = null, double? Co2 = null, double? Voc = null, double? Pm1 = null, double? Pm25 = null, double? Pm10 = null, double? Formaldehyde = null, double? AirQualityIndex = null, double? SoilMoisture = null, double? Noise = null, double? UvIndex = null, double? Power = null, double? Energy = null, double? Voltage = null, double? Current = null, bool? OccupancyDetected = null, bool? PresenceDetected = null, bool? LeakDetected = null, bool? VibrationDetected = null, bool? TamperDetected = null, bool? GasDetected = null) -> void
 Reeve.Contracts.Devices.Canonical.SensorDevice.SoilMoisture.get -> double?
 Reeve.Contracts.Devices.Canonical.SensorDevice.SoilMoisture.init -> void
@@ -1625,6 +1641,7 @@ const Reeve.Contracts.DeviceEventTypeTokens.Raw = "raw" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.SceneControllerScene = "sceneController.scene" -> string!
 const Reeve.Contracts.DeviceTypes.AlarmControlPanel = "AlarmControlPanel" -> string!
 const Reeve.Contracts.DeviceTypes.Camera = "Camera" -> string!
+const Reeve.Contracts.DeviceTypes.Chime = "Chime" -> string!
 const Reeve.Contracts.DeviceTypes.Climate = "Climate" -> string!
 const Reeve.Contracts.DeviceTypes.Coordinator = "Coordinator" -> string!
 const Reeve.Contracts.DeviceTypes.Cover = "Cover" -> string!
@@ -1683,6 +1700,7 @@ const Reeve.Contracts.Devices.Canonical.CanonicalUnits.Watt = "watt" -> string!
 const Reeve.Contracts.Devices.Canonical.CanonicalUnits.WattHour = "watt_hour" -> string!
 const Reeve.Contracts.Devices.Canonical.ChildLockTokens.Locked = "locked" -> string!
 const Reeve.Contracts.Devices.Canonical.ChildLockTokens.Unlocked = "unlocked" -> string!
+const Reeve.Contracts.Devices.Canonical.ChimeCommandTokens.Play = "play" -> string!
 const Reeve.Contracts.Devices.Canonical.ClimateFanModeTokens.Auto = "auto" -> string!
 const Reeve.Contracts.Devices.Canonical.ClimateFanModeTokens.High = "high" -> string!
 const Reeve.Contracts.Devices.Canonical.ClimateFanModeTokens.Low = "low" -> string!
@@ -1903,6 +1921,10 @@ override Reeve.Contracts.Devices.Canonical.ChannelDeclaration.ToString() -> stri
 override Reeve.Contracts.Devices.Canonical.ChannelLabel.Equals(object? obj) -> bool
 override Reeve.Contracts.Devices.Canonical.ChannelLabel.GetHashCode() -> int
 override Reeve.Contracts.Devices.Canonical.ChannelLabel.ToString() -> string!
+override Reeve.Contracts.Devices.Canonical.ChimeDevice.<Clone>$() -> Reeve.Contracts.Devices.Canonical.ChimeDevice!
+override Reeve.Contracts.Devices.Canonical.ChimeDevice.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.Canonical.ChimeDevice.GetHashCode() -> int
+override Reeve.Contracts.Devices.Canonical.ChimeDevice.ToString() -> string!
 override Reeve.Contracts.Devices.Canonical.ClimateDevice.<Clone>$() -> Reeve.Contracts.Devices.Canonical.ClimateDevice!
 override Reeve.Contracts.Devices.Canonical.ClimateDevice.Equals(object? obj) -> bool
 override Reeve.Contracts.Devices.Canonical.ClimateDevice.GetHashCode() -> int
@@ -2052,6 +2074,7 @@ override Reeve.Contracts.Scenes.SceneSummary.GetHashCode() -> int
 override Reeve.Contracts.Scenes.SceneSummary.ToString() -> string!
 override sealed Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.CameraDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
+override sealed Reeve.Contracts.Devices.Canonical.ChimeDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.ClimateDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.CoordinatorDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.CoverDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
@@ -2151,6 +2174,9 @@ static Reeve.Contracts.Devices.Canonical.ChannelDeclaration.operator ==(Reeve.Co
 static Reeve.Contracts.Devices.Canonical.ChannelLabel.operator !=(Reeve.Contracts.Devices.Canonical.ChannelLabel? left, Reeve.Contracts.Devices.Canonical.ChannelLabel? right) -> bool
 static Reeve.Contracts.Devices.Canonical.ChannelLabel.operator ==(Reeve.Contracts.Devices.Canonical.ChannelLabel? left, Reeve.Contracts.Devices.Canonical.ChannelLabel? right) -> bool
 static Reeve.Contracts.Devices.Canonical.ChildLockTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.Contracts.Devices.Canonical.ChimeCommandTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.Contracts.Devices.Canonical.ChimeDevice.operator !=(Reeve.Contracts.Devices.Canonical.ChimeDevice? left, Reeve.Contracts.Devices.Canonical.ChimeDevice? right) -> bool
+static Reeve.Contracts.Devices.Canonical.ChimeDevice.operator ==(Reeve.Contracts.Devices.Canonical.ChimeDevice? left, Reeve.Contracts.Devices.Canonical.ChimeDevice? right) -> bool
 static Reeve.Contracts.Devices.Canonical.ClimateDevice.operator !=(Reeve.Contracts.Devices.Canonical.ClimateDevice? left, Reeve.Contracts.Devices.Canonical.ClimateDevice? right) -> bool
 static Reeve.Contracts.Devices.Canonical.ClimateDevice.operator ==(Reeve.Contracts.Devices.Canonical.ClimateDevice? left, Reeve.Contracts.Devices.Canonical.ClimateDevice? right) -> bool
 static Reeve.Contracts.Devices.Canonical.ClimateFanModeTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -2191,6 +2217,7 @@ static Reeve.Contracts.Devices.Canonical.GasDetectorDevice.operator ==(Reeve.Con
 static Reeve.Contracts.Devices.Canonical.Generated.CanonicalCapabilityCatalog.AlarmControlPanel.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalCapabilityDescriptor!>!
 static Reeve.Contracts.Devices.Canonical.Generated.CanonicalCapabilityCatalog.All.get -> System.Collections.Generic.IReadOnlyDictionary<Reeve.Contracts.Devices.Canonical.DeviceType, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalCapabilityDescriptor!>!>!
 static Reeve.Contracts.Devices.Canonical.Generated.CanonicalCapabilityCatalog.Camera.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalCapabilityDescriptor!>!
+static Reeve.Contracts.Devices.Canonical.Generated.CanonicalCapabilityCatalog.Chime.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalCapabilityDescriptor!>!
 static Reeve.Contracts.Devices.Canonical.Generated.CanonicalCapabilityCatalog.Climate.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalCapabilityDescriptor!>!
 static Reeve.Contracts.Devices.Canonical.Generated.CanonicalCapabilityCatalog.Coordinator.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalCapabilityDescriptor!>!
 static Reeve.Contracts.Devices.Canonical.Generated.CanonicalCapabilityCatalog.Cover.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalCapabilityDescriptor!>!

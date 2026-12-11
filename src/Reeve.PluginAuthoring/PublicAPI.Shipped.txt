@@ -104,6 +104,7 @@ Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithCo2(double? partsPerMilli
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithContactOpen(bool? open) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithFlow(double? cubicMetersPerHour) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithFormaldehyde(double? microgramsPerCubicMeter) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithFreezeDetected(bool? detected) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithGasDetected(bool? detected) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithHumidity(double? percent) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithIlluminance(double? lux) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
@@ -121,6 +122,7 @@ Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithPower(double? watts = nul
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithPresenceDetected(bool? detected) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithPressure(double? hectopascals) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithRadon(double? becquerelsPerCubicMeter) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithRainDetected(bool? detected) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithSoilMoisture(double? percent) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithTamperDetected(bool? detected) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithTemperature(double? celsius) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!

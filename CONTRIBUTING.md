@@ -56,14 +56,25 @@ REEVE_NATIVE_LIB_DIR=$PWD/artifacts/libreeve cargo test --manifest-path language
 Open pull requests against `main`. Add a CHANGELOG entry for user-visible changes.
 
 The CI workflow (`.github/workflows/ci.yml`) runs on every pull request, on every push to `main` and `sdk-split/**`, and
-on demand. It has these jobs:
+on demand. On a pull request and on a push each job runs only when a path it depends on changed: a change to the
+documentation alone runs none of them, and a change to `languages/go` alone runs `sdk-go` and `sonar`. The `changes` job
+at the top of `ci.yml` lists the paths behind each job with `dorny/paths-filter`, one list per area (`dotnet`, `node`,
+`rust`, `go`, `python`, `native`, `sonar`), and every other job needs it and checks its output. Each list names everything its
+job reads, including files outside the job's own folder: the `node` list holds `src/**` and `analyzers/**` because the
+Node.js client builds the protocol project, and the `dotnet` list holds `node/tools/**` because `Reeve.Sdk.slnx`
+compiles it. When a job starts reading a file from a new place, add that place to its list; when unsure, add it, since an
+extra run costs minutes and a missed one lets a break through. A change to `ci.yml` runs every job, and so does a run
+started by hand. A push is compared with the last successful `ci.yml` run of a push to `main`, so the areas changed by
+a run that was cancelled or failed are tested by the next one; when no such run is an ancestor of the pushed commit,
+every job runs. A skipped job counts as passed, and the release workflow accepts a `ci.yml` run of the tagged commit that
+concluded `success`; it does not call `ci.yml`. The jobs are:
 
 - `build-and-test`: runs on `ubuntu-26.04`, which has OpenSSL 3.5. It builds `Reeve.Sdk.slnx` in Release with .NET 11,
   checks that the version of `node/package.json` and `node/package-lock.json` equals `<Version>`, checks that the
   canonical capability catalog is up to date, packs the packages and the template package, uploads them as the `nupkg`
   artifact and runs the .NET test projects.
-- `plugin-template`: restores the packed packages from a local feed that `packageSourceMapping` maps to every package id
-  this repository packs, with nuget.org for everything else. It installs the template from the packed
+- `plugin-template`: needs `build-and-test` and runs under the same `dotnet` list. It restores the packed packages from a
+  local feed that `packageSourceMapping` maps to every package id this repository packs, with nuget.org for everything else. It installs the template from the packed
   `Reeve.PluginTemplate` package and, for each of the five plugin kinds, generates a plugin, restores the `reeve.plugindev` tool, builds, tests and runs `reeve-plugindev validate`.
   A template pin that differs from `<Version>` fails the job.
 - `sdk-rust`: builds and tests `languages/rust` with the stable toolchain, builds every example for
@@ -75,8 +86,8 @@ on demand. It has these jobs:
 - `node-client`: with Node.js 26 and .NET 11, runs `npm ci`, `npm run lint`, `npm run build` and `npm run test:all`,
   which includes the wire-conformance tests against `Reeve.Adapters.Protocol` and its mock gateway, and
   `npm pack --dry-run`. A missing .NET SDK or protocol project fails the run.
-- `sonar`: on pushes and manual runs, builds `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover
-  coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
+- `sonar`: runs when a path in any other list, in `.github/sonarqube/` or `release.yml` changed, builds
+  `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
   `dotnet-sonarscanner`. It also runs the Node.js client tests (Vitest, LCOV report at `node/coverage/lcov.info`, written
   with paths relative to the repository root), the Go tests (`languages/go/coverage.out`) and the Python tests
   (`languages/python/coverage.xml`, from the hash-pinned `coverage` in `languages/python/tools/requirements.txt`) with
@@ -90,10 +101,8 @@ on demand. It has these jobs:
   (the second table). SonarQube's issue filters do not reach the diagnostics it imports from Roslyn, so a
   Roslyn rule (`CA`, `SYSLIB`, `ASP`) that is not a defect is turned off for its path in `.editorconfig` instead.
 
-  No method may exceed a cognitive complexity of 15 (S3776) in any language. After the analysis, the job asks
-  SonarQube Cloud for open S3776 issues on the analysed branch and fails if there is one; split the method rather than
-  raising the limit. An issue marked Accepted or False positive in SonarQube Cloud does not count, so that is the one
-  deliberate way past the check.
+  No method may exceed a cognitive complexity of 15 (S3776) in any language. The rule is on in SonarQube Cloud and
+  reports on the pull request; split the method rather than raising the limit.
 
   | Rule | Why it is off |
   |---|---|

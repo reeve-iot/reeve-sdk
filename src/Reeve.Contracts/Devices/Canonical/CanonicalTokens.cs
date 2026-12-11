@@ -567,6 +567,17 @@ public static class CameraStreamStateTokens
     public static IReadOnlyList<string> All { get; } = new[] { Idle, Streaming, Unavailable };
 }
 
+/// <summary>Canonical tokens for a <see cref="ChimeDevice"/>'s command verbs (<c>chime.command</c>) — write-only,
+/// with no read-back state.</summary>
+public static class ChimeCommandTokens
+{
+    /// <summary>Play the selected sound once.</summary>
+    public const string Play = "play";
+
+    /// <summary>All canonical tokens for <c>chime.command</c>.</summary>
+    public static IReadOnlyList<string> All { get; } = new[] { Play };
+}
+
 /// <summary>Canonical tokens for a three-state automatic setting — the shape Matter calls <c>TriStateAuto</c>
 /// (<c>camera.nightVision</c>, <c>camera.nightVisionIllumination</c>).</summary>
 public static class TriStateAutoTokens

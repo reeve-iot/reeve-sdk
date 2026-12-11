@@ -31,8 +31,8 @@ codegen with `generate` instead of `check` and commit the regenerated `Canonical
 - The packages keep their ids. A public member is added without changing an existing signature.
 - A record that plugins construct (`DeviceEventPayload`, `CameraMediaOrigin` and their kind) grows by `init`
   properties, never by a new positional parameter: a positional widening makes every older plugin throw
-  `MissingMethodException`. The canonical device records in `Reeve.Contracts` are the exception and grow in their
-  primary constructor.
+  `MissingMethodException`. The canonical device records in `Reeve.Contracts` follow the same rule: their primary
+  constructors are frozen, and a new member of an existing record is an init-only property.
 - A project that a plugin, or a plugin's test project, references sets `ReevePluginFacing=true`. `REEVE0101` then refuses
   `Reeve.Workloads` packages, `Reeve.PluginDeployment` and `Reeve.PluginObservation` anywhere in its closure.
 - Every published library keeps `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`. A public member added to one goes

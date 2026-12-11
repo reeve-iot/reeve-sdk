@@ -22,4 +22,5 @@ public static class DeviceTypes
     public const string MediaPlayer = "MediaPlayer";
     public const string AlarmControlPanel = "AlarmControlPanel";
     public const string Camera = "Camera";
+    public const string Chime = "Chime";
 }
