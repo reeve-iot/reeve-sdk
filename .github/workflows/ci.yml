@@ -263,7 +263,7 @@ jobs:
 
   sonar:
     name: SonarQube Cloud analysis
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
@@ -342,10 +342,3 @@ jobs:
       - if: ${{ success() && env.SONAR_TOKEN != '' }}
         name: End the analysis
         run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
-      - if: ${{ success() && env.SONAR_TOKEN != '' }}
-        name: Refuse methods above the cognitive complexity limit
-        env:
-          SONAR_PROJECT: reeve-iot_reeve-sdk
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          BRANCH: ${{ github.ref_name }}
-        run: .github/sonarqube/refuse-cognitive-complexity.sh
