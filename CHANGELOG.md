@@ -24,7 +24,6 @@ change.
 - The constraints state that the primary constructors of the canonical device records are frozen like every other
   plugin contract, as `CanonicalRecordConstructorSignatureTests` already enforced; a new member of an existing record
   is an init-only property.
-
 - `reeve-plugindev` (`pack`, `validate`, `deploy render`, the pre-flight validator), the manifest, build-list and
   host-pattern readers in `Reeve.PluginPackaging`, the capability option filter in `Reeve.PluginAuthoring`, the
   contracts code generator and the Node.js client's inbound queue are split into smaller methods so that none exceeds a
