@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Reeve.PluginDev.Tests;
 
+[Collection("Console")]
 public sealed class ProgramFailureOutputTests : IDisposable
 {
     private readonly string root = Path.Combine(Path.GetTempPath(), "Reeve PluginDev Program " + Guid.NewGuid().ToString("N"));

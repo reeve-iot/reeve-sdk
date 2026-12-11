@@ -72,6 +72,14 @@ public static class PluginFactoryRules
         IReadOnlyList<string> hosts,
         List<string> errors)
     {
+        CheckPermissionCodes(permissions, errors);
+        CheckDeviceTypeNames(deviceTypes, errors);
+        var hostTokenCount = CheckHostTokens(hosts, errors);
+        CheckHostScope(permissions, hostTokenCount, errors);
+    }
+
+    private static void CheckPermissionCodes(IReadOnlyList<string> permissions, List<string> errors)
+    {
         foreach (var code in permissions)
         {
             if (string.IsNullOrWhiteSpace(code))
@@ -79,7 +87,10 @@ public static class PluginFactoryRules
             else if (!PluginPermissions.IsKnown(code))
                 errors.Add($"RequestedPermissions contains an unknown permission code '{code}'.");
         }
+    }
 
+    private static void CheckDeviceTypeNames(IReadOnlyList<string> deviceTypes, List<string> errors)
+    {
         foreach (var typeName in deviceTypes)
         {
             if (string.IsNullOrWhiteSpace(typeName))
@@ -87,7 +98,10 @@ public static class PluginFactoryRules
             else if (!PluginDeviceTypeScope.TryParseName(typeName, out _))
                 errors.Add($"RequestedDeviceTypes contains an unknown or unscopable device-type name '{typeName}'.");
         }
+    }
 
+    private static int CheckHostTokens(IReadOnlyList<string> hosts, List<string> errors)
+    {
         var sawAnyHost = false;
         var hostTokenCount = 0;
         foreach (var host in hosts)
@@ -103,6 +117,11 @@ public static class PluginFactoryRules
         }
         if (sawAnyHost && hostTokenCount > 1)
             errors.Add("RequestedHosts may not mix the \"*\" (any-host) token with specific host patterns.");
+        return hostTokenCount;
+    }
+
+    private static void CheckHostScope(IReadOnlyList<string> permissions, int hostTokenCount, List<string> errors)
+    {
         var declaresHostScoped = PluginPermissions.DeclaresHostScopedCode(permissions);
         var hostScopedNames = string.Join("' or '", PluginPermissions.HostScopedCodes);
         if (hostTokenCount > 0 && !declaresHostScoped)

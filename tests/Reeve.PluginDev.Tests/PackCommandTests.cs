@@ -17,6 +17,7 @@ using static Reeve.PluginDev.TestSupport.PackHarness;
 
 namespace Reeve.PluginDev.Tests;
 
+[Collection("Console")]
 public sealed class PackCommandTests : IAsyncLifetime
 {
     private static string FixtureFramework => TestBuildOutput.FixtureTargetFramework;
@@ -1070,6 +1071,407 @@ public sealed class PackCommandTests : IAsyncLifetime
         return CompiledAssemblies.Compile("FixturePlugin", source);
     }
 
+    [Fact]
+    public async Task A_missing_project_file_is_refused()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var missing = Path.Combine(root, "absent", "Fixture.csproj");
+
+        var result = await RunPackAsync(missing, mock.Manifest, Path.Combine(root, "no-project-out"), mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain($"Project file not found: {missing}");
+        mock.Calls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_missing_manifest_file_is_refused()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var missing = Path.Combine(root, "absent-reeve-plugin.json");
+
+        var result = await RunPackAsync(mock.Project, missing, Path.Combine(root, "no-manifest-out"), mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain($"Plugin manifest not found: {missing}");
+        mock.Calls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_manifest_that_is_not_a_json_object_is_refused()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var manifest = Path.Combine(root, "null-reeve-plugin.json");
+        await File.WriteAllTextAsync(manifest, "null");
+
+        var result = await RunPackAsync(mock.Project, manifest, Path.Combine(root, "null-out"), mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("The plugin manifest must be a JSON object.");
+        mock.Calls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_dll_asset_name_with_a_directory_is_refused_before_anything_is_built()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var manifest = Path.Combine(root, "nested-reeve-plugin.json");
+        await File.WriteAllTextAsync(manifest, """
+            { "pluginTypeId": "fixture", "displayName": "Fixture", "version": "1.0.0", "dllAssetName": "bin/FixturePlugin.dll", "minSdkVersion": "1.0.0" }
+            """);
+
+        var result = await RunPackAsync(mock.Project, manifest, Path.Combine(root, "nested-out"), mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("dllAssetName must be a file name without directory components.");
+        mock.Calls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_signing_key_file_that_does_not_exist_is_refused_before_anything_is_built()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var missing = Path.Combine(root, "absent-key.pem");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, Path.Combine(root, "no-key-out"), mock.Runner, ["--key", missing, "--signed-by", "reeve"]);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain($"Signing key file not found: {missing}");
+        mock.Calls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_project_that_evaluates_no_target_framework_is_refused()
+    {
+        var mock = new MockPack(root, "");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, Path.Combine(root, "no-tfm-out"), mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("The project has no evaluated TargetFrameworks or TargetFramework.");
+        mock.Publishes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_target_framework_list_with_a_duplicate_is_refused()
+    {
+        var mock = new MockPack(root, $"{FixtureFramework};{FixtureFramework}");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, Path.Combine(root, "dup-tfm-out"), mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("The evaluated target framework list contains duplicates.");
+        mock.Publishes.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("netstandard2.0")]
+    [InlineData("net11.0-windows")]
+    [InlineData("net11")]
+    public async Task A_target_framework_that_is_not_netN_dot_0_is_refused(string framework)
+    {
+        var mock = new MockPack(root, $"{FixtureFramework};{framework}");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, Path.Combine(root, "odd-tfm-out"), mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain($"Unsupported target framework '{framework}'; expected netN.0.");
+        mock.Publishes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Builds_are_published_and_listed_in_ordinal_framework_order_whatever_order_the_project_names_them()
+    {
+        var mock = new MockPack(root, $"{NextFramework};{FixtureFramework}");
+        var output = Path.Combine(root, "ordered-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(0, result.Error);
+        var expected = new[] { FixtureFramework, NextFramework }.Order(StringComparer.Ordinal).ToArray();
+        mock.PublishDirectories.Select(Path.GetFileName).Should().Equal(expected);
+        JsonElement.Parse(await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"))).GetProperty("builds").EnumerateArray()
+            .Select(build => build.GetProperty("targetFramework").GetString()).Should().Equal(expected);
+    }
+
+    [Fact]
+    public async Task An_output_path_that_is_a_file_is_refused_and_left_alone()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        var output = Path.Combine(root, "output-is-a-file");
+        await File.WriteAllTextAsync(output, "keep");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain($"The output path is a file: {output}");
+        (await File.ReadAllTextAsync(output)).Should().Be("keep");
+        mock.Calls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_host_shared_list_that_does_not_exist_is_refused()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        File.Delete(mock.SharedListPath);
+        var output = Path.Combine(root, "no-list-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain($"Reeve.PluginAbstractions did not resolve its host-shared assembly list for {FixtureFramework}.");
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("\n   \n# only a comment\n")]
+    public async Task A_host_shared_list_with_no_entry_is_refused(string content)
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        await File.WriteAllTextAsync(mock.SharedListPath, content);
+        var output = Path.Combine(root, "empty-list-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain($"The resolved host-shared assembly list for {FixtureFramework} is empty.");
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_host_shared_list_ignores_blank_lines_comments_and_padding()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        await File.WriteAllTextAsync(mock.SharedListPath,
+            "# provided by the host\n\n  Reeve.PluginAbstractions  \n# more\nMicrosoft.Extensions.Logging.Abstractions\n\tReeveWorkflow.Abstractions\n");
+        var output = Path.Combine(root, "padded-list-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(0, result.Error);
+        File.Exists(Path.Combine(output, FixtureFramework, "Reeve.PluginAbstractions.dll")).Should().BeFalse();
+        File.Exists(Path.Combine(output, FixtureFramework, "Sodium.Only.dll")).Should().BeFalse();
+        File.Exists(Path.Combine(output, FixtureFramework, "Direct.Package.dll")).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task A_publish_without_a_deps_json_is_refused()
+    {
+        var mock = new MockPack(root, FixtureFramework)
+        {
+            AfterPublish = output => { File.Delete(Path.Combine(output, "FixturePlugin.deps.json")); return Task.CompletedTask; }
+        };
+        var output = Path.Combine(root, "no-deps-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain($"Publish for {FixtureFramework} did not produce its deps.json.");
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_publish_without_the_plugin_assembly_is_refused()
+    {
+        var mock = new MockPack(root, FixtureFramework)
+        {
+            AfterPublish = output => { File.Delete(Path.Combine(output, "FixturePlugin.dll")); return Task.CompletedTask; }
+        };
+        var output = Path.Combine(root, "no-dll-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("FixturePlugin.dll is not in the layer");
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_deps_json_that_does_not_list_the_plugin_is_refused()
+    {
+        var mock = new MockPack(root, FixtureFramework)
+        {
+            DepsOverride = """
+                {"runtimeTarget":{"name":"target","signature":""},
+                 "libraries":{"Reeve.PluginAbstractions/1.0.0":{"type":"package"}},
+                 "targets":{"target":{"Reeve.PluginAbstractions/1.0.0":{"runtime":{"lib/x/Reeve.PluginAbstractions.dll":{}}}}}}
+                """
+        };
+        var output = Path.Combine(root, "no-root-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("FixturePlugin does not appear in its own deps.json targets.");
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_deps_json_that_shows_no_host_shared_package_is_refused_rather_than_stripped_to_nothing()
+    {
+        var mock = new MockPack(root, FixtureFramework)
+        {
+            DepsOverride = """
+                {"runtimeTarget":{"name":"target","signature":""},
+                 "libraries":{"FixturePlugin/1.0.0":{"type":"project"},"Direct.Package/1.0.0":{"type":"package"}},
+                 "targets":{"target":{
+                  "FixturePlugin/1.0.0":{"dependencies":{"Direct.Package":"1.0.0"},"runtime":{"FixturePlugin.dll":{}}},
+                  "Direct.Package/1.0.0":{"runtime":{"lib/x/Direct.Package.dll":{}}}}}}
+                """
+        };
+        var output = Path.Combine(root, "no-barrier-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("No host-shared package is visible in the deps.json, so the strip would be a silent no-op.");
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_strip_removes_native_assets_only_a_host_shared_package_owns_and_the_directories_it_empties()
+    {
+        var mock = new MockPack(root, FixtureFramework)
+        {
+            ExtraFiles = new Dictionary<string, byte[]>
+            {
+                ["runtimes/osx-arm64/native/libsodium.bin"] = [1],
+                ["runtimes/linux-x64/native/libdirect.bin"] = [2],
+                ["direct.bin"] = [3],
+                ["unowned.txt"] = [4]
+            },
+            DepsOverride = """
+                {"runtimeTarget":{"name":"target","signature":""},
+                 "libraries":{
+                  "FixturePlugin/1.0.0":{"type":"project"},
+                  "Reeve.PluginAbstractions/1.0.0":{"type":"package"},
+                  "Sodium.Only/1.0.0":{"type":"package"},
+                  "Direct.Package/1.0.0":{"type":"package"}},
+                 "targets":{"target":{
+                  "FixturePlugin/1.0.0":{"dependencies":{"Reeve.PluginAbstractions":"1.0.0","Direct.Package":"1.0.0"},"runtime":{"FixturePlugin.dll":{}}},
+                  "Reeve.PluginAbstractions/1.0.0":{"dependencies":{"Sodium.Only":"1.0.0"},"runtime":{"lib/x/Reeve.PluginAbstractions.dll":{}}},
+                  "Sodium.Only/1.0.0":{"runtime":{"lib/x/Sodium.Only.dll":{}},"runtimeTargets":{"runtimes/osx-arm64/native/libsodium.bin":{"rid":"osx-arm64","assetType":"native"}}},
+                  "Direct.Package/1.0.0":{"runtime":{"lib/x/Direct.Package.dll":{}},"native":{"native/direct.bin":{}},
+                   "runtimeTargets":{"runtimes/linux-x64/native/libdirect.bin":{"rid":"linux-x64","assetType":"native"}}}}}}
+                """
+        };
+        var output = Path.Combine(root, "native-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(0, result.Error);
+        var published = Path.Combine(output, FixtureFramework);
+        File.Exists(Path.Combine(published, "runtimes", "linux-x64", "native", "libdirect.bin")).Should().BeTrue();
+        File.Exists(Path.Combine(published, "direct.bin")).Should().BeTrue();
+        File.Exists(Path.Combine(published, "unowned.txt")).Should().BeTrue();
+        File.Exists(Path.Combine(published, "Sodium.Only.dll")).Should().BeFalse();
+        Directory.Exists(Path.Combine(published, "runtimes", "osx-arm64")).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_plugin_assembly_that_is_not_a_readable_assembly_is_refused_by_the_closure_check()
+    {
+        var mock = new MockPack(root, FixtureFramework) { EntryAssembly = Encoding.UTF8.GetBytes("this is not an assembly") };
+        var output = Path.Combine(root, "garbage-dll-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("FixturePlugin.dll is not a readable assembly").And.Contain("so the layer cannot be verified.");
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_plugin_assembly_whose_references_are_all_host_shared_cannot_be_verified()
+    {
+        var mock = new MockPack(root, FixtureFramework);
+        await File.AppendAllTextAsync(mock.SharedListPath, "System.Private.CoreLib\n");
+        var output = Path.Combine(root, "no-refs-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("FixturePlugin.dll declares no assembly references, so the layer cannot be verified.");
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_plugin_that_references_an_assembly_the_strip_removed_is_refused_and_names_it()
+    {
+        var referenced = Path.Combine(root, "Sodium.Only.dll");
+        await File.WriteAllBytesAsync(referenced, CompiledAssemblies.Compile("Sodium.Only", "public class Sodium { }"));
+        var plugin = CompiledAssemblies.Compile("FixturePlugin", "public class Uses { public Sodium Held; }", extraReferences: [referenced]);
+        var mock = new MockPack(root, FixtureFramework) { EntryAssembly = plugin };
+        var output = Path.Combine(root, "stripped-ref-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("The strip removed assemblies the plugin's IL references: Sodium.Only");
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("runtime", false, "referenced directly as package Logging.Pkg 1.0.0.")]
+    [InlineData("runtimeTargets", false, "referenced directly as package Logging.Pkg 1.0.0.")]
+    [InlineData("runtime", true, "pulled in by package Direct.Package 1.0.0 (Direct.Package 1.0.0 -> Logging.Pkg 1.0.0).")]
+    public async Task A_host_shared_assembly_above_what_the_framework_provides_is_refused_with_the_package_that_pulled_it(
+        string assetKind, bool throughIntermediate, string expectedChain)
+    {
+        var pluginDependencies = throughIntermediate
+            ? "\"Reeve.PluginAbstractions\":\"1.0.0\",\"Direct.Package\":\"1.0.0\""
+            : "\"Reeve.PluginAbstractions\":\"1.0.0\",\"Logging.Pkg\":\"1.0.0\"";
+        var directDependencies = throughIntermediate ? "\"dependencies\":{\"Logging.Pkg\":\"1.0.0\"}," : "";
+        var mock = new MockPack(root, FixtureFramework)
+        {
+            DepsOverride = """
+                {"runtimeTarget":{"name":"target","signature":""},
+                 "libraries":{
+                  "FixturePlugin/1.0.0":{"type":"project"},
+                  "Reeve.PluginAbstractions/1.0.0":{"type":"package"},
+                  "Direct.Package/1.0.0":{"type":"package"},
+                  "Logging.Pkg/1.0.0":{"type":"package"}},
+                 "targets":{"target":{
+                  "FixturePlugin/1.0.0":{"dependencies":{__PLUGIN__},"runtime":{"FixturePlugin.dll":{}}},
+                  "Reeve.PluginAbstractions/1.0.0":{"runtime":{"lib/x/Reeve.PluginAbstractions.dll":{}}},
+                  "Direct.Package/1.0.0":{__DIRECT__"runtime":{"lib/x/Direct.Package.dll":{}}},
+                  "Logging.Pkg/1.0.0":{"__KIND__":{"lib/x/Microsoft.Extensions.Logging.Abstractions.dll":{"assemblyVersion":"99.0.0.0"}}}}}}
+                """
+                .Replace("__PLUGIN__", pluginDependencies).Replace("__DIRECT__", directDependencies).Replace("__KIND__", assetKind)
+        };
+        var output = Path.Combine(root, "newer-shared-out");
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain($"{FixtureFramework} references host-shared assembly Microsoft.Extensions.Logging.Abstractions 99.0.0.0, above the {FixtureMajor}.0.0.0 its framework provides: {expectedChain}");
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_host_shared_assembly_from_a_project_reference_is_not_held_to_the_framework()
+    {
+        var mock = new MockPack(root, FixtureFramework)
+        {
+            DepsOverride = """
+                {"runtimeTarget":{"name":"target","signature":""},
+                 "libraries":{
+                  "FixturePlugin/1.0.0":{"type":"project"},
+                  "Reeve.PluginAbstractions/1.0.0":{"type":"package"},
+                  "Logging.Project/1.0.0":{"type":"project"}},
+                 "targets":{"target":{
+                  "FixturePlugin/1.0.0":{"dependencies":{"Reeve.PluginAbstractions":"1.0.0","Logging.Project":"1.0.0"},"runtime":{"FixturePlugin.dll":{}}},
+                  "Reeve.PluginAbstractions/1.0.0":{"runtime":{"lib/x/Reeve.PluginAbstractions.dll":{}}},
+                  "Logging.Project/1.0.0":{"runtime":{"Logging.Project.dll":{"assemblyVersion":"1.0.0.0"},"lib/x/Microsoft.Extensions.Logging.Abstractions.dll":{"assemblyVersion":"99.0.0.0"}}}}}}
+                """
+        };
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, Path.Combine(root, "project-ref-out"), mock.Runner);
+
+        result.ExitCode.Should().Be(0, result.Error);
+    }
+
     private sealed class MockPack
     {
         private readonly string frameworks;
@@ -1109,6 +1511,9 @@ public sealed class PackCommandTests : IAsyncLifetime
         public byte[]? EntryAssembly { get; init; }
         public IReadOnlyDictionary<string, byte[]>? EntryAssemblies { get; init; }
         public string SdkVersion { get; init; } = "1.0.0";
+        public string? DepsOverride { get; init; }
+        public Func<string, Task>? AfterPublish { get; init; }
+        public string SharedListPath => sharedList;
         public DateTime? PublishedAt { get; set; }
         public PackCommand.ProcessRunner Runner { get; }
         public List<string[]> Calls { get; } = [];
@@ -1129,7 +1534,7 @@ public sealed class PackCommandTests : IAsyncLifetime
                     Properties = new Dictionary<string, string>
                     {
                         ["TargetFrameworks"] = frameworks,
-                        ["TargetFramework"] = framework,
+                        ["TargetFramework"] = frameworks.Length == 0 ? "" : framework,
                         ["ReeveHostSharedAssembliesFile"] = WithoutSdk ? "" : sharedList
                     },
                     Items = new
@@ -1162,9 +1567,10 @@ public sealed class PackCommandTests : IAsyncLifetime
                 await File.WriteAllTextAsync(Path.Combine(output, name + ".dll"), name);
             await File.WriteAllTextAsync(Path.Combine(output, "reeve-plugin.json"), "{}");
             if (PaddingBytes > 0) await using (var padding = File.Create(Path.Combine(output, "padding.bin"))) padding.SetLength(PaddingBytes);
-            await File.WriteAllTextAsync(Path.Combine(output, "FixturePlugin.deps.json"), DepsJson());
+            await File.WriteAllTextAsync(Path.Combine(output, "FixturePlugin.deps.json"), DepsOverride ?? DepsJson());
             if (PublishedAt is { } publishedAt)
                 foreach (var written in Directory.EnumerateFiles(output)) File.SetLastWriteTimeUtc(written, publishedAt);
+            if (AfterPublish is { } afterPublish) await afterPublish(output);
             return string.Empty;
         }
 

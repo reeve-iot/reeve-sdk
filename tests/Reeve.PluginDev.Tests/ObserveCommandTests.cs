@@ -5,6 +5,7 @@ using Reeve.PluginDev.TestSupport;
 
 namespace Reeve.PluginDev.Tests;
 
+[Collection("Console")]
 public sealed class ObserveCommandTests : IDisposable
 {
     private readonly ObserveReplayHarness replay = new();

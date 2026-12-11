@@ -19,53 +19,73 @@ internal static class CapabilityOptionsFilter
         var seenTokens = new HashSet<string>(StringComparer.Ordinal);
         foreach (var option in options)
         {
-            if (option is null || option.Token is null)
+            if (KeptOption(option, allowed, seenTokens, vocabulary, reasons) is { } keptOption)
             {
-                reasons.Add(option is null ? "a null option" : "a null option token");
-                continue;
+                kept.Add(keptOption);
             }
-
-            if (string.IsNullOrWhiteSpace(option.Token))
-            {
-                continue;
-            }
-
-            if (!allowed.Contains(option.Token))
-            {
-                reasons.Add($"option '{option.Token}' names no offered token");
-                continue;
-            }
-
-            if (!seenTokens.Add(option.Token))
-            {
-                reasons.Add($"option '{option.Token}' is repeated");
-                continue;
-            }
-
-            var sourceId = option.SourceId;
-            if (sourceId is not null && string.IsNullOrWhiteSpace(sourceId))
-            {
-                reasons.Add($"option '{option.Token}' has a blank source id");
-                sourceId = null;
-            }
-
-            kept.Add(option with { SourceId = sourceId, Semantics = KeptSemantics(option, vocabulary, reasons) });
         }
 
+        kept = WithoutRepeatedSourceIds(kept, reasons);
+        kept.RemoveAll(o => o.SourceId is null && o.Semantics is null);
+        return kept.Count > 0 ? kept : null;
+    }
+
+    private static CapabilityOption? KeptOption(
+        CapabilityOption? option,
+        HashSet<string> allowed,
+        HashSet<string> seenTokens,
+        HashSet<string>? vocabulary,
+        ICollection<string> reasons)
+    {
+        if (option is null || option.Token is null)
+        {
+            reasons.Add(option is null ? "a null option" : "a null option token");
+            return null;
+        }
+
+        if (string.IsNullOrWhiteSpace(option.Token))
+        {
+            return null;
+        }
+
+        if (!allowed.Contains(option.Token))
+        {
+            reasons.Add($"option '{option.Token}' names no offered token");
+            return null;
+        }
+
+        if (!seenTokens.Add(option.Token))
+        {
+            reasons.Add($"option '{option.Token}' is repeated");
+            return null;
+        }
+
+        var sourceId = option.SourceId;
+        if (sourceId is not null && string.IsNullOrWhiteSpace(sourceId))
+        {
+            reasons.Add($"option '{option.Token}' has a blank source id");
+            sourceId = null;
+        }
+
+        return option with { SourceId = sourceId, Semantics = KeptSemantics(option, vocabulary, reasons) };
+    }
+
+    private static List<CapabilityOption> WithoutRepeatedSourceIds(
+        List<CapabilityOption> kept, ICollection<string> reasons)
+    {
         var repeatedIds = kept
             .Where(o => o.SourceId is not null)
             .GroupBy(o => o.SourceId!, StringComparer.Ordinal)
             .Where(g => g.Count() > 1)
             .Select(g => g.Key)
             .ToArray();
-        if (repeatedIds.Length > 0)
+        if (repeatedIds.Length == 0)
         {
-            reasons.Add($"source ids repeated ({string.Join(", ", repeatedIds)}), so none is trusted");
-            kept = kept.Select(o => o with { SourceId = null }).ToList();
+            return kept;
         }
 
-        kept.RemoveAll(o => o.SourceId is null && o.Semantics is null);
-        return kept.Count > 0 ? kept : null;
+        reasons.Add($"source ids repeated ({string.Join(", ", repeatedIds)}), so none is trusted");
+        return kept.Select(o => o with { SourceId = null }).ToList();
     }
 
     private static List<string>? KeptSemantics(

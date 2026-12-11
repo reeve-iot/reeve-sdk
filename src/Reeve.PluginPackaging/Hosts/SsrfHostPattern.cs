@@ -19,14 +19,27 @@ public sealed record SsrfHostPattern(string[] Labels, int? Port)
         if (string.IsNullOrWhiteSpace(entry))
             return null;
 
-        var hostPart = entry.Trim();
-        string? portPart = null;
+        if (!TrySplitPort(entry.Trim(), out var hostPart, out var portPart))
+            return Refuse(entry, $"expected {Rule}", logger);
+
+        if (!TryParsePort(portPart, out var port))
+            return Refuse(entry, "the port must be a number from 1 to 65535 or '*'", logger);
+
+        return hostPart.StartsWith('[')
+            ? ParseIpv6(entry, hostPart, port, logger)
+            : ParseDomain(entry, hostPart, port, logger);
+    }
+
+    private static bool TrySplitPort(string entry, out string hostPart, out string? portPart)
+    {
+        hostPart = entry;
+        portPart = null;
         if (hostPart.StartsWith('['))
         {
             var close = hostPart.IndexOf(']');
             var rest = close < 0 ? string.Empty : hostPart[(close + 1)..];
             if (close < 0 || (rest.Length > 0 && rest[0] != ':'))
-                return Refuse(entry, $"expected {Rule}", logger);
+                return false;
             portPart = rest.Length > 0 ? rest[1..] : null;
             hostPart = hostPart[..(close + 1)];
         }
@@ -36,19 +49,28 @@ public sealed record SsrfHostPattern(string[] Labels, int? Port)
             hostPart = hostPart[..lastColon];
         }
 
-        int? port = null;
-        if (portPart is not null and not "*")
-        {
-            if (portPart.Length is 0 or > 5 || !portPart.All(char.IsAsciiDigit) || int.Parse(portPart, CultureInfo.InvariantCulture) is < 1 or > 65535)
-                return Refuse(entry, "the port must be a number from 1 to 65535 or '*'", logger);
-            port = int.Parse(portPart, CultureInfo.InvariantCulture);
-        }
+        return true;
+    }
 
-        if (hostPart.StartsWith('['))
-            return Ipv6Literal(hostPart[1..^1]) is { } address
-                ? new SsrfHostPattern(address.Split('.'), port)
-                : Refuse(entry, "a bracketed host must be an IPv6 address without a zone index", logger);
+    private static bool TryParsePort(string? portPart, out int? port)
+    {
+        port = null;
+        if (portPart is null or "*")
+            return true;
 
+        if (portPart.Length is 0 or > 5 || !portPart.All(char.IsAsciiDigit) || int.Parse(portPart, CultureInfo.InvariantCulture) is < 1 or > 65535)
+            return false;
+        port = int.Parse(portPart, CultureInfo.InvariantCulture);
+        return true;
+    }
+
+    private static SsrfHostPattern? ParseIpv6(string entry, string hostPart, int? port, ILogger? logger) =>
+        Ipv6Literal(hostPart[1..^1]) is { } address
+            ? new SsrfHostPattern(address.Split('.'), port)
+            : Refuse(entry, "a bracketed host must be an IPv6 address without a zone index", logger);
+
+    private static SsrfHostPattern? ParseDomain(string entry, string hostPart, int? port, ILogger? logger)
+    {
         if (hostPart.EndsWith('.'))
             hostPart = hostPart[..^1];
 
