@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Reeve.PluginAbstractions" Version="1.5.4" />
+    <PackageReference Include="Reeve.PluginAbstractions" Version="1.6.0" />
   </ItemGroup>
 
   <Target Name="ReeveDeclare" AfterTargets="Build" Condition="'$(TargetFramework)' != '' And '$(ReeveDeclareOnBuild)' != 'false'">

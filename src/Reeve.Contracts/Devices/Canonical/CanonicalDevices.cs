@@ -104,6 +104,12 @@ public sealed record SensorDevice(
     /// <summary>Radon activity concentration, Bq/m³.</summary>
     [CanonicalUnit(CanonicalUnits.BecquerelPerCubicMeter)]
     public double? Radon { get; init; }
+
+    /// <summary>Whether rain is detected.</summary>
+    public bool? RainDetected { get; init; }
+
+    /// <summary>Whether freezing water is detected.</summary>
+    public bool? FreezeDetected { get; init; }
 }
 
 /// <summary>Canonical model of a thermostat / TRV / HVAC <b>climate</b> controller. <c>HeatingSetpoint</c>/
@@ -358,3 +364,13 @@ public sealed record CameraDevice(
     [property: CanonicalOpenEnum, CanonicalRole(CapabilityRole.Setting)] string? ChimeSound = null,
     IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null)
     : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.Camera, Online, LastUpdateUtc, UnmappedProperties);
+
+/// <summary>Canonical model of a <b>chime</b>: a sounder that plays one of its installed sounds once when told to.
+/// Writing <c>play</c> to <c>Command</c> rings it; it keeps no on/off state, unlike a <see cref="SirenDevice"/>.</summary>
+public sealed record ChimeDevice(
+    Guid Id, string SourceId, string FriendlyName, bool Online, DateTimeOffset? LastUpdateUtc,
+    [property: CanonicalEnum(typeof(ChimeCommandTokens)), CanonicalCommand] string? Command = null,
+    [property: CanonicalOpenEnum, CanonicalRole(CapabilityRole.Setting)] string? Sound = null,
+    [property: CanonicalRole(CapabilityRole.Setting)] bool? Enabled = null,
+    IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null)
+    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.Chime, Online, LastUpdateUtc, UnmappedProperties);

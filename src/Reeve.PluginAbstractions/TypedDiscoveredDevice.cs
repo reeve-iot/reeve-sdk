@@ -26,6 +26,7 @@ namespace Reeve.PluginAbstractions;
 [JsonDerivedType(typeof(DiscoveredCoordinatorDevice), "coordinator")]
 [JsonDerivedType(typeof(DiscoveredVacuumDevice), "vacuum")]
 [JsonDerivedType(typeof(DiscoveredCameraDevice), "camera")]
+[JsonDerivedType(typeof(DiscoveredChimeDevice), "chime")]
 [JsonDerivedType(typeof(DiscoveredUnknownDevice), "unknown")]
 public abstract record TypedDiscoveredDevice(
     string SourceId,
@@ -131,6 +132,12 @@ public sealed record DiscoveredSensorDevice(
 
     /// <summary>Radon feature.</summary>
     public DiscoveredNumericFeature? Radon { get; init; }
+
+    /// <summary>Rain detection feature.</summary>
+    public DiscoveredToggleFeature? RainDetected { get; init; }
+
+    /// <summary>Water freeze detection feature.</summary>
+    public DiscoveredToggleFeature? FreezeDetected { get; init; }
 }
 
 public sealed record DiscoveredClimateDevice(
@@ -382,5 +389,15 @@ public sealed record DiscoveredCameraDevice(
     DiscoveredEnumFeature? StatusLightBrightness = null,
     DiscoveredToggleFeature? ChimeEnabled = null,
     DiscoveredEnumFeature? ChimeSound = null,
+    IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+
+/// <summary>A discovered chime. <c>Command</c> carries the <c>play</c> verb; <c>Sound</c> offers the installed sounds
+/// and selects the one that plays; <c>Enabled</c> turns the chime on or off.</summary>
+public sealed record DiscoveredChimeDevice(
+    string SourceId, string FriendlyName, string? SourceTopic,
+    DiscoveredEnumFeature Command,
+    DiscoveredEnumFeature? Sound = null,
+    DiscoveredToggleFeature? Enabled = null,
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
     : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);

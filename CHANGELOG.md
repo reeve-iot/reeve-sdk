@@ -7,8 +7,23 @@ change.
 
 ## Unreleased
 
+## 1.6.0 - 2026-12-12
+
+### Added
+
+- `SensorDevice` carries `RainDetected` (`sensor.rainDetected`) and `FreezeDetected` (`sensor.freezeDetected`),
+  `DiscoveredSensorDevice` declares them as toggle features, and `SensorDeviceBuilder` sets them with
+  `WithRainDetected` and `WithFreezeDetected`.
+- The `Chime` device type (`DeviceType.Chime = 21`, `ChimeDevice`, `DiscoveredChimeDevice`) models a chime that plays
+  one of its installed sounds once on command and keeps no on/off state: `chime.command` takes the `play` verb
+  (`ChimeCommandTokens`), `chime.sound` selects the sound from the ones the device offers and `chime.enabled` turns
+  it on or off.
+
 ### Changed
 
+- The constraints state that the primary constructors of the canonical device records are frozen like every other
+  plugin contract, as `CanonicalRecordConstructorSignatureTests` already enforced; a new member of an existing record
+  is an init-only property.
 - `reeve-plugindev` (`pack`, `validate`, `deploy render`, the pre-flight validator), the manifest, build-list and
   host-pattern readers in `Reeve.PluginPackaging`, the capability option filter in `Reeve.PluginAuthoring`, the
   contracts code generator and the Node.js client's inbound queue are split into smaller methods so that none exceeds a
