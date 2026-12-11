@@ -432,22 +432,22 @@ public static partial class PackCommand
         var libraries = deps.GetProperty("libraries");
         foreach (var target in deps.GetProperty("targets").EnumerateObject())
         {
-            foreach (var library in target.Value.EnumerateObject())
+            foreach (var library in target.Value.EnumerateObject().Where(library => IsPackage(libraries, library.Name)))
             {
-                if (!IsPackage(libraries, library.Name)) continue;
-                foreach (var assetKind in new[] { "runtime", "runtimeTargets" })
+                foreach (var asset in RuntimeAssets(library))
                 {
-                    if (!library.Value.TryGetProperty(assetKind, out var files)) continue;
-                    foreach (var asset in files.EnumerateObject())
-                    {
-                        if (ReferencedAboveFramework(asset, sharedNames, frameworkAssemblies) is not var (assemblyName, referenced, provided)) continue;
-                        throw new PackException($"{framework} references host-shared assembly {assemblyName} {referenced}, above the {provided} its framework provides: "
-                            + DescribePuller(target.Value, library.Name, plugin));
-                    }
+                    if (ReferencedAboveFramework(asset, sharedNames, frameworkAssemblies) is not var (assemblyName, referenced, provided)) continue;
+                    throw new PackException($"{framework} references host-shared assembly {assemblyName} {referenced}, above the {provided} its framework provides: "
+                        + DescribePuller(target.Value, library.Name, plugin));
                 }
             }
         }
     }
+
+    private static IEnumerable<JsonProperty> RuntimeAssets(JsonProperty library) =>
+        new[] { "runtime", "runtimeTargets" }
+            .Where(assetKind => library.Value.TryGetProperty(assetKind, out _))
+            .SelectMany(assetKind => library.Value.GetProperty(assetKind).EnumerateObject());
 
     private static bool IsPackage(JsonElement libraries, string name) =>
         libraries.TryGetProperty(name, out var metadata)

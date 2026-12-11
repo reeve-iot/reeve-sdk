@@ -79,6 +79,8 @@ internal static class PackLayerStrip
             return live;
         }
 
+        private static string NameOf(string key) => key.Split('/')[0];
+
         private bool IsBarrier(string key) => owns[key].Any(p => !p.Contains(Path.DirectorySeparatorChar)
             && p.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)
             && shared.Contains(Path.GetFileNameWithoutExtension(p)));
@@ -146,8 +148,6 @@ internal static class PackLayerStrip
 
     private static JsonElement SelectTarget(JsonElement deps) => deps.GetProperty("targets").EnumerateObject()
         .OrderByDescending(p => p.Value.EnumerateObject().Count()).First().Value;
-
-    private static string NameOf(string key) => key.Split('/')[0];
 
     private static string[] ReferencesOf(string path)
     {
