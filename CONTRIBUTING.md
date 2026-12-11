@@ -66,7 +66,7 @@ on demand. It has these jobs:
 - `node-client`: with Node.js 26 and .NET 11, runs `npm ci`, `npm run lint`, `npm run build` and `npm run test:all`,
   which includes the wire-conformance tests against `Reeve.Adapters.Protocol` and its mock gateway, and
   `npm pack --dry-run`. A missing .NET SDK or protocol project fails the run.
-- `sonar`: on pushes and manual runs, builds `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover
+- `sonar`: on pull requests, pushes and manual runs, builds `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover
   coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
   `dotnet-sonarscanner`. It also runs the Node.js client tests (Vitest, LCOV report at `node/coverage/lcov.info`, written
   with paths relative to the repository root), the Go tests (`languages/go/coverage.out`) and the Python tests
@@ -81,10 +81,8 @@ on demand. It has these jobs:
   (the second table). SonarQube's issue filters do not reach the diagnostics it imports from Roslyn, so a
   Roslyn rule (`CA`, `SYSLIB`, `ASP`) that is not a defect is turned off for its path in `.editorconfig` instead.
 
-  No method may exceed a cognitive complexity of 15 (S3776) in any language. After the analysis, the job asks
-  SonarQube Cloud for open S3776 issues on the analysed branch and fails if there is one; split the method rather than
-  raising the limit. An issue marked Accepted or False positive in SonarQube Cloud does not count, so that is the one
-  deliberate way past the check.
+  No method may exceed a cognitive complexity of 15 (S3776) in any language. The rule is on in SonarQube Cloud and
+  reports on the pull request; split the method rather than raising the limit.
 
   | Rule | Why it is off |
   |---|---|
