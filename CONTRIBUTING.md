@@ -55,7 +55,7 @@ job reads, including files outside the job's own folder: the `node` list holds `
 Node.js client builds the protocol project, and the `dotnet` list holds `node/tools/**` because `Reeve.Sdk.slnx`
 compiles it. When a job starts reading a file from a new place, add that place to its list; when unsure, add it, since an
 extra run costs minutes and a missed one lets a break through. A change to `ci.yml` runs every job, and so does a run
-started by hand. A push is compared with the last successful `ci.yml` run on `main`, so the areas changed by a run
+started by hand. A push is compared with the last successful `ci.yml` run of a push to `main`, so the areas changed by a run
 that was cancelled or failed are tested by the next one; when no such run is an ancestor of the pushed commit, every job
 runs. A skipped job counts as passed, and the release workflow accepts a `ci.yml` run of the tagged commit that
 concluded `success`; it does not call `ci.yml`. The jobs are:
@@ -77,7 +77,7 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
 - `node-client`: with Node.js 26 and .NET 11, runs `npm ci`, `npm run lint`, `npm run build` and `npm run test:all`,
   which includes the wire-conformance tests against `Reeve.Adapters.Protocol` and its mock gateway, and
   `npm pack --dry-run`. A missing .NET SDK or protocol project fails the run.
-- `sonar`: runs when a path in any other list or in `.github/sonarqube/` changed, builds `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover
+- `sonar`: runs when a path in any other list, in `.github/sonarqube/` or `release.yml` changed, builds `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover
   coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
   `dotnet-sonarscanner`. It also runs the Node.js client tests (Vitest, LCOV report at `node/coverage/lcov.info`, written
   with paths relative to the repository root), the Go tests (`languages/go/coverage.out`) and the Python tests
