@@ -92,7 +92,8 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   with paths relative to the repository root), the Go tests (`languages/go/coverage.out`) and the Python tests
   (`languages/python/coverage.xml`, from the hash-pinned `coverage` in `languages/python/tools/requirements.txt`) with
   coverage, and reads all three through the settings file. The Rust sources get the scanner's default file analysis and
-  report no coverage. The job needs
+  report no coverage. `src/Reeve.Native` is left out of coverage: its exports run only inside the NativeAOT library,
+  which `sdk-native` tests through the Rust bindings, and that run reports no coverage. The job needs
   the repository or organisation secret `SONAR_TOKEN`; every step is skipped while it is missing. No other job depends
   on it. The project uses the built-in **Sonar way comprehensive** quality profile for every language, and everything else lives in
   `.github/sonarqube/SonarQube.Analysis.xml`, which the scanner reads through `/s:`. The settings exclude the throwaway
@@ -140,6 +141,7 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   | `S4790` | `DeploySpecBuilder.cs` | SHA-1 derives a name-based (version 5) UUID, not a security digest. |
   | `S4036` (C#) | `src/Reeve.PluginDev` | `reeve-plugindev` runs the author's `dotnet` from `PATH`, as the `dotnet` CLI does. |
   | `S4036` (TypeScript) | `node/tests` | The wire-conformance tests run `dotnet` from `PATH`. |
+  | `S6640` | `src/Reeve.Native` | `libreeve` exchanges pointers with C callers; its exports cannot be written without `unsafe`. |
   | `CA1068` | `IDeviceService.cs` | The shipped signatures are frozen; reordering the parameters breaks every plugin. |
   | `CA1873` | `src/Reeve.PluginDev` | The CLI logs at `Information` to the console, where those messages are always on. |
   | `CA2101`, `SYSLIB1054` | `tests/Shared/TestTempRoot.cs` | The test-only `setenv` import marshals UTF-8 explicitly. |

@@ -40,7 +40,7 @@ internal sealed class NativeSession : IWorkloadSessionOwner, IWorkloadSessionObs
                 return LastError.Set(NativeStatus.InvalidState, "The session is already started.");
             }
 
-            running = Task.Run(() => client.RunAsync(stopping.Token));
+            running = Task.Run(() => client.RunAsync(stopping.Token), stopping.Token);
         }
 
         return NativeStatus.Ok;
@@ -79,9 +79,14 @@ internal sealed class NativeSession : IWorkloadSessionOwner, IWorkloadSessionObs
         var handle = NativeHandles.Replies.Add(reply);
         try
         {
-            using (CallbackScope.Enter())
+            CallbackScope.Enter();
+            try
             {
                 callbacks.BuildSnapshot(callbacks.UserData, handle);
+            }
+            finally
+            {
+                CallbackScope.Exit();
             }
         }
         finally
@@ -108,9 +113,14 @@ internal sealed class NativeSession : IWorkloadSessionOwner, IWorkloadSessionObs
         var json = Utf8Text.NullTerminated(JsonSerializer.SerializeToUtf8Bytes(command, AdapterProtocolJsonContext.Default.AdapterCommand));
         fixed (byte* text = json)
         {
-            using (CallbackScope.Enter())
+            CallbackScope.Enter();
+            try
             {
                 callbacks.HandleCommand(callbacks.UserData, text, handle);
+            }
+            finally
+            {
+                CallbackScope.Exit();
             }
         }
     }
@@ -143,9 +153,14 @@ internal sealed class NativeSession : IWorkloadSessionOwner, IWorkloadSessionObs
 
         if (detail is null)
         {
-            using (CallbackScope.Enter())
+            CallbackScope.Enter();
+            try
             {
                 callbacks.OnEvent(callbacks.UserData, kind, null);
+            }
+            finally
+            {
+                CallbackScope.Exit();
             }
 
             return;
@@ -154,9 +169,14 @@ internal sealed class NativeSession : IWorkloadSessionOwner, IWorkloadSessionObs
         var text = Utf8Text.NullTerminated(System.Text.Encoding.UTF8.GetBytes(detail));
         fixed (byte* pointer = text)
         {
-            using (CallbackScope.Enter())
+            CallbackScope.Enter();
+            try
             {
                 callbacks.OnEvent(callbacks.UserData, kind, pointer);
+            }
+            finally
+            {
+                CallbackScope.Exit();
             }
         }
     }

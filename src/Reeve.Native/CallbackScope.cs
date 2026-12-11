@@ -1,17 +1,13 @@
 namespace Reeve.Native;
 
-internal readonly ref struct CallbackScope
+internal static class CallbackScope
 {
     [ThreadStatic]
     private static int depth;
 
     public static bool IsActive => depth > 0;
 
-    public static CallbackScope Enter()
-    {
-        depth++;
-        return default;
-    }
+    public static void Enter() => depth++;
 
-    public void Dispose() => depth--;
+    public static void Exit() => depth--;
 }
