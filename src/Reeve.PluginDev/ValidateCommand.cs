@@ -46,11 +46,8 @@ public static class ValidateCommand
 
         if (!SemVer.TryParse(sdkVersion, out var providedSdk))
         {
-            var invalid = new PreflightValidationFailure(
-                PreflightValidationFailure.Codes.SdkVersionInvalid, new[] { $"The SDK version '{sdkVersion}' is not a version." });
-            log.LogWarning(PreflightRejected, invalid.Code, string.Join("; ", invalid.Details));
-            Console.WriteLine(JsonSerializer.Serialize(invalid));
-            return 3;
+            return Reject(log, new PreflightValidationFailure(
+                PreflightValidationFailure.Codes.SdkVersionInvalid, new[] { $"The SDK version '{sdkVersion}' is not a version." }));
         }
 
         try
@@ -59,85 +56,16 @@ public static class ValidateCommand
         }
         catch (PluginManifestException ex)
         {
-            var tooLarge = new PreflightValidationFailure(ex.Reason, new[] { ex.Message });
-            log.LogWarning(PreflightRejected, tooLarge.Code, string.Join("; ", tooLarge.Details));
-            Console.WriteLine(JsonSerializer.Serialize(tooLarge));
-            return 3;
+            return Reject(log, new PreflightValidationFailure(ex.Reason, new[] { ex.Message }));
         }
 
         PreflightManifest manifest;
         try
         {
-            await using var stream = File.OpenRead(manifestPath);
-            using var doc = await JsonDocument.ParseAsync(stream);
-            var root = doc.RootElement;
-            var choice = NativeBuildChoice.Of(root, runtimeMajor, providedSdk);
-            if (choice.Refusal is { } selectionRefusal)
-            {
-                var refusal = selectionRefusal switch
-                {
-                    PluginBuildRefusal.TargetFrameworkUnsupported => new PreflightValidationFailure(
-                        "target_framework_unsupported",
-                        new[] { $"Plugin requires .NET {choice.RequiredRuntimeMajor}; this tool runs on .NET {runtimeMajor}." }),
-                    PluginBuildRefusal.SdkIncompatible => new PreflightValidationFailure(
-                        choice.Verdict!.ReasonCode!, new[] { choice.Verdict.Message! }),
-                    _ => new PreflightValidationFailure(
-                        "invalid_manifest", choice.Detail is { } detail ? new[] { detail } : NativeEntryUnselectableDetails),
-                };
-                log.LogWarning(PreflightRejected, refusal.Code, string.Join("; ", refusal.Details));
-                Console.WriteLine(JsonSerializer.Serialize(refusal));
-                return 3;
-            }
-            if (choice.Build is { FrameworkMajor: { } selectedMajor } chosen
-                && PluginTargetFrameworkReader.Read(dllPath)?.Major != selectedMajor)
-            {
-                var mismatch = new PreflightValidationFailure(
-                    "dll_is_not_the_selected_build",
-                    new[] { $"The build this tool selects is {chosen.TargetFramework}; --dll is not a {chosen.TargetFramework} assembly. Validate the selected build's DLL." });
-                log.LogWarning(PreflightRejected, mismatch.Code, string.Join("; ", mismatch.Details));
-                Console.WriteLine(JsonSerializer.Serialize(mismatch));
-                return 3;
-            }
-            var depsPath = Path.ChangeExtension(dllPath, ".deps.json");
-            SemVer? builtAgainst = null;
-            if (choice.Build is { TargetFramework: not null } && File.Exists(depsPath))
-            {
-                try
-                {
-                    using var deps = JsonDocument.Parse(await File.ReadAllTextAsync(depsPath));
-                    builtAgainst = SdkCompatibility.BuiltAgainst(deps.RootElement);
-                }
-                catch (JsonException)
-                {
-                    var unreadable = new PreflightValidationFailure(
-                        PreflightValidationFailure.Codes.DepsUnreadable, new[] { $"'{depsPath}' is not valid JSON. Build the plugin again." });
-                    log.LogWarning(PreflightRejected, unreadable.Code, string.Join("; ", unreadable.Details));
-                    Console.WriteLine(JsonSerializer.Serialize(unreadable));
-                    return 3;
-                }
-            }
-            if (choice.Build is { TargetFramework: not null, SdkFloor: { } builtFloor }
-                && builtAgainst is { } compiledWith
-                && SdkCompatibility.JudgeFloorBound(builtFloor, compiledWith) is { IsCompatible: false } belowBuild)
-            {
-                var bound = new PreflightValidationFailure(belowBuild.ReasonCode!, new[] { belowBuild.Message! });
-                log.LogWarning(PreflightRejected, bound.Code, string.Join("; ", bound.Details));
-                Console.WriteLine(JsonSerializer.Serialize(bound));
-                return 3;
-            }
-            var typeId = root.TryGetProperty("pluginTypeId", out var t) ? (t.GetString() ?? "") : "";
-            var min = choice.Build is { TargetFramework: not null } selectedBuild
-                ? selectedBuild.SdkFloor
-                : NativeBuildChoice.LowestFloorOf(root);
-            var caps = new List<string>();
-            if (root.TryGetProperty("capabilities", out var capsEl) && capsEl.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var c in capsEl.EnumerateArray())
-                {
-                    if (c.ValueKind == JsonValueKind.String) caps.Add(c.GetString() ?? "");
-                }
-            }
-            manifest = new PreflightManifest(typeId, caps, min);
+            var read = await ReadPreflightManifestAsync(manifestPath, dllPath, runtimeMajor, providedSdk);
+            if (read.Refusal is { } refusal)
+                return Reject(log, refusal);
+            manifest = read.Manifest!;
         }
         catch (Exception ex)
         {
@@ -145,43 +73,12 @@ public static class ValidateCommand
             return 1;
         }
 
-        if (PluginTypeIdRule.IsPadded(manifest.PluginTypeId))
-        {
-            var reason = new PreflightValidationFailure(
-                PreflightValidationFailure.Codes.PaddedTypeId,
-                new[] { $"pluginTypeId '{manifest.PluginTypeId}' has leading or trailing whitespace; the host stores it trimmed and refuses the install." });
-            log.LogWarning(PreflightRejected, reason.Code, string.Join("; ", reason.Details));
-            Console.WriteLine(JsonSerializer.Serialize(reason));
-            return 3;
-        }
-
-        if (PluginTypeIdRule.IsUnroutable(manifest.PluginTypeId))
-        {
-            var reason = new PreflightValidationFailure(
-                PreflightValidationFailure.Codes.UnroutableTypeId,
-                new[] { $"pluginTypeId '{manifest.PluginTypeId}' contains '/'; every per-type route under api/plugins binds a single path segment, so the host refuses the install." });
-            log.LogWarning(PreflightRejected, reason.Code, string.Join("; ", reason.Details));
-            Console.WriteLine(JsonSerializer.Serialize(reason));
-            return 3;
-        }
-
-        if (PluginTypeIdRule.ClaimsReservedStorageNamespace(manifest.PluginTypeId))
-        {
-            var reason = new PreflightValidationFailure(
-                PreflightValidationFailure.Codes.ReservedStorageNamespace,
-                new[] { $"pluginTypeId '{manifest.PluginTypeId}' contains ':' or is a dot segment; the type id is the plugin's object-storage namespace and ':' is reserved for the host's own namespaces, so the host refuses the install." });
-            log.LogWarning(PreflightRejected, reason.Code, string.Join("; ", reason.Details));
-            Console.WriteLine(JsonSerializer.Serialize(reason));
-            return 3;
-        }
+        if (PluginTypeIdRefusal(manifest.PluginTypeId) is { } typeIdRefusal)
+            return Reject(log, typeIdRefusal);
 
         var (refusedByInstaller, document, isSource) = await InstallerRefusalAsync(manifestPath, dllPath);
         if (refusedByInstaller is not null)
-        {
-            log.LogWarning(PreflightRejected, refusedByInstaller.Code, string.Join("; ", refusedByInstaller.Details));
-            Console.WriteLine(JsonSerializer.Serialize(refusedByInstaller));
-            return 3;
-        }
+            return Reject(log, refusedByInstaller);
 
         var validator = new PluginPreflightValidator(loggerFactory.CreateLogger<PluginPreflightValidator>(), runtimeMajor);
         var result = await validator.ValidateAsync(dllPath, manifest, sdkVersion, CancellationToken.None);
@@ -189,37 +86,145 @@ public static class ValidateCommand
         switch (result)
         {
             case PreflightValidationResult.Success:
-                var sourceWithoutDeclaration = isSource && document!.Declared is null && document.DeclaredProblem is null;
-                if (sourceWithoutDeclaration)
-                {
-                    await Console.Error.WriteLineAsync(
-                        "The manifest has no declared section. pack or the build writes it, and a host refuses a release without it.");
-                }
-                else if (DeclarationJudgement(document!) is { } refusedByInstall)
-                {
-                    log.LogWarning("Declaration rejected: {Code} — {Details}", refusedByInstall.Code, string.Join("; ", refusedByInstall.Details));
-                    Console.WriteLine(JsonSerializer.Serialize(refusedByInstall));
-                    return 3;
-                }
-
-                if (!parsed.ContainsKey("metadata-only") && DeclarationRefusal(dllPath, manifest.PluginTypeId, document!.Declared) is { } refusedByDeclaration)
-                {
-                    log.LogWarning("Declaration rejected: {Code} — {Details}", refusedByDeclaration.Code, string.Join("; ", refusedByDeclaration.Details));
-                    Console.WriteLine(JsonSerializer.Serialize(refusedByDeclaration));
-                    return 3;
-                }
-
-                log.LogInformation("Pre-flight OK.");
-                Console.WriteLine("{\"status\":\"ok\"}");
-                return 0;
+                return await JudgeDeclarationAsync(log, dllPath, manifest, document!, isSource, parsed.ContainsKey("metadata-only"));
             case PreflightValidationResult.Failure f:
-                log.LogWarning(PreflightRejected, f.Reason.Code, string.Join("; ", f.Reason.Details));
-                Console.WriteLine(JsonSerializer.Serialize(f.Reason));
-                return 3;
+                return Reject(log, f.Reason);
             default:
                 await Console.Error.WriteLineAsync($"Unexpected validation result: {result.GetType().Name}");
                 return 1;
         }
+    }
+
+    private static int Reject(ILogger log, PreflightValidationFailure failure)
+    {
+        log.LogWarning(PreflightRejected, failure.Code, string.Join("; ", failure.Details));
+        Console.WriteLine(JsonSerializer.Serialize(failure));
+        return 3;
+    }
+
+    private readonly record struct ManifestRead(PreflightManifest? Manifest, PreflightValidationFailure? Refusal);
+
+    private static async Task<ManifestRead> ReadPreflightManifestAsync(string manifestPath, string dllPath, int runtimeMajor, SemVer providedSdk)
+    {
+        await using var stream = File.OpenRead(manifestPath);
+        using var doc = await JsonDocument.ParseAsync(stream);
+        var root = doc.RootElement;
+        var choice = NativeBuildChoice.Of(root, runtimeMajor, providedSdk);
+        if (choice.Refusal is { } selectionRefusal)
+            return new ManifestRead(null, SelectionRefusal(choice, selectionRefusal, runtimeMajor));
+        if (choice.Build is { FrameworkMajor: { } selectedMajor } chosen
+            && PluginTargetFrameworkReader.Read(dllPath)?.Major != selectedMajor)
+        {
+            return new ManifestRead(null, new PreflightValidationFailure(
+                "dll_is_not_the_selected_build",
+                new[] { $"The build this tool selects is {chosen.TargetFramework}; --dll is not a {chosen.TargetFramework} assembly. Validate the selected build's DLL." }));
+        }
+        var depsPath = Path.ChangeExtension(dllPath, ".deps.json");
+        SemVer? builtAgainst = null;
+        if (choice.Build is { TargetFramework: not null } && File.Exists(depsPath))
+        {
+            try
+            {
+                using var deps = JsonDocument.Parse(await File.ReadAllTextAsync(depsPath));
+                builtAgainst = SdkCompatibility.BuiltAgainst(deps.RootElement);
+            }
+            catch (JsonException)
+            {
+                return new ManifestRead(null, new PreflightValidationFailure(
+                    PreflightValidationFailure.Codes.DepsUnreadable, new[] { $"'{depsPath}' is not valid JSON. Build the plugin again." }));
+            }
+        }
+        if (choice.Build is { TargetFramework: not null, SdkFloor: { } builtFloor }
+            && builtAgainst is { } compiledWith
+            && SdkCompatibility.JudgeFloorBound(builtFloor, compiledWith) is { IsCompatible: false } belowBuild)
+        {
+            return new ManifestRead(null, new PreflightValidationFailure(belowBuild.ReasonCode!, new[] { belowBuild.Message! }));
+        }
+        return new ManifestRead(PreflightManifestOf(root, choice), null);
+    }
+
+    private static PreflightValidationFailure SelectionRefusal(NativeBuildChoice choice, PluginBuildRefusal refusal, int runtimeMajor) =>
+        refusal switch
+        {
+            PluginBuildRefusal.TargetFrameworkUnsupported => new PreflightValidationFailure(
+                "target_framework_unsupported",
+                new[] { $"Plugin requires .NET {choice.RequiredRuntimeMajor}; this tool runs on .NET {runtimeMajor}." }),
+            PluginBuildRefusal.SdkIncompatible => new PreflightValidationFailure(
+                choice.Verdict!.ReasonCode!, new[] { choice.Verdict.Message! }),
+            _ => new PreflightValidationFailure(
+                "invalid_manifest", choice.Detail is { } detail ? new[] { detail } : NativeEntryUnselectableDetails),
+        };
+
+    private static PreflightManifest PreflightManifestOf(JsonElement root, NativeBuildChoice choice)
+    {
+        var typeId = root.TryGetProperty("pluginTypeId", out var t) ? (t.GetString() ?? "") : "";
+        var min = choice.Build is { TargetFramework: not null } selectedBuild
+            ? selectedBuild.SdkFloor
+            : NativeBuildChoice.LowestFloorOf(root);
+        var caps = new List<string>();
+        if (root.TryGetProperty("capabilities", out var capsEl) && capsEl.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var c in capsEl.EnumerateArray())
+            {
+                if (c.ValueKind == JsonValueKind.String) caps.Add(c.GetString() ?? "");
+            }
+        }
+        return new PreflightManifest(typeId, caps, min);
+    }
+
+    private static PreflightValidationFailure? PluginTypeIdRefusal(string pluginTypeId)
+    {
+        if (PluginTypeIdRule.IsPadded(pluginTypeId))
+        {
+            return new PreflightValidationFailure(
+                PreflightValidationFailure.Codes.PaddedTypeId,
+                new[] { $"pluginTypeId '{pluginTypeId}' has leading or trailing whitespace; the host stores it trimmed and refuses the install." });
+        }
+
+        if (PluginTypeIdRule.IsUnroutable(pluginTypeId))
+        {
+            return new PreflightValidationFailure(
+                PreflightValidationFailure.Codes.UnroutableTypeId,
+                new[] { $"pluginTypeId '{pluginTypeId}' contains '/'; every per-type route under api/plugins binds a single path segment, so the host refuses the install." });
+        }
+
+        if (PluginTypeIdRule.ClaimsReservedStorageNamespace(pluginTypeId))
+        {
+            return new PreflightValidationFailure(
+                PreflightValidationFailure.Codes.ReservedStorageNamespace,
+                new[] { $"pluginTypeId '{pluginTypeId}' contains ':' or is a dot segment; the type id is the plugin's object-storage namespace and ':' is reserved for the host's own namespaces, so the host refuses the install." });
+        }
+
+        return null;
+    }
+
+    private static async Task<int> JudgeDeclarationAsync(
+        ILogger log, string dllPath, PreflightManifest manifest, PluginManifestDocument document, bool isSource, bool metadataOnly)
+    {
+        var sourceWithoutDeclaration = isSource && document.Declared is null && document.DeclaredProblem is null;
+        if (sourceWithoutDeclaration)
+        {
+            await Console.Error.WriteLineAsync(
+                "The manifest has no declared section. pack or the build writes it, and a host refuses a release without it.");
+        }
+        else if (DeclarationJudgement(document) is { } refusedByInstall)
+        {
+            return RejectDeclaration(log, refusedByInstall);
+        }
+
+        if (!metadataOnly && DeclarationRefusal(dllPath, manifest.PluginTypeId, document.Declared) is { } refusedByDeclaration)
+            return RejectDeclaration(log, refusedByDeclaration);
+
+        log.LogInformation("Pre-flight OK.");
+        Console.WriteLine("{\"status\":\"ok\"}");
+        return 0;
+    }
+
+    private static int RejectDeclaration(ILogger log, PreflightValidationFailure failure)
+    {
+        log.LogWarning("Declaration rejected: {Code} — {Details}", failure.Code, string.Join("; ", failure.Details));
+        Console.WriteLine(JsonSerializer.Serialize(failure));
+        return 3;
     }
 
     internal const string DeclarationMismatch = "declaration_mismatch";

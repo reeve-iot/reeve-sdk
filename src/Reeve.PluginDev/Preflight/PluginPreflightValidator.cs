@@ -78,26 +78,63 @@ public sealed class PluginPreflightValidator(
     private PreflightValidationResult Validate(string assemblyPath, PreflightManifest manifest)
     {
         var shared = new HashSet<string>(Reeve.PluginPackaging.Loading.HostSharedAssemblies.Names, StringComparer.OrdinalIgnoreCase);
+        var hostSharedVersions = new Dictionary<string, Version>(StringComparer.OrdinalIgnoreCase);
+        var runtimeAssemblies = CollectRuntimeAssemblies(assemblyPath, shared, hostSharedVersions);
+
+        var resolver = new PathAssemblyResolver(runtimeAssemblies);
+        using var mlc = new System.Reflection.MetadataLoadContext(resolver);
+
+        var candidate = mlc.LoadFromAssemblyPath(assemblyPath);
+        var tooNew = TooNewSharedReferences(candidate, hostSharedVersions);
+        if (tooNew.Count > 0)
+            return Fail(PreflightValidationFailure.Codes.AssemblyMissing, tooNew);
+
+        var missingHostTypes = MissingHostSharedTypes(assemblyPath, mlc, hostSharedVersions.Keys);
+        if (missingHostTypes.Count > 0)
+        {
+            return Fail(PreflightValidationFailure.Codes.HostTypeMissing,
+                missingHostTypes.Select(t => $"The plugin uses {t}, which this host does not provide; install a release built for this host.").ToList());
+        }
+
+        Type? pluginFactoryInterface = ResolveTypeFromMlc(mlc, typeof(IPluginFactory));
+        if (pluginFactoryInterface is null)
+            return Fail(PreflightValidationFailure.Codes.FactoryMissing, FactoryUnresolvedDetails);
+
+        var factoryTypes = candidate.GetTypes()
+            .Where(t => !t.IsInterface && !t.IsAbstract && pluginFactoryInterface.IsAssignableFrom(t))
+            .ToList();
+
+        if (factoryTypes.Count == 0)
+        {
+            return ExportsParts(mlc, candidate)
+                ? PreflightValidationResult.Success.Instance
+                : Fail(
+                    PreflightValidationFailure.Codes.FactoryMissing,
+                    new[] { $"Assembly '{Path.GetFileName(assemblyPath)}' exports no IPluginFactory implementation and no workflow block, trigger or alert subscriber registration." });
+        }
+        if (factoryTypes.Count > 1)
+        {
+            return Fail(
+                PreflightValidationFailure.Codes.FactoryDuplicate,
+                new[] { $"Assembly '{Path.GetFileName(assemblyPath)}' exports {factoryTypes.Count} IPluginFactory implementations; the host accepts exactly one." });
+        }
+
+        return JudgeFactory(mlc, factoryTypes[0], manifest) ?? PreflightValidationResult.Success.Instance;
+    }
+
+    private static PreflightValidationResult.Failure Fail(string code, IReadOnlyList<string> details) =>
+        new(new PreflightValidationFailure(code, details));
+
+    private static HashSet<string> CollectRuntimeAssemblies(
+        string assemblyPath, HashSet<string> shared, Dictionary<string, Version> hostSharedVersions)
+    {
         var trusted = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
         var hostFiles = string.IsNullOrEmpty(trusted)
             ? Directory.GetFiles(System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory(), "*.dll")
             : trusted.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
 
         var runtimeAssemblies = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var present = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var hostSharedVersions = new Dictionary<string, Version>(StringComparer.OrdinalIgnoreCase);
-
-        var candidateDir = Path.GetDirectoryName(assemblyPath) ?? "";
-        if (Directory.Exists(candidateDir))
-        {
-            foreach (var dll in Directory.GetFiles(candidateDir, "*.dll"))
-            {
-                if (!shared.Contains(Path.GetFileNameWithoutExtension(dll)) && runtimeAssemblies.Add(dll))
-                {
-                    present.Add(Path.GetFileName(dll));
-                }
-            }
-        }
+        var present = CandidateDirectoryAssemblies(assemblyPath, shared, runtimeAssemblies);
 
         foreach (var dll in hostFiles)
         {
@@ -113,81 +150,62 @@ public sealed class PluginPreflightValidator(
             }
         }
 
-        var resolver = new PathAssemblyResolver(runtimeAssemblies);
-        using var mlc = new System.Reflection.MetadataLoadContext(resolver);
+        return runtimeAssemblies;
+    }
 
-        var candidate = mlc.LoadFromAssemblyPath(assemblyPath);
-        var tooNew = candidate.GetReferencedAssemblies()
+    private static HashSet<string> CandidateDirectoryAssemblies(string assemblyPath, HashSet<string> shared, HashSet<string> runtimeAssemblies)
+    {
+        var present = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var candidateDir = Path.GetDirectoryName(assemblyPath) ?? "";
+        if (!Directory.Exists(candidateDir))
+            return present;
+
+        foreach (var dll in Directory.GetFiles(candidateDir, "*.dll"))
+        {
+            if (!shared.Contains(Path.GetFileNameWithoutExtension(dll)) && runtimeAssemblies.Add(dll))
+            {
+                present.Add(Path.GetFileName(dll));
+            }
+        }
+
+        return present;
+    }
+
+    private static List<string> TooNewSharedReferences(Assembly candidate, Dictionary<string, Version> hostSharedVersions) =>
+        candidate.GetReferencedAssemblies()
             .Where(r => r.Name is not null && hostSharedVersions.TryGetValue(r.Name, out var hostVersionOfShared)
                 && r.Version is not null && r.Version > hostVersionOfShared)
             .Select(r => $"The plugin references {r.Name} {r.Version}; the host provides {hostSharedVersions[r.Name!]}.")
             .ToList();
-        if (tooNew.Count > 0)
-        {
-            return new PreflightValidationResult.Failure(
-                new PreflightValidationFailure(PreflightValidationFailure.Codes.AssemblyMissing, tooNew));
-        }
 
-        var missingHostTypes = MissingHostSharedTypes(assemblyPath, mlc, hostSharedVersions.Keys);
-        if (missingHostTypes.Count > 0)
-        {
-            return new PreflightValidationResult.Failure(
-                new PreflightValidationFailure(PreflightValidationFailure.Codes.HostTypeMissing,
-                    missingHostTypes.Select(t => $"The plugin uses {t}, which this host does not provide; install a release built for this host.").ToList()));
-        }
+    private PreflightValidationResult? JudgeFactory(System.Reflection.MetadataLoadContext mlc, Type factoryType, PreflightManifest manifest) =>
+        JudgeTypeId(factoryType, manifest.PluginTypeId) ?? JudgeCapabilities(mlc, factoryType, manifest);
 
-        Type? pluginFactoryInterface = ResolveTypeFromMlc(mlc, typeof(IPluginFactory));
-        if (pluginFactoryInterface is null)
-        {
-            return new PreflightValidationResult.Failure(
-                new PreflightValidationFailure(
-                    PreflightValidationFailure.Codes.FactoryMissing,
-                    FactoryUnresolvedDetails));
-        }
-
-        var factoryTypes = candidate.GetTypes()
-            .Where(t => !t.IsInterface && !t.IsAbstract && pluginFactoryInterface.IsAssignableFrom(t))
-            .ToList();
-
-        if (factoryTypes.Count == 0)
-        {
-            return ExportsParts(mlc, candidate)
-                ? PreflightValidationResult.Success.Instance
-                : new PreflightValidationResult.Failure(
-                    new PreflightValidationFailure(
-                        PreflightValidationFailure.Codes.FactoryMissing,
-                        new[] { $"Assembly '{Path.GetFileName(assemblyPath)}' exports no IPluginFactory implementation and no workflow block, trigger or alert subscriber registration." }));
-        }
-        if (factoryTypes.Count > 1)
-        {
-            return new PreflightValidationResult.Failure(
-                new PreflightValidationFailure(
-                    PreflightValidationFailure.Codes.FactoryDuplicate,
-                    new[] { $"Assembly '{Path.GetFileName(assemblyPath)}' exports {factoryTypes.Count} IPluginFactory implementations; the host accepts exactly one." }));
-        }
-
-        var factoryType = factoryTypes[0];
-
+    private PreflightValidationResult? JudgeTypeId(Type factoryType, string manifestId)
+    {
         var pluginTypeIdProp = factoryType.GetProperty("PluginTypeId", BindingFlags.Public | BindingFlags.Instance);
-        var manifestId = manifest.PluginTypeId;
         var declaredId = pluginTypeIdProp is null ? null : TryReadLiteralStringFromProperty(pluginTypeIdProp);
         if (declaredId is null)
         {
             logger.LogInformation(
                 "Pre-flight: PluginTypeId of factory '{Factory}' is not a plain string literal, so it was not compared with the manifest id '{ManifestId}'; the start-time check still refuses a mismatch.",
                 factoryType.FullName, manifestId);
-        }
-        else if (!string.Equals(declaredId, manifestId, StringComparison.OrdinalIgnoreCase))
-        {
-            return new PreflightValidationResult.Failure(
-                new PreflightValidationFailure(
-                    PreflightValidationFailure.Codes.TypeMismatch,
-                    new[]
-                    {
-                        $"Factory '{factoryType.FullName}' declares PluginTypeId='{declaredId}' but the manifest declares pluginTypeId='{manifestId}'.",
-                    }));
+            return null;
         }
 
+        return string.Equals(declaredId, manifestId, StringComparison.OrdinalIgnoreCase)
+            ? null
+            : Fail(
+                PreflightValidationFailure.Codes.TypeMismatch,
+                new[]
+                {
+                    $"Factory '{factoryType.FullName}' declares PluginTypeId='{declaredId}' but the manifest declares pluginTypeId='{manifestId}'.",
+                });
+    }
+
+    private static PreflightValidationResult? JudgeCapabilities(
+        System.Reflection.MetadataLoadContext mlc, Type factoryType, PreflightManifest manifest)
+    {
         var createMethod = factoryType.GetMethod("Create", BindingFlags.Public | BindingFlags.Instance,
             binder: null,
             types: new[]
@@ -197,25 +215,21 @@ public sealed class PluginPreflightValidator(
                 ResolveTypeFromMlc(mlc, typeof(IPluginHostServices))!,
             },
             modifiers: null);
-        if (createMethod is not null)
-        {
-            var returnType = createMethod.ReturnType;
-            var implemented = returnType.GetInterfaces().Select(i => MapInterfaceToCapability(i.FullName)).Where(c => c is not null).ToHashSet(StringComparer.OrdinalIgnoreCase)!;
-            if (implemented.Count > 0)
-            {
-                var declared = manifest.Capabilities.Select(c => c.ToLowerInvariant()).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                var missing = declared.Except(implemented, StringComparer.OrdinalIgnoreCase).ToList();
-                if (missing.Count > 0)
-                {
-                    return new PreflightValidationResult.Failure(
-                        new PreflightValidationFailure(
-                            PreflightValidationFailure.Codes.CapabilityMismatch,
-                            missing.Select(c => $"Manifest declares capability '{c}' but the factory's plugin type does not implement it.").ToList()));
-                }
-            }
-        }
+        if (createMethod is null)
+            return null;
 
-        return PreflightValidationResult.Success.Instance;
+        var returnType = createMethod.ReturnType;
+        var implemented = returnType.GetInterfaces().Select(i => MapInterfaceToCapability(i.FullName)).Where(c => c is not null).ToHashSet(StringComparer.OrdinalIgnoreCase)!;
+        if (implemented.Count == 0)
+            return null;
+
+        var declared = manifest.Capabilities.Select(c => c.ToLowerInvariant()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var missing = declared.Except(implemented, StringComparer.OrdinalIgnoreCase).ToList();
+        return missing.Count > 0
+            ? Fail(
+                PreflightValidationFailure.Codes.CapabilityMismatch,
+                missing.Select(c => $"Manifest declares capability '{c}' but the factory's plugin type does not implement it.").ToList())
+            : null;
     }
 
     private static List<string> MissingHostSharedTypes(
