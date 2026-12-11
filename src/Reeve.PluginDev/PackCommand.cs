@@ -31,175 +31,33 @@ public static partial class PackCommand
 
     private sealed record Evaluation(Dictionary<string, string> Properties, Dictionary<string, Version> FrameworkAssemblies);
 
+    private sealed class Workspace
+    {
+        public string Output { get; set; } = "";
+        public string? Staging { get; set; }
+        public bool CreatedOutput { get; set; }
+    }
+
+    private sealed record PackOptions(string Project, string ManifestPath, string Output, string? KeyPath, bool Unsigned, string? SignedBy);
+
+    private sealed record CommittedManifest(JsonObject Manifest, string Version, SemVer Floor, string PluginTypeId, string EntryName);
+
+    private sealed record BuildContext(
+        string Project, string Staging, CommittedManifest Committed, HostClosure Host, Microsoft.Extensions.Logging.ILogger Log,
+        ProcessRunner? ProcessRunner, bool Signed)
+    {
+        public string Plugin => Path.GetFileNameWithoutExtension(Committed.EntryName);
+    }
+
+    private sealed record BuiltFramework(string Framework, JsonObject Build, string? Digest, PluginDeclaration Declaration);
+
     public static async Task<int> RunAsync(string[] args, Microsoft.Extensions.Logging.ILogger log, ProcessRunner? processRunner = null)
     {
         var parsed = CommandLineArgs.Parse(args);
-        string? staging = null;
-        var createdOutput = false;
-        var output = "";
+        var workspace = new Workspace();
         try
         {
-            var project = Path.GetFullPath(parsed.Require("project"));
-            var manifestPath = Path.GetFullPath(parsed.GetValueOrDefault("manifest")
-                ?? Path.Combine(Path.GetDirectoryName(project)!, ManifestFileName));
-            output = Path.GetFullPath(parsed.GetValueOrDefault("out") ?? "reeve-plugin-pack");
-            var keyPath = parsed.GetValueOrDefault("key");
-            var unsigned = parsed.ContainsKey("unsigned");
-            if (unsigned && parsed["unsigned"] != "true") throw new PackException("--unsigned is a flag and takes no value.");
-            var signedBy = ResolveSignedBy(parsed.GetValueOrDefault("signed-by"));
-            if (unsigned && keyPath is not null) throw new PackException("--unsigned and --key contradict each other.");
-            if (unsigned && signedBy is not null) throw new PackException("--signed-by labels a signature; it cannot be combined with --unsigned.");
-            if (!unsigned && keyPath is null)
-                throw new PackException("No --key: a release must be signed. Pass --key <pem> --signed-by <label>, or --unsigned to publish without a signature on purpose.");
-            if (!File.Exists(project)) throw new PackException($"Project file not found: {project}");
-            if (!File.Exists(manifestPath)) throw new PackException($"Plugin manifest not found: {manifestPath}");
-
-            var manifest = JsonNode.Parse(await File.ReadAllTextAsync(manifestPath))?.AsObject()
-                ?? throw new PackException("The plugin manifest must be a JSON object.");
-            if (keyPath is not null && signedBy is null
-                && !(manifest["signedBy"] is JsonValue label && label.TryGetValue<string>(out var committed) && !string.IsNullOrWhiteSpace(committed)))
-                throw new PackException("--key needs --signed-by <label> (or a signedBy in the manifest): hosts flag a release whose signer label changed.");
-            if (unsigned) await Console.Error.WriteLineAsync("pack: WARNING producing an UNSIGNED release (--unsigned); hosts that require signatures will refuse it.");
-            var version = ResolveVersion(parsed.GetValueOrDefault("version")
-                ?? ReleaseTagFromEnvironment()
-                ?? manifest["version"]?.GetValue<string>());
-            if (string.Equals(manifest["loader"]?.GetValue<string>(), "wasm", StringComparison.OrdinalIgnoreCase))
-                throw new PackException("pack publishes native .NET plugin builds; WASM manifests cannot declare builds.");
-            if (manifest.ContainsKey("compatibility"))
-                throw new PackException("A plugin manifest cannot carry a compatibility block: a plugin names only the Reeve SDK version it needs, in 'minSdkVersion'. Remove the block.");
-            var committedFloor = CommittedFloor(manifest);
-            var pluginTypeId = RequiredString(manifest, "pluginTypeId");
-            var entryName = RequiredString(manifest, "dllAssetName");
-            if (entryName != Path.GetFileName(entryName))
-                throw new PackException("dllAssetName must be a file name without directory components.");
-            if (keyPath is not null && !File.Exists(keyPath)) throw new PackException($"Signing key file not found: {keyPath}");
-            var previousOutput = ClassifyOutput(output, manifestPath);
-
-            var projectDir = Path.GetDirectoryName(project)!;
-            var evaluated = (await EvaluateAsync(project, null, processRunner)).Properties;
-            var tfmsValue = evaluated.GetValueOrDefault("TargetFrameworks");
-            var frameworks = (string.IsNullOrWhiteSpace(tfmsValue)
-                    ? evaluated.GetValueOrDefault("TargetFramework")
-                    : tfmsValue)
-                ?.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-                ?? [];
-            if (frameworks.Length == 0) throw new PackException("The project has no evaluated TargetFrameworks or TargetFramework.");
-            if (frameworks.Distinct(StringComparer.Ordinal).Count() != frameworks.Length)
-                throw new PackException("The evaluated target framework list contains duplicates.");
-            foreach (var framework in frameworks)
-                if (!FrameworkName().IsMatch(framework)) throw new PackException($"Unsupported target framework '{framework}'; expected netN.0.");
-            frameworks = [.. frameworks.Order(StringComparer.Ordinal)];
-
-            using var signingKey = keyPath is null ? null : ImportPrivateKey(await File.ReadAllTextAsync(keyPath));
-            createdOutput = !Directory.Exists(output);
-            staging = Path.Combine(output, StagingPrefix + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(staging);
-            var plugin = Path.GetFileNameWithoutExtension(entryName);
-            var builds = new JsonArray();
-            var buildDigests = new List<(JsonObject Build, string Digest)>();
-            var described = new List<(string Framework, PluginDeclaration Declaration)>();
-            var host = HostClosure.OfThisProcess();
-            foreach (var framework in frameworks)
-            {
-                var publishDir = Path.Combine(staging, framework);
-                await RunProcessAsync("dotnet", ["publish", project, "--configuration", "Release", "--framework", framework,
-                    "--output", publishDir, "-p:EnableDynamicLoading=true", "-p:ReeveStripHostSharedOnPublish=true", "-p:ReeveDeclareOnBuild=false",
-                    "-p:Version=" + version, "-p:InformationalVersion=" + version], projectDir, processRunner);
-                var frameworkEvaluation = await EvaluateAsync(project, framework, processRunner, includeFrameworkAssemblies: true);
-                var sharedPath = frameworkEvaluation.Properties.GetValueOrDefault("ReeveHostSharedAssembliesFile");
-                if (string.IsNullOrWhiteSpace(sharedPath))
-                    throw new PackException($"The project for {framework} has no Reeve.PluginAbstractions reference. "
-                        + "pack takes that list and the SDK version behind minSdkVersion from the package, so a native plugin build references it, a workflow-block-only plugin included.");
-                if (!File.Exists(sharedPath))
-                    throw new PackException($"Reeve.PluginAbstractions did not resolve its host-shared assembly list for {framework}.");
-                var sharedNames = (await File.ReadAllLinesAsync(sharedPath))
-                    .Select(line => line.Trim())
-                    .Where(line => line.Length > 0 && !line.StartsWith('#'))
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
-                if (sharedNames.Count == 0) throw new PackException($"The resolved host-shared assembly list for {framework} is empty.");
-
-                var depsPath = Path.Combine(publishDir, plugin + ".deps.json");
-                if (!File.Exists(depsPath)) throw new PackException($"Publish for {framework} did not produce its deps.json.");
-                using var deps = JsonDocument.Parse(await File.ReadAllTextAsync(depsPath));
-                CheckFrameworkProvidedAssemblies(deps.RootElement, sharedNames, frameworkEvaluation.FrameworkAssemblies, framework, plugin);
-                var removed = PackLayerStrip.Strip(publishDir, plugin, sharedNames, deps.RootElement);
-                log.LogInformation("Stripped {Count} file(s) reachable only through host-shared packages from {Framework}: {Files}",
-                    removed.Count, framework, string.Join(", ", removed));
-                foreach (var path in Directory.EnumerateFiles(publishDir, "*", SearchOption.AllDirectories))
-                    if (sharedNames.Contains(Path.GetFileNameWithoutExtension(path)) || PluginReleaseFiles.IsDebugSymbols(path)) File.Delete(path);
-                foreach (var path in Directory.EnumerateFiles(publishDir, ManifestFileName, SearchOption.AllDirectories)) File.Delete(path);
-                PackLayerStrip.VerifyClosure(publishDir, plugin, sharedNames, deps.RootElement);
-
-                var dllPath = Path.Combine(publishDir, entryName);
-                if (!File.Exists(dllPath)) throw new PackException($"Publish for {framework} did not produce {entryName}.");
-                var sdkVersion = FindSdkVersion(deps.RootElement);
-                if (committedFloor.Major != sdkVersion.Major)
-                    throw new PackException($"The {framework} build references Reeve.PluginAbstractions {sdkVersion}, but the manifest's minSdkVersion is {committedFloor}. "
-                        + "The floor must be in the same major version as the SDK the plugin is built against.");
-                try { described.Add((framework, BuildDeclaration.Describe(dllPath, pluginTypeId, host))); }
-                catch (DeclareException ex) { throw new PackException($"The {framework} build: {ex.Message}"); }
-                var hash = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(dllPath))).ToLowerInvariant();
-                var build = new JsonObject
-                {
-                    ["targetFramework"] = framework,
-                    ["sha256"] = hash,
-                    ["minSdkVersion"] = (committedFloor >= sdkVersion ? committedFloor : sdkVersion).ToString()
-                };
-                if (signingKey is not null)
-                    buildDigests.Add((build, Reeve.PluginPackaging.PluginBuildDigest.Compute(publishDir, entryName).Digest));
-                builds.Add(build);
-            }
-
-            foreach (var key in new[] { "sha256", "signature", "minSdkVersion", "minBackendVersion", "compatibility" }) manifest.Remove(key);
-            manifest["version"] = version;
-            if (signedBy is not null) manifest["signedBy"] = signedBy;
-            manifest["builds"] = builds;
-            var declaration = BuildDeclaration.Same(described);
-            manifest[PluginDeclarationSchema.Member] = PluginDeclarations.ToNode(declaration);
-            if (signingKey is not null)
-            {
-                var coveredText = manifest.ToJsonString();
-                foreach (var (build, digest) in buildDigests)
-                {
-                    var manifestDigest = PluginManifestDigest.Compute(coveredText, build["targetFramework"]!.GetValue<string>());
-                    build[PluginManifestDigest.DeclaredDigestMember] = manifestDigest;
-                    build["signature"] = Convert.ToBase64String(
-                        signingKey.SignData(Reeve.PluginPackaging.PluginBuildDigest.Payload(digest, manifestDigest)));
-                }
-            }
-            var manifestJson = manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
-            var manifestText = manifestJson + Environment.NewLine;
-            if (Encoding.UTF8.GetByteCount(manifestText) > PluginManifestLimits.MaxManifestBytes)
-                throw new PackException($"manifest_too_large: the manifest pack writes exceeds the {PluginManifestLimits.MaxManifestBytes} byte limit of the backend.");
-            PluginManifestDocument written;
-            try { written = PluginManifestReader.Read(manifestJson, section => Reeve.PluginDeployment.PluginDeploymentRule.Refuse(section, out _)); }
-            catch (PluginManifestException ex)
-            {
-                throw new PackException($"The backend would refuse the written manifest ({ex.Reason}): {ex.Message}");
-            }
-            if (written.DeclaredProblem is { } declaredProblem)
-                throw new PackException($"{PluginManifestReasons.InvalidDeclaration}: {declaredProblem}");
-            if (PluginConfigHostToken.AnyIn(written.Permissions.Hosts))
-            {
-                var faults = PluginConfigHostToken.DeclaredFaults(declaration.Factory, written.PluginTypeId, written.Permissions.Hosts);
-                if (faults.Count > 0)
-                    throw new PackException("The backend would refuse the build (invalid_manifest): Manifest 'hosts': "
-                        + string.Join("; ", faults.Select(f => $"{f.Code}: {f.Message}")));
-            }
-            var stagedManifest = Path.Combine(staging, ManifestFileName);
-            await File.WriteAllTextAsync(stagedManifest, manifestText);
-            var stagedTar = Path.Combine(staging, "layer.tar");
-            await WriteLayerTarAsync(staging, frameworks, stagedManifest, stagedTar);
-            var cap = DefaultLayerCapBytes;
-            var tarSize = new FileInfo(stagedTar).Length;
-            if (tarSize >= cap) throw new PackException($"The plugin layer is {tarSize} bytes and exceeds the {cap} byte extraction cap of the backend.");
-
-            foreach (var old in previousOutput)
-                if (Directory.Exists(old)) Directory.Delete(old, recursive: true); else File.Delete(old);
-            foreach (var framework in frameworks) Directory.Move(Path.Combine(staging, framework), Path.Combine(output, framework));
-            File.Move(stagedManifest, Path.Combine(output, ManifestFileName));
-            File.Move(stagedTar, Path.Combine(output, "layer.tar"));
-            log.LogInformation("Packed {FrameworkCount} framework build(s) into {Output}", frameworks.Length, output);
+            await PackAsync(parsed, log, processRunner, workspace);
             return 0;
         }
         catch (Exception ex) when (ex is PackException or ArgumentException or FormatException or JsonException or IOException
@@ -211,9 +69,243 @@ public static partial class PackCommand
         }
         finally
         {
-            if (staging is not null) TryDelete(staging);
-            if (createdOutput && Directory.Exists(output) && !Directory.EnumerateFileSystemEntries(output).Any()) TryDelete(output);
+            if (workspace.Staging is not null) TryDelete(workspace.Staging);
+            if (workspace.CreatedOutput && Directory.Exists(workspace.Output) && !Directory.EnumerateFileSystemEntries(workspace.Output).Any()) TryDelete(workspace.Output);
         }
+    }
+
+    private static async Task PackAsync(
+        IReadOnlyDictionary<string, string> parsed, Microsoft.Extensions.Logging.ILogger log, ProcessRunner? processRunner, Workspace workspace)
+    {
+        var options = ReadOptions(parsed);
+        workspace.Output = options.Output;
+        var committed = await ReadCommittedManifestAsync(parsed, options);
+        if (options.KeyPath is not null && !File.Exists(options.KeyPath)) throw new PackException($"Signing key file not found: {options.KeyPath}");
+        var previousOutput = ClassifyOutput(options.Output, options.ManifestPath);
+        var frameworks = await ResolveFrameworksAsync(options.Project, processRunner);
+
+        using var signingKey = options.KeyPath is null ? null : ImportPrivateKey(await File.ReadAllTextAsync(options.KeyPath));
+        workspace.CreatedOutput = !Directory.Exists(options.Output);
+        var staging = Path.Combine(options.Output, StagingPrefix + Guid.NewGuid().ToString("N"));
+        workspace.Staging = staging;
+        Directory.CreateDirectory(staging);
+
+        var context = new BuildContext(options.Project, staging, committed, HostClosure.OfThisProcess(), log, processRunner, signingKey is not null);
+        var built = new List<BuiltFramework>();
+        foreach (var framework in frameworks)
+            built.Add(await BuildFrameworkAsync(context, framework));
+
+        var declaration = BuildDeclaration.Same([.. built.Select(b => (b.Framework, b.Declaration))]);
+        var manifestJson = AssembleManifest(committed, options.SignedBy, built, declaration, signingKey);
+        var manifestText = manifestJson + Environment.NewLine;
+        RefuseManifestTheBackendWouldRefuse(manifestJson, manifestText, declaration);
+        var stagedManifest = Path.Combine(staging, ManifestFileName);
+        await File.WriteAllTextAsync(stagedManifest, manifestText);
+        var stagedTar = Path.Combine(staging, "layer.tar");
+        await WriteLayerTarAsync(staging, frameworks, stagedManifest, stagedTar);
+        var cap = DefaultLayerCapBytes;
+        var tarSize = new FileInfo(stagedTar).Length;
+        if (tarSize >= cap) throw new PackException($"The plugin layer is {tarSize} bytes and exceeds the {cap} byte extraction cap of the backend.");
+
+        ReplaceOutput(options.Output, staging, previousOutput, frameworks, stagedManifest, stagedTar);
+        log.LogInformation("Packed {FrameworkCount} framework build(s) into {Output}", frameworks.Length, options.Output);
+    }
+
+    private static PackOptions ReadOptions(IReadOnlyDictionary<string, string> parsed)
+    {
+        var project = Path.GetFullPath(parsed.Require("project"));
+        var manifestPath = Path.GetFullPath(parsed.GetValueOrDefault("manifest")
+            ?? Path.Combine(Path.GetDirectoryName(project)!, ManifestFileName));
+        var output = Path.GetFullPath(parsed.GetValueOrDefault("out") ?? "reeve-plugin-pack");
+        var keyPath = parsed.GetValueOrDefault("key");
+        var unsigned = parsed.ContainsKey("unsigned");
+        if (unsigned && parsed["unsigned"] != "true") throw new PackException("--unsigned is a flag and takes no value.");
+        var signedBy = ResolveSignedBy(parsed.GetValueOrDefault("signed-by"));
+        RefuseContradictorySigning(unsigned, keyPath, signedBy);
+        if (!File.Exists(project)) throw new PackException($"Project file not found: {project}");
+        if (!File.Exists(manifestPath)) throw new PackException($"Plugin manifest not found: {manifestPath}");
+        return new PackOptions(project, manifestPath, output, keyPath, unsigned, signedBy);
+    }
+
+    private static void RefuseContradictorySigning(bool unsigned, string? keyPath, string? signedBy)
+    {
+        if (unsigned && keyPath is not null) throw new PackException("--unsigned and --key contradict each other.");
+        if (unsigned && signedBy is not null) throw new PackException("--signed-by labels a signature; it cannot be combined with --unsigned.");
+        if (!unsigned && keyPath is null)
+            throw new PackException("No --key: a release must be signed. Pass --key <pem> --signed-by <label>, or --unsigned to publish without a signature on purpose.");
+    }
+
+    private static async Task<CommittedManifest> ReadCommittedManifestAsync(IReadOnlyDictionary<string, string> parsed, PackOptions options)
+    {
+        var manifest = JsonNode.Parse(await File.ReadAllTextAsync(options.ManifestPath))?.AsObject()
+            ?? throw new PackException("The plugin manifest must be a JSON object.");
+        if (options.KeyPath is not null && options.SignedBy is null && !HasSignerLabel(manifest))
+            throw new PackException("--key needs --signed-by <label> (or a signedBy in the manifest): hosts flag a release whose signer label changed.");
+        if (options.Unsigned) await Console.Error.WriteLineAsync("pack: WARNING producing an UNSIGNED release (--unsigned); hosts that require signatures will refuse it.");
+        var version = ResolveVersion(parsed.GetValueOrDefault("version")
+            ?? ReleaseTagFromEnvironment()
+            ?? manifest["version"]?.GetValue<string>());
+        if (string.Equals(manifest["loader"]?.GetValue<string>(), "wasm", StringComparison.OrdinalIgnoreCase))
+            throw new PackException("pack publishes native .NET plugin builds; WASM manifests cannot declare builds.");
+        if (manifest.ContainsKey("compatibility"))
+            throw new PackException("A plugin manifest cannot carry a compatibility block: a plugin names only the Reeve SDK version it needs, in 'minSdkVersion'. Remove the block.");
+        var committedFloor = CommittedFloor(manifest);
+        var pluginTypeId = RequiredString(manifest, "pluginTypeId");
+        var entryName = RequiredString(manifest, "dllAssetName");
+        if (entryName != Path.GetFileName(entryName))
+            throw new PackException("dllAssetName must be a file name without directory components.");
+        return new CommittedManifest(manifest, version, committedFloor, pluginTypeId, entryName);
+    }
+
+    private static bool HasSignerLabel(JsonObject manifest) =>
+        manifest["signedBy"] is JsonValue label && label.TryGetValue<string>(out var committed) && !string.IsNullOrWhiteSpace(committed);
+
+    private static async Task<string[]> ResolveFrameworksAsync(string project, ProcessRunner? processRunner)
+    {
+        var evaluated = (await EvaluateAsync(project, null, processRunner)).Properties;
+        var tfmsValue = evaluated.GetValueOrDefault("TargetFrameworks");
+        var frameworks = (string.IsNullOrWhiteSpace(tfmsValue)
+                ? evaluated.GetValueOrDefault("TargetFramework")
+                : tfmsValue)
+            ?.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            ?? [];
+        if (frameworks.Length == 0) throw new PackException("The project has no evaluated TargetFrameworks or TargetFramework.");
+        if (frameworks.Distinct(StringComparer.Ordinal).Count() != frameworks.Length)
+            throw new PackException("The evaluated target framework list contains duplicates.");
+        foreach (var framework in frameworks)
+            if (!FrameworkName().IsMatch(framework)) throw new PackException($"Unsupported target framework '{framework}'; expected netN.0.");
+        return [.. frameworks.Order(StringComparer.Ordinal)];
+    }
+
+    private static async Task<BuiltFramework> BuildFrameworkAsync(BuildContext context, string framework)
+    {
+        var committed = context.Committed;
+        var publishDir = Path.Combine(context.Staging, framework);
+        await PublishAsync(context, framework, publishDir);
+        var frameworkEvaluation = await EvaluateAsync(context.Project, framework, context.ProcessRunner, includeFrameworkAssemblies: true);
+        var sharedNames = await ReadHostSharedNamesAsync(frameworkEvaluation, framework);
+
+        var depsPath = Path.Combine(publishDir, context.Plugin + ".deps.json");
+        if (!File.Exists(depsPath)) throw new PackException($"Publish for {framework} did not produce its deps.json.");
+        using var deps = JsonDocument.Parse(await File.ReadAllTextAsync(depsPath));
+        CheckFrameworkProvidedAssemblies(deps.RootElement, sharedNames, frameworkEvaluation.FrameworkAssemblies, framework, context.Plugin);
+        StripPublishDirectory(context, framework, publishDir, sharedNames, deps.RootElement);
+
+        var dllPath = Path.Combine(publishDir, committed.EntryName);
+        if (!File.Exists(dllPath)) throw new PackException($"Publish for {framework} did not produce {committed.EntryName}.");
+        var sdkVersion = FindSdkVersion(deps.RootElement);
+        if (committed.Floor.Major != sdkVersion.Major)
+            throw new PackException($"The {framework} build references Reeve.PluginAbstractions {sdkVersion}, but the manifest's minSdkVersion is {committed.Floor}. "
+                + "The floor must be in the same major version as the SDK the plugin is built against.");
+        var declaration = DescribeBuild(context, framework, dllPath);
+        var hash = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(dllPath))).ToLowerInvariant();
+        var build = new JsonObject
+        {
+            ["targetFramework"] = framework,
+            ["sha256"] = hash,
+            ["minSdkVersion"] = (committed.Floor >= sdkVersion ? committed.Floor : sdkVersion).ToString()
+        };
+        var digest = context.Signed ? Reeve.PluginPackaging.PluginBuildDigest.Compute(publishDir, committed.EntryName).Digest : null;
+        return new BuiltFramework(framework, build, digest, declaration);
+    }
+
+    private static async Task PublishAsync(BuildContext context, string framework, string publishDir)
+    {
+        var version = context.Committed.Version;
+        await RunProcessAsync("dotnet", ["publish", context.Project, "--configuration", "Release", "--framework", framework,
+            "--output", publishDir, "-p:EnableDynamicLoading=true", "-p:ReeveStripHostSharedOnPublish=true", "-p:ReeveDeclareOnBuild=false",
+            "-p:Version=" + version, "-p:InformationalVersion=" + version], Path.GetDirectoryName(context.Project)!, context.ProcessRunner);
+    }
+
+    private static async Task<HashSet<string>> ReadHostSharedNamesAsync(Evaluation frameworkEvaluation, string framework)
+    {
+        var sharedPath = frameworkEvaluation.Properties.GetValueOrDefault("ReeveHostSharedAssembliesFile");
+        if (string.IsNullOrWhiteSpace(sharedPath))
+            throw new PackException($"The project for {framework} has no Reeve.PluginAbstractions reference. "
+                + "pack takes that list and the SDK version behind minSdkVersion from the package, so a native plugin build references it, a workflow-block-only plugin included.");
+        if (!File.Exists(sharedPath))
+            throw new PackException($"Reeve.PluginAbstractions did not resolve its host-shared assembly list for {framework}.");
+        var sharedNames = (await File.ReadAllLinesAsync(sharedPath))
+            .Select(line => line.Trim())
+            .Where(line => line.Length > 0 && !line.StartsWith('#'))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (sharedNames.Count == 0) throw new PackException($"The resolved host-shared assembly list for {framework} is empty.");
+        return sharedNames;
+    }
+
+    private static void StripPublishDirectory(BuildContext context, string framework, string publishDir, HashSet<string> sharedNames, JsonElement deps)
+    {
+        var plugin = context.Plugin;
+        var removed = PackLayerStrip.Strip(publishDir, plugin, sharedNames, deps);
+        context.Log.LogInformation("Stripped {Count} file(s) reachable only through host-shared packages from {Framework}: {Files}",
+            removed.Count, framework, string.Join(", ", removed));
+        foreach (var path in Directory.EnumerateFiles(publishDir, "*", SearchOption.AllDirectories))
+            if (sharedNames.Contains(Path.GetFileNameWithoutExtension(path)) || PluginReleaseFiles.IsDebugSymbols(path)) File.Delete(path);
+        foreach (var path in Directory.EnumerateFiles(publishDir, ManifestFileName, SearchOption.AllDirectories)) File.Delete(path);
+        PackLayerStrip.VerifyClosure(publishDir, plugin, sharedNames, deps);
+    }
+
+    private static PluginDeclaration DescribeBuild(BuildContext context, string framework, string dllPath)
+    {
+        try { return BuildDeclaration.Describe(dllPath, context.Committed.PluginTypeId, context.Host); }
+        catch (DeclareException ex) { throw new PackException($"The {framework} build: {ex.Message}"); }
+    }
+
+    private static string AssembleManifest(
+        CommittedManifest committed, string? signedBy, List<BuiltFramework> built, PluginDeclaration declaration, MLDsa? signingKey)
+    {
+        var manifest = committed.Manifest;
+        var builds = new JsonArray();
+        foreach (var framework in built) builds.Add(framework.Build);
+        foreach (var key in new[] { "sha256", "signature", "minSdkVersion", "minBackendVersion", "compatibility" }) manifest.Remove(key);
+        manifest["version"] = committed.Version;
+        if (signedBy is not null) manifest["signedBy"] = signedBy;
+        manifest["builds"] = builds;
+        manifest[PluginDeclarationSchema.Member] = PluginDeclarations.ToNode(declaration);
+        if (signingKey is not null) SignBuilds(manifest, built, signingKey);
+        return manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    private static void SignBuilds(JsonObject manifest, List<BuiltFramework> built, MLDsa signingKey)
+    {
+        var coveredText = manifest.ToJsonString();
+        foreach (var framework in built)
+        {
+            var build = framework.Build;
+            var manifestDigest = PluginManifestDigest.Compute(coveredText, build["targetFramework"]!.GetValue<string>());
+            build[PluginManifestDigest.DeclaredDigestMember] = manifestDigest;
+            build["signature"] = Convert.ToBase64String(
+                signingKey.SignData(Reeve.PluginPackaging.PluginBuildDigest.Payload(framework.Digest!, manifestDigest)));
+        }
+    }
+
+    private static void RefuseManifestTheBackendWouldRefuse(string manifestJson, string manifestText, PluginDeclaration declaration)
+    {
+        if (Encoding.UTF8.GetByteCount(manifestText) > PluginManifestLimits.MaxManifestBytes)
+            throw new PackException($"manifest_too_large: the manifest pack writes exceeds the {PluginManifestLimits.MaxManifestBytes} byte limit of the backend.");
+        PluginManifestDocument written;
+        try { written = PluginManifestReader.Read(manifestJson, section => Reeve.PluginDeployment.PluginDeploymentRule.Refuse(section, out _)); }
+        catch (PluginManifestException ex)
+        {
+            throw new PackException($"The backend would refuse the written manifest ({ex.Reason}): {ex.Message}");
+        }
+        if (written.DeclaredProblem is { } declaredProblem)
+            throw new PackException($"{PluginManifestReasons.InvalidDeclaration}: {declaredProblem}");
+        if (!PluginConfigHostToken.AnyIn(written.Permissions.Hosts)) return;
+        var faults = PluginConfigHostToken.DeclaredFaults(declaration.Factory, written.PluginTypeId, written.Permissions.Hosts);
+        if (faults.Count > 0)
+            throw new PackException("The backend would refuse the build (invalid_manifest): Manifest 'hosts': "
+                + string.Join("; ", faults.Select(f => $"{f.Code}: {f.Message}")));
+    }
+
+    private static void ReplaceOutput(
+        string output, string staging, List<string> previousOutput, string[] frameworks, string stagedManifest, string stagedTar)
+    {
+        foreach (var old in previousOutput)
+            if (Directory.Exists(old)) Directory.Delete(old, recursive: true); else File.Delete(old);
+        foreach (var framework in frameworks) Directory.Move(Path.Combine(staging, framework), Path.Combine(output, framework));
+        File.Move(stagedManifest, Path.Combine(output, ManifestFileName));
+        File.Move(stagedTar, Path.Combine(output, "layer.tar"));
     }
 
     private static void TryDelete(string directory)
@@ -342,23 +434,32 @@ public static partial class PackCommand
         {
             foreach (var library in target.Value.EnumerateObject())
             {
-                if (!libraries.TryGetProperty(library.Name, out var metadata)
-                    || !string.Equals(metadata.TryGetProperty("type", out var type) ? type.GetString() : null, "package", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!IsPackage(libraries, library.Name)) continue;
                 foreach (var assetKind in new[] { "runtime", "runtimeTargets" })
                 {
                     if (!library.Value.TryGetProperty(assetKind, out var files)) continue;
                     foreach (var asset in files.EnumerateObject())
                     {
-                        var assemblyName = Path.GetFileNameWithoutExtension(asset.Name);
-                        if (!sharedNames.Contains(assemblyName) || !frameworkAssemblies.TryGetValue(assemblyName, out var provided)) continue;
-                        if (!asset.Value.TryGetProperty("assemblyVersion", out var versionText) || !Version.TryParse(versionText.GetString(), out var referenced)) continue;
-                        if (referenced > provided)
-                            throw new PackException($"{framework} references host-shared assembly {assemblyName} {referenced}, above the {provided} its framework provides: "
-                                + DescribePuller(target.Value, library.Name, plugin));
+                        if (ReferencedAboveFramework(asset, sharedNames, frameworkAssemblies) is not var (assemblyName, referenced, provided)) continue;
+                        throw new PackException($"{framework} references host-shared assembly {assemblyName} {referenced}, above the {provided} its framework provides: "
+                            + DescribePuller(target.Value, library.Name, plugin));
                     }
                 }
             }
         }
+    }
+
+    private static bool IsPackage(JsonElement libraries, string name) =>
+        libraries.TryGetProperty(name, out var metadata)
+        && string.Equals(metadata.TryGetProperty("type", out var type) ? type.GetString() : null, "package", StringComparison.OrdinalIgnoreCase);
+
+    private static (string AssemblyName, Version Referenced, Version Provided)? ReferencedAboveFramework(
+        JsonProperty asset, HashSet<string> sharedNames, Dictionary<string, Version> frameworkAssemblies)
+    {
+        var assemblyName = Path.GetFileNameWithoutExtension(asset.Name);
+        if (!sharedNames.Contains(assemblyName) || !frameworkAssemblies.TryGetValue(assemblyName, out var provided)) return null;
+        if (!asset.Value.TryGetProperty("assemblyVersion", out var versionText) || !Version.TryParse(versionText.GetString(), out var referenced)) return null;
+        return referenced > provided ? (assemblyName, referenced, provided) : null;
     }
 
     private static string DescribePuller(JsonElement target, string offending, string plugin)
