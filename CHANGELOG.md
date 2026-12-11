@@ -12,8 +12,8 @@ change.
 - `reeve-plugindev` (`pack`, `validate`, `deploy render`, the pre-flight validator), the manifest, build-list and
   host-pattern readers in `Reeve.PluginPackaging`, the capability option filter in `Reeve.PluginAuthoring`, the
   contracts code generator and the Node.js client's inbound queue are split into smaller methods so that none exceeds a
-  cognitive complexity of 15, and SonarQube Cloud now reports a method above that limit in every language. Behaviour, CLI output, exit codes, pack
-  layout and the public API are unchanged.
+  cognitive complexity of 15, and SonarQube Cloud now reports a method above that limit in every language. Behaviour,
+  CLI output, exit codes, pack layout and the public API are unchanged.
 
 ## 1.5.4 - 2026-12-10
 
