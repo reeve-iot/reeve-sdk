@@ -23,17 +23,24 @@ public readonly record struct SemVer(int Major, int Minor, int Patch, string? Pr
             if (string.IsNullOrEmpty(prerelease)) prerelease = null;
         }
 
-        var parts = trimmed.Split('.');
-        if (parts.Length is 0 or > 3) return false;
-
-        int major = 0, minor = 0, patch = 0;
-        if (!int.TryParse(parts[0], out major) || major < 0) return false;
-        if (parts.Length >= 2 && (!int.TryParse(parts[1], out minor) || minor < 0)) return false;
-        if (parts.Length >= 3 && (!int.TryParse(parts[2], out patch) || patch < 0)) return false;
+        if (!TryParseCore(trimmed, out var major, out var minor, out var patch)) return false;
 
         version = new SemVer(major, minor, patch, prerelease);
         return true;
     }
+
+    private static bool TryParseCore(string core, out int major, out int minor, out int patch)
+    {
+        major = minor = patch = 0;
+        var parts = core.Split('.');
+        return parts.Length is not (0 or > 3)
+            && TryParseComponent(parts[0], out major)
+            && (parts.Length < 2 || TryParseComponent(parts[1], out minor))
+            && (parts.Length < 3 || TryParseComponent(parts[2], out patch));
+    }
+
+    private static bool TryParseComponent(string text, out int component) =>
+        int.TryParse(text, out component) && component >= 0;
 
     public int CompareTo(SemVer other)
     {

@@ -78,60 +78,104 @@ public static partial class PluginBuildsReader
 
     private static PluginBuildsReading ReadList(JsonElement root, JsonElement builds)
     {
-        foreach (var property in root.EnumerateObject())
-            if (TopLevelBuildFields.Contains(property.Name, StringComparer.OrdinalIgnoreCase))
-                return Invalid($"'builds' cannot be declared beside the top-level '{property.Name}'; it belongs to each build.");
-        if (builds.ValueKind != JsonValueKind.Array)
-            return Invalid("'builds' must be an array.");
-        if (builds.GetArrayLength() == 0)
-            return Invalid("'builds' must declare at least one build.");
+        if (ListShapeError(root, builds) is { } shapeError)
+            return Invalid(shapeError);
 
         var result = new List<PluginBuildDeclaration>();
         var frameworks = new HashSet<string>(StringComparer.Ordinal);
         foreach (var element in builds.EnumerateArray())
         {
-            if (element.ValueKind != JsonValueKind.Object)
-                return Invalid("Each build must be an object.");
-            foreach (var property in element.EnumerateObject())
-                if (!BuildFields.Contains(property.Name, StringComparer.Ordinal))
-                    return Invalid($"A build declares the unknown field '{property.Name}'.");
-
-            var framework = Text(element, "targetFramework", out var frameworkError);
-            if (frameworkError is not null || framework is null)
-                return Invalid("Each build requires a string 'targetFramework'.");
-            if (!FrameworkName().IsMatch(framework))
-                return Invalid($"targetFramework '{framework}' is not of the form netN.0 with N below 1000.");
-            if (!frameworks.Add(framework))
-                return Invalid($"Two builds declare targetFramework '{framework}'.");
-
-            var sha = Text(element, Sha256Field, out var shaError);
-            if (shaError is not null || sha is null || !Hex64().IsMatch(NormalizeSha256(sha)))
-                return Invalid($"Build {framework} requires a 'sha256' of 64 hex characters.");
-
-            var signature = Text(element, SignatureField, out var signatureError);
-            if (signatureError is not null)
-                return Invalid($"Build {framework} has a 'signature' that is not a string.");
-
-            if (signature is not null
-                && PluginManifestSignatureRules.ValidateSignatureFields(signature, null) is { Count: > 0 } signatureErrors)
-                return Invalid($"Build {framework} has an invalid 'signature': {string.Join("; ", signatureErrors)}");
-
-            var manifestSha = Text(element, PluginManifestDigest.DeclaredDigestMember, out var manifestShaError);
-            if (manifestShaError is not null || manifestSha is not null && !Hex64().IsMatch(manifestSha))
-                return Invalid($"Build {framework} has a '{PluginManifestDigest.DeclaredDigestMember}' that is not 64 lowercase hex characters.");
-
-            var floor = ReadFloor(element, $"Build {framework}", out var floorError);
-            if (floorError is not null)
-                return Invalid(floorError);
-
-            result.Add(new PluginBuildDeclaration(
-                framework, NormalizeSha256(sha), string.IsNullOrWhiteSpace(signature) ? null : signature,
-                floor));
+            if (ReadBuild(element, frameworks, out var error) is not { } build)
+                return Invalid(error!);
+            result.Add(build);
         }
 
         if (result.Any(b => b.Signature is null) && result.Any(b => b.Signature is not null))
             return Invalid("Some builds are signed and others are not; sign every build or none.");
         return new PluginBuildsReading(result, IsList: true, null);
+    }
+
+    private static string? ListShapeError(JsonElement root, JsonElement builds)
+    {
+        foreach (var property in root.EnumerateObject())
+            if (TopLevelBuildFields.Contains(property.Name, StringComparer.OrdinalIgnoreCase))
+                return $"'builds' cannot be declared beside the top-level '{property.Name}'; it belongs to each build.";
+        if (builds.ValueKind != JsonValueKind.Array)
+            return "'builds' must be an array.";
+        if (builds.GetArrayLength() == 0)
+            return "'builds' must declare at least one build.";
+        return null;
+    }
+
+    private static PluginBuildDeclaration? ReadBuild(JsonElement element, HashSet<string> frameworks, out string? error)
+    {
+        error = BuildShapeError(element);
+        if (error is not null)
+            return null;
+        var framework = ReadFramework(element, frameworks, out error);
+        return framework is null ? null : ReadBuildDetails(element, framework, out error);
+    }
+
+    private static string? BuildShapeError(JsonElement element)
+    {
+        if (element.ValueKind != JsonValueKind.Object)
+            return "Each build must be an object.";
+        foreach (var property in element.EnumerateObject())
+            if (!BuildFields.Contains(property.Name, StringComparer.Ordinal))
+                return $"A build declares the unknown field '{property.Name}'.";
+        return null;
+    }
+
+    private static string? ReadFramework(JsonElement element, HashSet<string> frameworks, out string? error)
+    {
+        error = null;
+        var framework = Text(element, "targetFramework", out var frameworkError);
+        if (frameworkError is not null || framework is null)
+            error = "Each build requires a string 'targetFramework'.";
+        else if (!FrameworkName().IsMatch(framework))
+            error = $"targetFramework '{framework}' is not of the form netN.0 with N below 1000.";
+        else if (!frameworks.Add(framework))
+            error = $"Two builds declare targetFramework '{framework}'.";
+        return error is null ? framework : null;
+    }
+
+    private static PluginBuildDeclaration? ReadBuildDetails(JsonElement element, string framework, out string? error)
+    {
+        error = null;
+        var sha = Text(element, Sha256Field, out var shaError);
+        if (shaError is not null || sha is null || !Hex64().IsMatch(NormalizeSha256(sha)))
+        {
+            error = $"Build {framework} requires a 'sha256' of 64 hex characters.";
+            return null;
+        }
+
+        var signature = Text(element, SignatureField, out var signatureError);
+        if (signatureError is not null)
+        {
+            error = $"Build {framework} has a 'signature' that is not a string.";
+            return null;
+        }
+
+        if (signature is not null
+            && PluginManifestSignatureRules.ValidateSignatureFields(signature, null) is { Count: > 0 } signatureErrors)
+        {
+            error = $"Build {framework} has an invalid 'signature': {string.Join("; ", signatureErrors)}";
+            return null;
+        }
+
+        var manifestSha = Text(element, PluginManifestDigest.DeclaredDigestMember, out var manifestShaError);
+        if (manifestShaError is not null || manifestSha is not null && !Hex64().IsMatch(manifestSha))
+        {
+            error = $"Build {framework} has a '{PluginManifestDigest.DeclaredDigestMember}' that is not 64 lowercase hex characters.";
+            return null;
+        }
+
+        var floor = ReadFloor(element, $"Build {framework}", out error);
+        if (error is not null)
+            return null;
+
+        return new PluginBuildDeclaration(
+            framework, NormalizeSha256(sha), string.IsNullOrWhiteSpace(signature) ? null : signature, floor);
     }
 
     public static SemVer? LowestFloor(IReadOnlyList<PluginBuildDeclaration> builds)
