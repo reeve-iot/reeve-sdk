@@ -1,7 +1,7 @@
 # reeve-plugin-sdk (Rust)
 
 Guest SDK for authoring **WASM plugins** for the [Reeve](https://github.com/reeve-iot/reeve)
-home-automation platform, in Rust, targeting the `reeve:plugin@1.0.0` ABI.
+home-automation platform, in Rust, targeting ABI 1.0.0 of `reeve:plugin`.
 
 A Reeve WASM plugin is an [Extism](https://extism.org) module. The host links
 capability functions under the `extism:host/user` namespace and exchanges
@@ -165,7 +165,7 @@ working notification-sink (Rust is the reference SDK).
 
 ## ABI version
 
-This crate's version and the WIT world it targets move together. The current crate targets `reeve:plugin@1.0.0`.
+This crate targets ABI 1.0.0 of `reeve:plugin`; the host checks only the ABI major version. The bundled WIT package is `reeve:plugin@1.0.1`.
 `describe()` reports `schemaVersion = "1.0.0"` (`reeve_plugin_sdk::ABI_VERSION`), and the host loads only modules whose
 manifest `abiVersion` has its own major version (1), refusing every other major version. The versioning rules are in
 the [WIT README](https://github.com/reeve-iot/reeve/blob/main/wit/README.md#versioning). The contract is the bundled

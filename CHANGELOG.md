@@ -7,6 +7,12 @@ change.
 
 ## Unreleased
 
+### Changed
+
+- The WIT package is `reeve:plugin@1.0.1`. The documentation of `device-emit-discovered` lists every `deviceKind` the
+  host accepts, including `camera` and `chime`, and states that a WASM guest emitting a kind added in a later SDK
+  declares that SDK as its `minSdkVersion`.
+
 ## 1.6.0 - 2026-12-12
 
 ### Added
