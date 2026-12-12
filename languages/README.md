@@ -1,7 +1,7 @@
 # Reeve WebAssembly plugin SDKs
 
 Guest SDKs for writing sandboxed, capability-gated Reeve plugins that compile to WebAssembly. Each SDK is a thin
-wrapper over its language's [Extism](https://extism.org) PDK and implements the `reeve:plugin@1.0.0` host ABI: the
+wrapper over its language's [Extism](https://extism.org) PDK and implements the `reeve:plugin` host ABI 1.0.0: the
 host-import wrappers (a denied capability surfaces as a typed `permission_denied` error), the response-envelope
 handling, and the `describe`, `execute`, `send`, `test` and `on_event` export scaffolding. The contract is
 [`/wit/reeve-plugin.wit`](../wit/reeve-plugin.wit), published as the OCI artifact `ghcr.io/reeve-iot/reeve-wit`.

@@ -17,7 +17,7 @@ The resulting `notification-webhook.wasm` is the `moduleAssetName` referenced by
 > This module builds **only with TinyGo** — the host-capability calls are linked
 > against Extism host imports unavailable to the standard `go build` toolchain.
 
-## Wire contract (reeve:plugin@1.0.0, notification-sink world)
+## Wire contract (`reeve:plugin` ABI 1.0.0, notification-sink world)
 
 | Export | Input | Output |
 | --- | --- | --- |
