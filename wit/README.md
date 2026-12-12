@@ -12,17 +12,17 @@ contract, replace it with a new major version or remove the lane.
 ## Getting the file
 
 The WIT package is published as an OCI artifact, `ghcr.io/reeve-iot/reeve-wit:<WIT package version>`, for example
-`ghcr.io/reeve-iot/reeve-wit:1.0.0`. Pull it with [oras](https://oras.land):
+`ghcr.io/reeve-iot/reeve-wit:1.0.1`. Pull it with [oras](https://oras.land):
 
 ```bash
-oras pull ghcr.io/reeve-iot/reeve-wit:1.0.0
+oras pull ghcr.io/reeve-iot/reeve-wit:1.0.1
 ```
 
 Each SDK also carries a copy of the file, so a plugin that uses an SDK does not need to fetch it separately.
 
 ## Contents
 
-`reeve-plugin.wit` declares package `reeve:plugin@1.0.0`:
+`reeve-plugin.wit` declares package `reeve:plugin@1.0.1`:
 
 - Shared record types such as the plugin and block descriptors.
 - The baseline `host` interface, always linked: `log`, `secret-protect` and `secret-unprotect`, `audit-write`,
