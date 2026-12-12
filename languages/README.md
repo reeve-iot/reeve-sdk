@@ -115,3 +115,10 @@ public sealed class PlayerPlugin : IOutputPlugin, IPeerCallHandler
 // Consumer (e.g. a workflow block) — needs the plugins.invoke grant:
 var reply = await HostServices.TryGet<IPeerPluginInvoke>()!.InvokeAsync("acme.player", "{\"op\":\"now-playing\"}");
 ```
+
+## Native bindings to libreeve
+
+[`native/rust/`](native/rust/) holds `reeve-native-sys`, raw Rust bindings to `libreeve`, the workload session client
+built with NativeAOT as a C shared library (`src/Reeve.Native`). Unlike the guest SDKs above, it is for a process
+that runs beside the backend as a workload and speaks the gateway session protocol, as the Node client does. It is
+experimental and not released.

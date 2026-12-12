@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(ReeveSdkTargetFramework)</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+    <ReeveSdkProject>true</ReeveSdkProject>
+    <AssemblyName>reeve</AssemblyName>
+    <RootNamespace>Reeve.Native</RootNamespace>
+    <PublishAot>true</PublishAot>
+    <NativeLib>Shared</NativeLib>
+    <IsAotCompatible>true</IsAotCompatible>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <StripSymbols>true</StripSymbols>
+    <ReeveNativeAbiMajor>1</ReeveNativeAbiMajor>
+    <WarningsAsErrors>$(WarningsAsErrors);$(ReeveAotAnalyzerErrors)</WarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <LinkerArg Include="-Wl,-soname,libreeve.so.$(ReeveNativeAbiMajor)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Reeve.Adapters.Protocol\Reeve.Adapters.Protocol.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="include/reeve.h" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

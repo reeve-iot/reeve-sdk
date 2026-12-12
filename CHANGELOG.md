@@ -7,6 +7,14 @@ change.
 
 ## Unreleased
 
+### Added
+
+- `libreeve`, an experimental C shared library built with NativeAOT from `src/Reeve.Native` for `linux-x64` and
+  `linux-arm64`. It exports the workload session client (`reeve_session_*`) behind the header `reeve.h`, so a
+  sidecar written in another language links it instead of reimplementing the session protocol. The Rust crate
+  `reeve-native-sys` under `languages/native/rust` binds it. Neither is released yet: CI builds the library and
+  keeps the tarball as a workflow artifact.
+
 ### Changed
 
 - The WIT package is `reeve:plugin@1.0.1`. The documentation of `device-emit-discovered` lists every `deviceKind` the

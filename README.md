@@ -50,8 +50,9 @@ npm install @reeve-iot/workload-client@<version>
 | `samples/` | `HelloWorldPlugin` and the sample plugins the TestKit tests load |
 | `templates/` | The `dotnet new` plugin template |
 | `wit/` | The WebAssembly plugin ABI (`reeve:plugin`) |
-| `languages/` | The Rust, Go and Python guest SDKs for the WebAssembly lane |
+| `languages/` | The Rust, Go and Python guest SDKs for the WebAssembly lane, and the Rust bindings to `libreeve` |
 | `node/` | `@reeve-iot/workload-client`, a TypeScript port of the adapter session client |
+| `src/Reeve.Native/` | `libreeve`, the workload session client built with NativeAOT as a C shared library (experimental) |
 | `analyzers/` | The analyzer configuration of the published libraries and the analyzer that refuses comments |
 | `schemas/` | JSON schemas of the sidecar deployment section and the Reeve extension |
 | `docs/` | The tool and TestKit references and the architecture constraints |

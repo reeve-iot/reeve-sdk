@@ -42,6 +42,15 @@ fail instead of skipping.
 Build before testing: the tests load the plugin fixtures from `tests/Fixtures`, which the test projects build as
 references.
 
+`libreeve` (`src/Reeve.Native`) is built with NativeAOT, which needs `clang` and `zlib1g-dev`. Publish it for the
+machine's runtime identifier, link the soname, and run the Rust bindings' tests against it:
+
+```bash
+dotnet publish src/Reeve.Native -c Release -r linux-x64 -o artifacts/libreeve
+ln -sf libreeve.so artifacts/libreeve/libreeve.so.1
+REEVE_NATIVE_LIB_DIR=$PWD/artifacts/libreeve cargo test --manifest-path languages/native/rust/Cargo.toml
+```
+
 ## Pull requests
 
 Open pull requests against `main`. Add a CHANGELOG entry for user-visible changes.
@@ -50,7 +59,7 @@ The CI workflow (`.github/workflows/ci.yml`) runs on every pull request, on ever
 on demand. On a pull request and on a push each job runs only when a path it depends on changed: a change to the
 documentation alone runs none of them, and a change to `languages/go` alone runs `sdk-go` and `sonar`. The `changes` job
 at the top of `ci.yml` lists the paths behind each job with `dorny/paths-filter`, one list per area (`dotnet`, `node`,
-`rust`, `go`, `python`, `sonar`), and every other job needs it and checks its output. Each list names everything its
+`rust`, `go`, `python`, `native`, `sonar`), and every other job needs it and checks its output. Each list names everything its
 job reads, including files outside the job's own folder: the `node` list holds `src/**` and `analyzers/**` because the
 Node.js client builds the protocol project, and the `dotnet` list holds `node/tools/**` because `Reeve.Sdk.slnx`
 compiles it. When a job starts reading a file from a new place, add that place to its list; when unsure, add it, since an
@@ -83,7 +92,8 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   with paths relative to the repository root), the Go tests (`languages/go/coverage.out`) and the Python tests
   (`languages/python/coverage.xml`, from the hash-pinned `coverage` in `languages/python/tools/requirements.txt`) with
   coverage, and reads all three through the settings file. The Rust sources get the scanner's default file analysis and
-  report no coverage. The job needs
+  report no coverage. `src/Reeve.Native` is left out of coverage: its exports run only inside the NativeAOT library,
+  which `sdk-native` tests through the Rust bindings, and that run reports no coverage. The job needs
   the repository or organisation secret `SONAR_TOKEN`; every step is skipped while it is missing. No other job depends
   on it. The project uses the built-in **Sonar way comprehensive** quality profile for every language, and everything else lives in
   `.github/sonarqube/SonarQube.Analysis.xml`, which the scanner reads through `/s:`. The settings exclude the throwaway
@@ -131,6 +141,7 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   | `S4790` | `DeploySpecBuilder.cs` | SHA-1 derives a name-based (version 5) UUID, not a security digest. |
   | `S4036` (C#) | `src/Reeve.PluginDev` | `reeve-plugindev` runs the author's `dotnet` from `PATH`, as the `dotnet` CLI does. |
   | `S4036` (TypeScript) | `node/tests` | The wire-conformance tests run `dotnet` from `PATH`. |
+  | `S6640` | `src/Reeve.Native` | `libreeve` exchanges pointers with C callers; its exports cannot be written without `unsafe`. |
   | `CA1068` | `IDeviceService.cs` | The shipped signatures are frozen; reordering the parameters breaks every plugin. |
   | `CA1873` | `src/Reeve.PluginDev` | The CLI logs at `Information` to the console, where those messages are always on. |
   | `CA2101`, `SYSLIB1054` | `tests/Shared/TestTempRoot.cs` | The test-only `setenv` import marshals UTF-8 explicitly. |
