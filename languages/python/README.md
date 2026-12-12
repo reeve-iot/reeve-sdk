@@ -2,7 +2,7 @@
 
 Guest SDK for authoring **sandboxed, capability-gated WASM plugins** for the
 [Reeve](https://github.com/reeve-iot/reeve) home-automation platform, in Python,
-targeting the `reeve:plugin@1.0.0` ABI.
+targeting ABI 1.0.0 of `reeve:plugin`.
 
 A Reeve WASM plugin is an [Extism](https://extism.org) module. The host links
 capability functions under the `extism:host/user` namespace and exchanges
@@ -446,7 +446,7 @@ host.
 
 ## ABI version
 
-This package targets `reeve:plugin@1.0.0`, and `describe()` reports `schemaVersion = "1.0.0"`
+This package targets `reeve:plugin` ABI 1.0.0 (bundled WIT package `reeve:plugin@1.0.1`), and `describe()` reports `schemaVersion = "1.0.0"`
 (`reeve_plugin.ABI_VERSION`). The host loads only modules whose manifest `abiVersion` has its own major version (1) and
 refuses every other major version. The versioning rules are in the
 [WIT README](https://github.com/reeve-iot/reeve/blob/main/wit/README.md#versioning). The contract is the bundled

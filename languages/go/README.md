@@ -1,7 +1,7 @@
 # Reeve Plugin SDK for Go
 
 Author **Reeve home-automation WASM plugins** in Go. This SDK targets the
-`reeve:plugin@1.0.0` host ABI over the Extism byte-buffer ABI and compiles to
+`reeve:plugin` host ABI 1.0.0 over the Extism byte-buffer ABI and compiles to
 WASI with **TinyGo**.
 
 - Module path: `github.com/reeve-iot/reeve-sdk/languages/go`
