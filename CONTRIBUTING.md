@@ -46,6 +46,10 @@ references.
 
 Open pull requests against `main`. Add a CHANGELOG entry for user-visible changes.
 
+CodeRabbit reviews a pull request once, when it is opened against `main`. Later pushes are not reviewed automatically:
+comment `@coderabbitai review` to review the commits since the last review, or `@coderabbitai full review` to review
+the whole change again. Renovate's pull requests are skipped. Its settings live in `.coderabbit.yaml`.
+
 The CI workflow (`.github/workflows/ci.yml`) runs on every pull request, on every push to `main` and `sdk-split/**`, and
 on demand. On a pull request and on a push each job runs only when a path it depends on changed: a change to the
 documentation alone runs none of them, and a change to `languages/go` alone runs `sdk-go` and `sonar`. The `changes` job
