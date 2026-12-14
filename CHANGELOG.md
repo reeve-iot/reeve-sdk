@@ -7,6 +7,8 @@ change.
 
 ## Unreleased
 
+## 1.7.0 - 2026-12-14
+
 ### Added
 
 - The `Appliance` device type (`DeviceType.Appliance = 22`, `ApplianceDevice`, `DiscoveredApplianceDevice` with the

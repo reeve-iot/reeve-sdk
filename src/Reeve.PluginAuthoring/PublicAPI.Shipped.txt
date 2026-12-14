@@ -102,6 +102,7 @@ Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithBattery(double? levelPerc
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithCarbonMonoxide(double? partsPerMillion) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithCo2(double? partsPerMillion) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithContactOpen(bool? open) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithEnergyPrice(double? perKilowattHour, string? currency) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithFlow(double? cubicMetersPerHour) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithFormaldehyde(double? microgramsPerCubicMeter) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
 Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithFreezeDetected(bool? detected) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!
