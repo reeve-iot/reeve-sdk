@@ -21,6 +21,7 @@ public sealed class InstanceActionContext
     public required IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> PriorStepAnswers { get; init; }
 
     /// <summary>Host services bound to this plugin instance. Once <c>SubmitAsync</c> returns, the cache, HTTP clients,
-    /// MQTT and feed subscriptions are released; the audit sink and logger stay usable.</summary>
+    /// MQTT and feed subscriptions are released. The audit sink, logger, issue registry, data protector and own-device event
+    /// sink stay usable; in a plugin pool they come from the running instance and last as long as it.</summary>
     public required IPluginHostServices HostServices { get; init; }
 }

@@ -35,6 +35,10 @@ change.
   host accepts, including `camera`, `chime` and `appliance`, marks the `sensor` fields added since with the SDK that
   added them (`rainDetected` and `freezeDetected` in 1.6.0, `energyPrice` and `energyPriceCurrency` in 1.7.0), and
   states that a WASM guest emitting a kind or field added in a later SDK declares that SDK as its `minSdkVersion`.
+- The documentation of `ConfigFlowContext.HostServices` and `InstanceActionContext.HostServices` states the lifetime of the
+  host services after `SubmitAsync` returns: in a plugin pool every host service of a config-flow step ends there, so a
+  plugin writes the step's audit rows and logs before returning, while an action-flow step's audit sink, logger, issue
+  registry, data protector and own-device event sink last as long as the running instance.
 
 ## 1.6.0 - 2026-12-12
 
