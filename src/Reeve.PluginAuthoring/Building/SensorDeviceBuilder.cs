@@ -42,6 +42,8 @@ public sealed class SensorDeviceBuilder : CanonicalDeviceBuilderBase<SensorDevic
     private double? _radon;
     private bool? _rainDetected;
     private bool? _freezeDetected;
+    private double? _energyPrice;
+    private string? _energyPriceCurrency;
 
     internal SensorDeviceBuilder(Guid id, string sourceId, string friendlyName)
         : base(id, sourceId, friendlyName)
@@ -277,6 +279,35 @@ public sealed class SensorDeviceBuilder : CanonicalDeviceBuilderBase<SensorDevic
         return this;
     }
 
+    /// <summary>Sets the current electricity price per kilowatt-hour in major currency units (<c>sensor.energyPrice</c>)
+    /// and the ISO 4217 alphabetic code of its currency (<c>sensor.energyPriceCurrency</c>).</summary>
+    /// <exception cref="ArgumentException">The currency is not three upper-case ASCII letters, or a price is given
+    /// without a currency.</exception>
+    public SensorDeviceBuilder WithEnergyPrice(double? perKilowattHour, string? currency)
+    {
+        if (currency is not null && !IsIsoAlphabeticCurrencyCode(currency))
+        {
+            throw new ArgumentException(
+                $"Energy price currency '{currency}' is not an ISO 4217 alphabetic code; pass three upper-case letters " +
+                "such as EUR, not a numeric code or a symbol.",
+                nameof(currency));
+        }
+
+        if (perKilowattHour is not null && currency is null)
+        {
+            throw new ArgumentException(
+                "An energy price needs its currency; pass the tariff's ISO 4217 alphabetic code, such as EUR.",
+                nameof(currency));
+        }
+
+        _energyPrice = perKilowattHour;
+        _energyPriceCurrency = currency;
+        return this;
+    }
+
+    private static bool IsIsoAlphabeticCurrencyCode(string code) =>
+        code.Length == 3 && code.All(char.IsAsciiLetterUpper);
+
     /// <summary>Builds the canonical <see cref="SensorDevice"/>.</summary>
     /// <returns>A real <see cref="SensorDevice"/> instance carrying the configured readings.</returns>
     public SensorDevice Build() =>
@@ -292,5 +323,6 @@ public sealed class SensorDeviceBuilder : CanonicalDeviceBuilderBase<SensorDevic
         {
             Flow = _flow, CarbonMonoxide = _carbonMonoxide, NitrogenDioxide = _nitrogenDioxide, Ozone = _ozone, Radon = _radon,
             RainDetected = _rainDetected, FreezeDetected = _freezeDetected,
+            EnergyPrice = _energyPrice, EnergyPriceCurrency = _energyPriceCurrency,
         };
 }

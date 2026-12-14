@@ -70,4 +70,9 @@ public static class CanonicalUnits
 
     /// <summary>Becquerels per cubic metre — radon activity concentration (<c>sensor.radon</c>).</summary>
     public const string BecquerelPerCubicMeter = "becquerel_per_cubic_meter";
+
+    /// <summary>An amount of money in major currency units per kilowatt-hour (<c>sensor.energyPrice</c>). The unit names no
+    /// currency: the sibling capability <c>sensor.energyPriceCurrency</c> gives it, and the amount is never converted
+    /// between currencies.</summary>
+    public const string CurrencyPerKilowattHour = "currency_per_kilowatt_hour";
 }

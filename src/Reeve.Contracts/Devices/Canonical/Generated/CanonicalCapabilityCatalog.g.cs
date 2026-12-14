@@ -58,7 +58,7 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("outlet.indicatorMode", CapabilityKind.OpenEnum, "Indicator mode") { Role = CapabilityRole.Setting },
     };
 
-    /// <summary>Canonical capabilities for <see cref="DeviceType.Sensor"/> (36).</summary>
+    /// <summary>Canonical capabilities for <see cref="DeviceType.Sensor"/> (38).</summary>
     public static IReadOnlyList<CanonicalCapabilityDescriptor> Sensor { get; } = new CanonicalCapabilityDescriptor[]
     {
         new CanonicalCapabilityDescriptor("sensor.temperature", CapabilityKind.Number, "Temperature", Unit: "celsius"),
@@ -97,6 +97,8 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("sensor.radon", CapabilityKind.Number, "Radon", Unit: "becquerel_per_cubic_meter"),
         new CanonicalCapabilityDescriptor("sensor.rainDetected", CapabilityKind.Toggle, "Rain detected"),
         new CanonicalCapabilityDescriptor("sensor.freezeDetected", CapabilityKind.Toggle, "Freeze detected"),
+        new CanonicalCapabilityDescriptor("sensor.energyPrice", CapabilityKind.Number, "Energy price", Unit: "currency_per_kilowatt_hour"),
+        new CanonicalCapabilityDescriptor("sensor.energyPriceCurrency", CapabilityKind.Text, "Energy price currency"),
     };
 
     /// <summary>Canonical capabilities for <see cref="DeviceType.Climate"/> (30).</summary>
@@ -333,6 +335,19 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("chime.enabled", CapabilityKind.Toggle, "Enabled") { Role = CapabilityRole.Setting },
     };
 
+    /// <summary>Canonical capabilities for <see cref="DeviceType.Appliance"/> (8).</summary>
+    public static IReadOnlyList<CanonicalCapabilityDescriptor> Appliance { get; } = new CanonicalCapabilityDescriptor[]
+    {
+        new CanonicalCapabilityDescriptor("appliance.deviceClass", CapabilityKind.Enum, "Device class", AllowedTokens: new[] { "microwave_oven", "oven", "cooktop", "dishwasher", "laundry_washer", "laundry_dryer", "refrigerator" }),
+        new CanonicalCapabilityDescriptor("appliance.operationalState", CapabilityKind.Enum, "Operational state", AllowedTokens: new[] { "stopped", "running", "paused", "error" }),
+        new CanonicalCapabilityDescriptor("appliance.command", CapabilityKind.Enum, "Command", AllowedTokens: new[] { "start", "pause", "resume", "stop" }) { IsCommand = true },
+        new CanonicalCapabilityDescriptor("appliance.mode", CapabilityKind.OpenEnum, "Mode"),
+        new CanonicalCapabilityDescriptor("appliance.phase", CapabilityKind.Text, "Phase"),
+        new CanonicalCapabilityDescriptor("appliance.remainingTime", CapabilityKind.Number, "Remaining time", Unit: "second", Min: 0.0d, Max: 259200.0d),
+        new CanonicalCapabilityDescriptor("appliance.error", CapabilityKind.Text, "Error"),
+        new CanonicalCapabilityDescriptor("appliance.isOn", CapabilityKind.Toggle, "Is on"),
+    };
+
     /// <summary>All real device types mapped to their canonical capability lists (DeviceType enum order).</summary>
     public static IReadOnlyDictionary<DeviceType, IReadOnlyList<CanonicalCapabilityDescriptor>> All { get; } =
         new Dictionary<DeviceType, IReadOnlyList<CanonicalCapabilityDescriptor>>
@@ -358,5 +373,6 @@ public static class CanonicalCapabilityCatalog
             [DeviceType.AlarmControlPanel] = AlarmControlPanel,
             [DeviceType.Camera] = Camera,
             [DeviceType.Chime] = Chime,
+            [DeviceType.Appliance] = Appliance,
         };
 }

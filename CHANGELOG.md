@@ -7,15 +7,38 @@ change.
 
 ## Unreleased
 
+## 1.7.0 - 2026-12-14
+
+### Added
+
+- The `Appliance` device type (`DeviceType.Appliance = 22`, `ApplianceDevice`, `DiscoveredApplianceDevice` with the
+  `deviceKind` `appliance`) models a household appliance that runs a programme, as the Matter Operational State
+  cluster describes it. `appliance.deviceClass` names the appliance (`ApplianceDeviceClassTokens`: `microwave_oven`,
+  `oven`, `cooktop`, `dishwasher`, `laundry_washer`, `laundry_dryer`, `refrigerator`); `appliance.operationalState`
+  reads `stopped`, `running`, `paused` or `error`, the four base values of the Matter `OperationalStateEnum`; any
+  other state, such as a manufacturer state (0x80 to 0xBF), is reported as null (unknown) and its label does not go
+  into `appliance.phase`; `appliance.command` takes the verbs `start`, `pause`, `resume` and `stop`; `appliance.mode`
+  selects the programme from the ones the device offers; `appliance.phase` names the phase the programme is in;
+  `appliance.remainingTime` counts down in seconds (0 to 259200); `appliance.error` describes the error the appliance
+  reports; `appliance.isOn` turns it on or off.
+- `SensorDevice` carries `EnergyPrice` (`sensor.energyPrice`, unit `currency_per_kilowatt_hour`) and
+  `EnergyPriceCurrency` (`sensor.energyPriceCurrency`, the ISO 4217 alphabetic code), the current electricity price of
+  a tariff. The price is in major currency units (a Matter money value divided by 10^DecimalPoints) and is reported
+  only for a tariff priced per kilowatt-hour; a tariff priced per kVAh leaves it out. The unit names no currency: the
+  sibling capability gives it. `DiscoveredSensorDevice` declares them and `SensorDeviceBuilder` sets them with
+  `WithEnergyPrice`, which refuses with an `ArgumentException` a currency that is not three upper-case ASCII letters
+  and a price without a currency.
+
 ### Changed
 
 - The WIT package is `reeve:plugin@1.0.1`. The documentation of `device-emit-discovered` lists every `deviceKind` the
-  host accepts, including `camera` and `chime`, and states that a WASM guest emitting a kind added in a later SDK
-  declares that SDK as its `minSdkVersion`.
+  host accepts, including `camera`, `chime` and `appliance`, marks the `sensor` fields added since with the SDK that
+  added them (`rainDetected` and `freezeDetected` in 1.6.0, `energyPrice` and `energyPriceCurrency` in 1.7.0), and
+  states that a WASM guest emitting a kind or field added in a later SDK declares that SDK as its `minSdkVersion`.
 - The documentation of `ConfigFlowContext.HostServices` and `InstanceActionContext.HostServices` states the lifetime of the
-  host services after `SubmitAsync` returns: in a plugin pool every host service of a config-flow step ends there, so
-  its audit rows and logs are written before returning, while an action-flow step's audit sink, logger, issue registry,
-  data protector and own-device event sink last as long as the running instance.
+  host services after `SubmitAsync` returns: in a plugin pool every host service of a config-flow step ends there, so a
+  plugin writes the step's audit rows and logs before returning, while an action-flow step's audit sink, logger, issue
+  registry, data protector and own-device event sink last as long as the running instance.
 
 ## 1.6.0 - 2026-12-12
 

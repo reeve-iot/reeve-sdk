@@ -34,6 +34,7 @@ public sealed class DeviceTypeOrdinalsTests
             [19] = nameof(DeviceType.Unknown),
             [20] = nameof(DeviceType.Camera),
             [21] = nameof(DeviceType.Chime),
+            [22] = nameof(DeviceType.Appliance),
         });
     }
 }

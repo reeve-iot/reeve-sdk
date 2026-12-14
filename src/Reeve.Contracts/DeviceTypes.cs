@@ -23,4 +23,5 @@ public static class DeviceTypes
     public const string AlarmControlPanel = "AlarmControlPanel";
     public const string Camera = "Camera";
     public const string Chime = "Chime";
+    public const string Appliance = "Appliance";
 }

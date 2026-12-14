@@ -110,6 +110,16 @@ public sealed record SensorDevice(
 
     /// <summary>Whether freezing water is detected.</summary>
     public bool? FreezeDetected { get; init; }
+
+    /// <summary>Price of one kilowatt-hour of electricity now, in major units of <see cref="EnergyPriceCurrency"/> (a Matter
+    /// money value divided by 10^DecimalPoints); negative when the tariff pays for consumption. Reported only for a tariff
+    /// priced per kilowatt-hour: a tariff priced per kVAh leaves it null.</summary>
+    [CanonicalUnit(CanonicalUnits.CurrencyPerKilowattHour)]
+    public double? EnergyPrice { get; init; }
+
+    /// <summary>The ISO 4217 alphabetic code of the currency <see cref="EnergyPrice"/> is in, three upper-case letters
+    /// such as <c>EUR</c>; never the numeric code.</summary>
+    public string? EnergyPriceCurrency { get; init; }
 }
 
 /// <summary>Canonical model of a thermostat / TRV / HVAC <b>climate</b> controller. <c>HeatingSetpoint</c>/
@@ -374,3 +384,19 @@ public sealed record ChimeDevice(
     [property: CanonicalRole(CapabilityRole.Setting)] bool? Enabled = null,
     IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null)
     : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.Chime, Online, LastUpdateUtc, UnmappedProperties);
+
+/// <summary>Canonical model of a household <b>appliance</b> that runs a programme: a microwave oven, oven, cooktop,
+/// dishwasher, laundry washer or dryer, or refrigerator, named by <c>DeviceClass</c>. <c>OperationalState</c> reads where
+/// the programme is; writing <c>Command</c> starts, pauses, resumes or stops it.</summary>
+public sealed record ApplianceDevice(
+    Guid Id, string SourceId, string FriendlyName, bool Online, DateTimeOffset? LastUpdateUtc,
+    [property: CanonicalEnum(typeof(ApplianceDeviceClassTokens))] string? DeviceClass = null,
+    [property: CanonicalEnum(typeof(ApplianceOperationalStateTokens))] string? OperationalState = null,
+    [property: CanonicalEnum(typeof(ApplianceCommandTokens)), CanonicalCommand] string? Command = null,
+    [property: CanonicalOpenEnum] string? Mode = null,
+    string? Phase = null,
+    [property: CanonicalUnit(CanonicalUnits.Second), Range(0, 259200)] int? RemainingTime = null,
+    string? Error = null,
+    bool? IsOn = null,
+    IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null)
+    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.Appliance, Online, LastUpdateUtc, UnmappedProperties);

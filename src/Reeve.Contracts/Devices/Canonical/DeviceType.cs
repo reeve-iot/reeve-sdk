@@ -78,5 +78,9 @@ public enum DeviceType
 
     /// <summary>A chime that plays one of its installed sounds once on command and keeps no on/off state,
     /// modelled by <see cref="ChimeDevice"/>.</summary>
-    Chime = 21
+    Chime = 21,
+
+    /// <summary>A household appliance that runs a programme or cycle (microwave oven, oven, cooktop, dishwasher,
+    /// laundry washer or dryer, refrigerator), modelled by <see cref="ApplianceDevice"/>.</summary>
+    Appliance = 22
 }

@@ -23,7 +23,8 @@ public sealed class SensorDeviceBuilderTests
             .WithOccupancyDetected(false).WithPresenceDetected(true).WithLeakDetected(false)
             .WithVibrationDetected(true).WithTamperDetected(false).WithGasDetected(true)
             .WithFlow(21).WithCarbonMonoxide(22).WithNitrogenDioxide(23).WithOzone(24).WithRadon(25)
-            .WithRainDetected(true).WithFreezeDetected(false);
+            .WithRainDetected(true).WithFreezeDetected(false)
+            .WithEnergyPrice(perKilowattHour: -0.05, currency: "EUR");
 
     [Fact]
     public void Every_reading_lands_in_its_own_member()
@@ -40,6 +41,7 @@ public sealed class SensorDeviceBuilderTests
         {
             Flow = 21, CarbonMonoxide = 22, NitrogenDioxide = 23, Ozone = 24, Radon = 25,
             RainDetected = true, FreezeDetected = false,
+            EnergyPrice = -0.05, EnergyPriceCurrency = "EUR",
         };
 
         EveryReading().Build().Should().Be(expected);
@@ -96,6 +98,36 @@ public sealed class SensorDeviceBuilderTests
         sensor.Power.Should().Be(450);
         sensor.Voltage.Should().Be(230);
         sensor.Current.Should().Be(1.95);
+    }
+
+    [Theory]
+    [InlineData("eur")]
+    [InlineData("978")]
+    [InlineData("€")]
+    [InlineData("EURO")]
+    [InlineData("ÉUR")]
+    public void An_energy_price_currency_that_is_not_an_ISO_4217_alphabetic_code_is_refused(string currency)
+    {
+        var act = () => CanonicalDeviceBuilder.Sensor(_deviceId, SourceId, FriendlyName).WithEnergyPrice(0.25, currency);
+
+        act.Should().Throw<ArgumentException>().WithParameterName("currency").WithMessage("*ISO 4217*");
+    }
+
+    [Fact]
+    public void An_energy_price_without_its_currency_is_refused()
+    {
+        var act = () => CanonicalDeviceBuilder.Sensor(_deviceId, SourceId, FriendlyName).WithEnergyPrice(0.25, null);
+
+        act.Should().Throw<ArgumentException>().WithParameterName("currency");
+    }
+
+    [Fact]
+    public void A_tariff_that_names_its_currency_but_reports_no_per_kilowatt_hour_price_keeps_the_currency_only()
+    {
+        var sensor = CanonicalDeviceBuilder.Sensor(_deviceId, SourceId, FriendlyName).WithEnergyPrice(null, "PLN").Build();
+
+        sensor.EnergyPrice.Should().BeNull();
+        sensor.EnergyPriceCurrency.Should().Be("PLN");
     }
 
     [Fact]
