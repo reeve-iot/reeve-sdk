@@ -94,4 +94,26 @@ public sealed class DiscoveredDeviceWireTests
         washer.Type.Should().Be(DeviceType.Appliance);
         CanonicalCapabilityCatalog.Appliance.Single(d => d.IsCommand).AllowedTokens.Should().Equal(ApplianceCommandTokens.All);
     }
+
+    [Fact]
+    public void An_appliance_with_every_slot_set_keeps_every_value_across_the_wire()
+    {
+        var oven = new ApplianceDevice(Guid.NewGuid(), "1:4", "Oven", Online: true,
+            LastUpdateUtc: new DateTimeOffset(2026, 12, 14, 18, 0, 0, TimeSpan.Zero),
+            DeviceClass: ApplianceDeviceClassTokens.Oven,
+            OperationalState: ApplianceOperationalStateTokens.Error,
+            Command: ApplianceCommandTokens.Stop,
+            Mode: "Convection bake",
+            Phase: "Preheat",
+            RemainingTime: 2400,
+            Error: "Door open",
+            IsOn: true,
+            UnmappedProperties: [new CanonicalUnmappedProperty("oven.lamp", UnmappedPropertyValueType.Boolean, "true")]);
+
+        var json = JsonSerializer.Serialize(oven, JsonSerializerOptions.Web);
+        var read = JsonSerializer.Deserialize<ApplianceDevice>(json, JsonSerializerOptions.Web);
+
+        read.Should().BeEquivalentTo(oven);
+        read!.Type.Should().Be(DeviceType.Appliance);
+    }
 }

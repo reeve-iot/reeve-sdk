@@ -609,7 +609,10 @@ public static class ApplianceDeviceClassTokens
 }
 
 /// <summary>Canonical tokens for an <see cref="ApplianceDevice"/>'s operational state (<c>appliance.operationalState</c>)
-/// — read-only; the writable verbs live in <see cref="ApplianceCommandTokens"/>, never these.</summary>
+/// — read-only; the writable verbs live in <see cref="ApplianceCommandTokens"/>, never these. They are the four base
+/// values of the Matter <c>OperationalStateEnum</c>. Any other state, such as a manufacturer state (0x80–0xBF) or a
+/// state a derived cluster adds, is reported as null (unknown), never as the nearest token, and its label is not put
+/// into <c>appliance.phase</c>, which names an entry of the device's phase list only.</summary>
 public static class ApplianceOperationalStateTokens
 {
     /// <summary>No programme is running, or the last one has finished.</summary>

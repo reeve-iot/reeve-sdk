@@ -111,12 +111,14 @@ public sealed record SensorDevice(
     /// <summary>Whether freezing water is detected.</summary>
     public bool? FreezeDetected { get; init; }
 
-    /// <summary>Price of one kilowatt-hour of electricity now, in <see cref="EnergyPriceCurrency"/>; negative when the
-    /// tariff pays for consumption.</summary>
+    /// <summary>Price of one kilowatt-hour of electricity now, in major units of <see cref="EnergyPriceCurrency"/> (a Matter
+    /// money value divided by 10^DecimalPoints); negative when the tariff pays for consumption. Reported only for a tariff
+    /// priced per kilowatt-hour: a tariff priced per kVAh leaves it null.</summary>
     [CanonicalUnit(CanonicalUnits.CurrencyPerKilowattHour)]
     public double? EnergyPrice { get; init; }
 
-    /// <summary>The ISO 4217 alphabetic code of the currency <see cref="EnergyPrice"/> is in, such as <c>EUR</c>.</summary>
+    /// <summary>The ISO 4217 alphabetic code of the currency <see cref="EnergyPrice"/> is in, three upper-case letters
+    /// such as <c>EUR</c>; never the numeric code.</summary>
     public string? EnergyPriceCurrency { get; init; }
 }
 

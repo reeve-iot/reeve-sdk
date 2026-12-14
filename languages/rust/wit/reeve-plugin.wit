@@ -169,9 +169,12 @@ interface host {
     /// `deviceKind` is an APPEND-ONLY closed set: "switch","light","outlet","sensor","climate","cover",
     /// "lock","fan","smokeCoDetector","gasDetector","valve","humidifier","waterHeater","siren",
     /// "mediaPlayer","alarmControlPanel","sceneController","coordinator","vacuum","camera","chime" (SDK 1.6.0),
-    /// "appliance" (SDK 1.7.0), and "unknown".
+    /// "appliance" (SDK 1.7.0), and "unknown". A field added to a kind later carries the same mark: the "sensor"
+    /// fields "rainDetected" and "freezeDetected" (SDK 1.6.0) and "energyPrice" and "energyPriceCurrency"
+    /// (SDK 1.7.0). A host older than the mark drops the field.
     /// For a .NET build `reeve-plugindev pack` raises `minSdkVersion` from `deps.json`; a WASM build has none, so a
-    /// guest that emits a kind marked with an SDK version must declare at least that version as its `minSdkVersion`.
+    /// guest that emits a kind or field marked with an SDK version must declare at least that version as its
+    /// `minSdkVersion`.
     /// Examples — a typed light:
     ///   { "deviceKind":"light","sourceId":"lamp-1","friendlyName":"Desk Lamp",
     ///     "state":{ "stateKey":"state","displayName":"On","isControllable":true },

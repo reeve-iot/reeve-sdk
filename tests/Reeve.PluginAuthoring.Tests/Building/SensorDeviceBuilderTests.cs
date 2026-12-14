@@ -100,6 +100,36 @@ public sealed class SensorDeviceBuilderTests
         sensor.Current.Should().Be(1.95);
     }
 
+    [Theory]
+    [InlineData("eur")]
+    [InlineData("978")]
+    [InlineData("€")]
+    [InlineData("EURO")]
+    [InlineData("ÉUR")]
+    public void An_energy_price_currency_that_is_not_an_ISO_4217_alphabetic_code_is_refused(string currency)
+    {
+        var act = () => CanonicalDeviceBuilder.Sensor(_deviceId, SourceId, FriendlyName).WithEnergyPrice(0.25, currency);
+
+        act.Should().Throw<ArgumentException>().WithParameterName("currency").WithMessage("*ISO 4217*");
+    }
+
+    [Fact]
+    public void An_energy_price_without_its_currency_is_refused()
+    {
+        var act = () => CanonicalDeviceBuilder.Sensor(_deviceId, SourceId, FriendlyName).WithEnergyPrice(0.25, null);
+
+        act.Should().Throw<ArgumentException>().WithParameterName("currency");
+    }
+
+    [Fact]
+    public void A_tariff_that_names_its_currency_but_reports_no_per_kilowatt_hour_price_keeps_the_currency_only()
+    {
+        var sensor = CanonicalDeviceBuilder.Sensor(_deviceId, SourceId, FriendlyName).WithEnergyPrice(null, "PLN").Build();
+
+        sensor.EnergyPrice.Should().BeNull();
+        sensor.EnergyPriceCurrency.Should().Be("PLN");
+    }
+
     [Fact]
     public void Identity_online_timestamp_and_unmapped_properties_carry_through()
     {

@@ -71,4 +71,17 @@ public sealed class ApplianceAvailabilityTests
         descriptor.Capabilities.Single(c => c.Key == "sensor.energyPriceCurrency").Kind
             .Should().Be(CapabilityKind.Text);
     }
+
+    [Fact]
+    public void Every_canonical_appliance_class_can_be_declared_and_no_other_is_accepted()
+    {
+        var descriptor = CanonicalAvailability.For(DeviceType.Appliance)
+            .Enum("appliance.deviceClass", controllable: false, ApplianceDeviceClassTokens.All)
+            .Build();
+        var extractorHood = () => CanonicalAvailability.For(DeviceType.Appliance)
+            .Enum("appliance.deviceClass", controllable: false, ["extractor_hood"]);
+
+        descriptor.Capabilities.Single().AllowedTokens.Should().Equal(ApplianceDeviceClassTokens.All);
+        extractorHood.Should().Throw<ArgumentException>();
+    }
 }
