@@ -18,7 +18,9 @@ public sealed class ConfigFlowContext
     public required IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> PriorStepAnswers { get; init; }
 
     /// <summary>Host services with the same grant a running instance gets. Once <c>SubmitAsync</c> returns, the cache, HTTP clients,
-    /// MQTT and feed subscriptions are released; the audit sink and logger stay usable.</summary>
+    /// MQTT and feed subscriptions are released. In the backend the audit sink and logger stay usable. In a plugin pool a
+    /// config-flow step has no running instance behind it, so every host service ends when <c>SubmitAsync</c> returns:
+    /// write the audit rows and logs before returning.</summary>
     public required IPluginHostServices HostServices { get; init; }
 
     /// <summary>The freshly-acquired OAuth tokens after a successful popup callback, so the plugin can call
