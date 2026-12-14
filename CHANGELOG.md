@@ -7,10 +7,25 @@ change.
 
 ## Unreleased
 
+### Added
+
+- The `Appliance` device type (`DeviceType.Appliance = 22`, `ApplianceDevice`, `DiscoveredApplianceDevice` with the
+  `deviceKind` `appliance`) models a household appliance that runs a programme, as the Matter Operational State
+  cluster describes it. `appliance.deviceClass` names the appliance (`ApplianceDeviceClassTokens`: `microwave_oven`,
+  `oven`, `cooktop`, `dishwasher`, `laundry_washer`, `laundry_dryer`, `refrigerator`); `appliance.operationalState`
+  reads `stopped`, `running`, `paused` or `error`; `appliance.command` takes the verbs `start`, `pause`, `resume`
+  and `stop`; `appliance.mode` selects the programme from the ones the device offers; `appliance.phase` names the
+  phase the programme is in; `appliance.remainingTime` counts down in seconds (0 to 259200); `appliance.error`
+  describes the error the appliance reports; `appliance.isOn` turns it on or off.
+- `SensorDevice` carries `EnergyPrice` (`sensor.energyPrice`, unit `currency_per_kilowatt_hour`) and
+  `EnergyPriceCurrency` (`sensor.energyPriceCurrency`, the ISO 4217 alphabetic code), the current electricity
+  price of a tariff. `DiscoveredSensorDevice` declares them and `SensorDeviceBuilder` sets them with
+  `WithEnergyPrice`.
+
 ### Changed
 
 - The WIT package is `reeve:plugin@1.0.1`. The documentation of `device-emit-discovered` lists every `deviceKind` the
-  host accepts, including `camera` and `chime`, and states that a WASM guest emitting a kind added in a later SDK
+  host accepts, including `camera`, `chime` and `appliance`, and states that a WASM guest emitting a kind added in a later SDK
   declares that SDK as its `minSdkVersion`.
 
 ## 1.6.0 - 2026-12-12

@@ -168,7 +168,8 @@ interface host {
     ///     "unmappedProperties": [ DiscoveredUnmappedProperty ]? }
     /// `deviceKind` is an APPEND-ONLY closed set: "switch","light","outlet","sensor","climate","cover",
     /// "lock","fan","smokeCoDetector","gasDetector","valve","humidifier","waterHeater","siren",
-    /// "mediaPlayer","alarmControlPanel","sceneController","coordinator","vacuum","camera","chime" (SDK 1.6.0), and "unknown".
+    /// "mediaPlayer","alarmControlPanel","sceneController","coordinator","vacuum","camera","chime" (SDK 1.6.0),
+    /// "appliance" (SDK 1.7.0), and "unknown".
     /// For a .NET build `reeve-plugindev pack` raises `minSdkVersion` from `deps.json`; a WASM build has none, so a
     /// guest that emits a kind marked with an SDK version must declare at least that version as its `minSdkVersion`.
     /// Examples — a typed light:

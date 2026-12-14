@@ -1,1 +1,2 @@
 #nullable enable
+Reeve.PluginAuthoring.Building.SensorDeviceBuilder.WithEnergyPrice(double? perKilowattHour, string? currency) -> Reeve.PluginAuthoring.Building.SensorDeviceBuilder!

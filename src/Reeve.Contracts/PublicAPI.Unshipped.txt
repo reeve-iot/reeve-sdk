@@ -1,1 +1,57 @@
 #nullable enable
+Reeve.Contracts.Devices.Canonical.ApplianceCommandTokens
+Reeve.Contracts.Devices.Canonical.ApplianceDevice
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.ApplianceDevice(System.Guid Id, string! SourceId, string! FriendlyName, bool Online, System.DateTimeOffset? LastUpdateUtc, string? DeviceClass = null, string? OperationalState = null, string? Command = null, string? Mode = null, string? Phase = null, int? RemainingTime = null, string? Error = null, bool? IsOn = null, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties = null) -> void
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.Command.get -> string?
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.Command.init -> void
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.Deconstruct(out System.Guid Id, out string! SourceId, out string! FriendlyName, out bool Online, out System.DateTimeOffset? LastUpdateUtc, out string? DeviceClass, out string? OperationalState, out string? Command, out string? Mode, out string? Phase, out int? RemainingTime, out string? Error, out bool? IsOn, out System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties) -> void
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.DeviceClass.get -> string?
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.DeviceClass.init -> void
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.Equals(Reeve.Contracts.Devices.Canonical.ApplianceDevice? other) -> bool
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.Error.get -> string?
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.Error.init -> void
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.IsOn.get -> bool?
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.IsOn.init -> void
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.Mode.get -> string?
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.Mode.init -> void
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.OperationalState.get -> string?
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.OperationalState.init -> void
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.Phase.get -> string?
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.Phase.init -> void
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.RemainingTime.get -> int?
+Reeve.Contracts.Devices.Canonical.ApplianceDevice.RemainingTime.init -> void
+Reeve.Contracts.Devices.Canonical.ApplianceDeviceClassTokens
+Reeve.Contracts.Devices.Canonical.ApplianceOperationalStateTokens
+Reeve.Contracts.Devices.Canonical.DeviceType.Appliance = 22 -> Reeve.Contracts.Devices.Canonical.DeviceType
+Reeve.Contracts.Devices.Canonical.SensorDevice.EnergyPrice.get -> double?
+Reeve.Contracts.Devices.Canonical.SensorDevice.EnergyPrice.init -> void
+Reeve.Contracts.Devices.Canonical.SensorDevice.EnergyPriceCurrency.get -> string?
+Reeve.Contracts.Devices.Canonical.SensorDevice.EnergyPriceCurrency.init -> void
+const Reeve.Contracts.DeviceTypes.Appliance = "Appliance" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceCommandTokens.Pause = "pause" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceCommandTokens.Resume = "resume" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceCommandTokens.Start = "start" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceCommandTokens.Stop = "stop" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceDeviceClassTokens.Cooktop = "cooktop" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceDeviceClassTokens.Dishwasher = "dishwasher" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceDeviceClassTokens.LaundryDryer = "laundry_dryer" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceDeviceClassTokens.LaundryWasher = "laundry_washer" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceDeviceClassTokens.MicrowaveOven = "microwave_oven" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceDeviceClassTokens.Oven = "oven" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceDeviceClassTokens.Refrigerator = "refrigerator" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceOperationalStateTokens.Error = "error" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceOperationalStateTokens.Paused = "paused" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceOperationalStateTokens.Running = "running" -> string!
+const Reeve.Contracts.Devices.Canonical.ApplianceOperationalStateTokens.Stopped = "stopped" -> string!
+const Reeve.Contracts.Devices.Canonical.CanonicalUnits.CurrencyPerKilowattHour = "currency_per_kilowatt_hour" -> string!
+override Reeve.Contracts.Devices.Canonical.ApplianceDevice.<Clone>$() -> Reeve.Contracts.Devices.Canonical.ApplianceDevice!
+override Reeve.Contracts.Devices.Canonical.ApplianceDevice.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.Canonical.ApplianceDevice.GetHashCode() -> int
+override Reeve.Contracts.Devices.Canonical.ApplianceDevice.ToString() -> string!
+override sealed Reeve.Contracts.Devices.Canonical.ApplianceDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
+static Reeve.Contracts.Devices.Canonical.ApplianceCommandTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.Contracts.Devices.Canonical.ApplianceDevice.operator !=(Reeve.Contracts.Devices.Canonical.ApplianceDevice? left, Reeve.Contracts.Devices.Canonical.ApplianceDevice? right) -> bool
+static Reeve.Contracts.Devices.Canonical.ApplianceDevice.operator ==(Reeve.Contracts.Devices.Canonical.ApplianceDevice? left, Reeve.Contracts.Devices.Canonical.ApplianceDevice? right) -> bool
+static Reeve.Contracts.Devices.Canonical.ApplianceDeviceClassTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.Contracts.Devices.Canonical.ApplianceOperationalStateTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.Contracts.Devices.Canonical.Generated.CanonicalCapabilityCatalog.Appliance.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalCapabilityDescriptor!>!

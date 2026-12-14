@@ -578,6 +578,76 @@ public static class ChimeCommandTokens
     public static IReadOnlyList<string> All { get; } = new[] { Play };
 }
 
+/// <summary>Canonical tokens for an <see cref="ApplianceDevice"/>'s device class (<c>appliance.deviceClass</c>) —
+/// read-only discovery metadata naming which appliance it is; null means the device exposed no class hint.</summary>
+public static class ApplianceDeviceClassTokens
+{
+    /// <summary>A microwave oven.</summary>
+    public const string MicrowaveOven = "microwave_oven";
+
+    /// <summary>An oven, or one cavity of it.</summary>
+    public const string Oven = "oven";
+
+    /// <summary>A cooktop / hob.</summary>
+    public const string Cooktop = "cooktop";
+
+    /// <summary>A dishwasher.</summary>
+    public const string Dishwasher = "dishwasher";
+
+    /// <summary>A washing machine.</summary>
+    public const string LaundryWasher = "laundry_washer";
+
+    /// <summary>A tumble dryer.</summary>
+    public const string LaundryDryer = "laundry_dryer";
+
+    /// <summary>A refrigerator or freezer.</summary>
+    public const string Refrigerator = "refrigerator";
+
+    /// <summary>All canonical tokens for <c>appliance.deviceClass</c>.</summary>
+    public static IReadOnlyList<string> All { get; } =
+        new[] { MicrowaveOven, Oven, Cooktop, Dishwasher, LaundryWasher, LaundryDryer, Refrigerator };
+}
+
+/// <summary>Canonical tokens for an <see cref="ApplianceDevice"/>'s operational state (<c>appliance.operationalState</c>)
+/// — read-only; the writable verbs live in <see cref="ApplianceCommandTokens"/>, never these.</summary>
+public static class ApplianceOperationalStateTokens
+{
+    /// <summary>No programme is running, or the last one has finished.</summary>
+    public const string Stopped = "stopped";
+
+    /// <summary>A programme is running.</summary>
+    public const string Running = "running";
+
+    /// <summary>The running programme is paused and can be resumed.</summary>
+    public const string Paused = "paused";
+
+    /// <summary>The appliance cannot go on until the error it reports in <c>appliance.error</c> is cleared.</summary>
+    public const string Error = "error";
+
+    /// <summary>All canonical tokens for <c>appliance.operationalState</c>.</summary>
+    public static IReadOnlyList<string> All { get; } = new[] { Stopped, Running, Paused, Error };
+}
+
+/// <summary>Canonical tokens for an <see cref="ApplianceDevice"/>'s command verbs (<c>appliance.command</c>) —
+/// write-only, with no read-back state; the outcome shows in <c>appliance.operationalState</c>.</summary>
+public static class ApplianceCommandTokens
+{
+    /// <summary>Start the selected programme.</summary>
+    public const string Start = "start";
+
+    /// <summary>Pause the running programme.</summary>
+    public const string Pause = "pause";
+
+    /// <summary>Resume the paused programme.</summary>
+    public const string Resume = "resume";
+
+    /// <summary>Stop the programme.</summary>
+    public const string Stop = "stop";
+
+    /// <summary>All canonical tokens for <c>appliance.command</c>.</summary>
+    public static IReadOnlyList<string> All { get; } = new[] { Start, Pause, Resume, Stop };
+}
+
 /// <summary>Canonical tokens for a three-state automatic setting — the shape Matter calls <c>TriStateAuto</c>
 /// (<c>camera.nightVision</c>, <c>camera.nightVisionIllumination</c>).</summary>
 public static class TriStateAutoTokens

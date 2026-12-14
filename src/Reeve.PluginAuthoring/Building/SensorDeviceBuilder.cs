@@ -42,6 +42,8 @@ public sealed class SensorDeviceBuilder : CanonicalDeviceBuilderBase<SensorDevic
     private double? _radon;
     private bool? _rainDetected;
     private bool? _freezeDetected;
+    private double? _energyPrice;
+    private string? _energyPriceCurrency;
 
     internal SensorDeviceBuilder(Guid id, string sourceId, string friendlyName)
         : base(id, sourceId, friendlyName)
@@ -277,6 +279,15 @@ public sealed class SensorDeviceBuilder : CanonicalDeviceBuilderBase<SensorDevic
         return this;
     }
 
+    /// <summary>Sets the current electricity price per kilowatt-hour (<c>sensor.energyPrice</c>) and the ISO 4217
+    /// alphabetic code of its currency (<c>sensor.energyPriceCurrency</c>).</summary>
+    public SensorDeviceBuilder WithEnergyPrice(double? perKilowattHour, string? currency)
+    {
+        _energyPrice = perKilowattHour;
+        _energyPriceCurrency = currency;
+        return this;
+    }
+
     /// <summary>Builds the canonical <see cref="SensorDevice"/>.</summary>
     /// <returns>A real <see cref="SensorDevice"/> instance carrying the configured readings.</returns>
     public SensorDevice Build() =>
@@ -292,5 +303,6 @@ public sealed class SensorDeviceBuilder : CanonicalDeviceBuilderBase<SensorDevic
         {
             Flow = _flow, CarbonMonoxide = _carbonMonoxide, NitrogenDioxide = _nitrogenDioxide, Ozone = _ozone, Radon = _radon,
             RainDetected = _rainDetected, FreezeDetected = _freezeDetected,
+            EnergyPrice = _energyPrice, EnergyPriceCurrency = _energyPriceCurrency,
         };
 }

@@ -27,6 +27,7 @@ namespace Reeve.PluginAbstractions;
 [JsonDerivedType(typeof(DiscoveredVacuumDevice), "vacuum")]
 [JsonDerivedType(typeof(DiscoveredCameraDevice), "camera")]
 [JsonDerivedType(typeof(DiscoveredChimeDevice), "chime")]
+[JsonDerivedType(typeof(DiscoveredApplianceDevice), "appliance")]
 [JsonDerivedType(typeof(DiscoveredUnknownDevice), "unknown")]
 public abstract record TypedDiscoveredDevice(
     string SourceId,
@@ -138,6 +139,12 @@ public sealed record DiscoveredSensorDevice(
 
     /// <summary>Water freeze detection feature.</summary>
     public DiscoveredToggleFeature? FreezeDetected { get; init; }
+
+    /// <summary>Electricity price feature, per kilowatt-hour in the currency <see cref="EnergyPriceCurrency"/> names.</summary>
+    public DiscoveredNumericFeature? EnergyPrice { get; init; }
+
+    /// <summary>The ISO 4217 alphabetic code of the energy price's currency.</summary>
+    public DiscoveredTextFeature? EnergyPriceCurrency { get; init; }
 }
 
 public sealed record DiscoveredClimateDevice(
@@ -399,5 +406,20 @@ public sealed record DiscoveredChimeDevice(
     DiscoveredEnumFeature Command,
     DiscoveredEnumFeature? Sound = null,
     DiscoveredToggleFeature? Enabled = null,
+    IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+
+/// <summary>A discovered household appliance; all slots optional. <c>OperationalState</c> is the read-only programme
+/// state and <c>Command</c> the writable verb set; <c>DeviceClass</c> names which appliance it is.</summary>
+public sealed record DiscoveredApplianceDevice(
+    string SourceId, string FriendlyName, string? SourceTopic,
+    DiscoveredEnumFeature? DeviceClass = null,
+    DiscoveredEnumFeature? OperationalState = null,
+    DiscoveredEnumFeature? Command = null,
+    DiscoveredEnumFeature? Mode = null,
+    DiscoveredTextFeature? Phase = null,
+    DiscoveredNumericFeature? RemainingTime = null,
+    DiscoveredTextFeature? Error = null,
+    DiscoveredToggleFeature? IsOn = null,
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
     : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
