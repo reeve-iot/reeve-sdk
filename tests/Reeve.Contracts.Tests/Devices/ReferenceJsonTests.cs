@@ -39,8 +39,22 @@ public sealed class ReferenceJsonTests
         JsonSerializer.Deserialize<RoomRef>($"\"{Id:D}\"").Should().Be(new RoomRef(Id));
     }
 
+    [Fact]
+    public void An_upper_case_device_id_reads_back_as_the_same_reference()
+    {
+        JsonSerializer.Deserialize<DeviceRef>($"\"{Id.ToString("D").ToUpperInvariant()}\"").Should().Be(new DeviceRef(Id));
+    }
+
+    [Fact]
+    public void Json_null_reads_as_no_reference_for_an_empty_optional_port()
+    {
+        JsonSerializer.Deserialize<DeviceRef>("null").Should().BeNull();
+        JsonSerializer.Deserialize<RoomRef>("null").Should().BeNull();
+    }
+
     [Theory]
     [InlineData("{\"id\":\"6f1c2e4a-9b3d-4f5e-8a7c-1d2e3f4a5b6c\"}")]
+    [InlineData("\" 6f1c2e4a-9b3d-4f5e-8a7c-1d2e3f4a5b6c \"")]
     [InlineData("\"6f1c2e4a9b3d4f5e8a7c1d2e3f4a5b6c\"")]
     [InlineData("\"kitchen lamp\"")]
     [InlineData("42")]

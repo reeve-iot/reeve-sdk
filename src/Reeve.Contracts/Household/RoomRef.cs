@@ -4,7 +4,8 @@ using System.Text.Json.Serialization;
 namespace Reeve.Contracts.Household;
 
 /// <summary>A reference to a room, the value a workflow port of type <c>Room</c> carries. Its JSON form is the room id as
-/// a string in the <c>D</c> format.</summary>
+/// a string in the <c>D</c> format; JSON <c>null</c> reads as a null reference, the value of an empty
+/// optional port.</summary>
 /// <param name="Id">The room id.</param>
 [JsonConverter(typeof(RoomRefJsonConverter))]
 public sealed record RoomRef(Guid Id);

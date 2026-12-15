@@ -4,7 +4,8 @@ using System.Text.Json.Serialization;
 namespace Reeve.Contracts.Devices;
 
 /// <summary>A reference to a logical device, the value a workflow port of type <c>Device</c> (or of a device subtype)
-/// carries. Its JSON form is the device id as a string in the <c>D</c> format.</summary>
+/// carries. Its JSON form is the device id as a string in the <c>D</c> format; JSON <c>null</c> reads as a null reference, the value of an empty
+/// optional port.</summary>
 /// <param name="Id">The logical device id.</param>
 [JsonConverter(typeof(DeviceRefJsonConverter))]
 public sealed record DeviceRef(Guid Id);
