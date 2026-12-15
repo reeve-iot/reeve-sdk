@@ -121,6 +121,20 @@ Reeve.PluginAbstractions.CSharpScriptContext.Logger.get -> Microsoft.Extensions.
 Reeve.PluginAbstractions.CSharpScriptContext.Logger.init -> void
 Reeve.PluginAbstractions.CSharpScriptContext.Output.get -> System.Collections.Generic.IDictionary<string!, object?>!
 Reeve.PluginAbstractions.CSharpScriptContext.Output.init -> void
+Reeve.PluginAbstractions.CSharpScriptEnvironment
+Reeve.PluginAbstractions.CSharpScriptGlobal
+Reeve.PluginAbstractions.CSharpScriptGlobal.<Clone>$() -> Reeve.PluginAbstractions.CSharpScriptGlobal!
+Reeve.PluginAbstractions.CSharpScriptGlobal.CSharpScriptGlobal(string! Name, string! TypeName, string! Description, string? Example) -> void
+Reeve.PluginAbstractions.CSharpScriptGlobal.Deconstruct(out string! Name, out string! TypeName, out string! Description, out string? Example) -> void
+Reeve.PluginAbstractions.CSharpScriptGlobal.Description.get -> string!
+Reeve.PluginAbstractions.CSharpScriptGlobal.Description.init -> void
+Reeve.PluginAbstractions.CSharpScriptGlobal.Equals(Reeve.PluginAbstractions.CSharpScriptGlobal? other) -> bool
+Reeve.PluginAbstractions.CSharpScriptGlobal.Example.get -> string?
+Reeve.PluginAbstractions.CSharpScriptGlobal.Example.init -> void
+Reeve.PluginAbstractions.CSharpScriptGlobal.Name.get -> string!
+Reeve.PluginAbstractions.CSharpScriptGlobal.Name.init -> void
+Reeve.PluginAbstractions.CSharpScriptGlobal.TypeName.get -> string!
+Reeve.PluginAbstractions.CSharpScriptGlobal.TypeName.init -> void
 Reeve.PluginAbstractions.Cameras.CameraAnswerVia
 Reeve.PluginAbstractions.Cameras.CameraEndReason
 Reeve.PluginAbstractions.Cameras.CameraEndReason.Busy = 2 -> Reeve.PluginAbstractions.Cameras.CameraEndReason
@@ -2160,6 +2174,7 @@ const Reeve.PluginAbstractions.PluginPermissions.ScenesControl = "scenes.control
 const Reeve.PluginAbstractions.PluginPermissions.Settings = "settings" -> string!
 const Reeve.PluginAbstractions.PluginPermissions.Storage = "storage" -> string!
 const Reeve.PluginAbstractions.PluginPermissions.UsersPush = "users.push" -> string!
+const Reeve.PluginAbstractions.PluginPermissions.WorkflowsScriptHost = "workflows.script-host" -> string!
 const Reeve.PluginAbstractions.PluginPermissions.WorkloadsCommand = "workloads.command" -> string!
 const Reeve.PluginAbstractions.PluginPermissions.WorkloadsDeploy = "workloads.deploy" -> string!
 override Reeve.PluginAbstractions.AdapterObservation.Equals(object? obj) -> bool
@@ -2174,6 +2189,9 @@ override Reeve.PluginAbstractions.AdapterObservationGap.ToString() -> string!
 override Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent.GetHashCode() -> int
 override Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent.ToString() -> string!
+override Reeve.PluginAbstractions.CSharpScriptGlobal.Equals(object? obj) -> bool
+override Reeve.PluginAbstractions.CSharpScriptGlobal.GetHashCode() -> int
+override Reeve.PluginAbstractions.CSharpScriptGlobal.ToString() -> string!
 override Reeve.PluginAbstractions.Cameras.CameraEventSourceAttach.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.Cameras.CameraEventSourceAttach.GetHashCode() -> int
 override Reeve.PluginAbstractions.Cameras.CameraEventSourceAttach.ToString() -> string!
@@ -2555,6 +2573,11 @@ static Reeve.PluginAbstractions.AdapterObservationGap.operator !=(Reeve.PluginAb
 static Reeve.PluginAbstractions.AdapterObservationGap.operator ==(Reeve.PluginAbstractions.AdapterObservationGap? left, Reeve.PluginAbstractions.AdapterObservationGap? right) -> bool
 static Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent.operator !=(Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent? left, Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent? right) -> bool
 static Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent.operator ==(Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent? left, Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent? right) -> bool
+static Reeve.PluginAbstractions.CSharpScriptEnvironment.Globals.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.CSharpScriptGlobal!>!
+static Reeve.PluginAbstractions.CSharpScriptEnvironment.Imports.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.PluginAbstractions.CSharpScriptEnvironment.ReferencedAssemblies.get -> System.Collections.Generic.IReadOnlyList<System.Reflection.Assembly!>!
+static Reeve.PluginAbstractions.CSharpScriptGlobal.operator !=(Reeve.PluginAbstractions.CSharpScriptGlobal? left, Reeve.PluginAbstractions.CSharpScriptGlobal? right) -> bool
+static Reeve.PluginAbstractions.CSharpScriptGlobal.operator ==(Reeve.PluginAbstractions.CSharpScriptGlobal? left, Reeve.PluginAbstractions.CSharpScriptGlobal? right) -> bool
 static Reeve.PluginAbstractions.Cameras.CameraEventId.IsValid(string? eventId) -> bool
 static Reeve.PluginAbstractions.Cameras.CameraEventSourceAttach.operator !=(Reeve.PluginAbstractions.Cameras.CameraEventSourceAttach? left, Reeve.PluginAbstractions.Cameras.CameraEventSourceAttach? right) -> bool
 static Reeve.PluginAbstractions.Cameras.CameraEventSourceAttach.operator ==(Reeve.PluginAbstractions.Cameras.CameraEventSourceAttach? left, Reeve.PluginAbstractions.Cameras.CameraEventSourceAttach? right) -> bool

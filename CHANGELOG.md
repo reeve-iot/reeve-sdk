@@ -7,6 +7,25 @@ change.
 
 ## Unreleased
 
+## 1.8.0 - 2026-12-15
+
+### Added
+
+- The plugin permission `workflows.script-host` (`PluginPermissions.WorkflowsScriptHost`) grants
+  `IScriptHostServices` to the plugin's workflow blocks. Every call on it acts as the owner of the run that executes
+  the block, an administrator included, so the permission is meant for a plugin that runs workflow scripts. It is
+  scoped by neither `hosts` nor `deviceTypes`.
+- `DeviceRef` (`Reeve.Contracts.Devices`) and `RoomRef` (`Reeve.Contracts.Household`) are the values a workflow port
+  of type `Device` (or a device subtype) and `Room` carries. Their JSON form is the id as a string in the `D` format,
+  without surrounding whitespace; JSON `null` reads as a null reference, the value of an empty optional port, and any
+  other form is refused with a `JsonException`.
+- `CSharpScriptEnvironment` (`Reeve.PluginAbstractions`) is the environment a workflow C# script compiles in: the
+  assemblies it may use, the namespaces it imports and the globals of `CSharpScriptContext` with the descriptions and
+  examples the script editor shows (`CSharpScriptGlobal`). The plugin that runs scripts compiles against it and the
+  host describes it to the editor from it. It imports `Microsoft.Extensions.Logging`, so `Logger.LogInformation(...)`
+  compiles in a script, and `ReeveWorkflow.Abstractions` with the assemblies of every type `Host` returns, so a script
+  names `WorkflowResponse` or `HttpClient` like any other type.
+
 ## 1.7.0 - 2026-12-14
 
 ### Added

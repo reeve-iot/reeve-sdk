@@ -33,13 +33,18 @@ public static class PluginPermissions
     /// sidecars. The facade binds to the CALLING plugin's instance id: the security boundary against commanding another plugin's workloads.</summary>
     public const string WorkloadsCommand = "workloads.command";
 
+    /// <summary>Grants <see cref="IScriptHostServices"/> to the plugin's workflow blocks: every call on it acts as the
+    /// owner of the run that executes the block, whoever that owner is, an administrator included. Meant for a plugin
+    /// that runs workflow scripts.</summary>
+    public const string WorkflowsScriptHost = "workflows.script-host";
+
     /// <summary>All valid codes, in declaration order — the single source of truth for parse-validation,
     /// the install consent UI, and the reflection-driven theory. Wrap in an Ordinal HashSet for membership.</summary>
     public static readonly IReadOnlyList<string> All = new[]
     {
         DevicesRead, DevicesControl, ScenesControl, Settings, OAuthClient,
         HttpOutbound, Cache, Storage, PluginsInvoke, UsersPush, HttpEndpoints,
-        WorkloadsDeploy, WorkloadsCommand, DevicesEventsWrite,
+        WorkloadsDeploy, WorkloadsCommand, DevicesEventsWrite, WorkflowsScriptHost,
     };
 
     /// <summary>The codes the <c>hosts</c> axis serves: every code that opens a socket AS the plugin, on a
