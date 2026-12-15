@@ -24,6 +24,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageDownload Include="Reeve.Adapters.Protocol" Version="[1.8.0]" />
+    <None Include="$(NuGetPackageRoot)reeve.adapters.protocol/1.8.0/lib/net11.0/Reeve.Adapters.Protocol.dll"
+          Link="sdk-1.8.0/Reeve.Adapters.Protocol.dll"
+          CopyToOutputDirectory="PreserveNewest"
+          Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Reeve.Adapters.Protocol\Reeve.Adapters.Protocol.csproj" />
     <ProjectReference Include="..\..\src\Reeve.Adapters.Protocol.MockGateway\Reeve.Adapters.Protocol.MockGateway.csproj" />
   </ItemGroup>

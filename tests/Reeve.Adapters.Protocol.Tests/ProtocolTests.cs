@@ -18,31 +18,4 @@ public class ProtocolTests
     {
         ProtocolConstants.IsCompatible("1").Should().BeTrue();
     }
-
-    [Fact]
-    public void Encryption_RoundTrip_Works()
-    {
-        var adapter = new AdapterSecretEncryptor();
-        var backend = new AdapterSecretEncryptor(adapter.PublicKeyHex);
-        var secret = "super-secret-key-123";
-
-        var encrypted = backend.Encrypt(secret, adapter.PublicKeyHex);
-        var decrypted = adapter.Decrypt(encrypted);
-
-        decrypted.Should().Be(secret);
-    }
-
-    [Fact]
-    public void Encryption_DifferentInstances_CannotDecrypt()
-    {
-        var adapter1 = new AdapterSecretEncryptor();
-        var adapter2 = new AdapterSecretEncryptor();
-        var backend = new AdapterSecretEncryptor(adapter1.PublicKeyHex);
-        var secret = "super-secret-key-123";
-
-        var encrypted = backend.Encrypt(secret, adapter1.PublicKeyHex);
-
-        var act = () => adapter2.Decrypt(encrypted);
-        act.Should().Throw<Exception>();
-    }
 }

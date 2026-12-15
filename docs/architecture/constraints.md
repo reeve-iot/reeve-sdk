@@ -119,6 +119,12 @@ Every published library tracks its public API with `PublicAPI.Shipped.txt` and `
 moves the file's lines into `PublicAPI.Shipped.txt`. Removing or changing a shipped member is a change of the major
 version. Package validation compares each package against the previous release (see Releases below).
 
+The secret sealing of `Reeve.Adapters.Protocol` is behaviour a built plugin relies on, not only a signature. A plugin
+seals with the copy of `Reeve.Adapters.Protocol` the host shares with it, while its adapter opens with the copy the
+adapter was built against, so a host on a later SDK seals to adapters of earlier SDKs. `AdapterSecretEncryptor.Encrypt`
+therefore seals to every key format an adapter of the same major version publishes, the X25519 key of SDK 1.8 and
+earlier as well as the X-Wing key, and drops a format only in a major release.
+
 ## Canonical device contracts are append-only
 
 Canonical records grow by addition only. The capability-kind enumeration is stored by numeric ordinal in descriptors and
