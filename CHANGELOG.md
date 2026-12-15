@@ -7,6 +7,8 @@ change.
 
 ## Unreleased
 
+## 1.9.0 - 2026-12-15
+
 ### Security
 
 - `AdapterSecretEncryptor` (`Reeve.Adapters.Protocol`) creates X-Wing key pairs, the hybrid post-quantum KEM that
