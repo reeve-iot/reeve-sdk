@@ -218,6 +218,15 @@ public sealed class PluginFactoryRulesValidationTests
     }
 
     [Fact]
+    public void Validate_accepts_the_script_host_permission_without_hosts_or_device_types()
+    {
+        var factory = new StubPluginFactory("my-plugin", "My Plugin", [],
+            requestedPermissions: [PluginPermissions.WorkflowsScriptHost]);
+
+        FactoryValidation.Validate(factory).Should().BeEmpty();
+    }
+
+    [Fact]
     public void Validate_rejects_an_unknown_declared_permission_code()
     {
         var factory = new StubPluginFactory("my-plugin", "My Plugin", [],
