@@ -25,11 +25,14 @@ characters.
 An adapter built against Reeve SDK 1.8 or earlier publishes a 32-byte X25519 key. `Encrypt` seals to such a key in the
 format that adapter reads, so a plugin keeps reaching it while the host provides a later SDK. The next major version of
 the SDK removes that path. In the other direction a sender on SDK 1.8 or earlier refuses the X-Wing key of a newer
-adapter with an `ArgumentException` about the key size. A plugin and its adapter are built against one SDK, which is the
-plugin's floor, so a host that provides an SDK without X-Wing refuses such a plugin before it seals anything. `Encrypt`
-and the public-key constructor refuse a key of any other size, and `Decrypt` refuses a value that is not hex or is too
-short to be an X-Wing sealed secret, each with an `ArgumentException` that says which. A secret sealed to another key or
-altered on the way fails with a `CryptographicException`.
+adapter with an `ArgumentException` about the key size, and the secret never reaches the adapter. The plugin seals with
+the copy the host provides, and the plugin's floor follows only its `Reeve.PluginAbstractions` version, not the SDK its
+adapter image is built against. Build the plugin and its adapter against the same SDK, so that a host older than the
+adapter refuses the plugin at install; a host configured to warn instead of refuse still loads it, and its bindkeys then
+fail to seal. `Encrypt` and the public-key constructor refuse a key of any other size, and `Decrypt` refuses a value
+that is not hex or is too short to be an X-Wing sealed secret, each with an `ArgumentException` that says which; a null
+value is refused with an `ArgumentNullException`. A key of the right size that is not a valid public key fails in
+`Encrypt` with a `CryptographicException`, and so does opening a secret sealed to another key or altered on the way.
 
 Documentation: https://github.com/reeve-iot/reeve/tree/main/docs
 

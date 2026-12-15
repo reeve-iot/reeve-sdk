@@ -110,6 +110,27 @@ public sealed class AdapterSecretEncryptorTests
     }
 
     [Fact]
+    public void A_public_key_of_the_right_size_that_is_not_a_valid_key_fails_to_seal()
+    {
+        var key = Convert.ToHexStringLower(new byte[Convert.FromHexString(new AdapterSecretEncryptor().PublicKeyHex).Length]);
+
+        var seal = () => new AdapterSecretEncryptor().Encrypt(Bindkey, key);
+        seal.Should().Throw<CryptographicException>();
+    }
+
+    [Fact]
+    public void A_null_key_or_sealed_secret_is_refused()
+    {
+        var seal = () => new AdapterSecretEncryptor().Encrypt(Bindkey, null!);
+        var hold = () => new AdapterSecretEncryptor(null!);
+        var open = () => new AdapterSecretEncryptor().Decrypt(null!);
+
+        seal.Should().Throw<ArgumentNullException>().WithParameterName("recipientPublicKeyHex");
+        hold.Should().Throw<ArgumentNullException>().WithParameterName("publicKeyHex");
+        open.Should().Throw<ArgumentNullException>().WithParameterName("ciphertextWithMetadataHex");
+    }
+
+    [Fact]
     public void An_instance_that_holds_only_a_public_key_cannot_open()
     {
         var adapter = new AdapterSecretEncryptor();
@@ -138,7 +159,7 @@ public sealed class AdapterSecretEncryptorTests
         var oldSender = Sdk18AdapterSecretEncryptor.WithFreshKeyPair();
 
         var seal = () => oldSender.Encrypt(Bindkey, adapter.PublicKeyHex);
-        seal.Should().Throw<ArgumentException>();
+        seal.Should().Throw<ArgumentException>().WithMessage("*public key size*");
     }
 
     [Fact]

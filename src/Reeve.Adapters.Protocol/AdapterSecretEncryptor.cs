@@ -54,6 +54,7 @@ public class AdapterSecretEncryptor : IAdapterSecretEncryptor
     /// <param name="recipientPublicKeyHex">The recipient's X-Wing public key, or the X25519 public key of an adapter built against Reeve SDK 1.8 or earlier, as hex.</param>
     /// <returns>The sealed secret as lowercase hex.</returns>
     /// <exception cref="ArgumentException">The key is not hex of an X-Wing or an X25519 public key.</exception>
+    /// <exception cref="CryptographicException">The key has the size of a public key but is not a valid one.</exception>
     public string Encrypt(string plaintext, string recipientPublicKeyHex)
     {
         var recipientPublicKey = PublicKeyFromHex(recipientPublicKeyHex, nameof(recipientPublicKeyHex));
@@ -174,6 +175,7 @@ public class AdapterSecretEncryptor : IAdapterSecretEncryptor
 
     private static byte[] FromHex(string hex, string parameterName)
     {
+        ArgumentNullException.ThrowIfNull(hex, parameterName);
         if (hex.Length % 2 != 0 || !hex.All(char.IsAsciiHexDigit))
             throw new ArgumentException("The value is not hex: it needs an even number of the characters 0-9, a-f and A-F.", parameterName);
 

@@ -14,8 +14,10 @@ change.
   nonce and the ChaCha20-Poly1305 ciphertext. An adapter's public key grows from 64 to 2432 hex characters and a sealed
   32-character secret from 184 to 2360. `Encrypt` still seals to the 32-byte X25519 key of an adapter built against SDK
   1.8 or earlier, in the format that adapter reads, until the next major version; a sender on SDK 1.8 or earlier refuses
-  the key of an adapter built against this release. A key of another size, a value that is not hex and a sealed secret
-  too short for X-Wing are refused with an `ArgumentException` that says which.
+  the key of an adapter built against this release. A plugin's floor follows only its `Reeve.PluginAbstractions`
+  version, so a plugin and its adapter are built against the same SDK. A key of another size, a value that is not hex and a sealed secret
+  too short for X-Wing are refused with an `ArgumentException` that says which, and a null one with an
+  `ArgumentNullException`.
 
 ### Changed
 
