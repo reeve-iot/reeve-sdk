@@ -7,6 +7,8 @@ change.
 
 ## Unreleased
 
+## 1.8.0 - 2026-12-15
+
 ### Added
 
 - The plugin permission `workflows.script-host` (`PluginPermissions.WorkflowsScriptHost`) grants

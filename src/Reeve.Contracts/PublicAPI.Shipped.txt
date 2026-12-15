@@ -1369,6 +1369,15 @@ Reeve.Contracts.Devices.DeviceLastEvent.DeviceLastEvent() -> void
 Reeve.Contracts.Devices.DeviceLastEvent.Equals(Reeve.Contracts.Devices.DeviceLastEvent? other) -> bool
 Reeve.Contracts.Devices.DeviceLastEvent.OccurredAtUtc.get -> System.DateTimeOffset
 Reeve.Contracts.Devices.DeviceLastEvent.OccurredAtUtc.init -> void
+Reeve.Contracts.Devices.DeviceRef
+Reeve.Contracts.Devices.DeviceRef.<Clone>$() -> Reeve.Contracts.Devices.DeviceRef!
+Reeve.Contracts.Devices.DeviceRef.Deconstruct(out System.Guid Id) -> void
+Reeve.Contracts.Devices.DeviceRef.DeviceRef(System.Guid Id) -> void
+Reeve.Contracts.Devices.DeviceRef.Equals(Reeve.Contracts.Devices.DeviceRef? other) -> bool
+Reeve.Contracts.Devices.DeviceRef.Id.get -> System.Guid
+Reeve.Contracts.Devices.DeviceRef.Id.init -> void
+Reeve.Contracts.Devices.DeviceRefJsonConverter
+Reeve.Contracts.Devices.DeviceRefJsonConverter.DeviceRefJsonConverter() -> void
 Reeve.Contracts.Devices.DeviceStateEvent
 Reeve.Contracts.Devices.DeviceStateEvent.<Clone>$() -> Reeve.Contracts.Devices.DeviceStateEvent!
 Reeve.Contracts.Devices.DeviceStateEvent.DeviceStateEvent() -> void
@@ -1547,6 +1556,15 @@ Reeve.Contracts.Household.Room.Name.init -> void
 Reeve.Contracts.Household.Room.Room() -> void
 Reeve.Contracts.Household.Room.UtilityMeterCount.get -> int
 Reeve.Contracts.Household.Room.UtilityMeterCount.init -> void
+Reeve.Contracts.Household.RoomRef
+Reeve.Contracts.Household.RoomRef.<Clone>$() -> Reeve.Contracts.Household.RoomRef!
+Reeve.Contracts.Household.RoomRef.Deconstruct(out System.Guid Id) -> void
+Reeve.Contracts.Household.RoomRef.Equals(Reeve.Contracts.Household.RoomRef? other) -> bool
+Reeve.Contracts.Household.RoomRef.Id.get -> System.Guid
+Reeve.Contracts.Household.RoomRef.Id.init -> void
+Reeve.Contracts.Household.RoomRef.RoomRef(System.Guid Id) -> void
+Reeve.Contracts.Household.RoomRefJsonConverter
+Reeve.Contracts.Household.RoomRefJsonConverter.RoomRefJsonConverter() -> void
 Reeve.Contracts.Scenes.SceneAction
 Reeve.Contracts.Scenes.SceneAction.<Clone>$() -> Reeve.Contracts.Scenes.SceneAction!
 Reeve.Contracts.Scenes.SceneAction.CapabilityKey.get -> string!
@@ -2085,6 +2103,11 @@ override Reeve.Contracts.Devices.DeviceHistoryFilter.ToString() -> string!
 override Reeve.Contracts.Devices.DeviceLastEvent.Equals(object? obj) -> bool
 override Reeve.Contracts.Devices.DeviceLastEvent.GetHashCode() -> int
 override Reeve.Contracts.Devices.DeviceLastEvent.ToString() -> string!
+override Reeve.Contracts.Devices.DeviceRef.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.DeviceRef.GetHashCode() -> int
+override Reeve.Contracts.Devices.DeviceRef.ToString() -> string!
+override Reeve.Contracts.Devices.DeviceRefJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Reeve.Contracts.Devices.DeviceRef!
+override Reeve.Contracts.Devices.DeviceRefJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Reeve.Contracts.Devices.DeviceRef! value, System.Text.Json.JsonSerializerOptions! options) -> void
 override Reeve.Contracts.Devices.DeviceStateEvent.Equals(object? obj) -> bool
 override Reeve.Contracts.Devices.DeviceStateEvent.GetHashCode() -> int
 override Reeve.Contracts.Devices.DeviceStateEvent.ToString() -> string!
@@ -2106,6 +2129,11 @@ override Reeve.Contracts.Household.Home.ToString() -> string!
 override Reeve.Contracts.Household.Room.Equals(object? obj) -> bool
 override Reeve.Contracts.Household.Room.GetHashCode() -> int
 override Reeve.Contracts.Household.Room.ToString() -> string!
+override Reeve.Contracts.Household.RoomRef.Equals(object? obj) -> bool
+override Reeve.Contracts.Household.RoomRef.GetHashCode() -> int
+override Reeve.Contracts.Household.RoomRef.ToString() -> string!
+override Reeve.Contracts.Household.RoomRefJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Reeve.Contracts.Household.RoomRef!
+override Reeve.Contracts.Household.RoomRefJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Reeve.Contracts.Household.RoomRef! value, System.Text.Json.JsonSerializerOptions! options) -> void
 override Reeve.Contracts.Scenes.SceneAction.Equals(object? obj) -> bool
 override Reeve.Contracts.Scenes.SceneAction.GetHashCode() -> int
 override Reeve.Contracts.Scenes.SceneAction.ToString() -> string!
@@ -2351,6 +2379,8 @@ static Reeve.Contracts.Devices.DeviceHistoryFilter.operator !=(Reeve.Contracts.D
 static Reeve.Contracts.Devices.DeviceHistoryFilter.operator ==(Reeve.Contracts.Devices.DeviceHistoryFilter? left, Reeve.Contracts.Devices.DeviceHistoryFilter? right) -> bool
 static Reeve.Contracts.Devices.DeviceLastEvent.operator !=(Reeve.Contracts.Devices.DeviceLastEvent? left, Reeve.Contracts.Devices.DeviceLastEvent? right) -> bool
 static Reeve.Contracts.Devices.DeviceLastEvent.operator ==(Reeve.Contracts.Devices.DeviceLastEvent? left, Reeve.Contracts.Devices.DeviceLastEvent? right) -> bool
+static Reeve.Contracts.Devices.DeviceRef.operator !=(Reeve.Contracts.Devices.DeviceRef? left, Reeve.Contracts.Devices.DeviceRef? right) -> bool
+static Reeve.Contracts.Devices.DeviceRef.operator ==(Reeve.Contracts.Devices.DeviceRef? left, Reeve.Contracts.Devices.DeviceRef? right) -> bool
 static Reeve.Contracts.Devices.DeviceStateEvent.operator !=(Reeve.Contracts.Devices.DeviceStateEvent? left, Reeve.Contracts.Devices.DeviceStateEvent? right) -> bool
 static Reeve.Contracts.Devices.DeviceStateEvent.operator ==(Reeve.Contracts.Devices.DeviceStateEvent? left, Reeve.Contracts.Devices.DeviceStateEvent? right) -> bool
 static Reeve.Contracts.Devices.DeviceSummary.operator !=(Reeve.Contracts.Devices.DeviceSummary? left, Reeve.Contracts.Devices.DeviceSummary? right) -> bool
@@ -2365,6 +2395,8 @@ static Reeve.Contracts.Household.Home.operator !=(Reeve.Contracts.Household.Home
 static Reeve.Contracts.Household.Home.operator ==(Reeve.Contracts.Household.Home? left, Reeve.Contracts.Household.Home? right) -> bool
 static Reeve.Contracts.Household.Room.operator !=(Reeve.Contracts.Household.Room? left, Reeve.Contracts.Household.Room? right) -> bool
 static Reeve.Contracts.Household.Room.operator ==(Reeve.Contracts.Household.Room? left, Reeve.Contracts.Household.Room? right) -> bool
+static Reeve.Contracts.Household.RoomRef.operator !=(Reeve.Contracts.Household.RoomRef? left, Reeve.Contracts.Household.RoomRef? right) -> bool
+static Reeve.Contracts.Household.RoomRef.operator ==(Reeve.Contracts.Household.RoomRef? left, Reeve.Contracts.Household.RoomRef? right) -> bool
 static Reeve.Contracts.Scenes.SceneAction.operator !=(Reeve.Contracts.Scenes.SceneAction? left, Reeve.Contracts.Scenes.SceneAction? right) -> bool
 static Reeve.Contracts.Scenes.SceneAction.operator ==(Reeve.Contracts.Scenes.SceneAction? left, Reeve.Contracts.Scenes.SceneAction? right) -> bool
 static Reeve.Contracts.Scenes.SceneActionSkip.operator !=(Reeve.Contracts.Scenes.SceneActionSkip? left, Reeve.Contracts.Scenes.SceneActionSkip? right) -> bool
