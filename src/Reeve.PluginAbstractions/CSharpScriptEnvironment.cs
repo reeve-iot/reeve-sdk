@@ -1,7 +1,9 @@
+using System.Net.Http;
 using System.Reflection;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Reeve.Contracts.Devices;
+using ReeveWorkflow.Abstractions;
 
 namespace Reeve.PluginAbstractions;
 
@@ -18,6 +20,8 @@ public static class CSharpScriptEnvironment
         typeof(Microsoft.CSharp.RuntimeBinder.Binder).Assembly,
         typeof(DeviceSummary).Assembly,
         typeof(ILogger).Assembly,
+        typeof(HttpClient).Assembly,
+        typeof(WorkflowResponse).Assembly,
     ];
 
     /// <summary>The namespaces a script imports without a <c>using</c> directive.</summary>
@@ -37,6 +41,7 @@ public static class CSharpScriptEnvironment
         "Reeve.Contracts.Scenes",
         "Reeve.Contracts.Household",
         "Reeve.Contracts.Automations",
+        "ReeveWorkflow.Abstractions",
     ];
 
     /// <summary>The globals a script sees, one for each member of <see cref="CSharpScriptContext"/>, as the editor describes them.</summary>

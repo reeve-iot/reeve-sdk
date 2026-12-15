@@ -59,6 +59,36 @@ public sealed class CSharpScriptEnvironmentTests
         Errors(code).Should().BeEmpty();
     }
 
+    [Fact]
+    public void A_script_names_the_types_the_host_hands_it()
+    {
+        const string code = """
+            WorkflowResponse workflow = await Host.GetWorkflowAsync(Guid.NewGuid(), CancellationToken);
+            IReadOnlyCollection<WorkflowSummaryResponse> workflows = await Host.ListWorkflowsAsync(CancellationToken);
+            System.Net.Http.HttpClient client = Host.CreateHttpClient();
+            Output["name"] = workflow.Name + workflows.Count + await client.GetStringAsync("https://example.com", CancellationToken);
+            """;
+
+        Errors(code).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Every_short_type_name_a_script_imports_names_one_type()
+    {
+        var imported = CSharpScriptEnvironment.ReferencedAssemblies
+            .Concat([typeof(object).Assembly, typeof(Enumerable).Assembly, typeof(List<>).Assembly, typeof(Task).Assembly])
+            .Distinct()
+            .SelectMany(assembly => assembly.GetExportedTypes())
+            .Where(type => !type.IsNested && type.Namespace is { } ns && CSharpScriptEnvironment.Imports.Contains(ns))
+            .Select(type => type.FullName!)
+            .Distinct()
+            .GroupBy(fullName => fullName[(fullName.LastIndexOf('.') + 1)..])
+            .Where(group => group.Count() > 1)
+            .Select(group => string.Join(", ", group));
+
+        imported.Should().BeEmpty();
+    }
+
     private static IReadOnlyList<string> Errors(string code) =>
         CSharpScript.Create<object>(code, Options, typeof(CSharpScriptContext))
             .Compile()

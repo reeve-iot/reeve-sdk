@@ -23,7 +23,8 @@ change.
   assemblies it may use, the namespaces it imports and the globals of `CSharpScriptContext` with the descriptions and
   examples the script editor shows (`CSharpScriptGlobal`). The plugin that runs scripts compiles against it and the
   host describes it to the editor from it. It imports `Microsoft.Extensions.Logging`, so `Logger.LogInformation(...)`
-  compiles in a script.
+  compiles in a script, and `ReeveWorkflow.Abstractions` with the assemblies of every type `Host` returns, so a script
+  names `WorkflowResponse` or `HttpClient` like any other type.
 
 ## 1.7.0 - 2026-12-14
 
