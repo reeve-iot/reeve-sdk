@@ -381,7 +381,7 @@ jobs:
       contents: read
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      SONARSCANNER_VERSION: 12.1.0
+      SONARSCANNER_VERSION: 12.2.0
     steps:
       - if: ${{ env.SONAR_TOKEN != '' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
