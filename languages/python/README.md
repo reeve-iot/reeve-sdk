@@ -446,7 +446,7 @@ host.
 
 ## ABI version
 
-This package targets `reeve:plugin` ABI 1.0.0 (bundled WIT package `reeve:plugin@1.0.1`), and `describe()` reports `schemaVersion = "1.0.0"`
+This package targets `reeve:plugin` ABI 1.0.0 (bundled WIT package `reeve:plugin@1.0.2`), and `describe()` reports `schemaVersion = "1.0.0"`
 (`reeve_plugin.ABI_VERSION`). The host loads only modules whose manifest `abiVersion` has its own major version (1) and
 refuses every other major version. The versioning rules are in the
 [WIT README](https://github.com/reeve-iot/reeve/blob/main/wit/README.md#versioning). The contract is the bundled

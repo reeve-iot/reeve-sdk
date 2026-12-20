@@ -400,3 +400,32 @@ public sealed record ApplianceDevice(
     bool? IsOn = null,
     IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null)
     : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.Appliance, Online, LastUpdateUtc, UnmappedProperties);
+
+/// <summary>Canonical model of an <b>air purifier</b>: a fan with the air readings of a sensor and the condition of its
+/// HEPA and activated-carbon filters. Writing <c>reset_hepa_filter</c> or <c>reset_carbon_filter</c> to <c>Command</c>
+/// tells the device its filter was replaced; it keeps no read-back state.</summary>
+public sealed record AirPurifierDevice(
+    Guid Id, string SourceId, string FriendlyName, bool Online, DateTimeOffset? LastUpdateUtc,
+    bool IsOn,
+    [property: CanonicalEnum(typeof(FanModeTokens))] string? FanMode = null,
+    bool? Oscillating = null,
+    [property: CanonicalUnit(CanonicalUnits.Percent), Range(0, 100), CanonicalStep(1)] int? Percent = null,
+    [property: CanonicalOpenEnum] string? PresetMode = null,
+    [property: CanonicalEnum(typeof(FanDirectionTokens))] string? Direction = null,
+    [property: CanonicalUnit(CanonicalUnits.Celsius)] double? Temperature = null,
+    [property: CanonicalUnit(CanonicalUnits.Percent), Range(0, 100)] double? Humidity = null,
+    [property: CanonicalUnit(CanonicalUnits.PartsPerMillion)] double? Co2 = null,
+    [property: CanonicalUnit(CanonicalUnits.MicrogramPerCubicMeter)] double? Voc = null,
+    [property: CanonicalUnit(CanonicalUnits.MicrogramPerCubicMeter)] double? Pm1 = null,
+    [property: CanonicalUnit(CanonicalUnits.MicrogramPerCubicMeter)] double? Pm25 = null,
+    [property: CanonicalUnit(CanonicalUnits.MicrogramPerCubicMeter)] double? Pm10 = null,
+    [property: CanonicalUnit(CanonicalUnits.MicrogramPerCubicMeter)] double? Formaldehyde = null,
+    [property: CanonicalUnit(CanonicalUnits.Index)] double? AirQualityIndex = null,
+    [property: CanonicalEnum(typeof(AirQualityTokens))] string? AirQuality = null,
+    [property: CanonicalUnit(CanonicalUnits.Percent), Range(0, 100)] double? HepaFilterLife = null,
+    [property: CanonicalUnit(CanonicalUnits.Percent), Range(0, 100)] double? CarbonFilterLife = null,
+    [property: CanonicalEnum(typeof(FilterChangeIndicationTokens))] string? HepaFilterChange = null,
+    [property: CanonicalEnum(typeof(FilterChangeIndicationTokens))] string? CarbonFilterChange = null,
+    [property: CanonicalEnum(typeof(AirPurifierCommandTokens)), CanonicalCommand] string? Command = null,
+    IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null)
+    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.AirPurifier, Online, LastUpdateUtc, UnmappedProperties);

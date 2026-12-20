@@ -28,6 +28,7 @@ namespace Reeve.PluginAbstractions;
 [JsonDerivedType(typeof(DiscoveredCameraDevice), "camera")]
 [JsonDerivedType(typeof(DiscoveredChimeDevice), "chime")]
 [JsonDerivedType(typeof(DiscoveredApplianceDevice), "appliance")]
+[JsonDerivedType(typeof(DiscoveredAirPurifierDevice), "airpurifier")]
 [JsonDerivedType(typeof(DiscoveredUnknownDevice), "unknown")]
 public abstract record TypedDiscoveredDevice(
     string SourceId,
@@ -421,5 +422,34 @@ public sealed record DiscoveredApplianceDevice(
     DiscoveredNumericFeature? RemainingTime = null,
     DiscoveredTextFeature? Error = null,
     DiscoveredToggleFeature? IsOn = null,
+    IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+
+/// <summary>A discovered air purifier. <c>State</c> turns it on and off; the fan members mirror
+/// <see cref="DiscoveredFanDevice"/>, the readings mirror <see cref="DiscoveredSensorDevice"/>, and the filter members report the
+/// life and the change indication of the HEPA and activated-carbon filters. <c>Command</c> carries the filter reset verbs.</summary>
+public sealed record DiscoveredAirPurifierDevice(
+    string SourceId, string FriendlyName, string? SourceTopic,
+    DiscoveredToggleFeature State,
+    DiscoveredEnumFeature? FanMode = null,
+    DiscoveredToggleFeature? Oscillating = null,
+    DiscoveredNumericFeature? SpeedPercent = null,
+    DiscoveredEnumFeature? PresetMode = null,
+    DiscoveredEnumFeature? Direction = null,
+    DiscoveredNumericFeature? Temperature = null,
+    DiscoveredNumericFeature? Humidity = null,
+    DiscoveredNumericFeature? Co2 = null,
+    DiscoveredNumericFeature? Voc = null,
+    DiscoveredNumericFeature? Pm1 = null,
+    DiscoveredNumericFeature? Pm25 = null,
+    DiscoveredNumericFeature? Pm10 = null,
+    DiscoveredNumericFeature? Formaldehyde = null,
+    DiscoveredNumericFeature? AirQualityIndex = null,
+    DiscoveredEnumFeature? AirQuality = null,
+    DiscoveredNumericFeature? HepaFilterLife = null,
+    DiscoveredNumericFeature? CarbonFilterLife = null,
+    DiscoveredEnumFeature? HepaFilterChange = null,
+    DiscoveredEnumFeature? CarbonFilterChange = null,
+    DiscoveredEnumFeature? Command = null,
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
     : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);

@@ -348,6 +348,32 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("appliance.isOn", CapabilityKind.Toggle, "Is on"),
     };
 
+    /// <summary>Canonical capabilities for <see cref="DeviceType.AirPurifier"/> (21).</summary>
+    public static IReadOnlyList<CanonicalCapabilityDescriptor> AirPurifier { get; } = new CanonicalCapabilityDescriptor[]
+    {
+        new CanonicalCapabilityDescriptor("airpurifier.isOn", CapabilityKind.Toggle, "Is on"),
+        new CanonicalCapabilityDescriptor("airpurifier.fanMode", CapabilityKind.Enum, "Fan mode", AllowedTokens: new[] { "stopped", "low", "medium", "high", "auto" }),
+        new CanonicalCapabilityDescriptor("airpurifier.oscillating", CapabilityKind.Toggle, "Oscillating"),
+        new CanonicalCapabilityDescriptor("airpurifier.percent", CapabilityKind.Number, "Percent", Unit: "percent", Min: 0.0d, Max: 100.0d, Step: 1.0d),
+        new CanonicalCapabilityDescriptor("airpurifier.presetMode", CapabilityKind.OpenEnum, "Preset mode"),
+        new CanonicalCapabilityDescriptor("airpurifier.direction", CapabilityKind.Enum, "Direction", AllowedTokens: new[] { "forward", "reverse" }),
+        new CanonicalCapabilityDescriptor("airpurifier.temperature", CapabilityKind.Number, "Temperature", Unit: "celsius"),
+        new CanonicalCapabilityDescriptor("airpurifier.humidity", CapabilityKind.Number, "Humidity", Unit: "percent", Min: 0.0d, Max: 100.0d),
+        new CanonicalCapabilityDescriptor("airpurifier.co2", CapabilityKind.Number, "Co2", Unit: "ppm"),
+        new CanonicalCapabilityDescriptor("airpurifier.voc", CapabilityKind.Number, "Voc", Unit: "microgram_per_cubic_meter"),
+        new CanonicalCapabilityDescriptor("airpurifier.pm1", CapabilityKind.Number, "Pm1", Unit: "microgram_per_cubic_meter"),
+        new CanonicalCapabilityDescriptor("airpurifier.pm25", CapabilityKind.Number, "Pm25", Unit: "microgram_per_cubic_meter"),
+        new CanonicalCapabilityDescriptor("airpurifier.pm10", CapabilityKind.Number, "Pm10", Unit: "microgram_per_cubic_meter"),
+        new CanonicalCapabilityDescriptor("airpurifier.formaldehyde", CapabilityKind.Number, "Formaldehyde", Unit: "microgram_per_cubic_meter"),
+        new CanonicalCapabilityDescriptor("airpurifier.airQualityIndex", CapabilityKind.Number, "Air quality index", Unit: "index"),
+        new CanonicalCapabilityDescriptor("airpurifier.airQuality", CapabilityKind.Enum, "Air quality", AllowedTokens: new[] { "good", "fair", "moderate", "poor", "very_poor", "extremely_poor" }),
+        new CanonicalCapabilityDescriptor("airpurifier.hepaFilterLife", CapabilityKind.Number, "Hepa filter life", Unit: "percent", Min: 0.0d, Max: 100.0d),
+        new CanonicalCapabilityDescriptor("airpurifier.carbonFilterLife", CapabilityKind.Number, "Carbon filter life", Unit: "percent", Min: 0.0d, Max: 100.0d),
+        new CanonicalCapabilityDescriptor("airpurifier.hepaFilterChange", CapabilityKind.Enum, "Hepa filter change", AllowedTokens: new[] { "ok", "warning", "critical" }),
+        new CanonicalCapabilityDescriptor("airpurifier.carbonFilterChange", CapabilityKind.Enum, "Carbon filter change", AllowedTokens: new[] { "ok", "warning", "critical" }),
+        new CanonicalCapabilityDescriptor("airpurifier.command", CapabilityKind.Enum, "Command", AllowedTokens: new[] { "reset_hepa_filter", "reset_carbon_filter" }) { IsCommand = true },
+    };
+
     /// <summary>All real device types mapped to their canonical capability lists (DeviceType enum order).</summary>
     public static IReadOnlyDictionary<DeviceType, IReadOnlyList<CanonicalCapabilityDescriptor>> All { get; } =
         new Dictionary<DeviceType, IReadOnlyList<CanonicalCapabilityDescriptor>>
@@ -374,5 +400,6 @@ public static class CanonicalCapabilityCatalog
             [DeviceType.Camera] = Camera,
             [DeviceType.Chime] = Chime,
             [DeviceType.Appliance] = Appliance,
+            [DeviceType.AirPurifier] = AirPurifier,
         };
 }

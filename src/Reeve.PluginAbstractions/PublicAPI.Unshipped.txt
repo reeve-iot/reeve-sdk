@@ -1,1 +1,54 @@
 #nullable enable
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.AirQuality.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.AirQuality.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.AirQualityIndex.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.AirQualityIndex.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.CarbonFilterChange.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.CarbonFilterChange.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.CarbonFilterLife.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.CarbonFilterLife.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Co2.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Co2.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Command.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Command.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Deconstruct(out string! SourceId, out string! FriendlyName, out string? SourceTopic, out Reeve.PluginAbstractions.DiscoveredToggleFeature! State, out Reeve.PluginAbstractions.DiscoveredEnumFeature? FanMode, out Reeve.PluginAbstractions.DiscoveredToggleFeature? Oscillating, out Reeve.PluginAbstractions.DiscoveredNumericFeature? SpeedPercent, out Reeve.PluginAbstractions.DiscoveredEnumFeature? PresetMode, out Reeve.PluginAbstractions.DiscoveredEnumFeature? Direction, out Reeve.PluginAbstractions.DiscoveredNumericFeature? Temperature, out Reeve.PluginAbstractions.DiscoveredNumericFeature? Humidity, out Reeve.PluginAbstractions.DiscoveredNumericFeature? Co2, out Reeve.PluginAbstractions.DiscoveredNumericFeature? Voc, out Reeve.PluginAbstractions.DiscoveredNumericFeature? Pm1, out Reeve.PluginAbstractions.DiscoveredNumericFeature? Pm25, out Reeve.PluginAbstractions.DiscoveredNumericFeature? Pm10, out Reeve.PluginAbstractions.DiscoveredNumericFeature? Formaldehyde, out Reeve.PluginAbstractions.DiscoveredNumericFeature? AirQualityIndex, out Reeve.PluginAbstractions.DiscoveredEnumFeature? AirQuality, out Reeve.PluginAbstractions.DiscoveredNumericFeature? HepaFilterLife, out Reeve.PluginAbstractions.DiscoveredNumericFeature? CarbonFilterLife, out Reeve.PluginAbstractions.DiscoveredEnumFeature? HepaFilterChange, out Reeve.PluginAbstractions.DiscoveredEnumFeature? CarbonFilterChange, out Reeve.PluginAbstractions.DiscoveredEnumFeature? Command, out System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.DiscoveredUnmappedProperty!>? UnmappedProperties) -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Direction.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Direction.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.DiscoveredAirPurifierDevice(string! SourceId, string! FriendlyName, string? SourceTopic, Reeve.PluginAbstractions.DiscoveredToggleFeature! State, Reeve.PluginAbstractions.DiscoveredEnumFeature? FanMode = null, Reeve.PluginAbstractions.DiscoveredToggleFeature? Oscillating = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? SpeedPercent = null, Reeve.PluginAbstractions.DiscoveredEnumFeature? PresetMode = null, Reeve.PluginAbstractions.DiscoveredEnumFeature? Direction = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? Temperature = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? Humidity = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? Co2 = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? Voc = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? Pm1 = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? Pm25 = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? Pm10 = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? Formaldehyde = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? AirQualityIndex = null, Reeve.PluginAbstractions.DiscoveredEnumFeature? AirQuality = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? HepaFilterLife = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? CarbonFilterLife = null, Reeve.PluginAbstractions.DiscoveredEnumFeature? HepaFilterChange = null, Reeve.PluginAbstractions.DiscoveredEnumFeature? CarbonFilterChange = null, Reeve.PluginAbstractions.DiscoveredEnumFeature? Command = null, System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.DiscoveredUnmappedProperty!>? UnmappedProperties = null) -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Equals(Reeve.PluginAbstractions.DiscoveredAirPurifierDevice? other) -> bool
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.FanMode.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.FanMode.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Formaldehyde.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Formaldehyde.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.HepaFilterChange.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.HepaFilterChange.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.HepaFilterLife.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.HepaFilterLife.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Humidity.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Humidity.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Oscillating.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Oscillating.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Pm1.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Pm1.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Pm10.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Pm10.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Pm25.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Pm25.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.PresetMode.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.PresetMode.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.SpeedPercent.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.SpeedPercent.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.State.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature!
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.State.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Temperature.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Temperature.init -> void
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Voc.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Voc.init -> void
+override Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.<Clone>$() -> Reeve.PluginAbstractions.DiscoveredAirPurifierDevice!
+override Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Equals(object? obj) -> bool
+override Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.GetHashCode() -> int
+override Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.ToString() -> string!
+override sealed Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.Equals(Reeve.PluginAbstractions.TypedDiscoveredDevice? other) -> bool
+static Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.operator !=(Reeve.PluginAbstractions.DiscoveredAirPurifierDevice? left, Reeve.PluginAbstractions.DiscoveredAirPurifierDevice? right) -> bool
+static Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.operator ==(Reeve.PluginAbstractions.DiscoveredAirPurifierDevice? left, Reeve.PluginAbstractions.DiscoveredAirPurifierDevice? right) -> bool

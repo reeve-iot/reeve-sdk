@@ -773,3 +773,60 @@ public static class CanonicalOptionSemantics
     public static IReadOnlyList<string>? For(string capabilityKey) =>
         All.TryGetValue(capabilityKey, out var vocabulary) ? vocabulary : null;
 }
+
+/// <summary>Canonical tokens for the air quality an <see cref="AirPurifierDevice"/> reports (<c>airpurifier.airQuality</c>),
+/// best to worst.</summary>
+public static class AirQualityTokens
+{
+    /// <summary>The air is good.</summary>
+    public const string Good = "good";
+
+    /// <summary>The air is fair.</summary>
+    public const string Fair = "fair";
+
+    /// <summary>The air is moderately polluted.</summary>
+    public const string Moderate = "moderate";
+
+    /// <summary>The air is poor.</summary>
+    public const string Poor = "poor";
+
+    /// <summary>The air is very poor.</summary>
+    public const string VeryPoor = "very_poor";
+
+    /// <summary>The air is extremely poor.</summary>
+    public const string ExtremelyPoor = "extremely_poor";
+
+    /// <summary>All canonical tokens for <c>airpurifier.airQuality</c>.</summary>
+    public static IReadOnlyList<string> All { get; } = new[] { Good, Fair, Moderate, Poor, VeryPoor, ExtremelyPoor };
+}
+
+/// <summary>Canonical tokens for how urgently a filter of an <see cref="AirPurifierDevice"/> needs replacing
+/// (<c>airpurifier.hepaFilterChange</c>, <c>airpurifier.carbonFilterChange</c>).</summary>
+public static class FilterChangeIndicationTokens
+{
+    /// <summary>The filter is fine.</summary>
+    public const string Ok = "ok";
+
+    /// <summary>The filter should be replaced soon.</summary>
+    public const string Warning = "warning";
+
+    /// <summary>The filter must be replaced now.</summary>
+    public const string Critical = "critical";
+
+    /// <summary>All canonical tokens for the filter change indications.</summary>
+    public static IReadOnlyList<string> All { get; } = new[] { Ok, Warning, Critical };
+}
+
+/// <summary>Canonical tokens for an <see cref="AirPurifierDevice"/>'s command verbs (<c>airpurifier.command</c>) — write-only,
+/// with no read-back state.</summary>
+public static class AirPurifierCommandTokens
+{
+    /// <summary>Tell the device its HEPA filter was replaced.</summary>
+    public const string ResetHepaFilter = "reset_hepa_filter";
+
+    /// <summary>Tell the device its activated-carbon filter was replaced.</summary>
+    public const string ResetCarbonFilter = "reset_carbon_filter";
+
+    /// <summary>All canonical tokens for <c>airpurifier.command</c>.</summary>
+    public static IReadOnlyList<string> All { get; } = new[] { ResetHepaFilter, ResetCarbonFilter };
+}

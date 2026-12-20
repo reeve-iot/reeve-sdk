@@ -24,4 +24,5 @@ public static class DeviceTypes
     public const string Camera = "Camera";
     public const string Chime = "Chime";
     public const string Appliance = "Appliance";
+    public const string AirPurifier = "AirPurifier";
 }

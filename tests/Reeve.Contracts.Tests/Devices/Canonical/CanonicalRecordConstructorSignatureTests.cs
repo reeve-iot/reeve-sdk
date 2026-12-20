@@ -9,6 +9,7 @@ public sealed class CanonicalRecordConstructorSignatureTests
 {
     private static readonly Dictionary<string, string[]> FrozenSignature = new(StringComparer.Ordinal)
     {
+        ["AirPurifierDevice"] = ["Guid Id", "String SourceId", "String FriendlyName", "Boolean Online", "DateTimeOffset? LastUpdateUtc", "Boolean IsOn", "String FanMode", "Boolean? Oscillating", "Int32? Percent", "String PresetMode", "String Direction", "Double? Temperature", "Double? Humidity", "Double? Co2", "Double? Voc", "Double? Pm1", "Double? Pm25", "Double? Pm10", "Double? Formaldehyde", "Double? AirQualityIndex", "String AirQuality", "Double? HepaFilterLife", "Double? CarbonFilterLife", "String HepaFilterChange", "String CarbonFilterChange", "String Command", "IReadOnlyList<CanonicalUnmappedProperty> UnmappedProperties"],
         ["AlarmControlPanelDevice"] = ["Guid Id", "String SourceId", "String FriendlyName", "Boolean Online", "DateTimeOffset? LastUpdateUtc", "String State", "Boolean? BatteryLow", "IReadOnlyList<CanonicalUnmappedProperty> UnmappedProperties"],
         ["ApplianceDevice"] = ["Guid Id", "String SourceId", "String FriendlyName", "Boolean Online", "DateTimeOffset? LastUpdateUtc", "String DeviceClass", "String OperationalState", "String Command", "String Mode", "String Phase", "Int32? RemainingTime", "String Error", "Boolean? IsOn", "IReadOnlyList<CanonicalUnmappedProperty> UnmappedProperties"],
         ["ButtonChannel"] = ["Int32 Index", "String Label"],
