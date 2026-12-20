@@ -211,14 +211,20 @@ public sealed class DiscoveredDeviceWireTests
                 new DiscoveredApplianceChannel(1, "Fridge")
                 {
                     SourceId = "cabinet-1",
-                    TargetTemperature = new DiscoveredNumericFeature("fridge_target", "Target", true, 2, 8, 0.5, CanonicalUnits.Celsius),
-                    CurrentTemperature = new DiscoveredNumericFeature("fridge_current", "Current", false, null, null, null, CanonicalUnits.Celsius),
+                    Members =
+                    [
+                        new DiscoveredChannelMember("targetTemperature", "fridge_target", "Target", true, 1, 7, 0.5),
+                        new DiscoveredChannelMember("currentTemperature", "fridge_current", "Current", false),
+                    ],
                 },
                 new DiscoveredApplianceChannel(2, "Freezer")
                 {
-                    TargetTemperature = new DiscoveredNumericFeature("freezer_target", "Target", true, -24, -16, 1, CanonicalUnits.Celsius),
-                    TemperatureLevel = new DiscoveredEnumFeature("freezer_level", "Level", true, ["eco", "max"]),
-                    IsOn = new DiscoveredToggleFeature("freezer_on", "On", false),
+                    Members =
+                    [
+                        new DiscoveredChannelMember("targetTemperature", "freezer_target", "Target", true, -24, -16, 1),
+                        new DiscoveredChannelMember("temperatureLevel", "freezer_level", "Level", true, AllowedValues: ["eco", "max"]),
+                        new DiscoveredChannelMember("isOn", "freezer_on", "On", false),
+                    ],
                 },
             ],
         };
@@ -283,11 +289,10 @@ public sealed class DiscoveredDeviceWireTests
     public void A_dimmable_outlet_channel_keeps_its_brightness_across_the_wire()
     {
         var discovered = new DiscoveredOutletDevice("1:10", "Strip", null,
-            [new DiscoveredSwitchChannel(0, "Socket", "state", true)])
-        {
-            ChannelBrightness = [new DiscoveredChannelBrightness(0,
-                new DiscoveredNumericFeature("level", "Brightness", true, 1, 100, 1, CanonicalUnits.Percent))],
-        };
+            [new DiscoveredSwitchChannel(0, "Socket", "state", true)
+            {
+                Members = [new DiscoveredChannelMember("brightness", "level", "Brightness", true, 1, 100, 1)],
+            }]);
         var outlet = new OutletDevice(Guid.NewGuid(), "1:10", "Strip", Online: true, LastUpdateUtc: null,
             [new OutletChannel(0, true) { Brightness = 35 }]);
 
@@ -374,6 +379,25 @@ public sealed class DiscoveredDeviceWireTests
         appliance!.Channels.Should().BeNull();
         camera!.Light.Should().BeNull();
         heater!.Boost.Should().BeNull();
-        outlet.Should().BeOfType<DiscoveredOutletDevice>().Which.ChannelBrightness.Should().BeNull();
+        outlet.Should().BeOfType<DiscoveredOutletDevice>().Which.Channels.Should().OnlyContain(channel => channel.Members == null);
+    }
+
+    [Fact]
+    public void A_media_player_keeps_its_power_across_the_wire()
+    {
+        TypedDiscoveredDevice discovered = new DiscoveredMediaPlayerDevice("1:12", "TV", null)
+        {
+            IsOn = new DiscoveredToggleFeature("power", "Power", true),
+        };
+        var player = new MediaPlayerDevice(Guid.NewGuid(), "1:12", "TV", Online: true, LastUpdateUtc: null) { IsOn = true };
+
+        var discoveredRead = JsonSerializer.Deserialize<TypedDiscoveredDevice>(
+            JsonSerializer.Serialize(discovered, JsonSerializerOptions.Web), JsonSerializerOptions.Web);
+        var read = JsonSerializer.Deserialize<MediaPlayerDevice>(
+            JsonSerializer.Serialize(player, JsonSerializerOptions.Web), JsonSerializerOptions.Web);
+
+        discoveredRead.Should().BeOfType<DiscoveredMediaPlayerDevice>().Which.Should().BeEquivalentTo(discovered);
+        read.Should().BeEquivalentTo(player);
+        CanonicalCapabilityCatalog.MediaPlayer.Single(d => d.Key == "mediaplayer.isOn").Kind.Should().Be(CapabilityKind.Toggle);
     }
 }

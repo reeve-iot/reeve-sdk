@@ -336,7 +336,11 @@ public sealed record MediaPlayerDevice(
     IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null,
     [property: CanonicalUnit(CanonicalUnits.Second)] double? Position = null,
     [property: CanonicalUnit(CanonicalUnits.Second)] double? Duration = null)
-    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.MediaPlayer, Online, LastUpdateUtc, UnmappedProperties);
+    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.MediaPlayer, Online, LastUpdateUtc, UnmappedProperties)
+{
+    /// <summary>Whether the player is switched on.</summary>
+    public bool? IsOn { get; init; }
+}
 
 /// <summary>Canonical model of an intruder-<b>alarm control panel</b> / keypad. A code/PIN is deliberately NOT
 /// modelled here — it is a secret, so code-required panels route it through the raw-properties escape hatch instead.</summary>

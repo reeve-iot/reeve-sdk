@@ -271,7 +271,7 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("scenecontroller.channels", CapabilityKind.Channel, "Buttons"),
     };
 
-    /// <summary>Canonical capabilities for <see cref="DeviceType.MediaPlayer"/> (10).</summary>
+    /// <summary>Canonical capabilities for <see cref="DeviceType.MediaPlayer"/> (11).</summary>
     public static IReadOnlyList<CanonicalCapabilityDescriptor> MediaPlayer { get; } = new CanonicalCapabilityDescriptor[]
     {
         new CanonicalCapabilityDescriptor("mediaplayer.state", CapabilityKind.Enum, "State", AllowedTokens: new[] { "off", "idle", "playing", "paused", "buffering", "standby", "on" }),
@@ -284,6 +284,7 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("mediaplayer.command", CapabilityKind.Enum, "Command", AllowedTokens: new[] { "play", "pause", "stop", "next", "previous" }) { IsCommand = true },
         new CanonicalCapabilityDescriptor("mediaplayer.position", CapabilityKind.Number, "Position", Unit: "second"),
         new CanonicalCapabilityDescriptor("mediaplayer.duration", CapabilityKind.Number, "Duration", Unit: "second"),
+        new CanonicalCapabilityDescriptor("mediaplayer.isOn", CapabilityKind.Toggle, "Is on"),
     };
 
     /// <summary>Canonical capabilities for <see cref="DeviceType.AlarmControlPanel"/> (2).</summary>
@@ -394,6 +395,37 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("evcharger.fault", CapabilityKind.Text, "Fault"),
         new CanonicalCapabilityDescriptor("evcharger.stateOfCharge", CapabilityKind.Number, "State of charge", Unit: "percent", Min: 0.0d, Max: 100.0d),
     };
+
+    /// <summary>Canonical members of each channel of a <see cref="DeviceType.Switch"/> (1), keyed <c>switch.channels[].member</c>.</summary>
+    public static IReadOnlyList<CanonicalCapabilityDescriptor> SwitchChannelMembers { get; } = new CanonicalCapabilityDescriptor[]
+    {
+        new CanonicalCapabilityDescriptor("switch.channels[].isOn", CapabilityKind.Toggle, "Is on"),
+    };
+
+    /// <summary>Canonical members of each channel of a <see cref="DeviceType.Outlet"/> (2), keyed <c>outlet.channels[].member</c>.</summary>
+    public static IReadOnlyList<CanonicalCapabilityDescriptor> OutletChannelMembers { get; } = new CanonicalCapabilityDescriptor[]
+    {
+        new CanonicalCapabilityDescriptor("outlet.channels[].isOn", CapabilityKind.Toggle, "Is on"),
+        new CanonicalCapabilityDescriptor("outlet.channels[].brightness", CapabilityKind.Number, "Brightness", Unit: "percent", Min: 0.0d, Max: 100.0d),
+    };
+
+    /// <summary>Canonical members of each channel of a <see cref="DeviceType.Appliance"/> (4), keyed <c>appliance.channels[].member</c>.</summary>
+    public static IReadOnlyList<CanonicalCapabilityDescriptor> ApplianceChannelMembers { get; } = new CanonicalCapabilityDescriptor[]
+    {
+        new CanonicalCapabilityDescriptor("appliance.channels[].targetTemperature", CapabilityKind.Number, "Target temperature", Unit: "celsius"),
+        new CanonicalCapabilityDescriptor("appliance.channels[].currentTemperature", CapabilityKind.Number, "Current temperature", Unit: "celsius") { Role = CapabilityRole.Reading },
+        new CanonicalCapabilityDescriptor("appliance.channels[].temperatureLevel", CapabilityKind.OpenEnum, "Temperature level"),
+        new CanonicalCapabilityDescriptor("appliance.channels[].isOn", CapabilityKind.Toggle, "Is on") { Role = CapabilityRole.Reading },
+    };
+
+    /// <summary>The channel members of every device type that has channels, mapped by device type.</summary>
+    public static IReadOnlyDictionary<DeviceType, IReadOnlyList<CanonicalCapabilityDescriptor>> ChannelMembers { get; } =
+        new Dictionary<DeviceType, IReadOnlyList<CanonicalCapabilityDescriptor>>
+        {
+            [DeviceType.Switch] = SwitchChannelMembers,
+            [DeviceType.Outlet] = OutletChannelMembers,
+            [DeviceType.Appliance] = ApplianceChannelMembers,
+        };
 
     /// <summary>All real device types mapped to their canonical capability lists (DeviceType enum order).</summary>
     public static IReadOnlyDictionary<DeviceType, IReadOnlyList<CanonicalCapabilityDescriptor>> All { get; } =

@@ -39,7 +39,7 @@ public sealed record ApplianceChannel(
     public double? TargetTemperature { get; init; }
 
     /// <summary>The temperature the channel measures.</summary>
-    [CanonicalUnit(CanonicalUnits.Celsius)]
+    [CanonicalUnit(CanonicalUnits.Celsius), CanonicalRole(CapabilityRole.Reading)]
     public double? CurrentTemperature { get; init; }
 
     /// <summary>The temperature level the channel is set to, one of the levels the device offers.</summary>
@@ -47,5 +47,6 @@ public sealed record ApplianceChannel(
     public string? TemperatureLevel { get; init; }
 
     /// <summary>Whether the channel is on.</summary>
+    [CanonicalRole(CapabilityRole.Reading)]
     public bool? IsOn { get; init; }
 }

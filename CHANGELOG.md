@@ -21,7 +21,14 @@ change.
   `temperatureLevel` and `isOn`. A discovered channel declares each feature with its own range.
 - `CameraDevice` gains `Light` and `LightBrightness`, and `DiscoveredCameraDevice` gains `Light`, `LightBrightness` and
   `AvailableEventTypes`, so a camera can declare that it raises `camera.doorbellPressed`.
-- `OutletChannel.Brightness` and `DiscoveredOutletDevice.ChannelBrightness` carry the dimming level of an outlet channel.
+- Channel members other than `isOn` are catalogued and addressable. `CanonicalChannelMembers` lists the members of each channel
+  of a device type with their kind, unit and range (`switch`, `outlet` and `appliance` channels), and
+  `CanonicalPropertyKey.TryParseMember` parses `<root>.channels[<n>].<member>` for a member the catalog lists. `TryParse` is
+  unchanged and accepts `isOn` only. `ChannelDeclaration.Members` (`ChannelMemberDeclaration`) declares the controllability,
+  range and tokens of each member per channel, and `DiscoveredChannelMember` does the same on the discovered side
+  (`DiscoveredSwitchChannel.Members`, `DiscoveredApplianceChannel.Members`). A payload without members declares `isOn` only.
+- `OutletChannel.Brightness` carries the dimming level of an outlet channel.
+- `MediaPlayerDevice.IsOn` and `DiscoveredMediaPlayerDevice.IsOn` switch a media player on and off (`mediaplayer.isOn`).
  
 - `WaterHeaterDevice` and `DiscoveredWaterHeaterDevice` gain `Boost` and `BoostDuration`.
 

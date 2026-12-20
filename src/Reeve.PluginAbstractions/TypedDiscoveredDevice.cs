@@ -85,11 +85,7 @@ public sealed record DiscoveredOutletDevice(
     DiscoveredEnumFeature? PowerOnBehavior = null,
     DiscoveredEnumFeature? ChildLock = null,
     DiscoveredEnumFeature? IndicatorMode = null)
-    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties)
-{
-    /// <summary>The dimming level of each dimmable channel. Only an outlet has this slot, so a switch cannot declare one.</summary>
-    public IReadOnlyList<DiscoveredChannelBrightness>? ChannelBrightness { get; init; }
-}
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
 
 public sealed record DiscoveredSensorDevice(
     string SourceId, string FriendlyName, string? SourceTopic,
@@ -322,7 +318,11 @@ public sealed record DiscoveredMediaPlayerDevice(
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null,
     DiscoveredNumericFeature? Position = null,
     DiscoveredNumericFeature? Duration = null)
-    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties)
+{
+    /// <summary>Switches the player on and off.</summary>
+    public DiscoveredToggleFeature? IsOn { get; init; }
+}
 
 /// <summary>An intruder-alarm control panel. There is deliberately no code/PIN slot: the code is a secret
 /// routed through the raw-property escape hatch, never the typed command contract.</summary>

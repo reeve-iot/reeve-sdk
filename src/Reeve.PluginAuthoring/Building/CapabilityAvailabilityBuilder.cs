@@ -170,6 +170,16 @@ public sealed class CapabilityAvailabilityBuilder
         }
 
         var entry = ResolveAndCheck(key, CapabilityKind.Channel);
+        var root = key[..key.IndexOf(".channels", StringComparison.Ordinal)];
+        foreach (var member in declarations.SelectMany(channel => channel.Members ?? []))
+        {
+            if (!CanonicalChannelMembers.TryGet(root, member.Member, out _))
+            {
+                throw new ArgumentException(
+                    $"Channel member '{member.Member}' is not a member of the channels of '{key}'.", nameof(channels));
+            }
+        }
+
         var labels = declarations.Select(channel => new ChannelLabel(channel.Number, channel.Label)).ToArray();
         return Add(new CapabilityAvailability(entry.Key, CapabilityKind.Channel, controllable, entry.Label,
             ChannelLabels: labels)

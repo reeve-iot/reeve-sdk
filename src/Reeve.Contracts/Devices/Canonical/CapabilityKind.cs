@@ -27,7 +27,8 @@ public enum CapabilityKind
     Color = 4,
 
     /// <summary>A list of on/off sub-states modelling a multi-gang switch or outlet. Addressed per instance, e.g.
-    /// <c>outlet.channels[1].isOn</c> (plugin-assigned stable number); individual channel members follow the <see cref="Toggle"/> kind.</summary>
+    /// <c>outlet.channels[1].isOn</c> (plugin-assigned stable number). A channel member has the kind the catalog lists for it in
+    /// <c>CanonicalChannelMembers</c>: <c>isOn</c> is a <see cref="Toggle"/>, <c>brightness</c> a <see cref="Number"/>.</summary>
     Channel = 5,
 
     /// <summary>An extensible enum: driver-suggested options (<see cref="CapabilityAvailability.AllowedTokens"/>) but

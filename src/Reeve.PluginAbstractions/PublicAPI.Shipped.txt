@@ -581,23 +581,17 @@ Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice.State.get -> Reeve.Pl
 Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice.State.init -> void
 Reeve.PluginAbstractions.DiscoveredApplianceChannel
 Reeve.PluginAbstractions.DiscoveredApplianceChannel.<Clone>$() -> Reeve.PluginAbstractions.DiscoveredApplianceChannel!
-Reeve.PluginAbstractions.DiscoveredApplianceChannel.CurrentTemperature.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
-Reeve.PluginAbstractions.DiscoveredApplianceChannel.CurrentTemperature.init -> void
 Reeve.PluginAbstractions.DiscoveredApplianceChannel.Deconstruct(out int Index, out string! Name) -> void
 Reeve.PluginAbstractions.DiscoveredApplianceChannel.DiscoveredApplianceChannel(int Index, string! Name) -> void
 Reeve.PluginAbstractions.DiscoveredApplianceChannel.Equals(Reeve.PluginAbstractions.DiscoveredApplianceChannel? other) -> bool
 Reeve.PluginAbstractions.DiscoveredApplianceChannel.Index.get -> int
 Reeve.PluginAbstractions.DiscoveredApplianceChannel.Index.init -> void
-Reeve.PluginAbstractions.DiscoveredApplianceChannel.IsOn.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
-Reeve.PluginAbstractions.DiscoveredApplianceChannel.IsOn.init -> void
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.Members.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.DiscoveredChannelMember!>?
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.Members.init -> void
 Reeve.PluginAbstractions.DiscoveredApplianceChannel.Name.get -> string!
 Reeve.PluginAbstractions.DiscoveredApplianceChannel.Name.init -> void
 Reeve.PluginAbstractions.DiscoveredApplianceChannel.SourceId.get -> string?
 Reeve.PluginAbstractions.DiscoveredApplianceChannel.SourceId.init -> void
-Reeve.PluginAbstractions.DiscoveredApplianceChannel.TargetTemperature.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
-Reeve.PluginAbstractions.DiscoveredApplianceChannel.TargetTemperature.init -> void
-Reeve.PluginAbstractions.DiscoveredApplianceChannel.TemperatureLevel.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature?
-Reeve.PluginAbstractions.DiscoveredApplianceChannel.TemperatureLevel.init -> void
 Reeve.PluginAbstractions.DiscoveredApplianceDevice
 Reeve.PluginAbstractions.DiscoveredApplianceDevice.Channels.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.DiscoveredApplianceChannel!>?
 Reeve.PluginAbstractions.DiscoveredApplianceDevice.Channels.init -> void
@@ -692,15 +686,27 @@ Reeve.PluginAbstractions.DiscoveredCameraDevice.TwoWayTalk.get -> Reeve.PluginAb
 Reeve.PluginAbstractions.DiscoveredCameraDevice.TwoWayTalk.init -> void
 Reeve.PluginAbstractions.DiscoveredCameraDevice.Zoom.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
 Reeve.PluginAbstractions.DiscoveredCameraDevice.Zoom.init -> void
-Reeve.PluginAbstractions.DiscoveredChannelBrightness
-Reeve.PluginAbstractions.DiscoveredChannelBrightness.<Clone>$() -> Reeve.PluginAbstractions.DiscoveredChannelBrightness!
-Reeve.PluginAbstractions.DiscoveredChannelBrightness.Brightness.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature!
-Reeve.PluginAbstractions.DiscoveredChannelBrightness.Brightness.init -> void
-Reeve.PluginAbstractions.DiscoveredChannelBrightness.ChannelIndex.get -> int
-Reeve.PluginAbstractions.DiscoveredChannelBrightness.ChannelIndex.init -> void
-Reeve.PluginAbstractions.DiscoveredChannelBrightness.Deconstruct(out int ChannelIndex, out Reeve.PluginAbstractions.DiscoveredNumericFeature! Brightness) -> void
-Reeve.PluginAbstractions.DiscoveredChannelBrightness.DiscoveredChannelBrightness(int ChannelIndex, Reeve.PluginAbstractions.DiscoveredNumericFeature! Brightness) -> void
-Reeve.PluginAbstractions.DiscoveredChannelBrightness.Equals(Reeve.PluginAbstractions.DiscoveredChannelBrightness? other) -> bool
+Reeve.PluginAbstractions.DiscoveredChannelMember
+Reeve.PluginAbstractions.DiscoveredChannelMember.<Clone>$() -> Reeve.PluginAbstractions.DiscoveredChannelMember!
+Reeve.PluginAbstractions.DiscoveredChannelMember.AllowedValues.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
+Reeve.PluginAbstractions.DiscoveredChannelMember.AllowedValues.init -> void
+Reeve.PluginAbstractions.DiscoveredChannelMember.Deconstruct(out string! Member, out string! StateKey, out string! DisplayName, out bool IsControllable, out double? MinValue, out double? MaxValue, out double? Step, out System.Collections.Generic.IReadOnlyCollection<string!>? AllowedValues) -> void
+Reeve.PluginAbstractions.DiscoveredChannelMember.DiscoveredChannelMember(string! Member, string! StateKey, string! DisplayName, bool IsControllable, double? MinValue = null, double? MaxValue = null, double? Step = null, System.Collections.Generic.IReadOnlyCollection<string!>? AllowedValues = null) -> void
+Reeve.PluginAbstractions.DiscoveredChannelMember.DisplayName.get -> string!
+Reeve.PluginAbstractions.DiscoveredChannelMember.DisplayName.init -> void
+Reeve.PluginAbstractions.DiscoveredChannelMember.Equals(Reeve.PluginAbstractions.DiscoveredChannelMember? other) -> bool
+Reeve.PluginAbstractions.DiscoveredChannelMember.IsControllable.get -> bool
+Reeve.PluginAbstractions.DiscoveredChannelMember.IsControllable.init -> void
+Reeve.PluginAbstractions.DiscoveredChannelMember.MaxValue.get -> double?
+Reeve.PluginAbstractions.DiscoveredChannelMember.MaxValue.init -> void
+Reeve.PluginAbstractions.DiscoveredChannelMember.Member.get -> string!
+Reeve.PluginAbstractions.DiscoveredChannelMember.Member.init -> void
+Reeve.PluginAbstractions.DiscoveredChannelMember.MinValue.get -> double?
+Reeve.PluginAbstractions.DiscoveredChannelMember.MinValue.init -> void
+Reeve.PluginAbstractions.DiscoveredChannelMember.StateKey.get -> string!
+Reeve.PluginAbstractions.DiscoveredChannelMember.StateKey.init -> void
+Reeve.PluginAbstractions.DiscoveredChannelMember.Step.get -> double?
+Reeve.PluginAbstractions.DiscoveredChannelMember.Step.init -> void
 Reeve.PluginAbstractions.DiscoveredChimeDevice
 Reeve.PluginAbstractions.DiscoveredChimeDevice.Command.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature!
 Reeve.PluginAbstractions.DiscoveredChimeDevice.Command.init -> void
@@ -959,6 +965,8 @@ Reeve.PluginAbstractions.DiscoveredMediaPlayerDevice.Duration.init -> void
 Reeve.PluginAbstractions.DiscoveredMediaPlayerDevice.Equals(Reeve.PluginAbstractions.DiscoveredMediaPlayerDevice? other) -> bool
 Reeve.PluginAbstractions.DiscoveredMediaPlayerDevice.IsMuted.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
 Reeve.PluginAbstractions.DiscoveredMediaPlayerDevice.IsMuted.init -> void
+Reeve.PluginAbstractions.DiscoveredMediaPlayerDevice.IsOn.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
+Reeve.PluginAbstractions.DiscoveredMediaPlayerDevice.IsOn.init -> void
 Reeve.PluginAbstractions.DiscoveredMediaPlayerDevice.MediaArtist.get -> Reeve.PluginAbstractions.DiscoveredTextFeature?
 Reeve.PluginAbstractions.DiscoveredMediaPlayerDevice.MediaArtist.init -> void
 Reeve.PluginAbstractions.DiscoveredMediaPlayerDevice.MediaTitle.get -> Reeve.PluginAbstractions.DiscoveredTextFeature?
@@ -995,8 +1003,6 @@ Reeve.PluginAbstractions.DiscoveredNumericFeature.Unit.init -> void
 Reeve.PluginAbstractions.DiscoveredOutletDevice
 Reeve.PluginAbstractions.DiscoveredOutletDevice.Backlight.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
 Reeve.PluginAbstractions.DiscoveredOutletDevice.Backlight.init -> void
-Reeve.PluginAbstractions.DiscoveredOutletDevice.ChannelBrightness.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.DiscoveredChannelBrightness!>?
-Reeve.PluginAbstractions.DiscoveredOutletDevice.ChannelBrightness.init -> void
 Reeve.PluginAbstractions.DiscoveredOutletDevice.Channels.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.DiscoveredSwitchChannel!>!
 Reeve.PluginAbstractions.DiscoveredOutletDevice.Channels.init -> void
 Reeve.PluginAbstractions.DiscoveredOutletDevice.ChildLock.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature?
@@ -1174,6 +1180,8 @@ Reeve.PluginAbstractions.DiscoveredSwitchChannel.Index.get -> int
 Reeve.PluginAbstractions.DiscoveredSwitchChannel.Index.init -> void
 Reeve.PluginAbstractions.DiscoveredSwitchChannel.IsControllable.get -> bool
 Reeve.PluginAbstractions.DiscoveredSwitchChannel.IsControllable.init -> void
+Reeve.PluginAbstractions.DiscoveredSwitchChannel.Members.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.DiscoveredChannelMember!>?
+Reeve.PluginAbstractions.DiscoveredSwitchChannel.Members.init -> void
 Reeve.PluginAbstractions.DiscoveredSwitchChannel.Name.get -> string!
 Reeve.PluginAbstractions.DiscoveredSwitchChannel.Name.init -> void
 Reeve.PluginAbstractions.DiscoveredSwitchChannel.SourceId.get -> string?
@@ -2399,9 +2407,9 @@ override Reeve.PluginAbstractions.DiscoveredCameraDevice.<Clone>$() -> Reeve.Plu
 override Reeve.PluginAbstractions.DiscoveredCameraDevice.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.DiscoveredCameraDevice.GetHashCode() -> int
 override Reeve.PluginAbstractions.DiscoveredCameraDevice.ToString() -> string!
-override Reeve.PluginAbstractions.DiscoveredChannelBrightness.Equals(object? obj) -> bool
-override Reeve.PluginAbstractions.DiscoveredChannelBrightness.GetHashCode() -> int
-override Reeve.PluginAbstractions.DiscoveredChannelBrightness.ToString() -> string!
+override Reeve.PluginAbstractions.DiscoveredChannelMember.Equals(object? obj) -> bool
+override Reeve.PluginAbstractions.DiscoveredChannelMember.GetHashCode() -> int
+override Reeve.PluginAbstractions.DiscoveredChannelMember.ToString() -> string!
 override Reeve.PluginAbstractions.DiscoveredChimeDevice.<Clone>$() -> Reeve.PluginAbstractions.DiscoveredChimeDevice!
 override Reeve.PluginAbstractions.DiscoveredChimeDevice.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.DiscoveredChimeDevice.GetHashCode() -> int
@@ -2779,8 +2787,8 @@ static Reeve.PluginAbstractions.DiscoveredApplianceDevice.operator !=(Reeve.Plug
 static Reeve.PluginAbstractions.DiscoveredApplianceDevice.operator ==(Reeve.PluginAbstractions.DiscoveredApplianceDevice? left, Reeve.PluginAbstractions.DiscoveredApplianceDevice? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredCameraDevice.operator !=(Reeve.PluginAbstractions.DiscoveredCameraDevice? left, Reeve.PluginAbstractions.DiscoveredCameraDevice? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredCameraDevice.operator ==(Reeve.PluginAbstractions.DiscoveredCameraDevice? left, Reeve.PluginAbstractions.DiscoveredCameraDevice? right) -> bool
-static Reeve.PluginAbstractions.DiscoveredChannelBrightness.operator !=(Reeve.PluginAbstractions.DiscoveredChannelBrightness? left, Reeve.PluginAbstractions.DiscoveredChannelBrightness? right) -> bool
-static Reeve.PluginAbstractions.DiscoveredChannelBrightness.operator ==(Reeve.PluginAbstractions.DiscoveredChannelBrightness? left, Reeve.PluginAbstractions.DiscoveredChannelBrightness? right) -> bool
+static Reeve.PluginAbstractions.DiscoveredChannelMember.operator !=(Reeve.PluginAbstractions.DiscoveredChannelMember? left, Reeve.PluginAbstractions.DiscoveredChannelMember? right) -> bool
+static Reeve.PluginAbstractions.DiscoveredChannelMember.operator ==(Reeve.PluginAbstractions.DiscoveredChannelMember? left, Reeve.PluginAbstractions.DiscoveredChannelMember? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredChimeDevice.operator !=(Reeve.PluginAbstractions.DiscoveredChimeDevice? left, Reeve.PluginAbstractions.DiscoveredChimeDevice? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredChimeDevice.operator ==(Reeve.PluginAbstractions.DiscoveredChimeDevice? left, Reeve.PluginAbstractions.DiscoveredChimeDevice? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredClimateDevice.operator !=(Reeve.PluginAbstractions.DiscoveredClimateDevice? left, Reeve.PluginAbstractions.DiscoveredClimateDevice? right) -> bool

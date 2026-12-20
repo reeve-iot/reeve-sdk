@@ -136,6 +136,14 @@ where the HTTP surface uses strings. Reads accept both forms and refuse an undef
 not know is skipped so the rest of the device stays usable. Where no safe default exists the producer chooses
 explicitly: a cover position is required, and `null` means unknown, never `0` as closed.
 
+A channel list (`outlet.channels`) is one catalogued capability of kind Channel, and the members of each channel are
+catalogued separately in `CanonicalChannelMembers`, keyed `<root>.channels[].<member>`. A member has the kind, unit and
+range its entry lists: `isOn` is a Toggle, `brightness` a Number. `CanonicalPropertyKey.TryParseMember` parses a
+channel-member key and refuses a member the catalog does not list for that root; `CanonicalPropertyKey.TryParse` accepts
+`isOn` only. A channel's `ChannelDeclaration.Members` carries the controllability, range and tokens of its members, so each
+channel has its own range, and a declaration without it declares `isOn` only. A channel record grows by an init property,
+which the codegen adds to the catalog.
+
 `tests/Reeve.Contracts.Tests` guards this: the capability-kind ordinals, the primary-constructor signature of every
 canonical record and of the records plugins construct, and the shape of `DeviceEventPayload.EventId`.
 `CanonicalCapabilityCatalog.g.cs` is generated from the canonical records and checked by `contracts-codegen check`.
