@@ -592,6 +592,7 @@ Reeve.PluginAbstractions.DiscoveredApplianceChannel.Name.get -> string!
 Reeve.PluginAbstractions.DiscoveredApplianceChannel.Name.init -> void
 Reeve.PluginAbstractions.DiscoveredApplianceChannel.SourceId.get -> string?
 Reeve.PluginAbstractions.DiscoveredApplianceChannel.SourceId.init -> void
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.ToChannelDeclaration() -> Reeve.Contracts.Devices.Canonical.ChannelDeclaration!
 Reeve.PluginAbstractions.DiscoveredApplianceDevice
 Reeve.PluginAbstractions.DiscoveredApplianceDevice.Channels.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.DiscoveredApplianceChannel!>?
 Reeve.PluginAbstractions.DiscoveredApplianceDevice.Channels.init -> void
@@ -707,6 +708,7 @@ Reeve.PluginAbstractions.DiscoveredChannelMember.StateKey.get -> string!
 Reeve.PluginAbstractions.DiscoveredChannelMember.StateKey.init -> void
 Reeve.PluginAbstractions.DiscoveredChannelMember.Step.get -> double?
 Reeve.PluginAbstractions.DiscoveredChannelMember.Step.init -> void
+Reeve.PluginAbstractions.DiscoveredChannelMember.ToDeclaration() -> Reeve.Contracts.Devices.Canonical.ChannelMemberDeclaration!
 Reeve.PluginAbstractions.DiscoveredChimeDevice
 Reeve.PluginAbstractions.DiscoveredChimeDevice.Command.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature!
 Reeve.PluginAbstractions.DiscoveredChimeDevice.Command.init -> void
@@ -1188,6 +1190,7 @@ Reeve.PluginAbstractions.DiscoveredSwitchChannel.SourceId.get -> string?
 Reeve.PluginAbstractions.DiscoveredSwitchChannel.SourceId.init -> void
 Reeve.PluginAbstractions.DiscoveredSwitchChannel.StateKey.get -> string!
 Reeve.PluginAbstractions.DiscoveredSwitchChannel.StateKey.init -> void
+Reeve.PluginAbstractions.DiscoveredSwitchChannel.ToChannelDeclaration() -> Reeve.Contracts.Devices.Canonical.ChannelDeclaration!
 Reeve.PluginAbstractions.DiscoveredSwitchDevice
 Reeve.PluginAbstractions.DiscoveredSwitchDevice.Backlight.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
 Reeve.PluginAbstractions.DiscoveredSwitchDevice.Backlight.init -> void

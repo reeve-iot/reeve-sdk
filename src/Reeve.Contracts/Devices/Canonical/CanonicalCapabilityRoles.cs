@@ -24,12 +24,22 @@ public static class CanonicalCapabilityRoles
         return found;
     }
 
-    /// <summary>The declared role, else <see cref="CapabilityRole.Control"/> when the instance can be commanded and
+    /// <summary>The declared role, which for a channel-member key is the role of its <see cref="CanonicalChannelMembers"/> entry, else <see cref="CapabilityRole.Control"/> when the instance can be commanded and
     /// <see cref="CapabilityRole.Reading"/> when it cannot. Controllability is per instance, so it cannot live in the catalogue.</summary>
     public static CapabilityRole Resolve(string key, bool controllable) =>
-        TryGetDescriptor(key, out var descriptor) && descriptor.Role is { } declared
+        DeclaredRole(key) is { } declared
             ? declared
             : controllable ? CapabilityRole.Control : CapabilityRole.Reading;
+
+    private static CapabilityRole? DeclaredRole(string key)
+    {
+        if (TryGetDescriptor(key, out var descriptor))
+        {
+            return descriptor.Role;
+        }
+
+        return CanonicalPropertyKey.TryParseMember(key, out _, out _, out var member) ? member.Role : null;
+    }
 
     /// <summary>As <see cref="Resolve"/>, but null for a key the catalogue does not declare: such a raw property has no
     /// declared meaning, so no tier is claimed for it.</summary>

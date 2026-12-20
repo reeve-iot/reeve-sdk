@@ -4,7 +4,8 @@ namespace Reeve.Contracts.Devices.Canonical;
 
 /// <summary>The catalog of the members a channel of a device type carries, such as <c>isOn</c> of a switch channel or
 /// <c>targetTemperature</c> of an appliance channel. A member is addressed as <c>&lt;root&gt;.channels[&lt;n&gt;].&lt;member&gt;</c> and
-/// has the kind, unit and range its descriptor lists; <c>isOn</c> is a Toggle, other members are not.</summary>
+/// has the kind, unit and range its descriptor lists; <c>isOn</c> is a Toggle, other members are not.
+/// <see cref="CanonicalCapabilityRoles.Resolve"/> knows the role of a member key; <see cref="CanonicalCapabilityRoles.TryGetDescriptor"/> does not.</summary>
 public static class CanonicalChannelMembers
 {
     private static readonly IReadOnlyDictionary<string, CanonicalCapabilityDescriptor> ByRootAndMember = Build();

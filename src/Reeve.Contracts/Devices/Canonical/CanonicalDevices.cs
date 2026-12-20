@@ -338,7 +338,8 @@ public sealed record MediaPlayerDevice(
     [property: CanonicalUnit(CanonicalUnits.Second)] double? Duration = null)
     : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.MediaPlayer, Online, LastUpdateUtc, UnmappedProperties)
 {
-    /// <summary>Whether the player is switched on.</summary>
+    /// <summary>The writable power of the player. <c>State</c> stays the reported playback state, whose <c>off</c>, <c>standby</c> and
+    /// <c>on</c> tokens the device reports and a command does not write.</summary>
     public bool? IsOn { get; init; }
 }
 

@@ -135,8 +135,11 @@ public sealed record CapabilityAvailability(
 /// <remarks>The number is opaque, plugin-assigned, unique within a device, stable for the channel's lifetime, and never reused for another SourceId.</remarks>
 public sealed record ChannelDeclaration(int Number, string? SourceId, string Label, bool Controllable = true)
 {
-    /// <summary>The members of this channel other than <c>isOn</c>, each with its own controllability and range. Null means
-    /// the channel declares <c>isOn</c> only. A member must be one <see cref="CanonicalChannelMembers"/> lists for the device type.</summary>
+    /// <summary>The complete list of this channel's members, <c>isOn</c> included, each with its own controllability and range.
+    /// Null means the channel has exactly <c>isOn</c>, governed by <see cref="Controllable"/>. With a list, <c>isOn</c> exists
+    /// only when it is listed, its entry's <see cref="ChannelMemberDeclaration.Controllable"/> equals <see cref="Controllable"/>,
+    /// and a channel without an <c>isOn</c> entry is not controllable. A member must be one <see cref="CanonicalChannelMembers"/>
+    /// lists for the device type, and a member is listed once.</summary>
     public IReadOnlyList<ChannelMemberDeclaration>? Members { get; init; }
 }
 

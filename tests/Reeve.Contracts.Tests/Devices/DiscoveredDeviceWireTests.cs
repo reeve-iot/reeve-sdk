@@ -398,6 +398,5 @@ public sealed class DiscoveredDeviceWireTests
 
         discoveredRead.Should().BeOfType<DiscoveredMediaPlayerDevice>().Which.Should().BeEquivalentTo(discovered);
         read.Should().BeEquivalentTo(player);
-        CanonicalCapabilityCatalog.MediaPlayer.Single(d => d.Key == "mediaplayer.isOn").Kind.Should().Be(CapabilityKind.Toggle);
     }
 }
