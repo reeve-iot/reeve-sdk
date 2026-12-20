@@ -314,6 +314,54 @@ Reeve.Contracts.DeviceLocationSubject.ReporterLabel.init -> void
 Reeve.Contracts.DeviceLocationSubject.UserId.get -> System.Guid
 Reeve.Contracts.DeviceLocationSubject.UserId.init -> void
 Reeve.Contracts.DeviceTypes
+Reeve.Contracts.Devices.Canonical.AirPurifierCommandTokens
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.AirPurifierDevice(System.Guid Id, string! SourceId, string! FriendlyName, bool Online, System.DateTimeOffset? LastUpdateUtc, bool IsOn, string? FanMode = null, bool? Oscillating = null, int? Percent = null, string? PresetMode = null, string? Direction = null, double? Temperature = null, double? Humidity = null, double? Co2 = null, double? Voc = null, double? Pm1 = null, double? Pm25 = null, double? Pm10 = null, double? Formaldehyde = null, double? AirQualityIndex = null, string? AirQuality = null, double? HepaFilterLife = null, double? CarbonFilterLife = null, string? HepaFilterChange = null, string? CarbonFilterChange = null, string? Command = null, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties = null) -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.AirQuality.get -> string?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.AirQuality.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.AirQualityIndex.get -> double?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.AirQualityIndex.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.CarbonFilterChange.get -> string?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.CarbonFilterChange.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.CarbonFilterLife.get -> double?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.CarbonFilterLife.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Co2.get -> double?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Co2.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Command.get -> string?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Command.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Deconstruct(out System.Guid Id, out string! SourceId, out string! FriendlyName, out bool Online, out System.DateTimeOffset? LastUpdateUtc, out bool IsOn, out string? FanMode, out bool? Oscillating, out int? Percent, out string? PresetMode, out string? Direction, out double? Temperature, out double? Humidity, out double? Co2, out double? Voc, out double? Pm1, out double? Pm25, out double? Pm10, out double? Formaldehyde, out double? AirQualityIndex, out string? AirQuality, out double? HepaFilterLife, out double? CarbonFilterLife, out string? HepaFilterChange, out string? CarbonFilterChange, out string? Command, out System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties) -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Direction.get -> string?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Direction.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Equals(Reeve.Contracts.Devices.Canonical.AirPurifierDevice? other) -> bool
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.FanMode.get -> string?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.FanMode.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Formaldehyde.get -> double?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Formaldehyde.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.HepaFilterChange.get -> string?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.HepaFilterChange.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.HepaFilterLife.get -> double?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.HepaFilterLife.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Humidity.get -> double?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Humidity.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.IsOn.get -> bool
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.IsOn.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Oscillating.get -> bool?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Oscillating.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Percent.get -> int?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Percent.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Pm1.get -> double?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Pm1.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Pm10.get -> double?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Pm10.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Pm25.get -> double?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Pm25.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.PresetMode.get -> string?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.PresetMode.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Temperature.get -> double?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Temperature.init -> void
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Voc.get -> double?
+Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Voc.init -> void
+Reeve.Contracts.Devices.Canonical.AirQualityTokens
 Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice
 Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.AlarmControlPanelDevice(System.Guid Id, string! SourceId, string! FriendlyName, bool Online, System.DateTimeOffset? LastUpdateUtc, string! State, bool? BatteryLow = null, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties = null) -> void
 Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.BatteryLow.get -> bool?
@@ -811,6 +859,7 @@ Reeve.Contracts.Devices.Canonical.DeviceCommandValue.TokenValue.init -> void
 Reeve.Contracts.Devices.Canonical.DeviceCommandValue.TokensValue.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Reeve.Contracts.Devices.Canonical.DeviceCommandValue.TokensValue.init -> void
 Reeve.Contracts.Devices.Canonical.DeviceType
+Reeve.Contracts.Devices.Canonical.DeviceType.AirPurifier = 23 -> Reeve.Contracts.Devices.Canonical.DeviceType
 Reeve.Contracts.Devices.Canonical.DeviceType.AlarmControlPanel = 18 -> Reeve.Contracts.Devices.Canonical.DeviceType
 Reeve.Contracts.Devices.Canonical.DeviceType.Appliance = 22 -> Reeve.Contracts.Devices.Canonical.DeviceType
 Reeve.Contracts.Devices.Canonical.DeviceType.Camera = 20 -> Reeve.Contracts.Devices.Canonical.DeviceType
@@ -856,6 +905,7 @@ Reeve.Contracts.Devices.Canonical.FanDevice.PresetMode.get -> string?
 Reeve.Contracts.Devices.Canonical.FanDevice.PresetMode.init -> void
 Reeve.Contracts.Devices.Canonical.FanDirectionTokens
 Reeve.Contracts.Devices.Canonical.FanModeTokens
+Reeve.Contracts.Devices.Canonical.FilterChangeIndicationTokens
 Reeve.Contracts.Devices.Canonical.GasDetectorDevice
 Reeve.Contracts.Devices.Canonical.GasDetectorDevice.AlarmState.get -> string?
 Reeve.Contracts.Devices.Canonical.GasDetectorDevice.AlarmState.init -> void
@@ -1685,6 +1735,7 @@ const Reeve.Contracts.DeviceEventTypeTokens.CameraSoundDetected = "camera.soundD
 const Reeve.Contracts.DeviceEventTypeTokens.CameraZoneStopped = "camera.zoneStopped" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.Raw = "raw" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.SceneControllerScene = "sceneController.scene" -> string!
+const Reeve.Contracts.DeviceTypes.AirPurifier = "AirPurifier" -> string!
 const Reeve.Contracts.DeviceTypes.AlarmControlPanel = "AlarmControlPanel" -> string!
 const Reeve.Contracts.DeviceTypes.Appliance = "Appliance" -> string!
 const Reeve.Contracts.DeviceTypes.Camera = "Camera" -> string!
@@ -1707,6 +1758,14 @@ const Reeve.Contracts.DeviceTypes.Switch = "Switch" -> string!
 const Reeve.Contracts.DeviceTypes.Vacuum = "Vacuum" -> string!
 const Reeve.Contracts.DeviceTypes.Valve = "Valve" -> string!
 const Reeve.Contracts.DeviceTypes.WaterHeater = "WaterHeater" -> string!
+const Reeve.Contracts.Devices.Canonical.AirPurifierCommandTokens.ResetCarbonFilter = "reset_carbon_filter" -> string!
+const Reeve.Contracts.Devices.Canonical.AirPurifierCommandTokens.ResetHepaFilter = "reset_hepa_filter" -> string!
+const Reeve.Contracts.Devices.Canonical.AirQualityTokens.ExtremelyPoor = "extremely_poor" -> string!
+const Reeve.Contracts.Devices.Canonical.AirQualityTokens.Fair = "fair" -> string!
+const Reeve.Contracts.Devices.Canonical.AirQualityTokens.Good = "good" -> string!
+const Reeve.Contracts.Devices.Canonical.AirQualityTokens.Moderate = "moderate" -> string!
+const Reeve.Contracts.Devices.Canonical.AirQualityTokens.Poor = "poor" -> string!
+const Reeve.Contracts.Devices.Canonical.AirQualityTokens.VeryPoor = "very_poor" -> string!
 const Reeve.Contracts.Devices.Canonical.AlarmControlPanelStateTokens.ArmedAway = "armed_away" -> string!
 const Reeve.Contracts.Devices.Canonical.AlarmControlPanelStateTokens.ArmedCustomBypass = "armed_custom_bypass" -> string!
 const Reeve.Contracts.Devices.Canonical.AlarmControlPanelStateTokens.ArmedHome = "armed_home" -> string!
@@ -1823,6 +1882,9 @@ const Reeve.Contracts.Devices.Canonical.FanModeTokens.High = "high" -> string!
 const Reeve.Contracts.Devices.Canonical.FanModeTokens.Low = "low" -> string!
 const Reeve.Contracts.Devices.Canonical.FanModeTokens.Medium = "medium" -> string!
 const Reeve.Contracts.Devices.Canonical.FanModeTokens.Stopped = "stopped" -> string!
+const Reeve.Contracts.Devices.Canonical.FilterChangeIndicationTokens.Critical = "critical" -> string!
+const Reeve.Contracts.Devices.Canonical.FilterChangeIndicationTokens.Ok = "ok" -> string!
+const Reeve.Contracts.Devices.Canonical.FilterChangeIndicationTokens.Warning = "warning" -> string!
 const Reeve.Contracts.Devices.Canonical.HumidifierDeviceClassTokens.Dehumidifier = "dehumidifier" -> string!
 const Reeve.Contracts.Devices.Canonical.HumidifierDeviceClassTokens.Humidifier = "humidifier" -> string!
 const Reeve.Contracts.Devices.Canonical.LockStateTokens.Jammed = "jammed" -> string!
@@ -1943,6 +2005,10 @@ override Reeve.Contracts.DeviceEventPayload.ToString() -> string!
 override Reeve.Contracts.DeviceLocationSubject.Equals(object? obj) -> bool
 override Reeve.Contracts.DeviceLocationSubject.GetHashCode() -> int
 override Reeve.Contracts.DeviceLocationSubject.ToString() -> string!
+override Reeve.Contracts.Devices.Canonical.AirPurifierDevice.<Clone>$() -> Reeve.Contracts.Devices.Canonical.AirPurifierDevice!
+override Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Equals(object? obj) -> bool
+override Reeve.Contracts.Devices.Canonical.AirPurifierDevice.GetHashCode() -> int
+override Reeve.Contracts.Devices.Canonical.AirPurifierDevice.ToString() -> string!
 override Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.<Clone>$() -> Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice!
 override Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.Equals(object? obj) -> bool
 override Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.GetHashCode() -> int
@@ -2149,6 +2215,7 @@ override Reeve.Contracts.Scenes.SceneDetail.ToString() -> string!
 override Reeve.Contracts.Scenes.SceneSummary.Equals(object? obj) -> bool
 override Reeve.Contracts.Scenes.SceneSummary.GetHashCode() -> int
 override Reeve.Contracts.Scenes.SceneSummary.ToString() -> string!
+override sealed Reeve.Contracts.Devices.Canonical.AirPurifierDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.ApplianceDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
 override sealed Reeve.Contracts.Devices.Canonical.CameraDevice.Equals(Reeve.Contracts.Devices.Canonical.CanonicalDevice? other) -> bool
@@ -2211,6 +2278,10 @@ static Reeve.Contracts.DeviceEventTypeTokens.All.get -> System.Collections.Gener
 static Reeve.Contracts.DeviceEventTypeTokens.KnownTypes.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
 static Reeve.Contracts.DeviceLocationSubject.operator !=(Reeve.Contracts.DeviceLocationSubject? left, Reeve.Contracts.DeviceLocationSubject? right) -> bool
 static Reeve.Contracts.DeviceLocationSubject.operator ==(Reeve.Contracts.DeviceLocationSubject? left, Reeve.Contracts.DeviceLocationSubject? right) -> bool
+static Reeve.Contracts.Devices.Canonical.AirPurifierCommandTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.Contracts.Devices.Canonical.AirPurifierDevice.operator !=(Reeve.Contracts.Devices.Canonical.AirPurifierDevice? left, Reeve.Contracts.Devices.Canonical.AirPurifierDevice? right) -> bool
+static Reeve.Contracts.Devices.Canonical.AirPurifierDevice.operator ==(Reeve.Contracts.Devices.Canonical.AirPurifierDevice? left, Reeve.Contracts.Devices.Canonical.AirPurifierDevice? right) -> bool
+static Reeve.Contracts.Devices.Canonical.AirQualityTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.operator !=(Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice? left, Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice? right) -> bool
 static Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice.operator ==(Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice? left, Reeve.Contracts.Devices.Canonical.AlarmControlPanelDevice? right) -> bool
 static Reeve.Contracts.Devices.Canonical.AlarmControlPanelStateTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -2295,8 +2366,10 @@ static Reeve.Contracts.Devices.Canonical.FanDevice.operator !=(Reeve.Contracts.D
 static Reeve.Contracts.Devices.Canonical.FanDevice.operator ==(Reeve.Contracts.Devices.Canonical.FanDevice? left, Reeve.Contracts.Devices.Canonical.FanDevice? right) -> bool
 static Reeve.Contracts.Devices.Canonical.FanDirectionTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static Reeve.Contracts.Devices.Canonical.FanModeTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.Contracts.Devices.Canonical.FilterChangeIndicationTokens.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static Reeve.Contracts.Devices.Canonical.GasDetectorDevice.operator !=(Reeve.Contracts.Devices.Canonical.GasDetectorDevice? left, Reeve.Contracts.Devices.Canonical.GasDetectorDevice? right) -> bool
 static Reeve.Contracts.Devices.Canonical.GasDetectorDevice.operator ==(Reeve.Contracts.Devices.Canonical.GasDetectorDevice? left, Reeve.Contracts.Devices.Canonical.GasDetectorDevice? right) -> bool
+static Reeve.Contracts.Devices.Canonical.Generated.CanonicalCapabilityCatalog.AirPurifier.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalCapabilityDescriptor!>!
 static Reeve.Contracts.Devices.Canonical.Generated.CanonicalCapabilityCatalog.AlarmControlPanel.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalCapabilityDescriptor!>!
 static Reeve.Contracts.Devices.Canonical.Generated.CanonicalCapabilityCatalog.All.get -> System.Collections.Generic.IReadOnlyDictionary<Reeve.Contracts.Devices.Canonical.DeviceType, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalCapabilityDescriptor!>!>!
 static Reeve.Contracts.Devices.Canonical.Generated.CanonicalCapabilityCatalog.Appliance.get -> System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalCapabilityDescriptor!>!
