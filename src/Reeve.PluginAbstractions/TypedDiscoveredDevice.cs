@@ -29,6 +29,7 @@ namespace Reeve.PluginAbstractions;
 [JsonDerivedType(typeof(DiscoveredChimeDevice), "chime")]
 [JsonDerivedType(typeof(DiscoveredApplianceDevice), "appliance")]
 [JsonDerivedType(typeof(DiscoveredAirPurifierDevice), "airPurifier")]
+[JsonDerivedType(typeof(DiscoveredEvChargerDevice), "evCharger")]
 [JsonDerivedType(typeof(DiscoveredUnknownDevice), "unknown")]
 public abstract record TypedDiscoveredDevice(
     string SourceId,
@@ -279,7 +280,14 @@ public sealed record DiscoveredWaterHeaterDevice(
     DiscoveredEnumFeature? Mode = null,
     DiscoveredToggleFeature? AwayMode = null,
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
-    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties)
+{
+    /// <summary>Starts and cancels a boost.</summary>
+    public DiscoveredToggleFeature? Boost { get; init; }
+
+    /// <summary>How long a started boost lasts, with the range the device accepts.</summary>
+    public DiscoveredNumericFeature? BoostDuration { get; init; }
+}
 
 /// <summary>A siren or alarm sounder. When <see cref="WarningComposite"/> is set, the slot StateKeys name
 /// SUB-properties the driver must read and write nested under <see cref="WarningWrapperKey"/>.</summary>
@@ -398,7 +406,17 @@ public sealed record DiscoveredCameraDevice(
     DiscoveredToggleFeature? ChimeEnabled = null,
     DiscoveredEnumFeature? ChimeSound = null,
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
-    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties)
+{
+    /// <summary>The light of the camera.</summary>
+    public DiscoveredToggleFeature? Light { get; init; }
+
+    /// <summary>The brightness of the light of the camera.</summary>
+    public DiscoveredNumericFeature? LightBrightness { get; init; }
+
+    /// <summary>The device events this camera can raise, such as <c>camera.doorbellPressed</c>.</summary>
+    public IReadOnlyList<string>? AvailableEventTypes { get; init; }
+}
 
 /// <summary>A discovered chime. <c>Command</c> carries the <c>play</c> verb; <c>Sound</c> offers the installed sounds
 /// and selects the one that plays; <c>Enabled</c> turns the chime on or off.</summary>
@@ -423,7 +441,11 @@ public sealed record DiscoveredApplianceDevice(
     DiscoveredTextFeature? Error = null,
     DiscoveredToggleFeature? IsOn = null,
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
-    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties)
+{
+    /// <summary>The compartments or cooking zones of the appliance.</summary>
+    public IReadOnlyList<DiscoveredApplianceChannel>? Channels { get; init; }
+}
 
 /// <summary>A discovered air purifier. <c>State</c> turns it on and off; the fan members mirror
 /// <see cref="DiscoveredFanDevice"/>, the readings mirror <see cref="DiscoveredSensorDevice"/>, and the filter members report the
@@ -451,5 +473,23 @@ public sealed record DiscoveredAirPurifierDevice(
     DiscoveredEnumFeature? HepaFilterChange = null,
     DiscoveredEnumFeature? CarbonFilterChange = null,
     DiscoveredEnumFeature? Command = null,
+    IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+
+/// <summary>A discovered electric vehicle charger. <c>State</c> is mandatory and reports the charger's state;
+/// every other slot is declared only when the device exposes it.</summary>
+public sealed record DiscoveredEvChargerDevice(
+    string SourceId, string FriendlyName, string? SourceTopic,
+    DiscoveredEnumFeature State,
+    DiscoveredToggleFeature? ChargingEnabled = null,
+    DiscoveredNumericFeature? MaximumChargeCurrent = null,
+    DiscoveredNumericFeature? CircuitCapacity = null,
+    DiscoveredNumericFeature? SessionEnergy = null,
+    DiscoveredNumericFeature? SessionDuration = null,
+    DiscoveredNumericFeature? Power = null,
+    DiscoveredNumericFeature? Energy = null,
+    DiscoveredEnumFeature? Mode = null,
+    DiscoveredTextFeature? Fault = null,
+    DiscoveredNumericFeature? StateOfCharge = null,
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
     : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);

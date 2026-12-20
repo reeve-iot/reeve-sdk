@@ -166,4 +166,162 @@ public sealed class DiscoveredDeviceWireTests
         read.Should().BeEquivalentTo(purifier);
         read!.Type.Should().Be(DeviceType.AirPurifier);
     }
+
+    [Fact]
+    public void A_discovered_ev_charger_crosses_the_wire_as_an_ev_charger_with_its_state_and_session()
+    {
+        TypedDiscoveredDevice charger = new DiscoveredEvChargerDevice("1:7", "Garage", null,
+            State: new DiscoveredEnumFeature("state", "State", false, EvChargerStateTokens.All),
+            ChargingEnabled: new DiscoveredToggleFeature("supply_state", "Charging enabled", true),
+            MaximumChargeCurrent: new DiscoveredNumericFeature("max_current", "Maximum current", true, 6, 32, 1, CanonicalUnits.Ampere),
+            SessionEnergy: new DiscoveredNumericFeature("session_energy", "Session energy", false, 0, null, null, CanonicalUnits.WattHour),
+            Fault: new DiscoveredTextFeature("fault", "Fault", false));
+
+        var json = JsonSerializer.Serialize(charger, JsonSerializerOptions.Web);
+        var read = JsonSerializer.Deserialize<TypedDiscoveredDevice>(json, JsonSerializerOptions.Web);
+
+        JsonElement.Parse(json).GetProperty("deviceKind").GetString().Should().Be("evCharger");
+        read.Should().BeOfType<DiscoveredEvChargerDevice>().Which.Should().BeEquivalentTo(charger);
+    }
+
+    [Fact]
+    public void An_ev_charger_with_every_slot_set_keeps_every_value_across_the_wire()
+    {
+        var charger = new EvChargerDevice(Guid.NewGuid(), "1:7", "Garage", Online: true,
+            LastUpdateUtc: new DateTimeOffset(2026, 12, 20, 8, 0, 0, TimeSpan.Zero),
+            State: EvChargerStateTokens.PluggedInCharging, ChargingEnabled: true, MaximumChargeCurrent: 16,
+            CircuitCapacity: 32, SessionEnergy: 4200, SessionDuration: 1800, Power: 3600, Energy: 98000,
+            Mode: "Manual", Fault: "over_current", StateOfCharge: 54);
+
+        var json = JsonSerializer.Serialize(charger, JsonSerializerOptions.Web);
+        var read = JsonSerializer.Deserialize<EvChargerDevice>(json, JsonSerializerOptions.Web);
+
+        read.Should().BeEquivalentTo(charger);
+        read!.Type.Should().Be(DeviceType.EvCharger);
+        CanonicalCapabilityCatalog.EvCharger.Select(d => d.Key).Should().Contain("evcharger.state");
+    }
+
+    [Fact]
+    public void A_discovered_appliance_keeps_the_range_of_each_channel_across_the_wire()
+    {
+        TypedDiscoveredDevice fridge = new DiscoveredApplianceDevice("1:8", "Fridge", null,
+            DeviceClass: new DiscoveredEnumFeature("device_class", "Class", false, [ApplianceDeviceClassTokens.Refrigerator]))
+        {
+            Channels =
+            [
+                new DiscoveredApplianceChannel(1, "Fridge")
+                {
+                    SourceId = "cabinet-1",
+                    TargetTemperature = new DiscoveredNumericFeature("fridge_target", "Target", true, 2, 8, 0.5, CanonicalUnits.Celsius),
+                    CurrentTemperature = new DiscoveredNumericFeature("fridge_current", "Current", false, null, null, null, CanonicalUnits.Celsius),
+                },
+                new DiscoveredApplianceChannel(2, "Freezer")
+                {
+                    TargetTemperature = new DiscoveredNumericFeature("freezer_target", "Target", true, -24, -16, 1, CanonicalUnits.Celsius),
+                    TemperatureLevel = new DiscoveredEnumFeature("freezer_level", "Level", true, ["eco", "max"]),
+                    IsOn = new DiscoveredToggleFeature("freezer_on", "On", false),
+                },
+            ],
+        };
+
+        var json = JsonSerializer.Serialize(fridge, JsonSerializerOptions.Web);
+        var read = JsonSerializer.Deserialize<TypedDiscoveredDevice>(json, JsonSerializerOptions.Web);
+
+        read.Should().BeOfType<DiscoveredApplianceDevice>().Which.Should().BeEquivalentTo(fridge);
+    }
+
+    [Fact]
+    public void An_appliance_keeps_its_channels_across_the_wire()
+    {
+        var fridge = new ApplianceDevice(Guid.NewGuid(), "1:8", "Fridge", Online: true, LastUpdateUtc: null,
+            DeviceClass: ApplianceDeviceClassTokens.Refrigerator)
+        {
+            Channels =
+            [
+                new ApplianceChannel(1, "Fridge") { TargetTemperature = 4, CurrentTemperature = 3.8 },
+                new ApplianceChannel(2, "Freezer") { TargetTemperature = -18, TemperatureLevel = "eco", IsOn = true },
+            ],
+        };
+
+        var json = JsonSerializer.Serialize(fridge, JsonSerializerOptions.Web);
+        var read = JsonSerializer.Deserialize<ApplianceDevice>(json, JsonSerializerOptions.Web);
+
+        read.Should().BeEquivalentTo(fridge);
+        CanonicalCapabilityCatalog.Appliance.Single(d => d.Kind == CapabilityKind.Channel).Key.Should().Be("appliance.channels");
+    }
+
+    [Fact]
+    public void A_discovered_camera_declares_its_light_and_the_doorbell_press()
+    {
+        TypedDiscoveredDevice camera = new DiscoveredCameraDevice("1:9", "Porch", null)
+        {
+            Light = new DiscoveredToggleFeature("light", "Light", true),
+            LightBrightness = new DiscoveredNumericFeature("light_level", "Brightness", true, 0, 100, 1, CanonicalUnits.Percent),
+            AvailableEventTypes = [DeviceEventTypeTokens.CameraDoorbellPressed],
+        };
+
+        var json = JsonSerializer.Serialize(camera, JsonSerializerOptions.Web);
+        var read = JsonSerializer.Deserialize<TypedDiscoveredDevice>(json, JsonSerializerOptions.Web);
+
+        read.Should().BeOfType<DiscoveredCameraDevice>().Which.Should().BeEquivalentTo(camera);
+    }
+
+    [Fact]
+    public void A_camera_keeps_its_light_across_the_wire()
+    {
+        var camera = new CameraDevice(Guid.NewGuid(), "1:9", "Porch", Online: true, LastUpdateUtc: null)
+        {
+            Light = true,
+            LightBrightness = 70,
+        };
+
+        var json = JsonSerializer.Serialize(camera, JsonSerializerOptions.Web);
+        var read = JsonSerializer.Deserialize<CameraDevice>(json, JsonSerializerOptions.Web);
+
+        read.Should().BeEquivalentTo(camera);
+    }
+
+    [Fact]
+    public void A_dimmable_outlet_channel_keeps_its_brightness_across_the_wire()
+    {
+        var discovered = new DiscoveredOutletDevice("1:10", "Strip", null,
+            [new DiscoveredSwitchChannel(0, "Socket", "state", true)
+            {
+                Brightness = new DiscoveredNumericFeature("level", "Brightness", true, 1, 100, 1, CanonicalUnits.Percent),
+            }]);
+        var outlet = new OutletDevice(Guid.NewGuid(), "1:10", "Strip", Online: true, LastUpdateUtc: null,
+            [new OutletChannel(0, true) { Brightness = 35 }]);
+
+        var discoveredRead = JsonSerializer.Deserialize<TypedDiscoveredDevice>(
+            JsonSerializer.Serialize<TypedDiscoveredDevice>(discovered, JsonSerializerOptions.Web), JsonSerializerOptions.Web);
+        var outletRead = JsonSerializer.Deserialize<OutletDevice>(
+            JsonSerializer.Serialize(outlet, JsonSerializerOptions.Web), JsonSerializerOptions.Web);
+
+        discoveredRead.Should().BeOfType<DiscoveredOutletDevice>().Which.Should().BeEquivalentTo(discovered);
+        outletRead.Should().BeEquivalentTo(outlet);
+    }
+
+    [Fact]
+    public void A_water_heater_keeps_its_boost_and_the_duration_range_across_the_wire()
+    {
+        TypedDiscoveredDevice discovered = new DiscoveredWaterHeaterDevice("1:11", "Boiler", null,
+            IsOn: new DiscoveredToggleFeature("on", "On", true))
+        {
+            Boost = new DiscoveredToggleFeature("boost", "Boost", true),
+            BoostDuration = new DiscoveredNumericFeature("boost_duration", "Boost duration", true, 1, 86400, 60, CanonicalUnits.Second),
+        };
+        var heater = new WaterHeaterDevice(Guid.NewGuid(), "1:11", "Boiler", Online: true, LastUpdateUtc: null, IsOn: true)
+        {
+            Boost = true,
+            BoostDuration = 3600,
+        };
+
+        var discoveredRead = JsonSerializer.Deserialize<TypedDiscoveredDevice>(
+            JsonSerializer.Serialize(discovered, JsonSerializerOptions.Web), JsonSerializerOptions.Web);
+        var heaterRead = JsonSerializer.Deserialize<WaterHeaterDevice>(
+            JsonSerializer.Serialize(heater, JsonSerializerOptions.Web), JsonSerializerOptions.Web);
+
+        discoveredRead.Should().BeOfType<DiscoveredWaterHeaterDevice>().Which.Should().BeEquivalentTo(discovered);
+        heaterRead.Should().BeEquivalentTo(heater);
+    }
 }

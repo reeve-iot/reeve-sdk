@@ -579,7 +579,28 @@ Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice.DiscoveredAlarmContro
 Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice.Equals(Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice? other) -> bool
 Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice.State.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature!
 Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice.State.init -> void
+Reeve.PluginAbstractions.DiscoveredApplianceChannel
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.<Clone>$() -> Reeve.PluginAbstractions.DiscoveredApplianceChannel!
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.CurrentTemperature.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.CurrentTemperature.init -> void
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.Deconstruct(out int Index, out string! Name) -> void
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.DiscoveredApplianceChannel(int Index, string! Name) -> void
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.Equals(Reeve.PluginAbstractions.DiscoveredApplianceChannel? other) -> bool
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.Index.get -> int
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.Index.init -> void
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.IsOn.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.IsOn.init -> void
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.Name.get -> string!
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.Name.init -> void
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.SourceId.get -> string?
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.SourceId.init -> void
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.TargetTemperature.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.TargetTemperature.init -> void
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.TemperatureLevel.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature?
+Reeve.PluginAbstractions.DiscoveredApplianceChannel.TemperatureLevel.init -> void
 Reeve.PluginAbstractions.DiscoveredApplianceDevice
+Reeve.PluginAbstractions.DiscoveredApplianceDevice.Channels.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.DiscoveredApplianceChannel!>?
+Reeve.PluginAbstractions.DiscoveredApplianceDevice.Channels.init -> void
 Reeve.PluginAbstractions.DiscoveredApplianceDevice.Command.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature?
 Reeve.PluginAbstractions.DiscoveredApplianceDevice.Command.init -> void
 Reeve.PluginAbstractions.DiscoveredApplianceDevice.Deconstruct(out string! SourceId, out string! FriendlyName, out string? SourceTopic, out Reeve.PluginAbstractions.DiscoveredEnumFeature? DeviceClass, out Reeve.PluginAbstractions.DiscoveredEnumFeature? OperationalState, out Reeve.PluginAbstractions.DiscoveredEnumFeature? Command, out Reeve.PluginAbstractions.DiscoveredEnumFeature? Mode, out Reeve.PluginAbstractions.DiscoveredTextFeature? Phase, out Reeve.PluginAbstractions.DiscoveredNumericFeature? RemainingTime, out Reeve.PluginAbstractions.DiscoveredTextFeature? Error, out Reeve.PluginAbstractions.DiscoveredToggleFeature? IsOn, out System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.DiscoveredUnmappedProperty!>? UnmappedProperties) -> void
@@ -600,6 +621,8 @@ Reeve.PluginAbstractions.DiscoveredApplianceDevice.Phase.init -> void
 Reeve.PluginAbstractions.DiscoveredApplianceDevice.RemainingTime.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
 Reeve.PluginAbstractions.DiscoveredApplianceDevice.RemainingTime.init -> void
 Reeve.PluginAbstractions.DiscoveredCameraDevice
+Reeve.PluginAbstractions.DiscoveredCameraDevice.AvailableEventTypes.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Reeve.PluginAbstractions.DiscoveredCameraDevice.AvailableEventTypes.init -> void
 Reeve.PluginAbstractions.DiscoveredCameraDevice.ChimeEnabled.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
 Reeve.PluginAbstractions.DiscoveredCameraDevice.ChimeEnabled.init -> void
 Reeve.PluginAbstractions.DiscoveredCameraDevice.ChimeSound.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature?
@@ -617,6 +640,10 @@ Reeve.PluginAbstractions.DiscoveredCameraDevice.ImageFlipVertical.get -> Reeve.P
 Reeve.PluginAbstractions.DiscoveredCameraDevice.ImageFlipVertical.init -> void
 Reeve.PluginAbstractions.DiscoveredCameraDevice.ImageRotation.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
 Reeve.PluginAbstractions.DiscoveredCameraDevice.ImageRotation.init -> void
+Reeve.PluginAbstractions.DiscoveredCameraDevice.Light.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
+Reeve.PluginAbstractions.DiscoveredCameraDevice.Light.init -> void
+Reeve.PluginAbstractions.DiscoveredCameraDevice.LightBrightness.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredCameraDevice.LightBrightness.init -> void
 Reeve.PluginAbstractions.DiscoveredCameraDevice.LivestreamPrivacy.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
 Reeve.PluginAbstractions.DiscoveredCameraDevice.LivestreamPrivacy.init -> void
 Reeve.PluginAbstractions.DiscoveredCameraDevice.MicrophoneAgc.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
@@ -791,6 +818,32 @@ Reeve.PluginAbstractions.DiscoveredEnumFeature.Options.get -> System.Collections
 Reeve.PluginAbstractions.DiscoveredEnumFeature.Options.init -> void
 Reeve.PluginAbstractions.DiscoveredEnumFeature.StateKey.get -> string!
 Reeve.PluginAbstractions.DiscoveredEnumFeature.StateKey.init -> void
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.ChargingEnabled.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.ChargingEnabled.init -> void
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.CircuitCapacity.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.CircuitCapacity.init -> void
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.Deconstruct(out string! SourceId, out string! FriendlyName, out string? SourceTopic, out Reeve.PluginAbstractions.DiscoveredEnumFeature! State, out Reeve.PluginAbstractions.DiscoveredToggleFeature? ChargingEnabled, out Reeve.PluginAbstractions.DiscoveredNumericFeature? MaximumChargeCurrent, out Reeve.PluginAbstractions.DiscoveredNumericFeature? CircuitCapacity, out Reeve.PluginAbstractions.DiscoveredNumericFeature? SessionEnergy, out Reeve.PluginAbstractions.DiscoveredNumericFeature? SessionDuration, out Reeve.PluginAbstractions.DiscoveredNumericFeature? Power, out Reeve.PluginAbstractions.DiscoveredNumericFeature? Energy, out Reeve.PluginAbstractions.DiscoveredEnumFeature? Mode, out Reeve.PluginAbstractions.DiscoveredTextFeature? Fault, out Reeve.PluginAbstractions.DiscoveredNumericFeature? StateOfCharge, out System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.DiscoveredUnmappedProperty!>? UnmappedProperties) -> void
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.DiscoveredEvChargerDevice(string! SourceId, string! FriendlyName, string? SourceTopic, Reeve.PluginAbstractions.DiscoveredEnumFeature! State, Reeve.PluginAbstractions.DiscoveredToggleFeature? ChargingEnabled = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? MaximumChargeCurrent = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? CircuitCapacity = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? SessionEnergy = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? SessionDuration = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? Power = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? Energy = null, Reeve.PluginAbstractions.DiscoveredEnumFeature? Mode = null, Reeve.PluginAbstractions.DiscoveredTextFeature? Fault = null, Reeve.PluginAbstractions.DiscoveredNumericFeature? StateOfCharge = null, System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.DiscoveredUnmappedProperty!>? UnmappedProperties = null) -> void
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.Energy.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.Energy.init -> void
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.Equals(Reeve.PluginAbstractions.DiscoveredEvChargerDevice? other) -> bool
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.Fault.get -> Reeve.PluginAbstractions.DiscoveredTextFeature?
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.Fault.init -> void
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.MaximumChargeCurrent.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.MaximumChargeCurrent.init -> void
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.Mode.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature?
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.Mode.init -> void
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.Power.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.Power.init -> void
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.SessionDuration.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.SessionDuration.init -> void
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.SessionEnergy.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.SessionEnergy.init -> void
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.State.get -> Reeve.PluginAbstractions.DiscoveredEnumFeature!
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.State.init -> void
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.StateOfCharge.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredEvChargerDevice.StateOfCharge.init -> void
 Reeve.PluginAbstractions.DiscoveredFanDevice
 Reeve.PluginAbstractions.DiscoveredFanDevice.BatteryLow.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
 Reeve.PluginAbstractions.DiscoveredFanDevice.BatteryLow.init -> void
@@ -1103,6 +1156,8 @@ Reeve.PluginAbstractions.DiscoveredSmokeCoDetectorDevice.TestMode.get -> Reeve.P
 Reeve.PluginAbstractions.DiscoveredSmokeCoDetectorDevice.TestMode.init -> void
 Reeve.PluginAbstractions.DiscoveredSwitchChannel
 Reeve.PluginAbstractions.DiscoveredSwitchChannel.<Clone>$() -> Reeve.PluginAbstractions.DiscoveredSwitchChannel!
+Reeve.PluginAbstractions.DiscoveredSwitchChannel.Brightness.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredSwitchChannel.Brightness.init -> void
 Reeve.PluginAbstractions.DiscoveredSwitchChannel.Deconstruct(out int Index, out string! Name, out string! StateKey, out bool IsControllable) -> void
 Reeve.PluginAbstractions.DiscoveredSwitchChannel.DiscoveredSwitchChannel(int Index, string! Name, string! StateKey, bool IsControllable) -> void
 Reeve.PluginAbstractions.DiscoveredSwitchChannel.Equals(Reeve.PluginAbstractions.DiscoveredSwitchChannel? other) -> bool
@@ -1223,6 +1278,10 @@ Reeve.PluginAbstractions.DiscoveredValveDevice.State.init -> void
 Reeve.PluginAbstractions.DiscoveredWaterHeaterDevice
 Reeve.PluginAbstractions.DiscoveredWaterHeaterDevice.AwayMode.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
 Reeve.PluginAbstractions.DiscoveredWaterHeaterDevice.AwayMode.init -> void
+Reeve.PluginAbstractions.DiscoveredWaterHeaterDevice.Boost.get -> Reeve.PluginAbstractions.DiscoveredToggleFeature?
+Reeve.PluginAbstractions.DiscoveredWaterHeaterDevice.Boost.init -> void
+Reeve.PluginAbstractions.DiscoveredWaterHeaterDevice.BoostDuration.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
+Reeve.PluginAbstractions.DiscoveredWaterHeaterDevice.BoostDuration.init -> void
 Reeve.PluginAbstractions.DiscoveredWaterHeaterDevice.CurrentTemperature.get -> Reeve.PluginAbstractions.DiscoveredNumericFeature?
 Reeve.PluginAbstractions.DiscoveredWaterHeaterDevice.CurrentTemperature.init -> void
 Reeve.PluginAbstractions.DiscoveredWaterHeaterDevice.Deconstruct(out string! SourceId, out string! FriendlyName, out string? SourceTopic, out Reeve.PluginAbstractions.DiscoveredToggleFeature! IsOn, out Reeve.PluginAbstractions.DiscoveredNumericFeature? CurrentTemperature, out Reeve.PluginAbstractions.DiscoveredNumericFeature? TargetTemperature, out Reeve.PluginAbstractions.DiscoveredEnumFeature? Mode, out Reeve.PluginAbstractions.DiscoveredToggleFeature? AwayMode, out System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.DiscoveredUnmappedProperty!>? UnmappedProperties) -> void
@@ -2320,6 +2379,9 @@ override Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice.<Clone>$() -
 override Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice.GetHashCode() -> int
 override Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice.ToString() -> string!
+override Reeve.PluginAbstractions.DiscoveredApplianceChannel.Equals(object? obj) -> bool
+override Reeve.PluginAbstractions.DiscoveredApplianceChannel.GetHashCode() -> int
+override Reeve.PluginAbstractions.DiscoveredApplianceChannel.ToString() -> string!
 override Reeve.PluginAbstractions.DiscoveredApplianceDevice.<Clone>$() -> Reeve.PluginAbstractions.DiscoveredApplianceDevice!
 override Reeve.PluginAbstractions.DiscoveredApplianceDevice.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.DiscoveredApplianceDevice.GetHashCode() -> int
@@ -2350,6 +2412,10 @@ override Reeve.PluginAbstractions.DiscoveredCoverDevice.ToString() -> string!
 override Reeve.PluginAbstractions.DiscoveredEnumFeature.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.DiscoveredEnumFeature.GetHashCode() -> int
 override Reeve.PluginAbstractions.DiscoveredEnumFeature.ToString() -> string!
+override Reeve.PluginAbstractions.DiscoveredEvChargerDevice.<Clone>$() -> Reeve.PluginAbstractions.DiscoveredEvChargerDevice!
+override Reeve.PluginAbstractions.DiscoveredEvChargerDevice.Equals(object? obj) -> bool
+override Reeve.PluginAbstractions.DiscoveredEvChargerDevice.GetHashCode() -> int
+override Reeve.PluginAbstractions.DiscoveredEvChargerDevice.ToString() -> string!
 override Reeve.PluginAbstractions.DiscoveredFanDevice.<Clone>$() -> Reeve.PluginAbstractions.DiscoveredFanDevice!
 override Reeve.PluginAbstractions.DiscoveredFanDevice.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.DiscoveredFanDevice.GetHashCode() -> int
@@ -2596,6 +2662,7 @@ override sealed Reeve.PluginAbstractions.DiscoveredChimeDevice.Equals(Reeve.Plug
 override sealed Reeve.PluginAbstractions.DiscoveredClimateDevice.Equals(Reeve.PluginAbstractions.TypedDiscoveredDevice? other) -> bool
 override sealed Reeve.PluginAbstractions.DiscoveredCoordinatorDevice.Equals(Reeve.PluginAbstractions.TypedDiscoveredDevice? other) -> bool
 override sealed Reeve.PluginAbstractions.DiscoveredCoverDevice.Equals(Reeve.PluginAbstractions.TypedDiscoveredDevice? other) -> bool
+override sealed Reeve.PluginAbstractions.DiscoveredEvChargerDevice.Equals(Reeve.PluginAbstractions.TypedDiscoveredDevice? other) -> bool
 override sealed Reeve.PluginAbstractions.DiscoveredFanDevice.Equals(Reeve.PluginAbstractions.TypedDiscoveredDevice? other) -> bool
 override sealed Reeve.PluginAbstractions.DiscoveredGasDetectorDevice.Equals(Reeve.PluginAbstractions.TypedDiscoveredDevice? other) -> bool
 override sealed Reeve.PluginAbstractions.DiscoveredHumidifierDevice.Equals(Reeve.PluginAbstractions.TypedDiscoveredDevice? other) -> bool
@@ -2694,6 +2761,8 @@ static Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.operator !=(Reeve.Pl
 static Reeve.PluginAbstractions.DiscoveredAirPurifierDevice.operator ==(Reeve.PluginAbstractions.DiscoveredAirPurifierDevice? left, Reeve.PluginAbstractions.DiscoveredAirPurifierDevice? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice.operator !=(Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice? left, Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice.operator ==(Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice? left, Reeve.PluginAbstractions.DiscoveredAlarmControlPanelDevice? right) -> bool
+static Reeve.PluginAbstractions.DiscoveredApplianceChannel.operator !=(Reeve.PluginAbstractions.DiscoveredApplianceChannel? left, Reeve.PluginAbstractions.DiscoveredApplianceChannel? right) -> bool
+static Reeve.PluginAbstractions.DiscoveredApplianceChannel.operator ==(Reeve.PluginAbstractions.DiscoveredApplianceChannel? left, Reeve.PluginAbstractions.DiscoveredApplianceChannel? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredApplianceDevice.operator !=(Reeve.PluginAbstractions.DiscoveredApplianceDevice? left, Reeve.PluginAbstractions.DiscoveredApplianceDevice? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredApplianceDevice.operator ==(Reeve.PluginAbstractions.DiscoveredApplianceDevice? left, Reeve.PluginAbstractions.DiscoveredApplianceDevice? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredCameraDevice.operator !=(Reeve.PluginAbstractions.DiscoveredCameraDevice? left, Reeve.PluginAbstractions.DiscoveredCameraDevice? right) -> bool
@@ -2710,6 +2779,8 @@ static Reeve.PluginAbstractions.DiscoveredCoverDevice.operator !=(Reeve.PluginAb
 static Reeve.PluginAbstractions.DiscoveredCoverDevice.operator ==(Reeve.PluginAbstractions.DiscoveredCoverDevice? left, Reeve.PluginAbstractions.DiscoveredCoverDevice? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredEnumFeature.operator !=(Reeve.PluginAbstractions.DiscoveredEnumFeature? left, Reeve.PluginAbstractions.DiscoveredEnumFeature? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredEnumFeature.operator ==(Reeve.PluginAbstractions.DiscoveredEnumFeature? left, Reeve.PluginAbstractions.DiscoveredEnumFeature? right) -> bool
+static Reeve.PluginAbstractions.DiscoveredEvChargerDevice.operator !=(Reeve.PluginAbstractions.DiscoveredEvChargerDevice? left, Reeve.PluginAbstractions.DiscoveredEvChargerDevice? right) -> bool
+static Reeve.PluginAbstractions.DiscoveredEvChargerDevice.operator ==(Reeve.PluginAbstractions.DiscoveredEvChargerDevice? left, Reeve.PluginAbstractions.DiscoveredEvChargerDevice? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredFanDevice.operator !=(Reeve.PluginAbstractions.DiscoveredFanDevice? left, Reeve.PluginAbstractions.DiscoveredFanDevice? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredFanDevice.operator ==(Reeve.PluginAbstractions.DiscoveredFanDevice? left, Reeve.PluginAbstractions.DiscoveredFanDevice? right) -> bool
 static Reeve.PluginAbstractions.DiscoveredGasDetectorDevice.operator !=(Reeve.PluginAbstractions.DiscoveredGasDetectorDevice? left, Reeve.PluginAbstractions.DiscoveredGasDetectorDevice? right) -> bool

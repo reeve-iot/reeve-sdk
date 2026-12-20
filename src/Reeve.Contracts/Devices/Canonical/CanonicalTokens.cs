@@ -830,3 +830,31 @@ public static class AirPurifierCommandTokens
     /// <summary>All canonical tokens for <c>airpurifier.command</c>.</summary>
     public static IReadOnlyList<string> All { get; } = new[] { ResetHepaFilter, ResetCarbonFilter };
 }
+
+/// <summary>Canonical tokens for the state of an <see cref="EvChargerDevice"/> (<c>evcharger.state</c>), as the charger reports it.</summary>
+public static class EvChargerStateTokens
+{
+    /// <summary>No vehicle is plugged in.</summary>
+    public const string NotPluggedIn = "not_plugged_in";
+
+    /// <summary>A vehicle is plugged in and asks for no energy.</summary>
+    public const string PluggedInNoDemand = "plugged_in_no_demand";
+
+    /// <summary>A vehicle is plugged in and asks for energy.</summary>
+    public const string PluggedInDemand = "plugged_in_demand";
+
+    /// <summary>A vehicle is plugged in and charging.</summary>
+    public const string PluggedInCharging = "plugged_in_charging";
+
+    /// <summary>A vehicle is plugged in and discharging into the grid or the home.</summary>
+    public const string PluggedInDischarging = "plugged_in_discharging";
+
+    /// <summary>The session is ending.</summary>
+    public const string SessionEnding = "session_ending";
+
+    /// <summary>The charger has a fault.</summary>
+    public const string Fault = "fault";
+
+    /// <summary>All canonical tokens for <c>evcharger.state</c>.</summary>
+    public static IReadOnlyList<string> All { get; } = new[] { NotPluggedIn, PluggedInNoDemand, PluggedInDemand, PluggedInCharging, PluggedInDischarging, SessionEnding, Fault };
+}

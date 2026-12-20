@@ -7,6 +7,28 @@ change.
 
 ## Unreleased
 
+## 1.11.0 - 2026-12-20
+
+### Added
+
+- The `EvCharger` device type (`DeviceType.EvCharger = 24`, `EvChargerDevice`, `DiscoveredEvChargerDevice`) models an
+  electric vehicle charger. `evcharger.state` takes the charger's own states (`EvChargerStateTokens`:
+  `not_plugged_in`, `plugged_in_no_demand`, `plugged_in_demand`, `plugged_in_charging`, `plugged_in_discharging`,
+  `session_ending`, `fault`). The other members are `chargingEnabled`, `maximumChargeCurrent`, `circuitCapacity`,
+  `sessionEnergy`, `sessionDuration`, `power`, `energy`, `mode`, `fault` and `stateOfCharge`.
+- `ApplianceDevice.Channels` and `DiscoveredApplianceDevice.Channels` describe the compartments or cooking zones of an
+  appliance, one `ApplianceChannel` / `DiscoveredApplianceChannel` each, with `targetTemperature`, `currentTemperature`,
+  `temperatureLevel` and `isOn`. A discovered channel declares each feature with its own range.
+- `CameraDevice` gains `Light` and `LightBrightness`, and `DiscoveredCameraDevice` gains `Light`, `LightBrightness` and
+  `AvailableEventTypes`, so a camera can declare that it raises `camera.doorbellPressed`.
+- `OutletChannel.Brightness` and `DiscoveredSwitchChannel.Brightness` carry the dimming level of an outlet channel.
+  A switch channel ignores the discovered one.
+- `WaterHeaterDevice` and `DiscoveredWaterHeaterDevice` gain `Boost` and `BoostDuration`.
+
+### Changed
+
+- The WIT package is `reeve:plugin@1.0.3`; `deviceKind` lists `evCharger`.
+
 ## 1.10.0 - 2026-12-20
 
 ### Added

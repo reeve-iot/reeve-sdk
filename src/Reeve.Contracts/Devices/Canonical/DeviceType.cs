@@ -86,5 +86,9 @@ public enum DeviceType
 
     /// <summary>An air purifier that cleans the air with a fan and filters, reports the air it measures and
     /// the condition of its filters, modelled by <see cref="AirPurifierDevice"/>.</summary>
-    AirPurifier = 23
+    AirPurifier = 23,
+
+    /// <summary>An electric vehicle charger (EVSE) that supplies a plugged-in vehicle and reports the session and
+    /// the power it delivers, modelled by <see cref="EvChargerDevice"/>.</summary>
+    EvCharger = 24
 }

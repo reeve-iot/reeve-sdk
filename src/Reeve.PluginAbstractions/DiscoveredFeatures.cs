@@ -6,6 +6,29 @@ public sealed record DiscoveredSwitchChannel(int Index, string Name, string Stat
 {
     /// <summary>Stable identity within the channel list, used to match this channel across re-descriptions.</summary>
     public string? SourceId { get; init; }
+
+    /// <summary>The dimming level of this channel. Only an outlet channel declares it; a switch channel ignores it.</summary>
+    public DiscoveredNumericFeature? Brightness { get; init; }
+}
+
+/// <summary>One compartment or cooking zone of an appliance. Each feature carries its own range, so channels of one appliance
+/// can differ (a refrigerator and its freezer). <see cref="Index"/> is the plugin-assigned stable number of the channel.</summary>
+public sealed record DiscoveredApplianceChannel(int Index, string Name)
+{
+    /// <summary>Stable identity within the channel list, used to match this channel across re-descriptions.</summary>
+    public string? SourceId { get; init; }
+
+    /// <summary>The temperature this channel is set to hold, with its own range.</summary>
+    public DiscoveredNumericFeature? TargetTemperature { get; init; }
+
+    /// <summary>The temperature this channel measures.</summary>
+    public DiscoveredNumericFeature? CurrentTemperature { get; init; }
+
+    /// <summary>The temperature levels this channel offers and the one it is set to.</summary>
+    public DiscoveredEnumFeature? TemperatureLevel { get; init; }
+
+    /// <summary>Whether this channel is on.</summary>
+    public DiscoveredToggleFeature? IsOn { get; init; }
 }
 
 /// <summary>One physical button of a scene controller. Stateless; <see cref="Index"/> is the plugin-assigned opaque

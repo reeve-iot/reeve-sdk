@@ -240,7 +240,7 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("humidifier.batteryLow", CapabilityKind.Toggle, "Battery low") { Role = CapabilityRole.Diagnostic },
     };
 
-    /// <summary>Canonical capabilities for <see cref="DeviceType.WaterHeater"/> (5).</summary>
+    /// <summary>Canonical capabilities for <see cref="DeviceType.WaterHeater"/> (7).</summary>
     public static IReadOnlyList<CanonicalCapabilityDescriptor> WaterHeater { get; } = new CanonicalCapabilityDescriptor[]
     {
         new CanonicalCapabilityDescriptor("waterheater.isOn", CapabilityKind.Toggle, "Is on"),
@@ -248,6 +248,8 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("waterheater.targetTemperature", CapabilityKind.Number, "Target temperature", Unit: "celsius"),
         new CanonicalCapabilityDescriptor("waterheater.mode", CapabilityKind.OpenEnum, "Mode"),
         new CanonicalCapabilityDescriptor("waterheater.awayMode", CapabilityKind.Toggle, "Away mode"),
+        new CanonicalCapabilityDescriptor("waterheater.boost", CapabilityKind.Toggle, "Boost"),
+        new CanonicalCapabilityDescriptor("waterheater.boostDuration", CapabilityKind.Number, "Boost duration", Unit: "second", Min: 1.0d, Max: 2147483647.0d) { Role = CapabilityRole.Setting },
     };
 
     /// <summary>Canonical capabilities for <see cref="DeviceType.Vacuum"/> (6).</summary>
@@ -291,7 +293,7 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("alarmcontrolpanel.batteryLow", CapabilityKind.Toggle, "Battery low") { Role = CapabilityRole.Diagnostic },
     };
 
-    /// <summary>Canonical capabilities for <see cref="DeviceType.Camera"/> (31).</summary>
+    /// <summary>Canonical capabilities for <see cref="DeviceType.Camera"/> (33).</summary>
     public static IReadOnlyList<CanonicalCapabilityDescriptor> Camera { get; } = new CanonicalCapabilityDescriptor[]
     {
         new CanonicalCapabilityDescriptor("camera.streamState", CapabilityKind.Enum, "Stream state", AllowedTokens: new[] { "idle", "streaming", "unavailable" }) { Role = CapabilityRole.Diagnostic },
@@ -325,6 +327,8 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("camera.statusLightBrightness", CapabilityKind.Enum, "Status light brightness", AllowedTokens: new[] { "auto", "low", "medium", "high" }) { Role = CapabilityRole.Setting },
         new CanonicalCapabilityDescriptor("camera.chimeEnabled", CapabilityKind.Toggle, "Chime enabled") { Role = CapabilityRole.Setting },
         new CanonicalCapabilityDescriptor("camera.chimeSound", CapabilityKind.OpenEnum, "Chime sound") { Role = CapabilityRole.Setting },
+        new CanonicalCapabilityDescriptor("camera.light", CapabilityKind.Toggle, "Light"),
+        new CanonicalCapabilityDescriptor("camera.lightBrightness", CapabilityKind.Number, "Light brightness", Unit: "percent", Min: 0.0d, Max: 100.0d),
     };
 
     /// <summary>Canonical capabilities for <see cref="DeviceType.Chime"/> (3).</summary>
@@ -335,7 +339,7 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("chime.enabled", CapabilityKind.Toggle, "Enabled") { Role = CapabilityRole.Setting },
     };
 
-    /// <summary>Canonical capabilities for <see cref="DeviceType.Appliance"/> (8).</summary>
+    /// <summary>Canonical capabilities for <see cref="DeviceType.Appliance"/> (9).</summary>
     public static IReadOnlyList<CanonicalCapabilityDescriptor> Appliance { get; } = new CanonicalCapabilityDescriptor[]
     {
         new CanonicalCapabilityDescriptor("appliance.deviceClass", CapabilityKind.Enum, "Device class", AllowedTokens: new[] { "microwave_oven", "oven", "cooktop", "dishwasher", "laundry_washer", "laundry_dryer", "refrigerator" }),
@@ -346,6 +350,7 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("appliance.remainingTime", CapabilityKind.Number, "Remaining time", Unit: "second", Min: 0.0d, Max: 259200.0d),
         new CanonicalCapabilityDescriptor("appliance.error", CapabilityKind.Text, "Error"),
         new CanonicalCapabilityDescriptor("appliance.isOn", CapabilityKind.Toggle, "Is on"),
+        new CanonicalCapabilityDescriptor("appliance.channels", CapabilityKind.Channel, "Channels"),
     };
 
     /// <summary>Canonical capabilities for <see cref="DeviceType.AirPurifier"/> (21).</summary>
@@ -372,6 +377,22 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("airpurifier.hepaFilterChange", CapabilityKind.Enum, "Hepa filter change", AllowedTokens: new[] { "ok", "warning", "critical" }),
         new CanonicalCapabilityDescriptor("airpurifier.carbonFilterChange", CapabilityKind.Enum, "Carbon filter change", AllowedTokens: new[] { "ok", "warning", "critical" }),
         new CanonicalCapabilityDescriptor("airpurifier.command", CapabilityKind.Enum, "Command", AllowedTokens: new[] { "reset_hepa_filter", "reset_carbon_filter" }) { IsCommand = true },
+    };
+
+    /// <summary>Canonical capabilities for <see cref="DeviceType.EvCharger"/> (11).</summary>
+    public static IReadOnlyList<CanonicalCapabilityDescriptor> EvCharger { get; } = new CanonicalCapabilityDescriptor[]
+    {
+        new CanonicalCapabilityDescriptor("evcharger.state", CapabilityKind.Enum, "State", AllowedTokens: new[] { "not_plugged_in", "plugged_in_no_demand", "plugged_in_demand", "plugged_in_charging", "plugged_in_discharging", "session_ending", "fault" }),
+        new CanonicalCapabilityDescriptor("evcharger.chargingEnabled", CapabilityKind.Toggle, "Charging enabled"),
+        new CanonicalCapabilityDescriptor("evcharger.maximumChargeCurrent", CapabilityKind.Number, "Maximum charge current", Unit: "ampere") { Role = CapabilityRole.Setting },
+        new CanonicalCapabilityDescriptor("evcharger.circuitCapacity", CapabilityKind.Number, "Circuit capacity", Unit: "ampere") { Role = CapabilityRole.Diagnostic },
+        new CanonicalCapabilityDescriptor("evcharger.sessionEnergy", CapabilityKind.Number, "Session energy", Unit: "watt_hour"),
+        new CanonicalCapabilityDescriptor("evcharger.sessionDuration", CapabilityKind.Number, "Session duration", Unit: "second"),
+        new CanonicalCapabilityDescriptor("evcharger.power", CapabilityKind.Number, "Power", Unit: "watt"),
+        new CanonicalCapabilityDescriptor("evcharger.energy", CapabilityKind.Number, "Energy", Unit: "watt_hour"),
+        new CanonicalCapabilityDescriptor("evcharger.mode", CapabilityKind.OpenEnum, "Mode"),
+        new CanonicalCapabilityDescriptor("evcharger.fault", CapabilityKind.Text, "Fault"),
+        new CanonicalCapabilityDescriptor("evcharger.stateOfCharge", CapabilityKind.Number, "State of charge", Unit: "percent", Min: 0.0d, Max: 100.0d),
     };
 
     /// <summary>All real device types mapped to their canonical capability lists (DeviceType enum order).</summary>
@@ -401,5 +422,6 @@ public static class CanonicalCapabilityCatalog
             [DeviceType.Chime] = Chime,
             [DeviceType.Appliance] = Appliance,
             [DeviceType.AirPurifier] = AirPurifier,
+            [DeviceType.EvCharger] = EvCharger,
         };
 }

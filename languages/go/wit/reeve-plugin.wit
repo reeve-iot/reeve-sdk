@@ -1,4 +1,4 @@
-package reeve:plugin@1.0.2;
+package reeve:plugin@1.0.3;
 
 /// Shared data contracts crossing the host<->plugin boundary.
 ///
@@ -169,9 +169,11 @@ interface host {
     /// `deviceKind` is an APPEND-ONLY closed set: "switch","light","outlet","sensor","climate","cover",
     /// "lock","fan","smokeCoDetector","gasDetector","valve","humidifier","waterHeater","siren",
     /// "mediaPlayer","alarmControlPanel","sceneController","coordinator","vacuum","camera","chime" (SDK 1.6.0),
-    /// "appliance" (SDK 1.7.0), "airPurifier" (SDK 1.10.0), and "unknown". A field added to a kind later carries the same mark: the "sensor"
+    /// "appliance" (SDK 1.7.0), "airPurifier" (SDK 1.10.0), "evCharger" (SDK 1.11.0), and "unknown". A field added to a kind later carries the same mark: the "sensor"
     /// fields "rainDetected" and "freezeDetected" (SDK 1.6.0) and "energyPrice" and "energyPriceCurrency"
-    /// (SDK 1.7.0). A host older than the mark drops the field.
+    /// (SDK 1.7.0), the "camera" fields "light", "lightBrightness" and "availableEventTypes", the "waterHeater" fields "boost" and
+    /// "boostDuration", the "appliance" field "channels" and the "brightness" field of an "outlet" channel (SDK 1.11.0).
+    /// A host older than the mark drops the field.
     /// For a .NET build `reeve-plugindev pack` raises `minSdkVersion` from `deps.json`; a WASM build has none, so a
     /// guest that emits a kind or field marked with an SDK version must declare at least that version as its
     /// `minSdkVersion`.
