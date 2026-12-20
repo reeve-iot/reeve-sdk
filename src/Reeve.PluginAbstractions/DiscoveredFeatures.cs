@@ -6,9 +6,6 @@ public sealed record DiscoveredSwitchChannel(int Index, string Name, string Stat
 {
     /// <summary>Stable identity within the channel list, used to match this channel across re-descriptions.</summary>
     public string? SourceId { get; init; }
-
-    /// <summary>The dimming level of this channel. Only an outlet channel declares it; a switch channel ignores it.</summary>
-    public DiscoveredNumericFeature? Brightness { get; init; }
 }
 
 /// <summary>One compartment or cooking zone of an appliance. Each feature carries its own range, so channels of one appliance
@@ -38,6 +35,10 @@ public sealed record DiscoveredSceneControllerChannel(int Index, string Name, IR
     /// <summary>Stable identity within the button list, used to match this button across re-descriptions.</summary>
     public string? SourceId { get; init; }
 }
+
+/// <summary>The dimming level of one channel of a discovered outlet; <see cref="ChannelIndex"/> is the
+/// <see cref="DiscoveredSwitchChannel.Index"/> of the channel it belongs to.</summary>
+public sealed record DiscoveredChannelBrightness(int ChannelIndex, DiscoveredNumericFeature Brightness);
 
 public sealed record DiscoveredToggleFeature(string StateKey, string DisplayName, bool IsControllable);
 

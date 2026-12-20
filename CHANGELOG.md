@@ -21,8 +21,8 @@ change.
   `temperatureLevel` and `isOn`. A discovered channel declares each feature with its own range.
 - `CameraDevice` gains `Light` and `LightBrightness`, and `DiscoveredCameraDevice` gains `Light`, `LightBrightness` and
   `AvailableEventTypes`, so a camera can declare that it raises `camera.doorbellPressed`.
-- `OutletChannel.Brightness` and `DiscoveredSwitchChannel.Brightness` carry the dimming level of an outlet channel.
-  A switch channel ignores the discovered one.
+- `OutletChannel.Brightness` and `DiscoveredOutletDevice.ChannelBrightness` carry the dimming level of an outlet channel.
+ 
 - `WaterHeaterDevice` and `DiscoveredWaterHeaterDevice` gain `Boost` and `BoostDuration`.
 
 ### Changed

@@ -29,7 +29,7 @@ public sealed record OutletChannel(
 }
 
 /// <summary>One compartment or cooking zone of an <see cref="ApplianceDevice"/>: a refrigerator cabinet, a cooktop
-/// surface or an oven cavity. Bracketed plugin-assigned stable number identity (<c>appliance.channels[0].targetTemperature</c>), no +1.</summary>
+/// surface or an oven cavity. The index is a plugin-assigned stable number, no +1.</summary>
 public sealed record ApplianceChannel(
     int Index,
     string? Label = null)

@@ -914,11 +914,11 @@ Reeve.Contracts.Devices.Canonical.EvChargerDevice.ChargingEnabled.get -> bool?
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.ChargingEnabled.init -> void
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.CircuitCapacity.get -> double?
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.CircuitCapacity.init -> void
-Reeve.Contracts.Devices.Canonical.EvChargerDevice.Deconstruct(out System.Guid Id, out string! SourceId, out string! FriendlyName, out bool Online, out System.DateTimeOffset? LastUpdateUtc, out string! State, out bool? ChargingEnabled, out double? MaximumChargeCurrent, out double? CircuitCapacity, out double? SessionEnergy, out int? SessionDuration, out double? Power, out double? Energy, out string? Mode, out string? Fault, out double? StateOfCharge, out System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties) -> void
+Reeve.Contracts.Devices.Canonical.EvChargerDevice.Deconstruct(out System.Guid Id, out string! SourceId, out string! FriendlyName, out bool Online, out System.DateTimeOffset? LastUpdateUtc, out string? State, out bool? ChargingEnabled, out double? MaximumChargeCurrent, out double? CircuitCapacity, out double? SessionEnergy, out int? SessionDuration, out double? Power, out double? Energy, out string? Mode, out string? Fault, out double? StateOfCharge, out System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties) -> void
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.Energy.get -> double?
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.Energy.init -> void
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.Equals(Reeve.Contracts.Devices.Canonical.EvChargerDevice? other) -> bool
-Reeve.Contracts.Devices.Canonical.EvChargerDevice.EvChargerDevice(System.Guid Id, string! SourceId, string! FriendlyName, bool Online, System.DateTimeOffset? LastUpdateUtc, string! State, bool? ChargingEnabled = null, double? MaximumChargeCurrent = null, double? CircuitCapacity = null, double? SessionEnergy = null, int? SessionDuration = null, double? Power = null, double? Energy = null, string? Mode = null, string? Fault = null, double? StateOfCharge = null, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties = null) -> void
+Reeve.Contracts.Devices.Canonical.EvChargerDevice.EvChargerDevice(System.Guid Id, string! SourceId, string! FriendlyName, bool Online, System.DateTimeOffset? LastUpdateUtc, string? State = null, bool? ChargingEnabled = null, double? MaximumChargeCurrent = null, double? CircuitCapacity = null, double? SessionEnergy = null, int? SessionDuration = null, double? Power = null, double? Energy = null, string? Mode = null, string? Fault = null, double? StateOfCharge = null, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties = null) -> void
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.Fault.get -> string?
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.Fault.init -> void
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.MaximumChargeCurrent.get -> double?
@@ -931,7 +931,7 @@ Reeve.Contracts.Devices.Canonical.EvChargerDevice.SessionDuration.get -> int?
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.SessionDuration.init -> void
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.SessionEnergy.get -> double?
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.SessionEnergy.init -> void
-Reeve.Contracts.Devices.Canonical.EvChargerDevice.State.get -> string!
+Reeve.Contracts.Devices.Canonical.EvChargerDevice.State.get -> string?
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.State.init -> void
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.StateOfCharge.get -> double?
 Reeve.Contracts.Devices.Canonical.EvChargerDevice.StateOfCharge.init -> void
@@ -1311,7 +1311,7 @@ Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.AwayMode.get -> bool?
 Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.AwayMode.init -> void
 Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.Boost.get -> bool?
 Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.Boost.init -> void
-Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.BoostDuration.get -> int?
+Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.BoostDuration.get -> long?
 Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.BoostDuration.init -> void
 Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.CurrentTemperature.get -> double?
 Reeve.Contracts.Devices.Canonical.WaterHeaterDevice.CurrentTemperature.init -> void

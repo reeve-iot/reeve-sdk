@@ -85,7 +85,11 @@ public sealed record DiscoveredOutletDevice(
     DiscoveredEnumFeature? PowerOnBehavior = null,
     DiscoveredEnumFeature? ChildLock = null,
     DiscoveredEnumFeature? IndicatorMode = null)
-    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties)
+{
+    /// <summary>The dimming level of each dimmable channel. Only an outlet has this slot, so a switch cannot declare one.</summary>
+    public IReadOnlyList<DiscoveredChannelBrightness>? ChannelBrightness { get; init; }
+}
 
 public sealed record DiscoveredSensorDevice(
     string SourceId, string FriendlyName, string? SourceTopic,
@@ -282,7 +286,7 @@ public sealed record DiscoveredWaterHeaterDevice(
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
     : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties)
 {
-    /// <summary>Starts and cancels a boost.</summary>
+    /// <summary>Starts and cancels a boost. Declared only together with <see cref="BoostDuration"/>.</summary>
     public DiscoveredToggleFeature? Boost { get; init; }
 
     /// <summary>How long a started boost lasts, with the range the device accepts.</summary>
@@ -414,7 +418,8 @@ public sealed record DiscoveredCameraDevice(
     /// <summary>The brightness of the light of the camera.</summary>
     public DiscoveredNumericFeature? LightBrightness { get; init; }
 
-    /// <summary>The device events this camera can raise, such as <c>camera.doorbellPressed</c>.</summary>
+    /// <summary>The device events this camera declares it can raise, such as <c>camera.doorbellPressed</c>. Null means the
+    /// camera declares none, which is not the same as raising none.</summary>
     public IReadOnlyList<string>? AvailableEventTypes { get; init; }
 }
 
@@ -476,11 +481,11 @@ public sealed record DiscoveredAirPurifierDevice(
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
     : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
 
-/// <summary>A discovered electric vehicle charger. <c>State</c> is mandatory and reports the charger's state;
-/// every other slot is declared only when the device exposes it.</summary>
+/// <summary>A discovered electric vehicle charger. The device kind makes it a charger; every slot is declared only
+/// when the device exposes it, and <c>State</c> reports the charger's state.</summary>
 public sealed record DiscoveredEvChargerDevice(
     string SourceId, string FriendlyName, string? SourceTopic,
-    DiscoveredEnumFeature State,
+    DiscoveredEnumFeature? State = null,
     DiscoveredToggleFeature? ChargingEnabled = null,
     DiscoveredNumericFeature? MaximumChargeCurrent = null,
     DiscoveredNumericFeature? CircuitCapacity = null,

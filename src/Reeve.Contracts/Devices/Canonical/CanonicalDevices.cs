@@ -280,12 +280,14 @@ public sealed record WaterHeaterDevice(
     IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null)
     : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.WaterHeater, Online, LastUpdateUtc, UnmappedProperties)
 {
-    /// <summary>Whether a boost is running. Turning it on starts a boost that lasts <see cref="BoostDuration"/>.</summary>
+    /// <summary>Whether a boost is running. Turning it on starts a boost that lasts <see cref="BoostDuration"/>; turning it off cancels the boost.</summary>
     public bool? Boost { get; init; }
 
-    /// <summary>How long a started boost lasts, in seconds.</summary>
-    [CanonicalUnit(CanonicalUnits.Second), Range(1, int.MaxValue), CanonicalRole(CapabilityRole.Setting)]
-    public int? BoostDuration { get; init; }
+    /// <summary>How long a started boost lasts, in seconds. A boost always has a duration, so a device declares
+    /// <c>Boost</c> only together with <c>BoostDuration</c>, and starting a boost without one is refused. The bounds
+    /// are those of the Duration field of the boost command: at least 1, at most the largest value of its unsigned 32-bit type.</summary>
+    [CanonicalUnit(CanonicalUnits.Second), Range(1, 4294967295), CanonicalRole(CapabilityRole.Setting)]
+    public long? BoostDuration { get; init; }
 }
 
 /// <summary>Canonical model of a network <b>coordinator</b> / hub / gateway.</summary>
@@ -451,10 +453,11 @@ public sealed record AirPurifierDevice(
     : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.AirPurifier, Online, LastUpdateUtc, UnmappedProperties);
 
 /// <summary>Canonical model of an <b>electric vehicle charger</b>: the supply equipment that charges a plugged-in
-/// vehicle. <c>State</c> follows the charger's own state; <c>ChargingEnabled</c> allows or stops the supply.</summary>
+/// vehicle. <c>State</c> follows the charger's own state and is null while the charger reports none;
+/// <c>ChargingEnabled</c> allows or stops the supply.</summary>
 public sealed record EvChargerDevice(
     Guid Id, string SourceId, string FriendlyName, bool Online, DateTimeOffset? LastUpdateUtc,
-    [property: CanonicalEnum(typeof(EvChargerStateTokens))] string State,
+    [property: CanonicalEnum(typeof(EvChargerStateTokens))] string? State = null,
     bool? ChargingEnabled = null,
     [property: CanonicalUnit(CanonicalUnits.Ampere), CanonicalRole(CapabilityRole.Setting)] double? MaximumChargeCurrent = null,
     [property: CanonicalUnit(CanonicalUnits.Ampere), CanonicalRole(CapabilityRole.Diagnostic)] double? CircuitCapacity = null,

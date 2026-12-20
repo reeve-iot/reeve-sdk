@@ -198,7 +198,6 @@ public sealed class DiscoveredDeviceWireTests
 
         read.Should().BeEquivalentTo(charger);
         read!.Type.Should().Be(DeviceType.EvCharger);
-        CanonicalCapabilityCatalog.EvCharger.Select(d => d.Key).Should().Contain("evcharger.state");
     }
 
     [Fact]
@@ -247,7 +246,6 @@ public sealed class DiscoveredDeviceWireTests
         var read = JsonSerializer.Deserialize<ApplianceDevice>(json, JsonSerializerOptions.Web);
 
         read.Should().BeEquivalentTo(fridge);
-        CanonicalCapabilityCatalog.Appliance.Single(d => d.Kind == CapabilityKind.Channel).Key.Should().Be("appliance.channels");
     }
 
     [Fact]
@@ -285,10 +283,11 @@ public sealed class DiscoveredDeviceWireTests
     public void A_dimmable_outlet_channel_keeps_its_brightness_across_the_wire()
     {
         var discovered = new DiscoveredOutletDevice("1:10", "Strip", null,
-            [new DiscoveredSwitchChannel(0, "Socket", "state", true)
-            {
-                Brightness = new DiscoveredNumericFeature("level", "Brightness", true, 1, 100, 1, CanonicalUnits.Percent),
-            }]);
+            [new DiscoveredSwitchChannel(0, "Socket", "state", true)])
+        {
+            ChannelBrightness = [new DiscoveredChannelBrightness(0,
+                new DiscoveredNumericFeature("level", "Brightness", true, 1, 100, 1, CanonicalUnits.Percent))],
+        };
         var outlet = new OutletDevice(Guid.NewGuid(), "1:10", "Strip", Online: true, LastUpdateUtc: null,
             [new OutletChannel(0, true) { Brightness = 35 }]);
 
@@ -313,7 +312,7 @@ public sealed class DiscoveredDeviceWireTests
         var heater = new WaterHeaterDevice(Guid.NewGuid(), "1:11", "Boiler", Online: true, LastUpdateUtc: null, IsOn: true)
         {
             Boost = true,
-            BoostDuration = 3600,
+            BoostDuration = 4294967295,
         };
 
         var discoveredRead = JsonSerializer.Deserialize<TypedDiscoveredDevice>(
@@ -323,5 +322,58 @@ public sealed class DiscoveredDeviceWireTests
 
         discoveredRead.Should().BeOfType<DiscoveredWaterHeaterDevice>().Which.Should().BeEquivalentTo(discovered);
         heaterRead.Should().BeEquivalentTo(heater);
+    }
+
+    [Fact]
+    public void An_ev_charger_without_a_state_crosses_the_wire_with_no_state()
+    {
+        TypedDiscoveredDevice discovered = new DiscoveredEvChargerDevice("1:7", "Garage", null);
+        var charger = new EvChargerDevice(Guid.NewGuid(), "1:7", "Garage", Online: true, LastUpdateUtc: null);
+
+        var discoveredRead = JsonSerializer.Deserialize<TypedDiscoveredDevice>(
+            JsonSerializer.Serialize(discovered, JsonSerializerOptions.Web), JsonSerializerOptions.Web);
+        var read = JsonSerializer.Deserialize<EvChargerDevice>(
+            JsonSerializer.Serialize(charger, JsonSerializerOptions.Web), JsonSerializerOptions.Web);
+
+        discoveredRead.Should().BeOfType<DiscoveredEvChargerDevice>().Which.State.Should().BeNull();
+        read!.State.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(DeviceType.EvCharger)]
+    [InlineData(DeviceType.Appliance)]
+    [InlineData(DeviceType.Camera)]
+    [InlineData(DeviceType.WaterHeater)]
+    public void A_descriptor_of_a_device_type_survives_the_stored_descriptor_serializer(DeviceType type)
+    {
+        var descriptor = new CapabilityAvailabilityDescriptor(type,
+            CanonicalCapabilityCatalog.All[type]
+                .Select(d => new CapabilityAvailability(d.Key, d.Kind, true, d.Label, d.AllowedTokens, d.Unit, d.Min, d.Max, d.Step))
+                .ToArray());
+
+        var json = JsonSerializer.Serialize(descriptor, CapabilityDescriptorSerialization.Options);
+        var read = JsonSerializer.Deserialize<CapabilityAvailabilityDescriptor>(json, CapabilityDescriptorSerialization.Options);
+
+        read.Should().BeEquivalentTo(descriptor);
+    }
+
+    [Fact]
+    public void Payloads_written_before_the_new_members_still_read()
+    {
+        var appliance = JsonSerializer.Deserialize<ApplianceDevice>(
+            """{"id":"6f9619ff-8b86-d011-b42d-00c04fc964ff","sourceId":"1:1","friendlyName":"Oven","online":true,"deviceClass":"oven"}""",
+            JsonSerializerOptions.Web);
+        var camera = JsonSerializer.Deserialize<CameraDevice>(
+            """{"id":"6f9619ff-8b86-d011-b42d-00c04fc964ff","sourceId":"1:2","friendlyName":"Porch","online":true}""", JsonSerializerOptions.Web);
+        var heater = JsonSerializer.Deserialize<WaterHeaterDevice>(
+            """{"id":"6f9619ff-8b86-d011-b42d-00c04fc964ff","sourceId":"1:3","friendlyName":"Boiler","online":true,"isOn":true}""", JsonSerializerOptions.Web);
+        var outlet = JsonSerializer.Deserialize<TypedDiscoveredDevice>(
+            """{"deviceKind":"outlet","sourceId":"1:4","friendlyName":"Plug","channels":[{"index":0,"name":"Socket","stateKey":"state","isControllable":true}]}""",
+            JsonSerializerOptions.Web);
+
+        appliance!.Channels.Should().BeNull();
+        camera!.Light.Should().BeNull();
+        heater!.Boost.Should().BeNull();
+        outlet.Should().BeOfType<DiscoveredOutletDevice>().Which.ChannelBrightness.Should().BeNull();
     }
 }

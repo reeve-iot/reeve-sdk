@@ -249,7 +249,7 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("waterheater.mode", CapabilityKind.OpenEnum, "Mode"),
         new CanonicalCapabilityDescriptor("waterheater.awayMode", CapabilityKind.Toggle, "Away mode"),
         new CanonicalCapabilityDescriptor("waterheater.boost", CapabilityKind.Toggle, "Boost"),
-        new CanonicalCapabilityDescriptor("waterheater.boostDuration", CapabilityKind.Number, "Boost duration", Unit: "second", Min: 1.0d, Max: 2147483647.0d) { Role = CapabilityRole.Setting },
+        new CanonicalCapabilityDescriptor("waterheater.boostDuration", CapabilityKind.Number, "Boost duration", Unit: "second", Min: 1.0d, Max: 4294967295.0d) { Role = CapabilityRole.Setting },
     };
 
     /// <summary>Canonical capabilities for <see cref="DeviceType.Vacuum"/> (6).</summary>
