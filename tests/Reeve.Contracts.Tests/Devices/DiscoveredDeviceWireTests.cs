@@ -133,7 +133,7 @@ public sealed class DiscoveredDeviceWireTests
         var json = JsonSerializer.Serialize(purifier, JsonSerializerOptions.Web);
         var read = JsonSerializer.Deserialize<TypedDiscoveredDevice>(json, JsonSerializerOptions.Web);
 
-        JsonElement.Parse(json).GetProperty("deviceKind").GetString().Should().Be("airpurifier");
+        JsonElement.Parse(json).GetProperty("deviceKind").GetString().Should().Be("airPurifier");
         read.Should().BeOfType<DiscoveredAirPurifierDevice>().Which.Should().BeEquivalentTo(purifier);
     }
 

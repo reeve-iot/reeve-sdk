@@ -28,7 +28,7 @@ namespace Reeve.PluginAbstractions;
 [JsonDerivedType(typeof(DiscoveredCameraDevice), "camera")]
 [JsonDerivedType(typeof(DiscoveredChimeDevice), "chime")]
 [JsonDerivedType(typeof(DiscoveredApplianceDevice), "appliance")]
-[JsonDerivedType(typeof(DiscoveredAirPurifierDevice), "airpurifier")]
+[JsonDerivedType(typeof(DiscoveredAirPurifierDevice), "airPurifier")]
 [JsonDerivedType(typeof(DiscoveredUnknownDevice), "unknown")]
 public abstract record TypedDiscoveredDevice(
     string SourceId,

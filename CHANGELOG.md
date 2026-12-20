@@ -22,7 +22,7 @@ change.
 
 ### Changed
 
-- The WIT package is `reeve:plugin@1.0.2`; `deviceKind` lists `airpurifier`.
+- The WIT package is `reeve:plugin@1.0.2`; `deviceKind` lists `airPurifier`.
 
 ## 1.9.0 - 2026-12-15
 
