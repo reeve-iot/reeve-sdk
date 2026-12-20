@@ -7,6 +7,34 @@ change.
 
 ## Unreleased
 
+## 1.11.0 - 2026-12-20
+
+### Added
+
+- The `EvCharger` device type (`DeviceType.EvCharger = 24`, `EvChargerDevice`, `DiscoveredEvChargerDevice`) models an
+  electric vehicle charger. `evcharger.state` takes the charger's own states (`EvChargerStateTokens`:
+  `not_plugged_in`, `plugged_in_no_demand`, `plugged_in_demand`, `plugged_in_charging`, `plugged_in_discharging`,
+  `session_ending`, `fault`). The other members are `chargingEnabled`, `maximumChargeCurrent`, `circuitCapacity`,
+  `sessionEnergy`, `sessionDuration`, `power`, `energy`, `mode`, `fault` and `stateOfCharge`.
+- `ApplianceDevice.Channels` and `DiscoveredApplianceDevice.Channels` describe the compartments or cooking zones of an
+  appliance, one `ApplianceChannel` / `DiscoveredApplianceChannel` each, with `targetTemperature`, `currentTemperature`,
+  `temperatureLevel` and `isOn`. A discovered channel declares each of them as a member with its own range.
+- `CameraDevice` gains `Light` and `LightBrightness`, and `DiscoveredCameraDevice` gains `Light`, `LightBrightness` and
+  `AvailableEventTypes`, so a camera can declare that it raises `camera.doorbellPressed`.
+- Channel members other than `isOn` are catalogued and addressable. `CanonicalChannelMembers` lists the members of each channel
+  of a device type with their kind, unit and range (`switch`, `outlet` and `appliance` channels), and
+  `CanonicalPropertyKey.TryParseMember` parses `<root>.channels[<n>].<member>` for a member the catalog lists. `TryParse` is
+  unchanged and accepts `isOn` only. `ChannelDeclaration.Members` (`ChannelMemberDeclaration`) declares the controllability,
+  range and tokens of each member per channel, and `DiscoveredChannelMember` does the same on the discovered side
+  (`DiscoveredSwitchChannel.Members`, `DiscoveredApplianceChannel.Members`). A channel without members has exactly `isOn`; with members, the list is complete and `isOn` is a member only when listed.
+- `OutletChannel.Brightness` carries the dimming level of an outlet channel.
+- `MediaPlayerDevice.IsOn` and `DiscoveredMediaPlayerDevice.IsOn` switch a media player on and off (`mediaplayer.isOn`).
+- `WaterHeaterDevice` and `DiscoveredWaterHeaterDevice` gain `Boost` and `BoostDuration`.
+
+### Changed
+
+- The WIT package is `reeve:plugin@1.0.3`; `deviceKind` lists `evCharger`.
+
 ## 1.10.0 - 2026-12-20
 
 ### Added

@@ -170,12 +170,73 @@ public sealed class CapabilityAvailabilityBuilder
         }
 
         var entry = ResolveAndCheck(key, CapabilityKind.Channel);
+        var root = key[..key.IndexOf(".channels", StringComparison.Ordinal)];
+        declarations = declarations.Select(channel => ValidateChannelMembers(key, root, channel)).ToArray();
+
         var labels = declarations.Select(channel => new ChannelLabel(channel.Number, channel.Label)).ToArray();
         return Add(new CapabilityAvailability(entry.Key, CapabilityKind.Channel, controllable, entry.Label,
             ChannelLabels: labels)
         {
             Channels = declarations,
         });
+    }
+
+    private static ChannelDeclaration ValidateChannelMembers(string key, string root, ChannelDeclaration channel)
+    {
+        if (channel.Members is null)
+        {
+            return channel;
+        }
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var members = new List<ChannelMemberDeclaration>();
+        foreach (var member in channel.Members)
+        {
+            if (!CanonicalChannelMembers.TryGet(root, member.Member, out var entry))
+            {
+                throw new ArgumentException(
+                    $"Channel member '{member.Member}' is not a member of the channels of '{key}'.", nameof(channel));
+            }
+
+            if (!seen.Add(member.Member))
+            {
+                throw new ArgumentException(
+                    $"Channel {channel.Number} of '{key}' declares member '{member.Member}' twice.", nameof(channel));
+            }
+
+            if (member.Member == "isOn" && member.Controllable != channel.Controllable)
+            {
+                throw new ArgumentException(
+                    $"Channel {channel.Number} of '{key}' declares isOn as controllable={member.Controllable} but the channel is controllable={channel.Controllable}.",
+                    nameof(channel));
+            }
+
+            members.Add(entry.Kind == CapabilityKind.Number ? NarrowNumber(key, channel, member, entry) : member);
+        }
+
+        if (!seen.Contains("isOn") && channel.Controllable)
+        {
+            throw new ArgumentException(
+                $"Channel {channel.Number} of '{key}' lists no isOn member, so it must not be controllable.", nameof(channel));
+        }
+
+        return channel with { Members = members };
+    }
+
+    private static ChannelMemberDeclaration NarrowNumber(
+        string key, ChannelDeclaration channel, ChannelMemberDeclaration member, CanonicalCapabilityDescriptor entry)
+    {
+        if (member.Min is { } lo && member.Max is { } hi && lo > hi)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(channel),
+                $"Channel {channel.Number} of '{key}', member '{member.Member}': min ({lo}) must not exceed max ({hi}).");
+        }
+
+        var escapesCatalogRange =
+            (entry.Min is { } catalogMin && member.Min is { } providedMin && providedMin < catalogMin) ||
+            (entry.Max is { } catalogMax && member.Max is { } providedMax && providedMax > catalogMax);
+        return escapesCatalogRange ? member with { Min = null, Max = null, Step = null } : member;
     }
 
     /// <summary>Options are free device strings written through WITHOUT catalog-subset validation, informational

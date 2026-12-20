@@ -28,7 +28,31 @@ internal static class CanonicalModel
                     .Select(descriptor => WithCommand(descriptor, deviceType, recordType, member, TypeKey(deviceType))));
             }
 
-            result.Add(new DeviceCatalog(deviceType, recordType, descriptors));
+            result.Add(new DeviceCatalog(deviceType, recordType, descriptors, MapChannelMembers(deviceType, recordType)));
+        }
+
+        return result;
+    }
+
+    private static readonly HashSet<string> ChannelIdentityMembers = new(StringComparer.Ordinal) { "Index", "Label" };
+
+    private static IReadOnlyList<CanonicalCapabilityDescriptor> MapChannelMembers(DeviceType deviceType, Type recordType)
+    {
+        var result = new List<CanonicalCapabilityDescriptor>();
+        foreach (var list in EnumerateCapabilityMembers(recordType)
+                     .Where(m => IsChannelList(Nullable.GetUnderlyingType(m.PropertyType) ?? m.PropertyType)))
+        {
+            var channelType = (Nullable.GetUnderlyingType(list.PropertyType) ?? list.PropertyType).GetGenericArguments()[0];
+            foreach (var member in EnumerateCapabilityMembers(channelType))
+            {
+                var underlying = Nullable.GetUnderlyingType(member.PropertyType) ?? member.PropertyType;
+                if (ChannelIdentityMembers.Contains(member.Name) || IsCompositeRecord(underlying))
+                {
+                    continue;
+                }
+
+                result.AddRange(MapMember(deviceType, member, parentKey: $"{TypeKey(deviceType)}.channels[]"));
+            }
         }
 
         return result;
@@ -337,4 +361,5 @@ internal static class CanonicalModel
 internal sealed record DeviceCatalog(
     DeviceType DeviceType,
     Type RecordType,
-    IReadOnlyList<CanonicalCapabilityDescriptor> Descriptors);
+    IReadOnlyList<CanonicalCapabilityDescriptor> Descriptors,
+    IReadOnlyList<CanonicalCapabilityDescriptor> ChannelMembers);

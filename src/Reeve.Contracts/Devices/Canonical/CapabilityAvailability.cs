@@ -133,7 +133,25 @@ public sealed record CapabilityAvailability(
 
 /// <summary>A plugin-assigned channel identity and its user-facing label.</summary>
 /// <remarks>The number is opaque, plugin-assigned, unique within a device, stable for the channel's lifetime, and never reused for another SourceId.</remarks>
-public sealed record ChannelDeclaration(int Number, string? SourceId, string Label, bool Controllable = true);
+public sealed record ChannelDeclaration(int Number, string? SourceId, string Label, bool Controllable = true)
+{
+    /// <summary>The complete list of this channel's members, <c>isOn</c> included, each with its own controllability and range.
+    /// Null means the channel has exactly <c>isOn</c>, governed by <see cref="Controllable"/>. With a list, <c>isOn</c> exists
+    /// only when it is listed, its entry's <see cref="ChannelMemberDeclaration.Controllable"/> equals <see cref="Controllable"/>,
+    /// and a channel without an <c>isOn</c> entry is not controllable. A member must be one <see cref="CanonicalChannelMembers"/>
+    /// lists for the device type, and a member is listed once.</summary>
+    public IReadOnlyList<ChannelMemberDeclaration>? Members { get; init; }
+}
+
+/// <summary>One member of one channel as the plugin declares it. The kind and unit come from the catalog entry of the member;
+/// the range and tokens here belong to this channel alone (a refrigerator and its freezer differ).</summary>
+public sealed record ChannelMemberDeclaration(
+    string Member,
+    bool Controllable,
+    double? Min = null,
+    double? Max = null,
+    double? Step = null,
+    IReadOnlyList<string>? AllowedTokens = null);
 
 /// <summary>One option's metadata. <see cref="SourceId"/> is the source's own stable identity for the option, opaque
 /// to core; <see cref="Semantics"/> are tokens from the vocabulary <c>CanonicalOptionSemantics</c> declares for the key.</summary>

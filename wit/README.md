@@ -21,7 +21,7 @@ Each SDK also carries a copy of the file, so a plugin that uses an SDK does not 
 
 ## Contents
 
-`reeve-plugin.wit` declares package `reeve:plugin@1.0.2`:
+`reeve-plugin.wit` declares package `reeve:plugin@1.0.3`:
 
 - Shared record types such as the plugin and block descriptors.
 - The baseline `host` interface, always linked: `log`, `secret-protect` and `secret-unprotect`, `audit-write`,

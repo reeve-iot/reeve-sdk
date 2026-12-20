@@ -29,6 +29,7 @@ namespace Reeve.PluginAbstractions;
 [JsonDerivedType(typeof(DiscoveredChimeDevice), "chime")]
 [JsonDerivedType(typeof(DiscoveredApplianceDevice), "appliance")]
 [JsonDerivedType(typeof(DiscoveredAirPurifierDevice), "airPurifier")]
+[JsonDerivedType(typeof(DiscoveredEvChargerDevice), "evCharger")]
 [JsonDerivedType(typeof(DiscoveredUnknownDevice), "unknown")]
 public abstract record TypedDiscoveredDevice(
     string SourceId,
@@ -279,7 +280,14 @@ public sealed record DiscoveredWaterHeaterDevice(
     DiscoveredEnumFeature? Mode = null,
     DiscoveredToggleFeature? AwayMode = null,
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
-    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties)
+{
+    /// <summary>Starts and cancels a boost. Declared only together with <see cref="BoostDuration"/>.</summary>
+    public DiscoveredToggleFeature? Boost { get; init; }
+
+    /// <summary>How long a started boost lasts, with the range the device accepts.</summary>
+    public DiscoveredNumericFeature? BoostDuration { get; init; }
+}
 
 /// <summary>A siren or alarm sounder. When <see cref="WarningComposite"/> is set, the slot StateKeys name
 /// SUB-properties the driver must read and write nested under <see cref="WarningWrapperKey"/>.</summary>
@@ -310,7 +318,11 @@ public sealed record DiscoveredMediaPlayerDevice(
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null,
     DiscoveredNumericFeature? Position = null,
     DiscoveredNumericFeature? Duration = null)
-    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties)
+{
+    /// <summary>Switches the player on and off.</summary>
+    public DiscoveredToggleFeature? IsOn { get; init; }
+}
 
 /// <summary>An intruder-alarm control panel. There is deliberately no code/PIN slot: the code is a secret
 /// routed through the raw-property escape hatch, never the typed command contract.</summary>
@@ -398,7 +410,18 @@ public sealed record DiscoveredCameraDevice(
     DiscoveredToggleFeature? ChimeEnabled = null,
     DiscoveredEnumFeature? ChimeSound = null,
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
-    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties)
+{
+    /// <summary>The light of the camera.</summary>
+    public DiscoveredToggleFeature? Light { get; init; }
+
+    /// <summary>The brightness of the light of the camera.</summary>
+    public DiscoveredNumericFeature? LightBrightness { get; init; }
+
+    /// <summary>The device events this camera declares it can raise, such as <c>camera.doorbellPressed</c>. Null means the
+    /// camera declares none, which is not the same as raising none.</summary>
+    public IReadOnlyList<string>? AvailableEventTypes { get; init; }
+}
 
 /// <summary>A discovered chime. <c>Command</c> carries the <c>play</c> verb; <c>Sound</c> offers the installed sounds
 /// and selects the one that plays; <c>Enabled</c> turns the chime on or off.</summary>
@@ -423,7 +446,11 @@ public sealed record DiscoveredApplianceDevice(
     DiscoveredTextFeature? Error = null,
     DiscoveredToggleFeature? IsOn = null,
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
-    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties)
+{
+    /// <summary>The compartments or cooking zones of the appliance.</summary>
+    public IReadOnlyList<DiscoveredApplianceChannel>? Channels { get; init; }
+}
 
 /// <summary>A discovered air purifier. <c>State</c> turns it on and off; the fan members mirror
 /// <see cref="DiscoveredFanDevice"/>, the readings mirror <see cref="DiscoveredSensorDevice"/>, and the filter members report the
@@ -451,5 +478,23 @@ public sealed record DiscoveredAirPurifierDevice(
     DiscoveredEnumFeature? HepaFilterChange = null,
     DiscoveredEnumFeature? CarbonFilterChange = null,
     DiscoveredEnumFeature? Command = null,
+    IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+
+/// <summary>A discovered electric vehicle charger. The device kind makes it a charger; every slot is declared only
+/// when the device exposes it, and <c>State</c> reports the charger's state.</summary>
+public sealed record DiscoveredEvChargerDevice(
+    string SourceId, string FriendlyName, string? SourceTopic,
+    DiscoveredEnumFeature? State = null,
+    DiscoveredToggleFeature? ChargingEnabled = null,
+    DiscoveredNumericFeature? MaximumChargeCurrent = null,
+    DiscoveredNumericFeature? CircuitCapacity = null,
+    DiscoveredNumericFeature? SessionEnergy = null,
+    DiscoveredNumericFeature? SessionDuration = null,
+    DiscoveredNumericFeature? Power = null,
+    DiscoveredNumericFeature? Energy = null,
+    DiscoveredEnumFeature? Mode = null,
+    DiscoveredTextFeature? Fault = null,
+    DiscoveredNumericFeature? StateOfCharge = null,
     IReadOnlyCollection<DiscoveredUnmappedProperty>? UnmappedProperties = null)
     : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);

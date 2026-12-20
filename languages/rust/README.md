@@ -165,7 +165,7 @@ working notification-sink (Rust is the reference SDK).
 
 ## ABI version
 
-This crate targets ABI 1.0.0 of `reeve:plugin`; the host checks only the ABI major version. The bundled WIT package is `reeve:plugin@1.0.2`.
+This crate targets ABI 1.0.0 of `reeve:plugin`; the host checks only the ABI major version. The bundled WIT package is `reeve:plugin@1.0.3`.
 `describe()` reports `schemaVersion = "1.0.0"` (`reeve_plugin_sdk::ABI_VERSION`), and the host loads only modules whose
 manifest `abiVersion` has its own major version (1), refusing every other major version. The versioning rules are in
 the [WIT README](https://github.com/reeve-iot/reeve/blob/main/wit/README.md#versioning). The contract is the bundled

@@ -136,6 +136,20 @@ where the HTTP surface uses strings. Reads accept both forms and refuse an undef
 not know is skipped so the rest of the device stays usable. Where no safe default exists the producer chooses
 explicitly: a cover position is required, and `null` means unknown, never `0` as closed.
 
+A channel list (`outlet.channels`) is one catalogued capability of kind Channel, and the members of each channel are
+catalogued separately in `CanonicalChannelMembers`, keyed `<root>.channels[].<member>`. A member has the kind, unit and
+range its entry lists: `isOn` is a Toggle, `brightness` a Number. `CanonicalPropertyKey.TryParseMember` parses a
+channel-member key and refuses a member the catalog does not list for that root; `CanonicalPropertyKey.TryParse` accepts
+`isOn` only. A channel's `ChannelDeclaration.Members` is the complete list of the channel's members, `isOn` included, each
+with its own controllability, range and tokens. A null list means the channel has exactly `isOn`, governed by the channel's
+`Controllable`. With a list, `isOn` exists only when it is listed, its entry's `Controllable` equals the channel's, and a
+channel with no `isOn` entry is not controllable. Duplicate members and members the catalog does not list are refused by
+`CapabilityAvailabilityBuilder`. A discovered switch or outlet channel always has `isOn` (its state key) and never lists it as
+a member; a discovered appliance channel has `isOn` only as a member. `DiscoveredSwitchChannel.ToChannelDeclaration` and
+`DiscoveredApplianceChannel.ToChannelDeclaration` apply this. A channel record grows by an init property, which the codegen
+adds to the catalog; a composite property of a channel record (the per-channel power of an outlet) has no channel-member key
+and stays out of the catalog.
+
 `tests/Reeve.Contracts.Tests` guards this: the capability-kind ordinals, the primary-constructor signature of every
 canonical record and of the records plugins construct, and the shape of `DeviceEventPayload.EventId`.
 `CanonicalCapabilityCatalog.g.cs` is generated from the canonical records and checked by `contracts-codegen check`.

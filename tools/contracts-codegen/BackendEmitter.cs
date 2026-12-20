@@ -51,6 +51,35 @@ internal static class BackendEmitter
             sb.Append('\n');
         }
 
+        foreach (var device in catalog.Where(d => d.ChannelMembers.Count > 0))
+        {
+            var typeName = device.DeviceType.ToString();
+            sb.Append($"    /// <summary>Canonical members of each channel of a <see cref=\"DeviceType.{typeName}\"/> ({device.ChannelMembers.Count}), keyed <c>{TypeKeyOf(device)}.channels[].member</c>.</summary>\n");
+            sb.Append($"    public static IReadOnlyList<CanonicalCapabilityDescriptor> {typeName}ChannelMembers {{ get; }} = new CanonicalCapabilityDescriptor[]\n");
+            sb.Append("    {\n");
+            foreach (var d in device.ChannelMembers)
+            {
+                sb.Append("        ");
+                sb.Append(EmitDescriptor(d));
+                sb.Append(",\n");
+            }
+
+            sb.Append("    };\n");
+            sb.Append('\n');
+        }
+
+        sb.Append("    /// <summary>The channel members of every device type that has channels, mapped by device type.</summary>\n");
+        sb.Append("    public static IReadOnlyDictionary<DeviceType, IReadOnlyList<CanonicalCapabilityDescriptor>> ChannelMembers { get; } =\n");
+        sb.Append("        new Dictionary<DeviceType, IReadOnlyList<CanonicalCapabilityDescriptor>>\n");
+        sb.Append("        {\n");
+        foreach (var device in catalog.Where(d => d.ChannelMembers.Count > 0))
+        {
+            var typeName = device.DeviceType.ToString();
+            sb.Append($"            [DeviceType.{typeName}] = {typeName}ChannelMembers,\n");
+        }
+
+        sb.Append("        };\n");
+        sb.Append('\n');
         sb.Append("    /// <summary>All real device types mapped to their canonical capability lists (DeviceType enum order).</summary>\n");
         sb.Append("    public static IReadOnlyDictionary<DeviceType, IReadOnlyList<CanonicalCapabilityDescriptor>> All { get; } =\n");
         sb.Append("        new Dictionary<DeviceType, IReadOnlyList<CanonicalCapabilityDescriptor>>\n");
@@ -65,6 +94,8 @@ internal static class BackendEmitter
         sb.Append("}\n");
         return sb.ToString();
     }
+
+    private static string TypeKeyOf(DeviceCatalog device) => CanonicalModel.TypeKey(device.DeviceType);
 
     private static string EmitDescriptor(CanonicalCapabilityDescriptor d)
     {

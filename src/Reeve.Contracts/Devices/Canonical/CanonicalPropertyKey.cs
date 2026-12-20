@@ -35,6 +35,40 @@ public static class CanonicalPropertyKey
         return true;
     }
 
+    /// <summary>Parses a channel-member key <c>&lt;root&gt;.channels[&lt;n&gt;].&lt;member&gt;</c> for any member that
+    /// <see cref="CanonicalChannelMembers"/> lists for that root, and returns its catalog entry. <see cref="TryParse"/> still
+    /// accepts <c>isOn</c> only.</summary>
+    public static bool TryParseMember(string key, out string deviceTypePath, out int channelNumber,
+        out CanonicalCapabilityDescriptor member)
+    {
+        deviceTypePath = string.Empty;
+        channelNumber = 0;
+        member = null!;
+        if (string.IsNullOrEmpty(key)) return false;
+
+        const string marker = ".channels[";
+        var markerIndex = key.IndexOf(marker, StringComparison.Ordinal);
+        if (markerIndex <= 0) return false;
+
+        var numberStart = markerIndex + marker.Length;
+        var closeIndex = key.IndexOf(']', numberStart);
+        if (closeIndex < 0 || closeIndex + 1 >= key.Length || key[closeIndex + 1] != '.') return false;
+
+        var path = key.AsSpan(0, markerIndex);
+        var numberText = key.AsSpan(numberStart, closeIndex - numberStart);
+        var memberText = key[(closeIndex + 2)..];
+        if (!IsPath(path) || (numberText.Length > 1 && numberText[0] == '0')) return false;
+        if (!int.TryParse(numberText,
+                System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture,
+                out var parsedNumber)) return false;
+        if (!CanonicalChannelMembers.TryGet(path.ToString(), memberText, out var descriptor)) return false;
+
+        deviceTypePath = path.ToString();
+        channelNumber = parsedNumber;
+        member = descriptor;
+        return true;
+    }
+
     /// <summary>Formats a channel-member key from its components.</summary>
     public static string Format(string deviceTypePath, int channelNumber, string propertyMember)
         => $"{deviceTypePath}.channels[{channelNumber}].{propertyMember}";

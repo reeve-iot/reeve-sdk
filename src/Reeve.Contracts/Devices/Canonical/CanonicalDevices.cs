@@ -278,7 +278,17 @@ public sealed record WaterHeaterDevice(
     [property: CanonicalOpenEnum] string? Mode = null,
     bool? AwayMode = null,
     IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null)
-    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.WaterHeater, Online, LastUpdateUtc, UnmappedProperties);
+    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.WaterHeater, Online, LastUpdateUtc, UnmappedProperties)
+{
+    /// <summary>Whether a boost is running. Turning it on starts a boost that lasts <see cref="BoostDuration"/>; turning it off cancels the boost.</summary>
+    public bool? Boost { get; init; }
+
+    /// <summary>How long a started boost lasts, in seconds. A boost always has a duration, so a device declares
+    /// <c>Boost</c> only together with <c>BoostDuration</c>, and starting a boost without one is refused. The bounds
+    /// are those of the Duration field of the boost command: at least 1, at most the largest value of its unsigned 32-bit type.</summary>
+    [CanonicalUnit(CanonicalUnits.Second), Range(1, 4294967295), CanonicalRole(CapabilityRole.Setting)]
+    public long? BoostDuration { get; init; }
+}
 
 /// <summary>Canonical model of a network <b>coordinator</b> / hub / gateway.</summary>
 public sealed record CoordinatorDevice(
@@ -326,7 +336,12 @@ public sealed record MediaPlayerDevice(
     IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null,
     [property: CanonicalUnit(CanonicalUnits.Second)] double? Position = null,
     [property: CanonicalUnit(CanonicalUnits.Second)] double? Duration = null)
-    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.MediaPlayer, Online, LastUpdateUtc, UnmappedProperties);
+    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.MediaPlayer, Online, LastUpdateUtc, UnmappedProperties)
+{
+    /// <summary>The writable power of the player. <c>State</c> stays the reported playback state, whose <c>off</c>, <c>standby</c> and
+    /// <c>on</c> tokens the device reports and a command does not write.</summary>
+    public bool? IsOn { get; init; }
+}
 
 /// <summary>Canonical model of an intruder-<b>alarm control panel</b> / keypad. A code/PIN is deliberately NOT
 /// modelled here — it is a secret, so code-required panels route it through the raw-properties escape hatch instead.</summary>
@@ -373,7 +388,15 @@ public sealed record CameraDevice(
     [property: CanonicalRole(CapabilityRole.Setting)] bool? ChimeEnabled = null,
     [property: CanonicalOpenEnum, CanonicalRole(CapabilityRole.Setting)] string? ChimeSound = null,
     IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null)
-    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.Camera, Online, LastUpdateUtc, UnmappedProperties);
+    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.Camera, Online, LastUpdateUtc, UnmappedProperties)
+{
+    /// <summary>Whether the light of the camera is on.</summary>
+    public bool? Light { get; init; }
+
+    /// <summary>The brightness of the light of the camera, in percent.</summary>
+    [CanonicalUnit(CanonicalUnits.Percent), Range(0, 100)]
+    public int? LightBrightness { get; init; }
+}
 
 /// <summary>Canonical model of a <b>chime</b>: a sounder that plays one of its installed sounds once when told to.
 /// Writing <c>play</c> to <c>Command</c> rings it; it keeps no on/off state, unlike a <see cref="SirenDevice"/>.</summary>
@@ -399,7 +422,11 @@ public sealed record ApplianceDevice(
     string? Error = null,
     bool? IsOn = null,
     IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null)
-    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.Appliance, Online, LastUpdateUtc, UnmappedProperties);
+    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.Appliance, Online, LastUpdateUtc, UnmappedProperties)
+{
+    /// <summary>The compartments or cooking zones of the appliance, each with its own temperature members.</summary>
+    public IReadOnlyList<ApplianceChannel>? Channels { get; init; }
+}
 
 /// <summary>Canonical model of an <b>air purifier</b>: a fan with the air readings of a sensor and the condition of its
 /// HEPA and activated-carbon filters. Writing <c>reset_hepa_filter</c> or <c>reset_carbon_filter</c> to <c>Command</c>
@@ -429,3 +456,22 @@ public sealed record AirPurifierDevice(
     [property: CanonicalEnum(typeof(AirPurifierCommandTokens)), CanonicalCommand] string? Command = null,
     IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null)
     : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.AirPurifier, Online, LastUpdateUtc, UnmappedProperties);
+
+/// <summary>Canonical model of an <b>electric vehicle charger</b>: the supply equipment that charges a plugged-in
+/// vehicle. <c>State</c> follows the charger's own state and is null while the charger reports none;
+/// <c>ChargingEnabled</c> allows or stops the supply.</summary>
+public sealed record EvChargerDevice(
+    Guid Id, string SourceId, string FriendlyName, bool Online, DateTimeOffset? LastUpdateUtc,
+    [property: CanonicalEnum(typeof(EvChargerStateTokens))] string? State = null,
+    bool? ChargingEnabled = null,
+    [property: CanonicalUnit(CanonicalUnits.Ampere), CanonicalRole(CapabilityRole.Setting)] double? MaximumChargeCurrent = null,
+    [property: CanonicalUnit(CanonicalUnits.Ampere), CanonicalRole(CapabilityRole.Diagnostic)] double? CircuitCapacity = null,
+    [property: CanonicalUnit(CanonicalUnits.WattHour)] double? SessionEnergy = null,
+    [property: CanonicalUnit(CanonicalUnits.Second)] int? SessionDuration = null,
+    [property: CanonicalUnit(CanonicalUnits.Watt)] double? Power = null,
+    [property: CanonicalUnit(CanonicalUnits.WattHour)] double? Energy = null,
+    [property: CanonicalOpenEnum] string? Mode = null,
+    string? Fault = null,
+    [property: CanonicalUnit(CanonicalUnits.Percent), Range(0, 100)] double? StateOfCharge = null,
+    IReadOnlyList<CanonicalUnmappedProperty>? UnmappedProperties = null)
+    : CanonicalDevice(Id, SourceId, FriendlyName, DeviceType.EvCharger, Online, LastUpdateUtc, UnmappedProperties);
