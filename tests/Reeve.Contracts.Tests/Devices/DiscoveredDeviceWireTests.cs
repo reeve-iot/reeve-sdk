@@ -116,4 +116,54 @@ public sealed class DiscoveredDeviceWireTests
         read.Should().BeEquivalentTo(oven);
         read!.Type.Should().Be(DeviceType.Appliance);
     }
+
+    [Fact]
+    public void A_discovered_air_purifier_crosses_the_wire_as_an_air_purifier_with_its_fan_readings_and_filters()
+    {
+        TypedDiscoveredDevice purifier = new DiscoveredAirPurifierDevice("1:5", "Living room", null,
+            State: new DiscoveredToggleFeature("on_off", "Power", true),
+            FanMode: new DiscoveredEnumFeature("fan_mode", "Fan mode", true, FanModeTokens.All),
+            SpeedPercent: new DiscoveredNumericFeature("percent_setting", "Speed", true, 0, 100, 1, CanonicalUnits.Percent),
+            Pm25: new DiscoveredNumericFeature("pm25", "PM2.5", false, 0, 1000, 1, CanonicalUnits.MicrogramPerCubicMeter),
+            AirQuality: new DiscoveredEnumFeature("air_quality", "Air quality", false, AirQualityTokens.All),
+            HepaFilterLife: new DiscoveredNumericFeature("hepa_condition", "HEPA filter", false, 0, 100, 1, CanonicalUnits.Percent),
+            CarbonFilterChange: new DiscoveredEnumFeature("carbon_change", "Carbon filter", false, FilterChangeIndicationTokens.All),
+            Command: new DiscoveredEnumFeature("filter_reset", "Command", true, AirPurifierCommandTokens.All));
+
+        var json = JsonSerializer.Serialize(purifier, JsonSerializerOptions.Web);
+        var read = JsonSerializer.Deserialize<TypedDiscoveredDevice>(json, JsonSerializerOptions.Web);
+
+        JsonElement.Parse(json).GetProperty("deviceKind").GetString().Should().Be("airPurifier");
+        read.Should().BeOfType<DiscoveredAirPurifierDevice>().Which.Should().BeEquivalentTo(purifier);
+    }
+
+    [Fact]
+    public void An_air_purifier_is_an_air_purifier_device_whose_only_command_resets_a_filter()
+    {
+        var purifier = new AirPurifierDevice(Guid.NewGuid(), "1:5", "Living room", Online: true, LastUpdateUtc: null,
+            IsOn: true, Percent: 40, Pm25: 12, AirQuality: AirQualityTokens.Fair,
+            HepaFilterLife: 80, HepaFilterChange: FilterChangeIndicationTokens.Ok);
+
+        purifier.Type.Should().Be(DeviceType.AirPurifier);
+        CanonicalCapabilityCatalog.AirPurifier.Single(d => d.IsCommand).AllowedTokens.Should().Equal(AirPurifierCommandTokens.All);
+    }
+
+    [Fact]
+    public void An_air_purifier_with_every_slot_set_keeps_every_value_across_the_wire()
+    {
+        var purifier = new AirPurifierDevice(Guid.NewGuid(), "1:6", "Bedroom", Online: true,
+            LastUpdateUtc: new DateTimeOffset(2026, 12, 20, 8, 0, 0, TimeSpan.Zero),
+            IsOn: true, FanMode: FanModeTokens.Auto, Oscillating: false, Percent: 55, PresetMode: "Sleep",
+            Direction: FanDirectionTokens.Forward, Temperature: 21.5, Humidity: 45, Co2: 650, Voc: 120,
+            Pm1: 3, Pm25: 7, Pm10: 11, Formaldehyde: 9, AirQualityIndex: 42, AirQuality: AirQualityTokens.Moderate,
+            HepaFilterLife: 64, CarbonFilterLife: 12, HepaFilterChange: FilterChangeIndicationTokens.Ok,
+            CarbonFilterChange: FilterChangeIndicationTokens.Warning, Command: AirPurifierCommandTokens.ResetCarbonFilter,
+            UnmappedProperties: [new CanonicalUnmappedProperty("purifier.lamp", UnmappedPropertyValueType.Boolean, "true")]);
+
+        var json = JsonSerializer.Serialize(purifier, JsonSerializerOptions.Web);
+        var read = JsonSerializer.Deserialize<AirPurifierDevice>(json, JsonSerializerOptions.Web);
+
+        read.Should().BeEquivalentTo(purifier);
+        read!.Type.Should().Be(DeviceType.AirPurifier);
+    }
 }

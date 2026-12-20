@@ -35,6 +35,7 @@ public sealed class DeviceTypeOrdinalsTests
             [20] = nameof(DeviceType.Camera),
             [21] = nameof(DeviceType.Chime),
             [22] = nameof(DeviceType.Appliance),
+            [23] = nameof(DeviceType.AirPurifier),
         });
     }
 }

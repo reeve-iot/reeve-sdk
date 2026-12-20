@@ -82,5 +82,9 @@ public enum DeviceType
 
     /// <summary>A household appliance that runs a programme or cycle (microwave oven, oven, cooktop, dishwasher,
     /// laundry washer or dryer, refrigerator), modelled by <see cref="ApplianceDevice"/>.</summary>
-    Appliance = 22
+    Appliance = 22,
+
+    /// <summary>An air purifier that cleans the air with a fan and filters, reports the air it measures and
+    /// the condition of its filters, modelled by <see cref="AirPurifierDevice"/>.</summary>
+    AirPurifier = 23
 }

@@ -7,6 +7,23 @@ change.
 
 ## Unreleased
 
+## 1.10.0 - 2026-12-20
+
+### Added
+
+- The `AirPurifier` device type (`DeviceType.AirPurifier = 23`, `AirPurifierDevice`, `DiscoveredAirPurifierDevice`)
+  models a fan that reports the air it measures and the condition of its filters. It carries the fan members of
+  `FanDevice` (`airpurifier.isOn`, `fanMode`, `oscillating`, `percent`, `presetMode`, `direction`), the readings of
+  `SensorDevice` (`temperature`, `humidity`, `co2`, `voc`, `pm1`, `pm25`, `pm10`, `formaldehyde`, `airQualityIndex`),
+  `airpurifier.airQuality` (`AirQualityTokens`), the life and change indication of the HEPA and the activated-carbon
+  filter (`hepaFilterLife`, `carbonFilterLife`, `hepaFilterChange`, `carbonFilterChange`, with
+  `FilterChangeIndicationTokens`) and `airpurifier.command`, which takes `reset_hepa_filter` and `reset_carbon_filter`
+  (`AirPurifierCommandTokens`).
+
+### Changed
+
+- The WIT package is `reeve:plugin@1.0.2`; `deviceKind` lists `airPurifier`.
+
 ## 1.9.0 - 2026-12-15
 
 ### Security
