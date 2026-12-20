@@ -42,11 +42,12 @@ public static class CanonicalCapabilityRoles
     }
 
     /// <summary>As <see cref="Resolve"/>, but null for a key the catalogue does not declare: such a raw property has no
-    /// declared meaning, so no tier is claimed for it.</summary>
+    /// declared meaning, so no tier is claimed for it. A channel key is declared only as <c>isOn</c>; any other channel-member key gives null, so
+    /// resolve it with <see cref="Resolve"/>.</summary>
     public static CapabilityRole? ResolveCanonical(string key, bool controllable) =>
         TryGetDescriptor(key, out _) ? Resolve(key, controllable) : null;
 
-    /// <summary>Whether the key is a per-channel state of a multi-channel device (a declared Channel capability or a channel member).</summary>
+    /// <summary>Whether the key is a per-channel state of a multi-channel device (a declared Channel capability or an <c>isOn</c> channel key). A key of another channel member is not a channel state here; use <see cref="CanonicalPropertyKey.TryParseMember"/>.</summary>
     public static bool IsChannelState(string key) =>
         CanonicalPropertyKey.TryParse(key, out _, out _, out _)
         || (TryGetDescriptor(key, out var descriptor) && descriptor.Kind == CapabilityKind.Channel);

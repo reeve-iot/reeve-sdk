@@ -47,6 +47,5 @@ public sealed record ApplianceChannel(
     public string? TemperatureLevel { get; init; }
 
     /// <summary>Whether the channel is on.</summary>
-    [CanonicalRole(CapabilityRole.Reading)]
     public bool? IsOn { get; init; }
 }

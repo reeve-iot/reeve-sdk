@@ -415,7 +415,7 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("appliance.channels[].targetTemperature", CapabilityKind.Number, "Target temperature", Unit: "celsius"),
         new CanonicalCapabilityDescriptor("appliance.channels[].currentTemperature", CapabilityKind.Number, "Current temperature", Unit: "celsius") { Role = CapabilityRole.Reading },
         new CanonicalCapabilityDescriptor("appliance.channels[].temperatureLevel", CapabilityKind.OpenEnum, "Temperature level"),
-        new CanonicalCapabilityDescriptor("appliance.channels[].isOn", CapabilityKind.Toggle, "Is on") { Role = CapabilityRole.Reading },
+        new CanonicalCapabilityDescriptor("appliance.channels[].isOn", CapabilityKind.Toggle, "Is on"),
     };
 
     /// <summary>The channel members of every device type that has channels, mapped by device type.</summary>

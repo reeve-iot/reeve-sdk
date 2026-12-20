@@ -160,4 +160,12 @@ public sealed class ChannelMemberAvailabilityTests
     {
         CanonicalCapabilityRoles.Resolve(key, controllable).Should().Be(role);
     }
+
+    [Theory]
+    [InlineData(true, CapabilityRole.Control)]
+    [InlineData(false, CapabilityRole.Reading)]
+    public void An_appliance_zone_is_on_resolves_by_whether_the_zone_is_controllable(bool controllable, CapabilityRole role)
+    {
+        CanonicalCapabilityRoles.Resolve("appliance.channels[1].isOn", controllable).Should().Be(role);
+    }
 }
