@@ -6,7 +6,7 @@
   <Property Name="sonar.javascript.lcov.reportPaths">node/coverage/lcov.info</Property>
   <Property Name="sonar.scanner.socketTimeout">600</Property>
   <Property Name="sonar.scanner.responseTimeout">600</Property>
-  <Property Name="sonar.issue.ignore.multicriteria">ssdp,uuidv5,devpath,nodepath,emptyblock,linqloop,nestedternary,makestatic,flagsenum,forcounter,publicexception,hardcodedpath,emptyclass,testassertion,callerinfo,catchlogging,parameters,tsnestedternary,shelllocals</Property>
+  <Property Name="sonar.issue.ignore.multicriteria">ssdp,uuidv5,devpath,nodepath,emptyblock,linqloop,nestedternary,makestatic,flagsenum,forcounter,publicexception,hardcodedpath,emptyclass,testassertion,callerinfo,catchlogging,parameters,tsnestedternary</Property>
   <Property Name="sonar.issue.ignore.multicriteria.ssdp.ruleKey">csharpsquid:S1313</Property>
   <Property Name="sonar.issue.ignore.multicriteria.ssdp.resourceKey">src/Reeve.PluginAbstractions/Discovery/LanDiscoveryHelper.cs</Property>
   <Property Name="sonar.issue.ignore.multicriteria.uuidv5.ruleKey">csharpsquid:S4790</Property>
@@ -43,6 +43,4 @@
   <Property Name="sonar.issue.ignore.multicriteria.parameters.resourceKey">**/*</Property>
   <Property Name="sonar.issue.ignore.multicriteria.tsnestedternary.ruleKey">typescript:S3358</Property>
   <Property Name="sonar.issue.ignore.multicriteria.tsnestedternary.resourceKey">**/*</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.shelllocals.ruleKey">shell:S7679</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.shelllocals.resourceKey">**/*</Property>
 </SonarQubeAnalysisProperties>

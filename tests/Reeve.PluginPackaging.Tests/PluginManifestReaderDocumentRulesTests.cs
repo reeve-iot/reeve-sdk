@@ -32,38 +32,6 @@ public sealed class PluginManifestReaderDocumentRulesTests
     private static PluginManifestException FluentAct(Action act) => act.Should().Throw<PluginManifestException>().Which;
 
     [Theory]
-    [InlineData("\"loader\": \"wasm\", \"moduleAssetName\": \"m.wasm\", \"abiVersion\": \"1.0.0\"")]
-    [InlineData("\"loader\": \"WASM\", \"dllAssetName\": \"Acme.dll\"")]
-    [InlineData("\"dllAssetName\": \"Acme.dll\", \"moduleAssetName\": \"m.wasm\"")]
-    [InlineData("\"dllAssetName\": \"Acme.dll\", \"abiVersion\": \"1.0.0\"")]
-    public void A_manifest_that_declares_wasm_is_refused_as_not_supported(string fields)
-    {
-        var refusal = Refusal(WithFields(fields));
-
-        refusal.Reason.Should().Be(PluginManifestReasons.InvalidManifest);
-        refusal.Message.Should().Contain("WASM plugins are not supported");
-    }
-
-    [Theory]
-    [InlineData("\"loader\": \"native\"")]
-    [InlineData("\"loader\": \" Native \"")]
-    public void A_manifest_that_names_the_native_loader_is_read(string loader)
-    {
-        var document = PluginManifestReader.Read(WithFields($"{loader}, \"dllAssetName\": \"Acme.dll\""), new RecordingDeploymentRule().RefuseDeployment);
-
-        document.DllAssetName.Should().Be("Acme.dll");
-    }
-
-    [Theory]
-    [InlineData("\"loader\": \"java\", \"dllAssetName\": \"Acme.dll\"")]
-    [InlineData("\"loader\": 3, \"dllAssetName\": \"Acme.dll\"")]
-    [InlineData("\"loader\": \"\", \"dllAssetName\": \"Acme.dll\"")]
-    public void A_manifest_that_names_another_loader_is_refused(string fields)
-    {
-        Refusal(WithFields(fields)).Reason.Should().Be(PluginManifestReasons.InvalidManifest);
-    }
-
-    [Theory]
     [InlineData("10.0.0.1")]
     [InlineData("[::1]")]
     [InlineData("not a host")]

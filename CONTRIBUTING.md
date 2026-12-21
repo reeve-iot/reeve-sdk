@@ -105,12 +105,7 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   | S6667 exception not passed to the log call | An expected condition, such as a timeout the code waits for or a lost race, is logged as a sentence; its stack trace says nothing. |
   | S107 too many parameters | Constructors take their injected dependencies, and internal helpers take the state they work on explicitly. A parameter object made only to lower the count adds a type without making the code clearer. |
 
-  The rules turned off in the other languages:
-
-  | Rule | Where | Why it is off |
-  |---|---|---|
-  | S3358 nested conditional | TypeScript | Style only, as in C#. |
-  | S7679 shell function parameters assigned to locals | shell | Style only; short functions read `$1` directly. |
+  The rule turned off in TypeScript: S3358 nested conditional, which is style only, as in C#.
 
   A rule is turned off here, with its reason in this table, never in the SonarQube Cloud quality profile. A single
   finding that is wrong, or one the code keeps on purpose, is marked as a false positive or won't fix in SonarQube Cloud.

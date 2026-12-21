@@ -158,7 +158,7 @@ reeve-plugindev declare --manifest <path>
   exports more than one plugin type, a plugin type id that differs from the manifest's, a build that references a newer
   `Reeve.PluginAbstractions` than the tool carries, a factory that fails to describe itself, a build whose types do not
   all load, and a declaration the backend's readers or its checks on a factory would refuse, which the message starts
-  with `invalid_declaration:`. A manifest with `"loader":"wasm"` is refused: WASM plugins are not supported.
+  with `invalid_declaration:`.
 - What the plugin host provides is computed from the tool's own SDK: the assemblies in the SDK's host-shared list
   (`Reeve.PluginPackaging`), every assembly they reference transitively that ships beside the tool, and the shared frameworks the tool
   runs on.

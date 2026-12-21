@@ -10,8 +10,6 @@ public static partial class PluginManifestReader
 {
     private const int MaxPermissionEntries = 64;
 
-    private static readonly string[] WasmOnlyFields = ["moduleAssetName", "abiVersion"];
-
     [GeneratedRegex(@"^[A-Za-z0-9._-]+\.dll$")]
     private static partial Regex DllAssetNameRegex { get; }
 
@@ -63,8 +61,6 @@ public static partial class PluginManifestReader
         var pluginTypeIdWasPadded = PluginTypeIdRule.IsPadded(declaredPluginTypeId);
         var pluginTypeId = declaredPluginTypeId.Trim();
 
-        RefuseWasm(root);
-
         var version = fields.Required("version");
         var displayName = fields.Required("displayName");
 
@@ -111,27 +107,6 @@ public static partial class PluginManifestReader
             declaresBuilds ? buildsReading.Builds : null,
             declaration.Declaration,
             declaration.Problem);
-    }
-
-    private static void RefuseWasm(JsonElement root)
-    {
-        if (root.TryGetProperty("loader", out var loaderEl))
-        {
-            if (loaderEl.ValueKind != JsonValueKind.String)
-                throw Invalid("Manifest field 'loader' must be a string. The only allowed value is native.");
-            var rawLoader = loaderEl.GetString();
-            if (string.IsNullOrWhiteSpace(rawLoader))
-                throw Invalid("Manifest field 'loader' must not be empty. The only allowed value is native.");
-            var loader = rawLoader.Trim().ToLowerInvariant();
-            if (loader == "wasm")
-                throw Invalid("WASM plugins are not supported: the manifest declares loader 'wasm'. Publish the plugin as a native .NET plugin.");
-            if (loader != "native")
-                throw Invalid($"Manifest field 'loader' has unknown value '{rawLoader}'. The only allowed value is native.");
-        }
-
-        foreach (var field in WasmOnlyFields)
-            if (root.TryGetProperty(field, out _))
-                throw Invalid($"Manifest field '{field}' belongs to WASM plugins, and WASM plugins are not supported. Remove it.");
     }
 
     private static void RefuseMissingDllAsset(string? dllAssetName)

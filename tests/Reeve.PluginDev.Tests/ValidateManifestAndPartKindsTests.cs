@@ -277,27 +277,6 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
         exitCode.Should().Be(2);
     }
 
-    [Fact]
-    public async Task A_wasm_manifest_is_refused_by_validate()
-    {
-        var (exitCode, stdout) = await ValidateAsync(BlockOnly, """
-            {
-              "pluginTypeId": "acme-parts",
-              "displayName": "Acme Parts",
-              "version": "0.1.0",
-              "loader": "wasm",
-              "dllAssetName": "Acme.Parts.dll",
-              "sha256": "REPLACED_BY_CI",
-              "minSdkVersion": "1.0.0",
-              "capabilities": [ "block" ],
-              "permissions": []
-            }
-            """, "--metadata-only");
-
-        exitCode.Should().Be(3, stdout);
-        stdout.Should().Contain("WASM plugins are not supported");
-    }
-
     [Theory]
     [InlineData("api.acme.com", 3)]
     [InlineData("", 0)]

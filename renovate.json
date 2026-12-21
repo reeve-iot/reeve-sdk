@@ -10,7 +10,6 @@
   "dependencyDashboard": false,
   "enabledManagers": [
     "nuget",
-    "dockerfile",
     "github-actions",
     "custom.regex",
     "npm"
@@ -95,13 +94,6 @@
         "Microsoft.CodeAnalysis.CSharp"
       ],
       "enabled": false
-    },
-    {
-      "description": "Dockerfile base images are pinned by digest, so a moved tag cannot change what CI builds from.",
-      "matchManagers": [
-        "dockerfile"
-      ],
-      "pinDigests": true
     }
   ],
   "prConcurrentLimit": 3,
