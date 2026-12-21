@@ -1,12 +1,11 @@
 namespace Reeve.PluginAbstractions;
 
-/// <summary>Optional interface making a plugin instance PEER-CALLABLE by another plugin. A native instance
-/// implements it in its pool process and the host calls it through the pool; a WASM instance is called through its
-/// proxy. Only <see cref="string"/> crosses the boundary between caller and producer.</summary>
+/// <summary>Optional interface making a plugin instance PEER-CALLABLE by another plugin. A plugin instance
+/// implements it in its pool process and the host calls it through the pool. Only <see cref="string"/> crosses the boundary between caller and producer.</summary>
 public interface IPeerCallHandler
 {
-    /// <summary>True when this instance currently accepts peer calls. Native implementers default true; the
-    /// WASM proxy overrides it with the guest's declarative opt-in so a non-exposing module isn't advertised.</summary>
+    /// <summary>True when this instance currently accepts peer calls. Implementers default true; an
+    /// implementer overrides it to false to stop being advertised as peer-callable.</summary>
     bool ExposesPeerCalls => true;
 
     /// <summary>Handles one peer call; the producer owns the meaning of <paramref name="payload"/> and the

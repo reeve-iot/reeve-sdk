@@ -38,7 +38,6 @@ public sealed class PackCommandTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("{\"loader\":\"wasm\"}", "WASM manifests cannot declare builds")]
     [InlineData("{\"compatibility\":{\"maxAppVersion\":\"2.0.0\"}}", "cannot carry a compatibility block")]
     [InlineData("{\"compatibility\":{\"minAppVersion\":\"1.0.0\"}}", "cannot carry a compatibility block")]
     public async Task A_list_pack_refuses_manifests_whose_runtime_or_ceiling_would_be_lost(string extra, string reason)

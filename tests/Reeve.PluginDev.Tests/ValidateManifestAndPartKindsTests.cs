@@ -277,19 +277,16 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
         exitCode.Should().Be(2);
     }
 
-    [Theory]
-    [InlineData("2.0.0", 3)]
-    [InlineData("1.0.0", 0)]
-    public async Task A_wasm_abi_the_install_refuses_is_refused_by_validate_and_the_current_one_passes(string abi, int expectedExit)
+    [Fact]
+    public async Task A_wasm_manifest_is_refused_by_validate()
     {
-        var (exitCode, stdout) = await ValidateAsync(BlockOnly, $$"""
+        var (exitCode, stdout) = await ValidateAsync(BlockOnly, """
             {
               "pluginTypeId": "acme-parts",
               "displayName": "Acme Parts",
               "version": "0.1.0",
               "loader": "wasm",
-              "moduleAssetName": "m.wasm",
-              "abiVersion": "{{abi}}",
+              "dllAssetName": "Acme.Parts.dll",
               "sha256": "REPLACED_BY_CI",
               "minSdkVersion": "1.0.0",
               "capabilities": [ "block" ],
@@ -297,8 +294,8 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
             }
             """, "--metadata-only");
 
-        exitCode.Should().Be(expectedExit, stdout);
-        if (expectedExit != 0) stdout.Should().Contain("unsupported_abi");
+        exitCode.Should().Be(3, stdout);
+        stdout.Should().Contain("WASM plugins are not supported");
     }
 
     [Theory]

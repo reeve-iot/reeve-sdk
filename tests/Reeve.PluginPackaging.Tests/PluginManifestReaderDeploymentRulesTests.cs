@@ -7,10 +7,10 @@ public sealed class PluginManifestReaderDeploymentRulesTests
 {
     private const string Hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
-    private static string Wasm(string extra = "") => $$"""
+    private static string Native(string extra = "") => $$"""
     {
       "pluginTypeId": "acme.thing", "version": "1.0.0", "displayName": "Acme",
-      "loader": "wasm", "moduleAssetName": "m.wasm", "abiVersion": "1.0.0", "sha256": "{{Hash}}", "minSdkVersion": "1.4.0"{{extra}}
+      "dllAssetName": "Acme.dll", "sha256": "{{Hash}}", "minSdkVersion": "1.4.0"{{extra}}
     }
     """;
 
@@ -19,7 +19,7 @@ public sealed class PluginManifestReaderDeploymentRulesTests
     {
         var rules = new RecordingDeploymentRule { DeploymentRefusal = "deployment refused" };
 
-        var thrown = FluentThrow(() => PluginManifestReader.Read(Wasm(",\"deployment\":{}"), rules.RefuseDeployment));
+        var thrown = FluentThrow(() => PluginManifestReader.Read(Native(",\"deployment\":{}"), rules.RefuseDeployment));
 
         thrown.Reason.Should().Be(PluginManifestReasons.InvalidManifest);
         thrown.Message.Should().Be("deployment refused");
@@ -30,7 +30,7 @@ public sealed class PluginManifestReaderDeploymentRulesTests
     {
         var rules = new RecordingDeploymentRule();
 
-        var document = PluginManifestReader.Read(Wasm(",\"deployment\":{\"a\":1}"), rules.RefuseDeployment);
+        var document = PluginManifestReader.Read(Native(",\"deployment\":{\"a\":1}"), rules.RefuseDeployment);
 
         rules.Calls.Should().Equal("deployment");
         document.Deployment!.Value.GetProperty("a").GetInt32().Should().Be(1);

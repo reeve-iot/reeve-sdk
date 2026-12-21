@@ -116,13 +116,4 @@ public sealed class PluginManifestReaderBuildsTests
         thrown.Reason.Should().Be("invalid_manifest");
         thrown.Message.Should().Contain("minSdkVersion");
     }
-
-    [Fact]
-    public void Builds_on_a_wasm_manifest_is_refused_as_invalid_build()
-    {
-        var wasm = "\"loader\": \"wasm\", \"moduleAssetName\": \"m.wasm\", \"abiVersion\": \"1.0\"";
-
-        Parse($"\"sha256\": \"{Hash}\", \"builds\": [{Build("net10.0")}]", wasm).Should()
-            .Throw<PluginManifestException>().Which.Reason.Should().Be("invalid_build");
-    }
 }

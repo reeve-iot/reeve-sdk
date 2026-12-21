@@ -12,8 +12,6 @@ internal sealed record NativeBuildChoice(
     {
         if (root.ValueKind != JsonValueKind.Object)
             return new NativeBuildChoice(PluginBuildRefusal.NoBuilds, null, null, null);
-        if (string.Equals(Text(root, "loader")?.Trim(), "wasm", StringComparison.OrdinalIgnoreCase))
-            return new NativeBuildChoice(null, null, null, null);
         var reading = PluginBuildsReader.Read(root.GetRawText());
         if (reading.InvalidDetail is not null)
             return new NativeBuildChoice(PluginBuildRefusal.NoBuilds, null, null, null, reading.InvalidDetail);

@@ -2,8 +2,7 @@
 
 ## Building and testing
 
-You need the .NET 11 SDK. The Node.js client under `node/` additionally needs Node.js 26, and the guest SDKs under
-`languages/` need their own toolchains (see each README).
+You need the .NET 11 SDK. The Node.js client under `node/` additionally needs Node.js 26.
 
 ```bash
 dotnet build Reeve.Sdk.slnx -c Release
@@ -52,9 +51,9 @@ the whole change again. Renovate's pull requests are skipped. Its settings live 
 
 The CI workflow (`.github/workflows/ci.yml`) runs on every pull request, on every push to `main` and `sdk-split/**`, and
 on demand. On a pull request and on a push each job runs only when a path it depends on changed: a change to the
-documentation alone runs none of them, and a change to `languages/go` alone runs `sdk-go` and `sonar`. The `changes` job
+documentation alone runs none of them, and a change to `node/` alone runs `node-client` and `sonar`. The `changes` job
 at the top of `ci.yml` lists the paths behind each job with `dorny/paths-filter`, one list per area (`dotnet`, `node`,
-`rust`, `go`, `python`, `sonar`), and every other job needs it and checks its output. Each list names everything its
+`sonar`), and every other job needs it and checks its output. Each list names everything its
 job reads, including files outside the job's own folder: the `node` list holds `src/**` and `analyzers/**` because the
 Node.js client builds the protocol project, and the `dotnet` list holds `node/tools/**` because `Reeve.Sdk.slnx`
 compiles it. When a job starts reading a file from a new place, add that place to its list; when unsure, add it, since an
@@ -72,22 +71,13 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   local feed that `packageSourceMapping` maps to every package id this repository packs, with nuget.org for everything else. It installs the template from the packed
   `Reeve.PluginTemplate` package and, for each of the five plugin kinds, generates a plugin, restores the `reeve.plugindev` tool, builds, tests and runs `reeve-plugindev validate`.
   A template pin that differs from `<Version>` fails the job.
-- `sdk-rust`: builds and tests `languages/rust` with the stable toolchain, builds every example for
-  `wasm32-unknown-unknown` and checks the exports of each module with `tools/wasm-export-check.pl`.
-- `sdk-go`: tests `languages/go` and builds every example with TinyGo in the `tinygo/tinygo` image, then checks
-  the exports.
-- `sdk-python`: builds the image from `languages/python/tools/Dockerfile.extism-py`, runs the pytest suite in it and
-  compiles every example and the cache probe with `extism-py`, then checks the exports.
 - `node-client`: with Node.js 26 and .NET 11, runs `npm ci`, `npm run lint`, `npm run build` and `npm run test:all`,
   which includes the wire-conformance tests against `Reeve.Adapters.Protocol` and its mock gateway, and
   `npm pack --dry-run`. A missing .NET SDK or protocol project fails the run.
 - `sonar`: runs when a path in any other list, in `.github/sonarqube/` or `release.yml` changed, builds
   `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
   `dotnet-sonarscanner`. It also runs the Node.js client tests (Vitest, LCOV report at `node/coverage/lcov.info`, written
-  with paths relative to the repository root), the Go tests (`languages/go/coverage.out`) and the Python tests
-  (`languages/python/coverage.xml`, from the hash-pinned `coverage` in `languages/python/tools/requirements.txt`) with
-  coverage, and reads all three through the settings file. The Rust sources get the scanner's default file analysis and
-  report no coverage. The job needs
+  with paths relative to the repository root) with coverage and reads the report through the settings file. The job needs
   the repository or organisation secret `SONAR_TOKEN`; every step is skipped while it is missing. No other job depends
   on it. The project uses the built-in **Sonar way comprehensive** quality profile for every language, and everything else lives in
   `.github/sonarqube/SonarQube.Analysis.xml`, which the scanner reads through `/s:`. The settings exclude the throwaway
@@ -119,10 +109,8 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
 
   | Rule | Where | Why it is off |
   |---|---|---|
-  | S3358 nested conditional | TypeScript, Python | Style only, as in C#. |
-  | S107 too many parameters | Python | As in C#. |
+  | S3358 nested conditional | TypeScript | Style only, as in C#. |
   | S7679 shell function parameters assigned to locals | shell | Style only; short functions read `$1` directly. |
-  | S8707 path traversal | `languages/python/src/reeve_plugin/__main__.py` | `reeve-plugin scaffold -o <file>` writes where the person who runs it points it; there is no untrusted caller. |
 
   A rule is turned off here, with its reason in this table, never in the SonarQube Cloud quality profile. A single
   finding that is wrong, or one the code keeps on purpose, is marked as a false positive or won't fix in SonarQube Cloud.
@@ -146,7 +134,7 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
 CI builds with `ContinuousIntegrationBuild`, so every warning fails the build, except the NuGet vulnerability audit warnings (NU1901 to NU1904). The comment analyzer references
 Microsoft.CodeAnalysis 4.8 on purpose and Renovate does not update it.
 
-Renovate keeps NuGet, npm, Cargo, Go and Python dependencies and GitHub Actions versions up to date. Actions are pinned
+Renovate keeps NuGet and npm dependencies and GitHub Actions versions up to date. Actions are pinned
 to full commit SHAs with the version in a trailing comment; Renovate updates both. .NET major versions are bumped by
 hand together with the target framework.
 
@@ -177,11 +165,7 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
 - `verify` refuses the run unless the tag is `v` followed by a SemVer version, equals `v<Version>`, equals the version
   of `node/package.json` and of `node/package-lock.json`, points at a commit on `main`, `CHANGELOG.md` has notes under
   `## <version>`, and a `ci.yml` run for the tagged commit concluded `success`. It also checks, before anything is
-  published, that no NuGet package of the SDK at that version is on nuget.org, that the npm version is not on npm, and
-  that the WIT package version in `wit/reeve-plugin.wit` is absent from `ghcr.io/reeve-iot/reeve-wit`, published
-  with the same layers (`reeve-plugin.wit` and `README.md`, with their media types and digests), or is `1.0.0` with
-  the content it had before the SDK split in a stable release, the sanctioned overwrite (`tools/wit-state.sh` pins
-  that content by digest). It records the sha256 of `tools/wit-state.sh`, `wit/reeve-plugin.wit` and `wit/README.md`.
+  published, that no NuGet package of the SDK at that version is on nuget.org and that the npm version is not on npm.
   A heading in the changelog may carry a date after the version.
 - `build` builds `Reeve.Sdk.slnx`, checks the capability catalog, runs the .NET test projects that CI runs, and packs
   every NuGet package, with its symbol package, and the `Reeve.PluginTemplate` template package. `build-npm` lints,
@@ -189,21 +173,13 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
 - `publish-nuget` runs in the `nuget` environment, which requires a reviewer, and logs in to nuget.org with trusted
   publishing as the `NUGET_USER` repository variable. It pushes every package without `--skip-duplicate`, so a version
   that is already on nuget.org fails the job.
-- `publish-npm` and `publish-wit` run after `publish-nuget`. `publish-npm` publishes `@reeve-iot/workload-client` with
-  npm trusted publishing and provenance; a prerelease version goes to the `next` tag. `publish-wit` pushes `wit/` to
-  `ghcr.io/reeve-iot/reeve-wit`, tagged with the WIT package version declared in `wit/reeve-plugin.wit`, which has its
-  own ABI version and does not follow `<Version>`, and tagged `latest` for a stable release. `verify` fails when that
-  WIT version is already published with different content: a change to the WIT package needs a new WIT package
-  version. The one exception is `1.0.0` holding its pre-split content, which a stable release overwrites; it applies only
-  while `1.0.0` holds that content. When the content is identical, `publish-wit` is skipped and `latest` is left as
-  it is. `publish-wit` first checks the three files against the hashes `verify` recorded, then runs `tools/wit-state.sh`
-  again in a step without the registry token, and only then logs in to ghcr and pushes.
-- `github-release` creates the GitHub release with the notes of the version from `CHANGELOG.md`, once the three publish
+- `publish-npm` runs after `publish-nuget`. It publishes `@reeve-iot/workload-client` with npm trusted publishing and
+  provenance; a prerelease version goes to the `next` tag.
+- `github-release` creates the GitHub release with the notes of the version from `CHANGELOG.md`, once both publish
   jobs have succeeded.
 
 Each job holds only the permissions it needs. The jobs that run repository code have a read-only token and no OIDC
-permission; the publish jobs run no repository code except that `publish-wit` runs `tools/wit-state.sh`, checked
-against the hash `verify` recorded. No job retries or continues on error. A run that fails after
+permission; the publish jobs run no repository code. No job retries or continues on error. A run that fails after
 `publish-nuget` is continued with "Re-run failed jobs", never "Re-run all jobs": a second `publish-nuget` fails on the
 packages that are already on nuget.org.
 

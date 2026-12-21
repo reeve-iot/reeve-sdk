@@ -308,18 +308,6 @@ public sealed class DeclareCommandTests : IDisposable
         $$"""{ "runtimeTarget": { "name": ".NETCoreApp,Version=v11.0" }, "targets": { ".NETCoreApp,Version=v11.0": {} }, "libraries": { "{{library}}": { "type": "package", "serviceable": true, "sha512": "", "path": "x" } } }""";
 
     [Fact]
-    public async Task Declare_refuses_a_wasm_manifest()
-    {
-        var manifest = Path.Combine(root, "reeve-plugin.json");
-        File.WriteAllText(manifest, """{ "pluginTypeId": "x", "loader": "wasm", "dllAssetName": "x.wasm" }""");
-
-        var (exitCode, error) = await DeclareAsync(manifest);
-
-        exitCode.Should().Be(1);
-        error.Should().Contain("wasm");
-    }
-
-    [Fact]
     public async Task Declare_without_the_manifest_file_exits_with_two()
     {
         var (exitCode, error) = await DeclareAsync(Path.Combine(root, "missing.json"));

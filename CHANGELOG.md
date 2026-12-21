@@ -7,6 +7,12 @@ change.
 
 ## Unreleased
 
+## 1.12.0 - 2026-12-21
+
+### Removed
+
+- WASM plugin support (WIT, the Go, Python and Rust SDKs and the WASM types and manifest fields) is removed.
+
 ## 1.11.0 - 2026-12-20
 
 ### Added

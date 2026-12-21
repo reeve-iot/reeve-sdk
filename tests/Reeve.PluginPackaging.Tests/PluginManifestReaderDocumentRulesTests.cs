@@ -9,10 +9,10 @@ public sealed class PluginManifestReaderDocumentRulesTests
 {
     private const string Hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
-    private static string Wasm(string abi, string sha = Hash) => $$"""
+    private static string WithFields(string fields) => $$"""
     {
       "pluginTypeId": "acme.thing", "version": "1.0.0", "displayName": "Acme",
-      "loader": "wasm", "moduleAssetName": "m.wasm", "abiVersion": "{{abi}}", "sha256": "{{sha}}", "minSdkVersion": "1.4.0"
+      {{fields}}, "sha256": "{{Hash}}", "minSdkVersion": "1.4.0"
     }
     """;
 
@@ -32,25 +32,35 @@ public sealed class PluginManifestReaderDocumentRulesTests
     private static PluginManifestException FluentAct(Action act) => act.Should().Throw<PluginManifestException>().Which;
 
     [Theory]
-    [InlineData("2.0.0")]
-    [InlineData("0.9")]
-    [InlineData("one")]
-    public void A_wasm_abi_of_another_major_is_refused_as_unsupported(string abi)
+    [InlineData("\"loader\": \"wasm\", \"moduleAssetName\": \"m.wasm\", \"abiVersion\": \"1.0.0\"")]
+    [InlineData("\"loader\": \"WASM\", \"dllAssetName\": \"Acme.dll\"")]
+    [InlineData("\"dllAssetName\": \"Acme.dll\", \"moduleAssetName\": \"m.wasm\"")]
+    [InlineData("\"dllAssetName\": \"Acme.dll\", \"abiVersion\": \"1.0.0\"")]
+    public void A_manifest_that_declares_wasm_is_refused_as_not_supported(string fields)
     {
-        Refusal(Wasm(abi)).Reason.Should().Be(PluginManifestReasons.UnsupportedAbi);
+        var refusal = Refusal(WithFields(fields));
+
+        refusal.Reason.Should().Be(PluginManifestReasons.InvalidManifest);
+        refusal.Message.Should().Contain("WASM plugins are not supported");
     }
 
-    [Fact]
-    public void A_wasm_abi_of_the_current_major_is_accepted()
+    [Theory]
+    [InlineData("\"loader\": \"native\"")]
+    [InlineData("\"loader\": \" Native \"")]
+    public void A_manifest_that_names_the_native_loader_is_read(string loader)
     {
-        PluginManifestReader.Read(Wasm("1.7.3"), new RecordingDeploymentRule().RefuseDeployment).AbiVersion.Should().Be("1.7.3");
+        var document = PluginManifestReader.Read(WithFields($"{loader}, \"dllAssetName\": \"Acme.dll\""), new RecordingDeploymentRule().RefuseDeployment);
+
+        document.DllAssetName.Should().Be("Acme.dll");
     }
 
-    [Fact]
-    public void The_abi_is_judged_before_the_sha256_is_checked()
+    [Theory]
+    [InlineData("\"loader\": \"java\", \"dllAssetName\": \"Acme.dll\"")]
+    [InlineData("\"loader\": 3, \"dllAssetName\": \"Acme.dll\"")]
+    [InlineData("\"loader\": \"\", \"dllAssetName\": \"Acme.dll\"")]
+    public void A_manifest_that_names_another_loader_is_refused(string fields)
     {
-        Refusal(Wasm("2.0.0", "not-a-hash")).Reason.Should().Be(PluginManifestReasons.UnsupportedAbi);
-        Refusal(Wasm("1.0.0", "not-a-hash")).Reason.Should().Be(PluginManifestReasons.InvalidSha256);
+        Refusal(WithFields(fields)).Reason.Should().Be(PluginManifestReasons.InvalidManifest);
     }
 
     [Theory]

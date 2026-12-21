@@ -15,8 +15,6 @@ reviews:
   path_filters:
     - "!src/Reeve.Contracts/Devices/Canonical/Generated/**"
     - "!**/package-lock.json"
-    - "!**/Cargo.lock"
-    - "!**/go.sum"
     - "!tools/third-party-notices/licenses/**"
   path_instructions:
     - path: "**/*"

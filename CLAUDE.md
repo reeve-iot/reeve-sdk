@@ -7,7 +7,7 @@ This file guides Claude Code and contributors working in this repository. [READM
 ## What this repository is
 
 The Reeve plugin SDK: the plugin ABI and contracts, the adapter and discovery wire protocols, the packaging contract, the
-`reeve-plugindev` tool, the plugin template, the WebAssembly guest SDKs, the Node.js workload client and the testing
+`reeve-plugindev` tool, the plugin template, the Node.js workload client and the testing
 helpers. The platform ([reeve-iot/reeve](https://github.com/reeve-iot/reeve)) and every plugin repository consume it as
 NuGet packages. Nothing here references the platform or a sibling checkout: a cross-repository problem is fixed by
 releasing a package or raising a minimum version.
@@ -53,7 +53,7 @@ files. For C# the build enforces it (`REEVE0103`, an error): it reports `//` and
 directive such as `#pragma ... // reason`. It allows preprocessor and pragma directives, generated files and
 documentation comments (`///`, `/** */`) only on a declaration that is visible outside its assembly: a public or
 protected type or member, nested ones included, or an explicit interface implementation inside such a type. A documentation comment inside a body or on a private or internal
-declaration is reported. A vendored file is exempted by an `.editorconfig` section for its path. TypeScript, Rust, Go and Python sources are not checked by the build, so the rule
+declaration is reported. A vendored file is exempted by an `.editorconfig` section for its path. TypeScript sources are not checked by the build, so the rule
 stays a review rule there.
 
 When review finds a serious defect, fix its cause and every other place that relies on the same assumption, not only the

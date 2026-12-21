@@ -3,7 +3,7 @@
 The plugin SDK of [Reeve](https://reeve-iot.dev), a self-hosted home-automation platform. It holds everything a plugin
 author compiles against or runs while building a plugin, and nothing of the host: the plugin ABI, the wire protocols
 between a plugin's sidecar and the host, the packaging contract, the `reeve-plugindev` tool, the plugin template, the
-WebAssembly guest SDKs and the testing helpers. The platform is in [reeve-iot/reeve](https://github.com/reeve-iot/reeve),
+Node.js workload client and the testing helpers. The platform is in [reeve-iot/reeve](https://github.com/reeve-iot/reeve),
 and it takes the SDK as NuGet packages like any plugin does.
 
 ## Packages
@@ -49,8 +49,6 @@ npm install @reeve-iot/workload-client@<version>
 | `tests/` | Unit tests, the plugin fixtures they build and the helpers they share |
 | `samples/` | `HelloWorldPlugin` and the sample plugins the TestKit tests load |
 | `templates/` | The `dotnet new` plugin template |
-| `wit/` | The WebAssembly plugin ABI (`reeve:plugin`) |
-| `languages/` | The Rust, Go and Python guest SDKs for the WebAssembly lane |
 | `node/` | `@reeve-iot/workload-client`, a TypeScript port of the adapter session client |
 | `analyzers/` | The analyzer configuration of the published libraries and the analyzer that refuses comments |
 | `schemas/` | JSON schemas of the sidecar deployment section and the Reeve extension |

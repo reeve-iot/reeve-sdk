@@ -54,12 +54,8 @@ public static partial class PluginBuildsReader
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
                 return PluginBuildsReading.Unreadable;
-            var isWasm = root.TryGetProperty("loader", out var loader) && loader.ValueKind == JsonValueKind.String
-                && string.Equals(loader.GetString()?.Trim(), "wasm", StringComparison.OrdinalIgnoreCase);
             if (!root.TryGetProperty("builds", out var builds))
                 return ReadFlat(root);
-            if (isWasm)
-                return Invalid("'builds' is not allowed on a WebAssembly manifest.");
             return ReadList(root, builds);
         }
     }

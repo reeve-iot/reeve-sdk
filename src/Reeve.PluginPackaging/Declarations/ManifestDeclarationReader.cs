@@ -4,18 +4,12 @@ namespace Reeve.PluginPackaging.Declarations;
 
 public static class ManifestDeclarationReader
 {
-    private const string WasmProblem = "A WASM plugin declares nothing in its manifest.";
-
     public static PluginDeclarationReading Read(
         JsonElement manifest,
-        bool native,
         string pluginTypeId)
     {
         if (!manifest.TryGetProperty(PluginDeclarationSchema.Member, out var section))
             return new PluginDeclarationReading(null, null);
-
-        if (!native)
-            return new PluginDeclarationReading(null, WasmProblem);
 
         var reading = PluginDeclarations.Read(section);
         if (reading.Declaration?.Factory is not { } factory)
