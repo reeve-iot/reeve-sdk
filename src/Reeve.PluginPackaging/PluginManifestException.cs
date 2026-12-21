@@ -16,8 +16,6 @@ public static class PluginManifestReasons
 
     public const string InvalidSha256 = "invalid_sha256";
 
-    public const string UnsupportedAbi = "unsupported_abi";
-
     public const string ManifestTooLarge = "manifest_too_large";
 
     public const string InvalidDeclaration = "invalid_declaration";

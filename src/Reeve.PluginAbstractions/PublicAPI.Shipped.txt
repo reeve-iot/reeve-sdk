@@ -1902,7 +1902,6 @@ Reeve.PluginAbstractions.PluginHttpClientOptions.TrustedCertificates.init -> voi
 Reeve.PluginAbstractions.PluginHttpRequestOptions
 Reeve.PluginAbstractions.PluginLoaderKind
 Reeve.PluginAbstractions.PluginLoaderKind.Native = 0 -> Reeve.PluginAbstractions.PluginLoaderKind
-Reeve.PluginAbstractions.PluginLoaderKind.Wasm = 1 -> Reeve.PluginAbstractions.PluginLoaderKind
 Reeve.PluginAbstractions.PluginManifestPermissions
 Reeve.PluginAbstractions.PluginManifestPermissions.<Clone>$() -> Reeve.PluginAbstractions.PluginManifestPermissions!
 Reeve.PluginAbstractions.PluginManifestPermissions.Codes.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -2138,60 +2137,6 @@ Reeve.PluginAbstractions.Views.PluginViewDescriptor.Label.init -> void
 Reeve.PluginAbstractions.Views.PluginViewDescriptor.PluginViewDescriptor(string! ViewId, string! Label) -> void
 Reeve.PluginAbstractions.Views.PluginViewDescriptor.ViewId.get -> string!
 Reeve.PluginAbstractions.Views.PluginViewDescriptor.ViewId.init -> void
-Reeve.PluginAbstractions.WasmBlockDescriptor
-Reeve.PluginAbstractions.WasmBlockDescriptor.<Clone>$() -> Reeve.PluginAbstractions.WasmBlockDescriptor!
-Reeve.PluginAbstractions.WasmBlockDescriptor.BlockTypeId.get -> string!
-Reeve.PluginAbstractions.WasmBlockDescriptor.BlockTypeId.init -> void
-Reeve.PluginAbstractions.WasmBlockDescriptor.Category.get -> string?
-Reeve.PluginAbstractions.WasmBlockDescriptor.Category.init -> void
-Reeve.PluginAbstractions.WasmBlockDescriptor.Deconstruct(out string! BlockTypeId, out string! DisplayName, out string? Description, out string? Category, out System.Collections.Generic.IReadOnlyList<ReeveWorkflow.Abstractions.BlockPortDefinition!>! Inputs, out System.Collections.Generic.IReadOnlyList<ReeveWorkflow.Abstractions.BlockPortDefinition!>! Outputs, out bool IsIdempotent) -> void
-Reeve.PluginAbstractions.WasmBlockDescriptor.Description.get -> string?
-Reeve.PluginAbstractions.WasmBlockDescriptor.Description.init -> void
-Reeve.PluginAbstractions.WasmBlockDescriptor.DisplayName.get -> string!
-Reeve.PluginAbstractions.WasmBlockDescriptor.DisplayName.init -> void
-Reeve.PluginAbstractions.WasmBlockDescriptor.Equals(Reeve.PluginAbstractions.WasmBlockDescriptor? other) -> bool
-Reeve.PluginAbstractions.WasmBlockDescriptor.Inputs.get -> System.Collections.Generic.IReadOnlyList<ReeveWorkflow.Abstractions.BlockPortDefinition!>!
-Reeve.PluginAbstractions.WasmBlockDescriptor.Inputs.init -> void
-Reeve.PluginAbstractions.WasmBlockDescriptor.IsIdempotent.get -> bool
-Reeve.PluginAbstractions.WasmBlockDescriptor.IsIdempotent.init -> void
-Reeve.PluginAbstractions.WasmBlockDescriptor.Outputs.get -> System.Collections.Generic.IReadOnlyList<ReeveWorkflow.Abstractions.BlockPortDefinition!>!
-Reeve.PluginAbstractions.WasmBlockDescriptor.Outputs.init -> void
-Reeve.PluginAbstractions.WasmBlockDescriptor.WasmBlockDescriptor(string! BlockTypeId, string! DisplayName, string? Description, string? Category, System.Collections.Generic.IReadOnlyList<ReeveWorkflow.Abstractions.BlockPortDefinition!>! Inputs, System.Collections.Generic.IReadOnlyList<ReeveWorkflow.Abstractions.BlockPortDefinition!>! Outputs, bool IsIdempotent) -> void
-Reeve.PluginAbstractions.WasmPluginDescriptor
-Reeve.PluginAbstractions.WasmPluginDescriptor.<Clone>$() -> Reeve.PluginAbstractions.WasmPluginDescriptor!
-Reeve.PluginAbstractions.WasmPluginDescriptor.Category.get -> string?
-Reeve.PluginAbstractions.WasmPluginDescriptor.Category.init -> void
-Reeve.PluginAbstractions.WasmPluginDescriptor.ConfigSchema.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigField!>?
-Reeve.PluginAbstractions.WasmPluginDescriptor.ConfigSchema.init -> void
-Reeve.PluginAbstractions.WasmPluginDescriptor.Deconstruct(out string! SchemaVersion, out System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.WasmBlockDescriptor!>! WorkflowBlocks, out Reeve.PluginAbstractions.WasmPluginKind Kind, out string? DisplayName, out string? Description, out string? Category, out System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigField!>? ConfigSchema, out System.Collections.Generic.IReadOnlyList<string!>? RequestedPermissions, out System.Collections.Generic.IReadOnlyList<string!>? RequestedDeviceTypes, out System.Collections.Generic.IReadOnlyList<string!>? RequestedHosts, out bool ExposesPeerCall) -> void
-Reeve.PluginAbstractions.WasmPluginDescriptor.Description.get -> string?
-Reeve.PluginAbstractions.WasmPluginDescriptor.Description.init -> void
-Reeve.PluginAbstractions.WasmPluginDescriptor.DisplayName.get -> string?
-Reeve.PluginAbstractions.WasmPluginDescriptor.DisplayName.init -> void
-Reeve.PluginAbstractions.WasmPluginDescriptor.Equals(Reeve.PluginAbstractions.WasmPluginDescriptor? other) -> bool
-Reeve.PluginAbstractions.WasmPluginDescriptor.ExposesPeerCall.get -> bool
-Reeve.PluginAbstractions.WasmPluginDescriptor.ExposesPeerCall.init -> void
-Reeve.PluginAbstractions.WasmPluginDescriptor.Kind.get -> Reeve.PluginAbstractions.WasmPluginKind
-Reeve.PluginAbstractions.WasmPluginDescriptor.Kind.init -> void
-Reeve.PluginAbstractions.WasmPluginDescriptor.RequestedDeviceTypes.get -> System.Collections.Generic.IReadOnlyList<string!>?
-Reeve.PluginAbstractions.WasmPluginDescriptor.RequestedDeviceTypes.init -> void
-Reeve.PluginAbstractions.WasmPluginDescriptor.RequestedHosts.get -> System.Collections.Generic.IReadOnlyList<string!>?
-Reeve.PluginAbstractions.WasmPluginDescriptor.RequestedHosts.init -> void
-Reeve.PluginAbstractions.WasmPluginDescriptor.RequestedPermissions.get -> System.Collections.Generic.IReadOnlyList<string!>?
-Reeve.PluginAbstractions.WasmPluginDescriptor.RequestedPermissions.init -> void
-Reeve.PluginAbstractions.WasmPluginDescriptor.SchemaVersion.get -> string!
-Reeve.PluginAbstractions.WasmPluginDescriptor.SchemaVersion.init -> void
-Reeve.PluginAbstractions.WasmPluginDescriptor.WasmPluginDescriptor(string! SchemaVersion, System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.WasmBlockDescriptor!>! WorkflowBlocks, Reeve.PluginAbstractions.WasmPluginKind Kind = Reeve.PluginAbstractions.WasmPluginKind.Block, string? DisplayName = null, string? Description = null, string? Category = null, System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigField!>? ConfigSchema = null, System.Collections.Generic.IReadOnlyList<string!>? RequestedPermissions = null, System.Collections.Generic.IReadOnlyList<string!>? RequestedDeviceTypes = null, System.Collections.Generic.IReadOnlyList<string!>? RequestedHosts = null, bool ExposesPeerCall = false) -> void
-Reeve.PluginAbstractions.WasmPluginDescriptor.WorkflowBlocks.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.WasmBlockDescriptor!>!
-Reeve.PluginAbstractions.WasmPluginDescriptor.WorkflowBlocks.init -> void
-Reeve.PluginAbstractions.WasmPluginKind
-Reeve.PluginAbstractions.WasmPluginKind.Block = 0 -> Reeve.PluginAbstractions.WasmPluginKind
-Reeve.PluginAbstractions.WasmPluginKind.DeviceDriver = 6 -> Reeve.PluginAbstractions.WasmPluginKind
-Reeve.PluginAbstractions.WasmPluginKind.HttpEndpoint = 3 -> Reeve.PluginAbstractions.WasmPluginKind
-Reeve.PluginAbstractions.WasmPluginKind.MqttSubscriber = 5 -> Reeve.PluginAbstractions.WasmPluginKind
-Reeve.PluginAbstractions.WasmPluginKind.NotificationSink = 1 -> Reeve.PluginAbstractions.WasmPluginKind
-Reeve.PluginAbstractions.WasmPluginKind.Trigger = 4 -> Reeve.PluginAbstractions.WasmPluginKind
-Reeve.PluginAbstractions.WasmPluginKind.Unknown = 2 -> Reeve.PluginAbstractions.WasmPluginKind
 Reeve.PluginAbstractions.WorkflowParkedException
 Reeve.PluginAbstractions.WorkflowParkedException.ExecutionId.get -> System.Guid
 Reeve.PluginAbstractions.WorkflowParkedException.WorkflowId.get -> System.Guid
@@ -2657,12 +2602,6 @@ override Reeve.PluginAbstractions.Views.PluginViewContent.ToString() -> string!
 override Reeve.PluginAbstractions.Views.PluginViewDescriptor.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.Views.PluginViewDescriptor.GetHashCode() -> int
 override Reeve.PluginAbstractions.Views.PluginViewDescriptor.ToString() -> string!
-override Reeve.PluginAbstractions.WasmBlockDescriptor.Equals(object? obj) -> bool
-override Reeve.PluginAbstractions.WasmBlockDescriptor.GetHashCode() -> int
-override Reeve.PluginAbstractions.WasmBlockDescriptor.ToString() -> string!
-override Reeve.PluginAbstractions.WasmPluginDescriptor.Equals(object? obj) -> bool
-override Reeve.PluginAbstractions.WasmPluginDescriptor.GetHashCode() -> int
-override Reeve.PluginAbstractions.WasmPluginDescriptor.ToString() -> string!
 override Reeve.PluginAbstractions.WorkloadCommandAwaitResult.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.WorkloadCommandAwaitResult.GetHashCode() -> int
 override Reeve.PluginAbstractions.WorkloadCommandAwaitResult.ToString() -> string!
@@ -2957,10 +2896,6 @@ static Reeve.PluginAbstractions.Views.PluginViewContent.operator !=(Reeve.Plugin
 static Reeve.PluginAbstractions.Views.PluginViewContent.operator ==(Reeve.PluginAbstractions.Views.PluginViewContent? left, Reeve.PluginAbstractions.Views.PluginViewContent? right) -> bool
 static Reeve.PluginAbstractions.Views.PluginViewDescriptor.operator !=(Reeve.PluginAbstractions.Views.PluginViewDescriptor? left, Reeve.PluginAbstractions.Views.PluginViewDescriptor? right) -> bool
 static Reeve.PluginAbstractions.Views.PluginViewDescriptor.operator ==(Reeve.PluginAbstractions.Views.PluginViewDescriptor? left, Reeve.PluginAbstractions.Views.PluginViewDescriptor? right) -> bool
-static Reeve.PluginAbstractions.WasmBlockDescriptor.operator !=(Reeve.PluginAbstractions.WasmBlockDescriptor? left, Reeve.PluginAbstractions.WasmBlockDescriptor? right) -> bool
-static Reeve.PluginAbstractions.WasmBlockDescriptor.operator ==(Reeve.PluginAbstractions.WasmBlockDescriptor? left, Reeve.PluginAbstractions.WasmBlockDescriptor? right) -> bool
-static Reeve.PluginAbstractions.WasmPluginDescriptor.operator !=(Reeve.PluginAbstractions.WasmPluginDescriptor? left, Reeve.PluginAbstractions.WasmPluginDescriptor? right) -> bool
-static Reeve.PluginAbstractions.WasmPluginDescriptor.operator ==(Reeve.PluginAbstractions.WasmPluginDescriptor? left, Reeve.PluginAbstractions.WasmPluginDescriptor? right) -> bool
 static Reeve.PluginAbstractions.WorkloadCommandAwaitResult.Completed(Reeve.Adapters.Protocol.AdapterCommandResponse! response) -> Reeve.PluginAbstractions.WorkloadCommandAwaitResult!
 static Reeve.PluginAbstractions.WorkloadCommandAwaitResult.operator !=(Reeve.PluginAbstractions.WorkloadCommandAwaitResult? left, Reeve.PluginAbstractions.WorkloadCommandAwaitResult? right) -> bool
 static Reeve.PluginAbstractions.WorkloadCommandAwaitResult.operator ==(Reeve.PluginAbstractions.WorkloadCommandAwaitResult? left, Reeve.PluginAbstractions.WorkloadCommandAwaitResult? right) -> bool

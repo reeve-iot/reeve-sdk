@@ -158,7 +158,7 @@ reeve-plugindev declare --manifest <path>
   exports more than one plugin type, a plugin type id that differs from the manifest's, a build that references a newer
   `Reeve.PluginAbstractions` than the tool carries, a factory that fails to describe itself, a build whose types do not
   all load, and a declaration the backend's readers or its checks on a factory would refuse, which the message starts
-  with `invalid_declaration:`. A `wasm` manifest declares nothing and is refused.
+  with `invalid_declaration:`.
 - What the plugin host provides is computed from the tool's own SDK: the assemblies in the SDK's host-shared list
   (`Reeve.PluginPackaging`), every assembly they reference transitively that ships beside the tool, and the shared frameworks the tool
   runs on.
@@ -308,7 +308,7 @@ files are the entry alone. `Compute` hashes the files `Files` returns and digest
 digest, manifestJson, targetFramework, signatureBase64)` takes the digest `PluginBuildDigest.Compute` returns for the
 build's directory, the decoded text of `reeve-plugin.json` (without a byte order mark, which is refused as invalid
 JSON) and the `targetFramework` of the build the signature belongs to. `VerifySingleFile` takes the lowercase-hex
-SHA-256 of a single-file artefact (`<plugin.dll>` or `<module.wasm>`) and the manifest. Its payload is
+SHA-256 of a single-file artefact (`<plugin.dll>`) and the manifest. Its payload is
 `reeve-file-v2:<hex>:<manifest digest>`, a prefix of its own, so a build signature never verifies as a single-file one.
 Its manifest digest covers every top-level member except `signature` and `manifestSha256`. `pack` writes no flat
 manifest, so the publisher of a single-file artefact computes `PluginManifestDigest.Compute(manifestJson)`, signs the

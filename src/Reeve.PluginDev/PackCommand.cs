@@ -145,8 +145,6 @@ public static partial class PackCommand
         var version = ResolveVersion(parsed.GetValueOrDefault("version")
             ?? ReleaseTagFromEnvironment()
             ?? manifest["version"]?.GetValue<string>());
-        if (string.Equals(manifest["loader"]?.GetValue<string>(), "wasm", StringComparison.OrdinalIgnoreCase))
-            throw new PackException("pack publishes native .NET plugin builds; WASM manifests cannot declare builds.");
         if (manifest.ContainsKey("compatibility"))
             throw new PackException("A plugin manifest cannot carry a compatibility block: a plugin names only the Reeve SDK version it needs, in 'minSdkVersion'. Remove the block.");
         var committedFloor = CommittedFloor(manifest);

@@ -58,11 +58,6 @@ public static class DeclareCommand
 
     internal static PluginDeclaration DescribeBeside(JsonObject manifest, string root, HostClosure host)
     {
-        if (string.Equals(StringMember(manifest, "loader"), "wasm", StringComparison.OrdinalIgnoreCase))
-        {
-            throw new DeclareException("declare describes native .NET plugin builds; a wasm manifest declares nothing.");
-        }
-
         var pluginTypeId = Required(manifest, "pluginTypeId");
         var entryName = Required(manifest, "dllAssetName");
         if (entryName != Path.GetFileName(entryName))

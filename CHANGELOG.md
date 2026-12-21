@@ -7,6 +7,17 @@ change.
 
 ## Unreleased
 
+## 1.12.0 - 2026-12-21
+
+### Removed
+
+- WASM plugin support (WIT, the Go, Python and Rust SDKs and the WASM types and manifest fields) is removed. Nothing
+  uses these members, so this release removes public API in a minor version as an exception. A consumer changes:
+  `WasmPluginDescriptor`, `WasmBlockDescriptor`, `WasmPluginKind`, `PluginLoaderKind.Wasm`, `PluginWasmAbi` and
+  `PluginManifestReasons.UnsupportedAbi` are gone; `PluginManifestDocument` lost `Loader`, `ModuleAssetName` and
+  `AbiVersion` (its constructor and `Deconstruct` change); `ManifestDeclarationReader.Read` lost its `native`
+  parameter. The manifest reader no longer reads `loader`, `moduleAssetName` or `abiVersion`.
+
 ## 1.11.0 - 2026-12-20
 
 ### Added

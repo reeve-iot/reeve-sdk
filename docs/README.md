@@ -9,5 +9,4 @@
 
 The plugin authoring guide, the plugin architecture and what the host enforces are in the
 [platform documentation](https://github.com/reeve-iot/reeve/tree/main/docs).
-Package READMEs sit beside each project under `src/`, and the WebAssembly ABI is described in
-[wit/README.md](../wit/README.md) and [languages/README.md](../languages/README.md).
+Package READMEs sit beside each project under `src/`.

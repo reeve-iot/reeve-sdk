@@ -225,13 +225,6 @@ public sealed class PluginBuildsReaderTests
         reading.InvalidDetail.Should().BeNull();
     }
 
-    [Fact]
-    public void Builds_on_a_wasm_manifest_is_invalid()
-    {
-        PluginBuildsReader.Read("{\"loader\":\"wasm\",\"moduleAssetName\":\"m.wasm\",\"builds\":[" + Build("net10.0", Hash10) + "]}")
-            .InvalidDetail.Should().Contain("WebAssembly");
-    }
-
     [Theory]
     [InlineData("{\"targetFramework\":\"net10.0\"}", "sha256")]
     [InlineData("{\"targetFramework\":\"net10.0\",\"sha256\":\"abc\"}", "sha256")]

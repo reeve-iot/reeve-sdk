@@ -9,10 +9,10 @@ public sealed class PluginManifestReaderDocumentRulesTests
 {
     private const string Hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
-    private static string Wasm(string abi, string sha = Hash) => $$"""
+    private static string WithFields(string fields) => $$"""
     {
       "pluginTypeId": "acme.thing", "version": "1.0.0", "displayName": "Acme",
-      "loader": "wasm", "moduleAssetName": "m.wasm", "abiVersion": "{{abi}}", "sha256": "{{sha}}", "minSdkVersion": "1.4.0"
+      {{fields}}, "sha256": "{{Hash}}", "minSdkVersion": "1.4.0"
     }
     """;
 
@@ -30,28 +30,6 @@ public sealed class PluginManifestReaderDocumentRulesTests
         FluentAct(() => PluginManifestReader.Read(manifest, new RecordingDeploymentRule().RefuseDeployment));
 
     private static PluginManifestException FluentAct(Action act) => act.Should().Throw<PluginManifestException>().Which;
-
-    [Theory]
-    [InlineData("2.0.0")]
-    [InlineData("0.9")]
-    [InlineData("one")]
-    public void A_wasm_abi_of_another_major_is_refused_as_unsupported(string abi)
-    {
-        Refusal(Wasm(abi)).Reason.Should().Be(PluginManifestReasons.UnsupportedAbi);
-    }
-
-    [Fact]
-    public void A_wasm_abi_of_the_current_major_is_accepted()
-    {
-        PluginManifestReader.Read(Wasm("1.7.3"), new RecordingDeploymentRule().RefuseDeployment).AbiVersion.Should().Be("1.7.3");
-    }
-
-    [Fact]
-    public void The_abi_is_judged_before_the_sha256_is_checked()
-    {
-        Refusal(Wasm("2.0.0", "not-a-hash")).Reason.Should().Be(PluginManifestReasons.UnsupportedAbi);
-        Refusal(Wasm("1.0.0", "not-a-hash")).Reason.Should().Be(PluginManifestReasons.InvalidSha256);
-    }
 
     [Theory]
     [InlineData("10.0.0.1")]

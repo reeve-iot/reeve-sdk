@@ -13,9 +13,6 @@ public static partial class PluginManifestReader
     [GeneratedRegex(@"^[A-Za-z0-9._-]+\.dll$")]
     private static partial Regex DllAssetNameRegex { get; }
 
-    [GeneratedRegex(@"^[A-Za-z0-9._-]+\.wasm$")]
-    private static partial Regex WasmAssetNameRegex { get; }
-
     [GeneratedRegex("^[a-f0-9]{64}$")]
     private static partial Regex Sha256Regex { get; }
 
@@ -74,16 +71,8 @@ public static partial class PluginManifestReader
         var declaresBuilds = buildsReading.IsList;
         var sha256 = declaresBuilds ? string.Empty : PluginBuildsReader.NormalizeSha256(fields.Required("sha256"));
 
-        var loader = ReadLoader(root);
-
         var dllAssetName = fields.Optional("dllAssetName");
-        var moduleAssetName = fields.Optional("moduleAssetName");
-        var abiVersion = fields.Optional("abiVersion");
-
-        if (loader == PluginLoaderKind.Native)
-            RefuseNativeAssets(dllAssetName, moduleAssetName, abiVersion);
-        else
-            RefuseWasmAssets(dllAssetName, moduleAssetName, abiVersion);
+        RefuseMissingDllAsset(dllAssetName);
 
         if (!declaresBuilds && !Sha256Regex.IsMatch(sha256))
             throw new PluginManifestException(PluginManifestReasons.InvalidSha256, $"sha256 '{sha256}' is not 64 lowercase hex characters.");
@@ -100,8 +89,7 @@ public static partial class PluginManifestReader
         var permissions = ParsePermissions(root);
         var deployment = ReadDeployment(root, refuseDeployment);
 
-        var declaration = ManifestDeclarationReader.Read(
-            root, loader == PluginLoaderKind.Native, pluginTypeId);
+        var declaration = ManifestDeclarationReader.Read(root, pluginTypeId);
 
         return new PluginManifestDocument(
             pluginTypeId,
@@ -114,9 +102,6 @@ public static partial class PluginManifestReader
             signature,
             signedBy,
             permissions,
-            loader,
-            moduleAssetName,
-            abiVersion,
             deployment,
             pluginTypeIdWasPadded,
             declaresBuilds ? buildsReading.Builds : null,
@@ -124,57 +109,13 @@ public static partial class PluginManifestReader
             declaration.Problem);
     }
 
-    private static PluginLoaderKind ReadLoader(JsonElement root)
-    {
-        if (!root.TryGetProperty("loader", out var loaderEl))
-            return PluginLoaderKind.Native;
-
-        if (loaderEl.ValueKind != JsonValueKind.String)
-            throw Invalid("Manifest field 'loader' must be a string. Allowed values: native, wasm.");
-        var rawLoader = loaderEl.GetString();
-        if (string.IsNullOrWhiteSpace(rawLoader))
-            throw Invalid("Manifest field 'loader' must not be empty. Allowed values: native, wasm.");
-        return rawLoader.Trim().ToLowerInvariant() switch
-        {
-            "native" => PluginLoaderKind.Native,
-            "wasm"   => PluginLoaderKind.Wasm,
-            _ => throw Invalid($"Manifest field 'loader' has unknown value '{rawLoader}'. Allowed values: native, wasm."),
-        };
-    }
-
-    private static void RefuseNativeAssets(string? dllAssetName, string? moduleAssetName, string? abiVersion)
+    private static void RefuseMissingDllAsset(string? dllAssetName)
     {
         if (string.IsNullOrWhiteSpace(dllAssetName))
-            throw Invalid("Manifest field 'dllAssetName' is required for loader 'native'.");
+            throw Invalid("Manifest field 'dllAssetName' is required.");
 
         if (!DllAssetNameRegex.IsMatch(dllAssetName))
             throw new PluginManifestException(PluginManifestReasons.InvalidAssetName, $"dllAssetName '{dllAssetName}' does not match required pattern '^[A-Za-z0-9._-]+\\.dll$'.");
-
-        if (moduleAssetName is not null)
-            throw Invalid("Manifest field 'moduleAssetName' is not allowed for loader 'native'.");
-
-        if (abiVersion is not null)
-            throw Invalid("Manifest field 'abiVersion' is not allowed for loader 'native'.");
-    }
-
-    private static void RefuseWasmAssets(string? dllAssetName, string? moduleAssetName, string? abiVersion)
-    {
-        if (dllAssetName is not null)
-            throw Invalid("Manifest field 'dllAssetName' is not allowed for loader 'wasm'.");
-
-        if (string.IsNullOrWhiteSpace(moduleAssetName))
-            throw Invalid("Manifest field 'moduleAssetName' is required for loader 'wasm'.");
-
-        if (!WasmAssetNameRegex.IsMatch(moduleAssetName))
-            throw new PluginManifestException(PluginManifestReasons.InvalidAssetName, $"moduleAssetName '{moduleAssetName}' does not match required pattern '^[A-Za-z0-9._-]+\\.wasm$'.");
-
-        if (string.IsNullOrWhiteSpace(abiVersion))
-            throw Invalid("Manifest field 'abiVersion' is required for loader 'wasm'.");
-
-        if (!PluginWasmAbi.IsSupportedAbiVersion(abiVersion))
-            throw new PluginManifestException(
-                PluginManifestReasons.UnsupportedAbi,
-                $"abiVersion '{abiVersion}' is not supported by this host (current ABI {PluginWasmAbi.CurrentAbiVersion}; supported = major {PluginWasmAbi.CurrentAbiMajor} only).");
     }
 
     private static List<string> ReadCapabilities(JsonElement root)
@@ -369,7 +310,7 @@ public static partial class PluginManifestReader
     {
         if (manifest.DeclaredProblem is { } problem)
             throw new PluginManifestException(PluginManifestReasons.InvalidDeclaration, problem);
-        if (manifest.Loader == PluginLoaderKind.Native && manifest.Declared is null)
+        if (manifest.Declared is null)
             throw new PluginManifestException(
                 PluginManifestReasons.DeclarationMissing,
                 PluginManifestReasons.DeclarationMissingProblem(manifest.PluginTypeId, manifest.Version));

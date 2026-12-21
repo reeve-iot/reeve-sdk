@@ -336,8 +336,6 @@ Reeve.PluginPackaging.PluginBuildsReading.IsList.init -> void
 Reeve.PluginPackaging.PluginBuildsReading.PluginBuildsReading(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>! Builds, bool IsList, string? InvalidDetail) -> void
 Reeve.PluginPackaging.PluginManifestDocument
 Reeve.PluginPackaging.PluginManifestDocument.<Clone>$() -> Reeve.PluginPackaging.PluginManifestDocument!
-Reeve.PluginPackaging.PluginManifestDocument.AbiVersion.get -> string?
-Reeve.PluginPackaging.PluginManifestDocument.AbiVersion.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.Builds.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>?
 Reeve.PluginPackaging.PluginManifestDocument.Builds.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.Capabilities.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -346,7 +344,7 @@ Reeve.PluginPackaging.PluginManifestDocument.Declared.get -> Reeve.PluginPackagi
 Reeve.PluginPackaging.PluginManifestDocument.Declared.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.DeclaredProblem.get -> string?
 Reeve.PluginPackaging.PluginManifestDocument.DeclaredProblem.init -> void
-Reeve.PluginPackaging.PluginManifestDocument.Deconstruct(out string! PluginTypeId, out string! Version, out string! DisplayName, out string? DllAssetName, out string! Sha256, out System.Collections.Generic.IReadOnlyList<string!>! Capabilities, out Reeve.PluginPackaging.SemVer? SdkFloor, out string? Signature, out string? SignedBy, out Reeve.PluginAbstractions.PluginManifestPermissions! Permissions, out Reeve.PluginAbstractions.PluginLoaderKind Loader, out string? ModuleAssetName, out string? AbiVersion, out System.Text.Json.JsonElement? Deployment, out bool PluginTypeIdWasPadded, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>? Builds, out Reeve.PluginPackaging.Declarations.PluginDeclaration? Declared, out string? DeclaredProblem) -> void
+Reeve.PluginPackaging.PluginManifestDocument.Deconstruct(out string! PluginTypeId, out string! Version, out string! DisplayName, out string? DllAssetName, out string! Sha256, out System.Collections.Generic.IReadOnlyList<string!>! Capabilities, out Reeve.PluginPackaging.SemVer? SdkFloor, out string? Signature, out string? SignedBy, out Reeve.PluginAbstractions.PluginManifestPermissions! Permissions, out System.Text.Json.JsonElement? Deployment, out bool PluginTypeIdWasPadded, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>? Builds, out Reeve.PluginPackaging.Declarations.PluginDeclaration? Declared, out string? DeclaredProblem) -> void
 Reeve.PluginPackaging.PluginManifestDocument.Deployment.get -> System.Text.Json.JsonElement?
 Reeve.PluginPackaging.PluginManifestDocument.Deployment.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.DisplayName.get -> string!
@@ -354,13 +352,9 @@ Reeve.PluginPackaging.PluginManifestDocument.DisplayName.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.DllAssetName.get -> string?
 Reeve.PluginPackaging.PluginManifestDocument.DllAssetName.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.Equals(Reeve.PluginPackaging.PluginManifestDocument? other) -> bool
-Reeve.PluginPackaging.PluginManifestDocument.Loader.get -> Reeve.PluginAbstractions.PluginLoaderKind
-Reeve.PluginPackaging.PluginManifestDocument.Loader.init -> void
-Reeve.PluginPackaging.PluginManifestDocument.ModuleAssetName.get -> string?
-Reeve.PluginPackaging.PluginManifestDocument.ModuleAssetName.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.Permissions.get -> Reeve.PluginAbstractions.PluginManifestPermissions!
 Reeve.PluginPackaging.PluginManifestDocument.Permissions.init -> void
-Reeve.PluginPackaging.PluginManifestDocument.PluginManifestDocument(string! PluginTypeId, string! Version, string! DisplayName, string? DllAssetName, string! Sha256, System.Collections.Generic.IReadOnlyList<string!>! Capabilities, Reeve.PluginPackaging.SemVer? SdkFloor, string? Signature, string? SignedBy, Reeve.PluginAbstractions.PluginManifestPermissions! Permissions, Reeve.PluginAbstractions.PluginLoaderKind Loader, string? ModuleAssetName, string? AbiVersion, System.Text.Json.JsonElement? Deployment, bool PluginTypeIdWasPadded, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>? Builds, Reeve.PluginPackaging.Declarations.PluginDeclaration? Declared, string? DeclaredProblem) -> void
+Reeve.PluginPackaging.PluginManifestDocument.PluginManifestDocument(string! PluginTypeId, string! Version, string! DisplayName, string? DllAssetName, string! Sha256, System.Collections.Generic.IReadOnlyList<string!>! Capabilities, Reeve.PluginPackaging.SemVer? SdkFloor, string? Signature, string? SignedBy, Reeve.PluginAbstractions.PluginManifestPermissions! Permissions, System.Text.Json.JsonElement? Deployment, bool PluginTypeIdWasPadded, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>? Builds, Reeve.PluginPackaging.Declarations.PluginDeclaration? Declared, string? DeclaredProblem) -> void
 Reeve.PluginPackaging.PluginManifestDocument.PluginTypeId.get -> string!
 Reeve.PluginPackaging.PluginManifestDocument.PluginTypeId.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.PluginTypeIdWasPadded.get -> bool
@@ -385,7 +379,6 @@ Reeve.PluginPackaging.PluginManifestSignatureRules
 Reeve.PluginPackaging.PluginReleaseFiles
 Reeve.PluginPackaging.PluginTargetFrameworkReader
 Reeve.PluginPackaging.PluginTypeIdRule
-Reeve.PluginPackaging.PluginWasmAbi
 Reeve.PluginPackaging.SdkCompatibility
 Reeve.PluginPackaging.SdkCompatibilityOutcome
 Reeve.PluginPackaging.SdkCompatibilityOutcome.Compatible = 0 -> Reeve.PluginPackaging.SdkCompatibilityOutcome
@@ -473,9 +466,6 @@ const Reeve.PluginPackaging.PluginManifestReasons.InvalidDeclaration = "invalid_
 const Reeve.PluginPackaging.PluginManifestReasons.InvalidManifest = "invalid_manifest" -> string!
 const Reeve.PluginPackaging.PluginManifestReasons.InvalidSha256 = "invalid_sha256" -> string!
 const Reeve.PluginPackaging.PluginManifestReasons.ManifestTooLarge = "manifest_too_large" -> string!
-const Reeve.PluginPackaging.PluginManifestReasons.UnsupportedAbi = "unsupported_abi" -> string!
-const Reeve.PluginPackaging.PluginWasmAbi.CurrentAbiMajor = 1 -> int
-const Reeve.PluginPackaging.PluginWasmAbi.CurrentAbiVersion = "1.0.0" -> string!
 const Reeve.PluginPackaging.SdkCompatibility.FloorBelowBuildCode = "sdk_floor_below_build" -> string!
 const Reeve.PluginPackaging.SdkCompatibility.FloorMissingCode = "sdk_floor_missing" -> string!
 const Reeve.PluginPackaging.SdkCompatibility.MajorMismatchCode = "sdk_major_mismatch" -> string!
@@ -584,7 +574,7 @@ static Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.operator 
 static Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor.operator ==(Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor? left, Reeve.PluginPackaging.Declarations.BlockTypeParameterDescriptor? right) -> bool
 static Reeve.PluginPackaging.Declarations.DiscoveryPatternRules.IsValidPattern(string! pattern) -> bool
 static Reeve.PluginPackaging.Declarations.DiscoveryPatternRules.PatternCriterionOf(string? matcherType) -> string?
-static Reeve.PluginPackaging.Declarations.ManifestDeclarationReader.Read(System.Text.Json.JsonElement manifest, bool native, string! pluginTypeId) -> Reeve.PluginPackaging.Declarations.PluginDeclarationReading!
+static Reeve.PluginPackaging.Declarations.ManifestDeclarationReader.Read(System.Text.Json.JsonElement manifest, string! pluginTypeId) -> Reeve.PluginPackaging.Declarations.PluginDeclarationReading!
 static Reeve.PluginPackaging.Declarations.PluginDeclaration.operator !=(Reeve.PluginPackaging.Declarations.PluginDeclaration? left, Reeve.PluginPackaging.Declarations.PluginDeclaration? right) -> bool
 static Reeve.PluginPackaging.Declarations.PluginDeclaration.operator ==(Reeve.PluginPackaging.Declarations.PluginDeclaration? left, Reeve.PluginPackaging.Declarations.PluginDeclaration? right) -> bool
 static Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.Default.get -> Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext!
@@ -666,7 +656,6 @@ static Reeve.PluginPackaging.PluginTargetFrameworkReader.Read(string! assemblyPa
 static Reeve.PluginPackaging.PluginTypeIdRule.ClaimsReservedStorageNamespace(string? pluginTypeId) -> bool
 static Reeve.PluginPackaging.PluginTypeIdRule.IsPadded(string? pluginTypeId) -> bool
 static Reeve.PluginPackaging.PluginTypeIdRule.IsUnroutable(string? pluginTypeId) -> bool
-static Reeve.PluginPackaging.PluginWasmAbi.IsSupportedAbiVersion(string? abiVersion) -> bool
 static Reeve.PluginPackaging.SdkCompatibility.BuiltAgainst(System.Text.Json.JsonElement deps) -> Reeve.PluginPackaging.SemVer?
 static Reeve.PluginPackaging.SdkCompatibility.Judge(Reeve.PluginPackaging.SemVer provided, Reeve.PluginPackaging.SemVer? floor) -> Reeve.PluginPackaging.SdkCompatibilityVerdict!
 static Reeve.PluginPackaging.SdkCompatibility.JudgeBuild(Reeve.PluginPackaging.SemVer provided, Reeve.PluginPackaging.PluginBuildDeclaration! build) -> Reeve.PluginPackaging.SdkCompatibilityVerdict!
