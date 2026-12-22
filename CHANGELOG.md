@@ -7,6 +7,8 @@ change.
 
 ## Unreleased
 
+## 1.13.0 - 2026-12-22
+
 ### Added
 
 - `WorkloadSessionOptions.ConnectTimeout` (`Reeve.Adapters.Protocol`) and `connectTimeoutMs`
