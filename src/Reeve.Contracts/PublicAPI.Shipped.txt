@@ -252,6 +252,7 @@ Reeve.Contracts.Automations.WorkflowUpdateResult.VersionPublished.get -> bool
 Reeve.Contracts.Automations.WorkflowUpdateResult.Workflow.get -> ReeveWorkflow.Abstractions.WorkflowResponse!
 Reeve.Contracts.Automations.WorkflowUpdateResult.Workflow.init -> void
 Reeve.Contracts.Automations.WorkflowUpdateResult.WorkflowUpdateResult() -> void
+Reeve.Contracts.CameraListeningReporting
 Reeve.Contracts.CameraMotionReporting
 Reeve.Contracts.DeviceEventOccurredEvent
 Reeve.Contracts.DeviceEventOccurredEvent.<Clone>$() -> Reeve.Contracts.DeviceEventOccurredEvent!
@@ -1805,6 +1806,7 @@ const Reeve.Contracts.DeviceEventTypeTokens.ButtonSingleClick = "button.singleCl
 const Reeve.Contracts.DeviceEventTypeTokens.ButtonTripleClick = "button.tripleClick" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.CameraChimePlayed = "camera.chimePlayed" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.CameraDoorbellPressed = "camera.doorbellPressed" -> string!
+const Reeve.Contracts.DeviceEventTypeTokens.CameraListening = "camera.listening" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.CameraMotionDetected = "camera.motionDetected" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.CameraMotionStarted = "camera.motionStarted" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.CameraMotionStopped = "camera.motionStopped" -> string!
@@ -2366,6 +2368,8 @@ static Reeve.Contracts.Automations.WorkflowUpdate.operator !=(Reeve.Contracts.Au
 static Reeve.Contracts.Automations.WorkflowUpdate.operator ==(Reeve.Contracts.Automations.WorkflowUpdate? left, Reeve.Contracts.Automations.WorkflowUpdate? right) -> bool
 static Reeve.Contracts.Automations.WorkflowUpdateResult.operator !=(Reeve.Contracts.Automations.WorkflowUpdateResult? left, Reeve.Contracts.Automations.WorkflowUpdateResult? right) -> bool
 static Reeve.Contracts.Automations.WorkflowUpdateResult.operator ==(Reeve.Contracts.Automations.WorkflowUpdateResult? left, Reeve.Contracts.Automations.WorkflowUpdateResult? right) -> bool
+static Reeve.Contracts.CameraListeningReporting.RepeatEvery.get -> System.TimeSpan
+static Reeve.Contracts.CameraListeningReporting.StaleAfter.get -> System.TimeSpan
 static Reeve.Contracts.CameraMotionReporting.Hold.get -> System.TimeSpan
 static Reeve.Contracts.CameraMotionReporting.RepeatEvery.get -> System.TimeSpan
 static Reeve.Contracts.DeviceEventOccurredEvent.operator !=(Reeve.Contracts.DeviceEventOccurredEvent? left, Reeve.Contracts.DeviceEventOccurredEvent? right) -> bool

@@ -216,6 +216,8 @@ Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.BackoffBaseDelay.g
 Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.BackoffBaseDelay.init -> void
 Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.BackoffMaxDelay.get -> System.TimeSpan
 Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.BackoffMaxDelay.init -> void
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.ConnectTimeout.get -> System.TimeSpan
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.ConnectTimeout.init -> void
 Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.DeduplicatorCapacity.get -> int
 Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.DeduplicatorCapacity.init -> void
 Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.EnvVars
