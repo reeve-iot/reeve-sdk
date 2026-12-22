@@ -7,7 +7,6 @@ template once, then create a project per variant:
 dotnet new install Reeve.PluginTemplate::<version>
 dotnet new reeve-plugin --kind=Input        --name=AcmeInput        -o ./AcmeInput
 dotnet new reeve-plugin --kind=Output       --name=AcmeOutput       -o ./AcmeOutput
-dotnet new reeve-plugin --kind=Trigger      --name=AcmeTrigger      -o ./AcmeTrigger
 dotnet new reeve-plugin --kind=Block        --name=AcmeBlock        -o ./AcmeBlock
 dotnet new reeve-plugin --kind=Notification --name=AcmeNotification -o ./AcmeNotification
 ```
@@ -31,7 +30,7 @@ Each variant generates:
 ## Building a generated project
 
 The generated projects consume the Reeve SDK (`Reeve.PluginAbstractions` in every variant, plus
-`ReeveWorkflow.Abstractions` for Trigger and Block, and `Reeve.PluginAuthoring.TestKit` for the tests) as ordinary
+`ReeveWorkflow.Abstractions` for Block, and `Reeve.PluginAuthoring.TestKit` for the tests) as ordinary
 `PackageReference`s from nuget.org. The SDK pins are the SDK release the template ships with. A template package built
 from a source checkout restores only while that version is on nuget.org or in a local feed made with `dotnet pack`; a
 released template needs no repository checkout, private feed or `nuget.config`:

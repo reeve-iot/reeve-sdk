@@ -58,8 +58,8 @@ public sealed class PluginHarness : IAsyncDisposable
 
     /// <summary>
     /// Loads the plugin assembly and creates the single concrete implementation of <typeparamref name="TInterface"/>.
-    /// Use it for a plugin that has no <see cref="IPluginFactory"/>, such as a Block or Trigger plugin whose factory
-    /// implements <c>IWorkflowBlockFactory</c> from <c>ReeveWorkflow.Abstractions</c> or <see cref="ITriggerPluginFactory"/>.
+    /// Use it for a plugin that has no <see cref="IPluginFactory"/>, such as a Block plugin whose factory
+    /// implements <c>IWorkflowBlockFactory</c> from <c>ReeveWorkflow.Abstractions</c>.
     /// </summary>
     /// <typeparam name="TInterface">The interface the assembly must implement exactly once.</typeparam>
     /// <param name="assemblyPath">Path of the plugin DLL in the plugin project's build output.</param>

@@ -16,13 +16,12 @@ or retries it.
 
 Code of a type that is not an instance may run in several processes of the pool at the same time:
 
-- the factory and everything it provides: `IPluginFactory`, `ITriggerPluginFactory`, `IConfigFlowFactory`,
-  `IRepairFlowFactory` and `ITriggerPluginRegistration` are implemented on a factory or a registration,
+- the factory and everything it provides: `IPluginFactory`, `IConfigFlowFactory` and `IRepairFlowFactory` are
+  implemented on a factory,
 - the static constructors and module initializers of the build: they run in every process that loads it, including a
   process that only describes the type,
 - workflow blocks (`IWorkflowBlockFactory` and the `IWorkflowBlockPlugin` it creates, both from the
   `ReeveWorkflow.Abstractions` package),
-- triggers (`ITriggerPlugin`),
 - configuration flows (`IConfigFlowFactory`), repair flows (`IRepairFlow`) and action flows (`IInstanceActionFlow`),
 - alert subscribers (`ISystemAlertSubscriber`).
 

@@ -110,7 +110,7 @@ public sealed class PluginPreflightValidator(
                 ? PreflightValidationResult.Success.Instance
                 : Fail(
                     PreflightValidationFailure.Codes.FactoryMissing,
-                    new[] { $"Assembly '{Path.GetFileName(assemblyPath)}' exports no IPluginFactory implementation and no workflow block, trigger or alert subscriber registration." });
+                    new[] { $"Assembly '{Path.GetFileName(assemblyPath)}' exports no IPluginFactory implementation and no workflow block or alert subscriber registration." });
         }
         if (factoryTypes.Count > 1)
         {
@@ -260,7 +260,6 @@ public sealed class PluginPreflightValidator(
     private static readonly Type[] PartInterfaces =
     [
         typeof(IWorkflowBlockRegistration),
-        typeof(ITriggerPluginRegistration),
         typeof(ISystemAlertSubscriber),
     ];
     private static readonly string[] FactoryUnresolvedDetails = new[] { "The candidate assembly cannot resolve Reeve.PluginAbstractions.IPluginFactory in its dependency graph." };

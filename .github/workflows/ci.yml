@@ -150,7 +150,7 @@ jobs:
           done
 
   plugin-template:
-    name: Plugin template (5 kinds, build and test)
+    name: Plugin template (4 kinds, build and test)
     needs: [changes, build-and-test]
     if: needs.changes.outputs.dotnet == 'true'
     runs-on: ubuntu-latest
@@ -219,7 +219,7 @@ jobs:
           version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$GITHUB_WORKSPACE/Directory.Build.props")
           dotnet new install --force "$RUNNER_TEMP/local-feed/Reeve.PluginTemplate.$version.nupkg"
           cd "$RUNNER_TEMP/plugin-test"
-          for kind in Input Output Trigger Block Notification; do
+          for kind in Input Output Block Notification; do
             echo "--- Building and testing kind=$kind ---"
             dir="TestPlugin_$kind"
             if [ "$kind" = "Block" ]; then dir="with space/TestPlugin_$kind"; fi

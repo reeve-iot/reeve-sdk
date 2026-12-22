@@ -14,7 +14,6 @@ internal static class DeclarationSamples
                 Block("demo.alpha", inputs: [Port("In", "Number"), Port("Other", "Text")], outputs: [Port("Out", "Number")]),
                 Block("demo.beta", inputs: [Port("Value", "Collection<$T>"), Port("Second", "Boolean")], outputs: [Port("Result", "Text")]),
             ],
-            [Trigger("demo.trigger")],
             [new AlertSubscriberDescriptor("Demo.Subscriber")]));
 
     public static PluginFactoryDescriptor Factory(
@@ -65,18 +64,11 @@ internal static class DeclarationSamples
             typeParameters ?? [], subCanvases ?? [],
             false, false, false, null);
 
-    public static TriggerTypeDescriptor Trigger(
-        string id = "demo.trigger",
-        IReadOnlyList<PluginConfigField>? schema = null,
-        IReadOnlyList<TriggerPayloadFieldDescriptor>? payload = null) =>
-        new(id, "Trigger", "A trigger", schema ?? [], payload ?? []);
-
     public static PluginDeclaration Of(
         PluginFactoryDescriptor? factory,
         IReadOnlyList<BlockTypeDescriptor>? blocks = null,
-        IReadOnlyList<TriggerTypeDescriptor>? triggers = null,
         IReadOnlyList<AlertSubscriberDescriptor>? subscribers = null) =>
-        new(1, factory, new PluginPartsDescriptor(blocks ?? [], triggers ?? [], subscribers ?? []));
+        new(1, factory, new PluginPartsDescriptor(blocks ?? [], subscribers ?? []));
 
     public static List<T> Many<T>(int count, Func<int, T> make) => Enumerable.Range(0, count).Select(make).ToList();
 }

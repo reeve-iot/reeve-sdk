@@ -1358,20 +1358,6 @@ Reeve.PluginAbstractions.Discovery.SsdpDevice.Server.init -> void
 Reeve.PluginAbstractions.Discovery.SsdpDevice.SsdpDevice(string? Location, string? SearchTarget, string? UniqueServiceName, string? Server, string! Address, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Headers) -> void
 Reeve.PluginAbstractions.Discovery.SsdpDevice.UniqueServiceName.get -> string?
 Reeve.PluginAbstractions.Discovery.SsdpDevice.UniqueServiceName.init -> void
-Reeve.PluginAbstractions.GeofenceEvent
-Reeve.PluginAbstractions.GeofenceEvent.<Clone>$() -> Reeve.PluginAbstractions.GeofenceEvent!
-Reeve.PluginAbstractions.GeofenceEvent.Deconstruct(out System.Guid GeofenceId, out string! GeofenceName, out Reeve.PluginAbstractions.GeofenceEventType EventType) -> void
-Reeve.PluginAbstractions.GeofenceEvent.Equals(Reeve.PluginAbstractions.GeofenceEvent? other) -> bool
-Reeve.PluginAbstractions.GeofenceEvent.EventType.get -> Reeve.PluginAbstractions.GeofenceEventType
-Reeve.PluginAbstractions.GeofenceEvent.EventType.init -> void
-Reeve.PluginAbstractions.GeofenceEvent.GeofenceEvent(System.Guid GeofenceId, string! GeofenceName, Reeve.PluginAbstractions.GeofenceEventType EventType) -> void
-Reeve.PluginAbstractions.GeofenceEvent.GeofenceId.get -> System.Guid
-Reeve.PluginAbstractions.GeofenceEvent.GeofenceId.init -> void
-Reeve.PluginAbstractions.GeofenceEvent.GeofenceName.get -> string!
-Reeve.PluginAbstractions.GeofenceEvent.GeofenceName.init -> void
-Reeve.PluginAbstractions.GeofenceEventType
-Reeve.PluginAbstractions.GeofenceEventType.Enter = 0 -> Reeve.PluginAbstractions.GeofenceEventType
-Reeve.PluginAbstractions.GeofenceEventType.Leave = 1 -> Reeve.PluginAbstractions.GeofenceEventType
 Reeve.PluginAbstractions.HttpEndpointRequest
 Reeve.PluginAbstractions.HttpEndpointRequest.<Clone>$() -> Reeve.PluginAbstractions.HttpEndpointRequest!
 Reeve.PluginAbstractions.HttpEndpointRequest.Body.get -> string?
@@ -1565,25 +1551,9 @@ Reeve.PluginAbstractions.IScriptHostServices.TriggerWorkflowAsync(System.Guid wo
 Reeve.PluginAbstractions.ISettingsStoreAccess
 Reeve.PluginAbstractions.ISettingsStoreAccess.WithSettingsStoreAsync(System.Func<Reeve.PluginAbstractions.IIntegrationSettingsStore!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! action, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
 Reeve.PluginAbstractions.ISettingsStoreAccess.WithSettingsStoreAsync<T>(System.Func<Reeve.PluginAbstractions.IIntegrationSettingsStore!, System.Threading.CancellationToken, System.Threading.Tasks.Task<T>!>! action, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<T>!
-Reeve.PluginAbstractions.ITriggerPlugin
-Reeve.PluginAbstractions.ITriggerPlugin.StartAsync(ReeveWorkflow.Abstractions.TriggerContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-Reeve.PluginAbstractions.ITriggerPlugin.StopAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-Reeve.PluginAbstractions.ITriggerPluginFactory
-Reeve.PluginAbstractions.ITriggerPluginFactory.ConfigurationSchema.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.PluginConfigField!>!
-Reeve.PluginAbstractions.ITriggerPluginFactory.Create(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! config) -> Reeve.PluginAbstractions.ITriggerPlugin!
-Reeve.PluginAbstractions.ITriggerPluginFactory.Description.get -> string!
-Reeve.PluginAbstractions.ITriggerPluginFactory.DisplayName.get -> string!
-Reeve.PluginAbstractions.ITriggerPluginFactory.FirePayloadSchema.get -> System.Collections.Generic.IReadOnlyCollection<ReeveWorkflow.Abstractions.TriggerPayloadField!>!
-Reeve.PluginAbstractions.ITriggerPluginFactory.TriggerTypeId.get -> string!
-Reeve.PluginAbstractions.ITriggerPluginRegistration
-Reeve.PluginAbstractions.ITriggerPluginRegistration.GetTriggerPluginFactories() -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.ITriggerPluginFactory!>!
 Reeve.PluginAbstractions.ITypedDeviceStateFeed
 Reeve.PluginAbstractions.ITypedDeviceStateFeed.Subscribe(System.Func<Reeve.PluginAbstractions.TypedDeviceSnapshot!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! handler) -> void
 Reeve.PluginAbstractions.ITypedDeviceStateFeed.Unsubscribe(System.Func<Reeve.PluginAbstractions.TypedDeviceSnapshot!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! handler) -> void
-Reeve.PluginAbstractions.IUserLocationFeed
-Reeve.PluginAbstractions.IUserLocationFeed.PublishAsync(Reeve.PluginAbstractions.UserLocationSnapshot! snapshot, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-Reeve.PluginAbstractions.IUserLocationFeed.Subscribe(System.Func<Reeve.PluginAbstractions.UserLocationSnapshot!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! handler) -> void
-Reeve.PluginAbstractions.IUserLocationFeed.Unsubscribe(System.Func<Reeve.PluginAbstractions.UserLocationSnapshot!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! handler) -> void
 Reeve.PluginAbstractions.IWorkloadCommandSender
 Reeve.PluginAbstractions.IWorkloadCommandSender.GetSessionOwnershipAsync(string! workloadId, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Reeve.PluginAbstractions.WorkloadSessionOwnership>
 Reeve.PluginAbstractions.IWorkloadCommandSender.SendAdapterCommandAndAwaitAsync(string! workloadId, Reeve.Adapters.Protocol.AdapterCommand! command, System.TimeSpan timeout, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Reeve.PluginAbstractions.WorkloadCommandAwaitResult!>!
@@ -2097,25 +2067,6 @@ Reeve.PluginAbstractions.TypedDiscoveredDevice.TypedDiscoveredDevice(string! Sou
 Reeve.PluginAbstractions.TypedDiscoveredDevice.UnmappedProperties.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.DiscoveredUnmappedProperty!>?
 Reeve.PluginAbstractions.TypedDiscoveredDevice.UnmappedProperties.init -> void
 Reeve.PluginAbstractions.Upnp.GenaEventParser
-Reeve.PluginAbstractions.UserLocationSnapshot
-Reeve.PluginAbstractions.UserLocationSnapshot.<Clone>$() -> Reeve.PluginAbstractions.UserLocationSnapshot!
-Reeve.PluginAbstractions.UserLocationSnapshot.Deconstruct(out System.Guid UserId, out double Latitude, out double Longitude, out System.DateTimeOffset RecordedAtUtc, out Reeve.Contracts.DeviceKind DeviceKind, out string? ReporterLabel, out System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.GeofenceEvent!>! GeofenceEvents) -> void
-Reeve.PluginAbstractions.UserLocationSnapshot.DeviceKind.get -> Reeve.Contracts.DeviceKind
-Reeve.PluginAbstractions.UserLocationSnapshot.DeviceKind.init -> void
-Reeve.PluginAbstractions.UserLocationSnapshot.Equals(Reeve.PluginAbstractions.UserLocationSnapshot? other) -> bool
-Reeve.PluginAbstractions.UserLocationSnapshot.GeofenceEvents.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.GeofenceEvent!>!
-Reeve.PluginAbstractions.UserLocationSnapshot.GeofenceEvents.init -> void
-Reeve.PluginAbstractions.UserLocationSnapshot.Latitude.get -> double
-Reeve.PluginAbstractions.UserLocationSnapshot.Latitude.init -> void
-Reeve.PluginAbstractions.UserLocationSnapshot.Longitude.get -> double
-Reeve.PluginAbstractions.UserLocationSnapshot.Longitude.init -> void
-Reeve.PluginAbstractions.UserLocationSnapshot.RecordedAtUtc.get -> System.DateTimeOffset
-Reeve.PluginAbstractions.UserLocationSnapshot.RecordedAtUtc.init -> void
-Reeve.PluginAbstractions.UserLocationSnapshot.ReporterLabel.get -> string?
-Reeve.PluginAbstractions.UserLocationSnapshot.ReporterLabel.init -> void
-Reeve.PluginAbstractions.UserLocationSnapshot.UserId.get -> System.Guid
-Reeve.PluginAbstractions.UserLocationSnapshot.UserId.init -> void
-Reeve.PluginAbstractions.UserLocationSnapshot.UserLocationSnapshot(System.Guid UserId, double Latitude, double Longitude, System.DateTimeOffset RecordedAtUtc, Reeve.Contracts.DeviceKind DeviceKind, string? ReporterLabel, System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.GeofenceEvent!>! GeofenceEvents) -> void
 Reeve.PluginAbstractions.Views.IPluginViewProvider
 Reeve.PluginAbstractions.Views.IPluginViewProvider.BuildViewAsync(string! viewId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Reeve.PluginAbstractions.Views.PluginViewContent?>!
 Reeve.PluginAbstractions.Views.IPluginViewProvider.Views.get -> System.Collections.Generic.IReadOnlyCollection<Reeve.PluginAbstractions.Views.PluginViewDescriptor!>!
@@ -2478,9 +2429,6 @@ override Reeve.PluginAbstractions.Discovery.PluginDiscoveryMatcher.ToString() ->
 override Reeve.PluginAbstractions.Discovery.SsdpDevice.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.Discovery.SsdpDevice.GetHashCode() -> int
 override Reeve.PluginAbstractions.Discovery.SsdpDevice.ToString() -> string!
-override Reeve.PluginAbstractions.GeofenceEvent.Equals(object? obj) -> bool
-override Reeve.PluginAbstractions.GeofenceEvent.GetHashCode() -> int
-override Reeve.PluginAbstractions.GeofenceEvent.ToString() -> string!
 override Reeve.PluginAbstractions.HttpEndpointRequest.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.HttpEndpointRequest.GetHashCode() -> int
 override Reeve.PluginAbstractions.HttpEndpointRequest.ToString() -> string!
@@ -2593,9 +2541,6 @@ override Reeve.PluginAbstractions.TypedDeviceSnapshot.ToString() -> string!
 override Reeve.PluginAbstractions.TypedDiscoveredDevice.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.TypedDiscoveredDevice.GetHashCode() -> int
 override Reeve.PluginAbstractions.TypedDiscoveredDevice.ToString() -> string!
-override Reeve.PluginAbstractions.UserLocationSnapshot.Equals(object? obj) -> bool
-override Reeve.PluginAbstractions.UserLocationSnapshot.GetHashCode() -> int
-override Reeve.PluginAbstractions.UserLocationSnapshot.ToString() -> string!
 override Reeve.PluginAbstractions.Views.PluginViewContent.Equals(object? obj) -> bool
 override Reeve.PluginAbstractions.Views.PluginViewContent.GetHashCode() -> int
 override Reeve.PluginAbstractions.Views.PluginViewContent.ToString() -> string!
@@ -2799,8 +2744,6 @@ static Reeve.PluginAbstractions.Discovery.PluginDiscoveryMatcher.operator !=(Ree
 static Reeve.PluginAbstractions.Discovery.PluginDiscoveryMatcher.operator ==(Reeve.PluginAbstractions.Discovery.PluginDiscoveryMatcher? left, Reeve.PluginAbstractions.Discovery.PluginDiscoveryMatcher? right) -> bool
 static Reeve.PluginAbstractions.Discovery.SsdpDevice.operator !=(Reeve.PluginAbstractions.Discovery.SsdpDevice? left, Reeve.PluginAbstractions.Discovery.SsdpDevice? right) -> bool
 static Reeve.PluginAbstractions.Discovery.SsdpDevice.operator ==(Reeve.PluginAbstractions.Discovery.SsdpDevice? left, Reeve.PluginAbstractions.Discovery.SsdpDevice? right) -> bool
-static Reeve.PluginAbstractions.GeofenceEvent.operator !=(Reeve.PluginAbstractions.GeofenceEvent? left, Reeve.PluginAbstractions.GeofenceEvent? right) -> bool
-static Reeve.PluginAbstractions.GeofenceEvent.operator ==(Reeve.PluginAbstractions.GeofenceEvent? left, Reeve.PluginAbstractions.GeofenceEvent? right) -> bool
 static Reeve.PluginAbstractions.HttpEndpointRequest.operator !=(Reeve.PluginAbstractions.HttpEndpointRequest? left, Reeve.PluginAbstractions.HttpEndpointRequest? right) -> bool
 static Reeve.PluginAbstractions.HttpEndpointRequest.operator ==(Reeve.PluginAbstractions.HttpEndpointRequest? left, Reeve.PluginAbstractions.HttpEndpointRequest? right) -> bool
 static Reeve.PluginAbstractions.HttpEndpointResponse.operator !=(Reeve.PluginAbstractions.HttpEndpointResponse? left, Reeve.PluginAbstractions.HttpEndpointResponse? right) -> bool
@@ -2890,8 +2833,6 @@ static Reeve.PluginAbstractions.TypedDeviceSnapshot.operator ==(Reeve.PluginAbst
 static Reeve.PluginAbstractions.TypedDiscoveredDevice.operator !=(Reeve.PluginAbstractions.TypedDiscoveredDevice? left, Reeve.PluginAbstractions.TypedDiscoveredDevice? right) -> bool
 static Reeve.PluginAbstractions.TypedDiscoveredDevice.operator ==(Reeve.PluginAbstractions.TypedDiscoveredDevice? left, Reeve.PluginAbstractions.TypedDiscoveredDevice? right) -> bool
 static Reeve.PluginAbstractions.Upnp.GenaEventParser.ParsePropertySet(string! xml) -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
-static Reeve.PluginAbstractions.UserLocationSnapshot.operator !=(Reeve.PluginAbstractions.UserLocationSnapshot? left, Reeve.PluginAbstractions.UserLocationSnapshot? right) -> bool
-static Reeve.PluginAbstractions.UserLocationSnapshot.operator ==(Reeve.PluginAbstractions.UserLocationSnapshot? left, Reeve.PluginAbstractions.UserLocationSnapshot? right) -> bool
 static Reeve.PluginAbstractions.Views.PluginViewContent.operator !=(Reeve.PluginAbstractions.Views.PluginViewContent? left, Reeve.PluginAbstractions.Views.PluginViewContent? right) -> bool
 static Reeve.PluginAbstractions.Views.PluginViewContent.operator ==(Reeve.PluginAbstractions.Views.PluginViewContent? left, Reeve.PluginAbstractions.Views.PluginViewContent? right) -> bool
 static Reeve.PluginAbstractions.Views.PluginViewDescriptor.operator !=(Reeve.PluginAbstractions.Views.PluginViewDescriptor? left, Reeve.PluginAbstractions.Views.PluginViewDescriptor? right) -> bool

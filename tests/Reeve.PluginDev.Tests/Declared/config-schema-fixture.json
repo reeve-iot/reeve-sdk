@@ -24,7 +24,6 @@
   },
   "parts": {
     "blocks": [],
-    "triggers": [],
     "alertSubscribers": []
   }
 }

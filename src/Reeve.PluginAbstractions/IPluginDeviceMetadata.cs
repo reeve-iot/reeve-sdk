@@ -13,8 +13,8 @@ public interface IPluginDeviceMetadata
     /// <summary>Replaces this device's plugin keys with <paramref name="metadata"/> (null clears them); the owner's
     /// keys (<c>isExposed</c> and <c>matterBridge*</c>) are kept and cannot be written by a plugin. A non-object
     /// document is stored and read back whole. Only the plugin instance that owns the device can write: a call from a
-    /// trigger or a workflow block, which runs without one, owns no device and is refused like any other non-owner,
-    /// and nothing is stored.</summary>
+    /// workflow block, which runs without one, owns no device and is refused like any other non-owner, and nothing is
+    /// stored.</summary>
     /// <exception cref="PluginPermissionDeniedException">The device is not owned by this plugin instance.</exception>
     Task SetAsync(Guid logicalDeviceId, JsonDocument? metadata, CancellationToken ct);
 

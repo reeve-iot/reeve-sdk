@@ -43,10 +43,8 @@ public sealed class PluginTypeDescriberTests : IDisposable
         var parts = new PluginTypeDescriber().Describe(PoolFixtureAssemblies.PathOf("PluginForPool"), "pool-fixture").Parts;
 
         parts.Blocks.Should().HaveCountGreaterThan(1);
-        parts.Triggers.Should().HaveCountGreaterThan(1);
         parts.AlertSubscribers.Should().HaveCountGreaterThan(1);
         parts.Blocks.Select(block => block.BlockTypeId).Should().BeInAscendingOrder(StringComparer.Ordinal);
-        parts.Triggers.Select(trigger => trigger.TriggerTypeId).Should().BeInAscendingOrder(StringComparer.Ordinal);
         parts.AlertSubscribers.Select(subscriber => subscriber.TypeName).Should().BeInAscendingOrder(StringComparer.Ordinal);
     }
 

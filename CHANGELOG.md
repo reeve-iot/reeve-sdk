@@ -25,6 +25,19 @@ change.
   example after a failure of the host's database. A plugin must be able to fetch or compute the value again; what must
   last goes into the settings store or object storage.
 
+### Removed
+
+- The plugin trigger types and the location feed are removed, in a minor version because a host refuses a plugin built
+  for another major version. `ITriggerPlugin`, `ITriggerPluginFactory`, `ITriggerPluginRegistration`,
+  `IUserLocationFeed`, `UserLocationSnapshot`, `GeofenceEvent` and `GeofenceEventType` are gone from
+  `Reeve.PluginAbstractions`. `TriggerTypeDescriptor`, `TriggerPayloadFieldDescriptor`,
+  `PluginFactoryScan.TriggerFactories` and `PluginDeclarationRules.MaxTriggers` are gone from `Reeve.PluginPackaging`,
+  and `PluginPartsDescriptor` lost `Triggers` (its constructor and `Deconstruct` change). A plugin that implements a
+  trigger drops it before it moves to this version. A manifest whose `declared` section carries a `triggers` list is
+  still read, and the list is ignored. A host on SDK 1.12 or earlier refuses a manifest packed by this version of
+  `reeve-plugindev`, so pack with the tool of the SDK version the plugin is built against.
+- `dotnet new reeve-plugin` no longer has the `Trigger` kind.
+
 ### Fixed
 
 - An adapter notices a gateway that no longer answers. Both session clients give a connect attempt up at its limit and

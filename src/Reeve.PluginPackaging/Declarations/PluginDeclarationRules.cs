@@ -7,7 +7,6 @@ namespace Reeve.PluginPackaging.Declarations;
 public static class PluginDeclarationRules
 {
     public const int MaxBlocks = 256;
-    public const int MaxTriggers = 64;
     public const int MaxAlertSubscribers = 64;
     public const int MaxListEntries = 256;
     public const int MaxTextLength = 2048;
@@ -36,7 +35,6 @@ public static class PluginDeclarationRules
 
         var parts = root + ".parts";
         return List(declaration.Parts.Blocks, parts + ".blocks", MaxBlocks, Block)
-            ?? List(declaration.Parts.Triggers, parts + ".triggers", MaxTriggers, Trigger)
             ?? List(declaration.Parts.AlertSubscribers, parts + ".alertSubscribers", MaxAlertSubscribers, (subscriber, path) => Text(subscriber.TypeName, path + ".typeName"));
     }
 
@@ -62,13 +60,6 @@ public static class PluginDeclarationRules
         ?? List(block.SubCanvases, path + ".subCanvases", MaxListEntries, SubCanvas)
         ?? Text(block.RunsWorkflowFrom, path + ".runsWorkflowFrom");
 
-    private static string? Trigger(TriggerTypeDescriptor trigger, string path) =>
-        Text(trigger.TriggerTypeId, path + ".triggerTypeId")
-        ?? Text(trigger.DisplayName, path + DisplayNameSuffix)
-        ?? Text(trigger.Description, path + DescriptionSuffix)
-        ?? List(trigger.ConfigurationSchema, path + ".configurationSchema", MaxListEntries, ConfigField)
-        ?? List(trigger.FirePayloadSchema, path + ".firePayloadSchema", MaxListEntries, PayloadField);
-
     private static string? Port(BlockPortDescriptor port, string path) =>
         Text(port.Name, path + NameSuffix)
         ?? Text(port.DisplayName, path + DisplayNameSuffix)
@@ -93,9 +84,6 @@ public static class PluginDeclarationRules
         Text(canvas.Name, path + NameSuffix)
         ?? List(canvas.Inputs, path + ".inputs", MaxListEntries, Port)
         ?? List(canvas.Outputs, path + ".outputs", MaxListEntries, Port);
-
-    private static string? PayloadField(TriggerPayloadFieldDescriptor field, string path) =>
-        Text(field.Name, path + NameSuffix) ?? Text(field.Type, path + TypeSuffix) ?? Text(field.Description, path + DescriptionSuffix);
 
     private static string? ConfigField(PluginConfigField field, string path) =>
         Text(field.Name, path + NameSuffix)

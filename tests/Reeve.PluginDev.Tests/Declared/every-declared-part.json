@@ -266,46 +266,6 @@
         "runsWorkflowFrom": "Workflow"
       }
     ],
-    "triggers": [
-      {
-        "triggerTypeId": "every-declared-part.trigger",
-        "displayName": "Every Declared Part Trigger",
-        "description": "A trigger with a configuration and a payload.",
-        "configurationSchema": [
-          {
-            "name": "level",
-            "label": "Level",
-            "type": "Select",
-            "required": true,
-            "sensitive": false,
-            "defaultValue": "a",
-            "description": "Which level.",
-            "options": [
-              {
-                "value": "a",
-                "label": "Alpha"
-              },
-              {
-                "value": "b",
-                "label": "Beta"
-              }
-            ]
-          }
-        ],
-        "firePayloadSchema": [
-          {
-            "name": "deviceId",
-            "type": "String",
-            "description": "The device that fired."
-          },
-          {
-            "name": "level",
-            "type": "Number",
-            "description": "How strong it was."
-          }
-        ]
-      }
-    ],
     "alertSubscribers": [
       {
         "typeName": "PluginWithEveryDeclaredPart.EveryDeclaredPartAlertSubscriber"

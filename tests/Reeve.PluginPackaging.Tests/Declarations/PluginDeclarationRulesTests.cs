@@ -28,7 +28,6 @@ public sealed class PluginDeclarationRulesTests
     private static Dictionary<string, (PluginDeclaration Declaration, string Path)> Refused() => new()
     {
         ["blocks"] = (DeclarationSamples.Of(null, blocks: DeclarationSamples.Many(PluginDeclarationRules.MaxBlocks + 1, index => DeclarationSamples.Block("b" + index))), "declared.parts.blocks"),
-        ["triggers"] = (DeclarationSamples.Of(null, triggers: DeclarationSamples.Many(PluginDeclarationRules.MaxTriggers + 1, index => DeclarationSamples.Trigger("t" + index))), "declared.parts.triggers"),
         ["subscribers"] = (DeclarationSamples.Of(null, subscribers: DeclarationSamples.Many(PluginDeclarationRules.MaxAlertSubscribers + 1, index => new AlertSubscriberDescriptor("S" + index))), "declared.parts.alertSubscribers"),
         ["inputs"] = (WithBlock(DeclarationSamples.Block(inputs: DeclarationSamples.Many(Bound + 1, index => DeclarationSamples.Port("p" + index)))), "declared.parts.blocks[0].inputs"),
         ["options"] = (WithFactory(DeclarationSamples.Factory(schema: [Field(options: DeclarationSamples.Many(Bound + 1, index => new PluginConfigFieldOption("v" + index, "l")))])), "declared.factory.configurationSchema[0].options"),
@@ -40,7 +39,6 @@ public sealed class PluginDeclarationRulesTests
         ["criterion-key"] = (WithFactory(DeclarationSamples.Factory(matchers: [new PluginDiscoveryMatcher("mdns", new Dictionary<string, string> { [TooLong] = "a" }, null)])), "declared.factory.discoveryMatchers[0].criteria"),
         ["prefill-value"] = (WithFactory(DeclarationSamples.Factory(matchers: [new PluginDiscoveryMatcher("mdns", new Dictionary<string, string>(), new Dictionary<string, string> { ["a"] = TooLong })])), "declared.factory.discoveryMatchers[0].prefill"),
         ["subscriber-name"] = (DeclarationSamples.Of(null, subscribers: [new AlertSubscriberDescriptor("S"), new AlertSubscriberDescriptor(TooLong)]), "declared.parts.alertSubscribers[1].typeName"),
-        ["null-trigger"] = (DeclarationSamples.Of(null, triggers: [DeclarationSamples.Trigger("t0"), null!]), "declared.parts.triggers[1]"),
         ["null-criterion-value"] = (WithFactory(DeclarationSamples.Factory(matchers: [new PluginDiscoveryMatcher("mdns", new Dictionary<string, string> { ["a"] = null! }, null)])), "declared.factory.discoveryMatchers[0].criteria"),
         ["null-host"] = (WithFactory(DeclarationSamples.Factory(hosts: ["a", null!])), "declared.factory.requestedHosts[1]"),
         ["null-block"] = (DeclarationSamples.Of(null, blocks: [null!]), "declared.parts.blocks[0]"),
@@ -65,7 +63,6 @@ public sealed class PluginDeclarationRulesTests
     private static Dictionary<string, PluginDeclaration> AtBound() => new()
     {
         ["blocks"] = DeclarationSamples.Of(null, blocks: DeclarationSamples.Many(PluginDeclarationRules.MaxBlocks, index => DeclarationSamples.Block("b" + index))),
-        ["triggers"] = DeclarationSamples.Of(null, triggers: DeclarationSamples.Many(PluginDeclarationRules.MaxTriggers, index => DeclarationSamples.Trigger("t" + index))),
         ["subscribers"] = DeclarationSamples.Of(null, subscribers: DeclarationSamples.Many(PluginDeclarationRules.MaxAlertSubscribers, index => new AlertSubscriberDescriptor("S" + index))),
         ["inputs"] = WithBlock(DeclarationSamples.Block(inputs: DeclarationSamples.Many(Bound, index => DeclarationSamples.Port("p" + index)))),
         ["outputs"] = WithBlock(DeclarationSamples.Block(outputs: DeclarationSamples.Many(Bound, index => DeclarationSamples.Port("p" + index)))),
@@ -76,8 +73,6 @@ public sealed class PluginDeclarationRulesTests
         ["sub-canvas-inputs"] = WithBlock(DeclarationSamples.Block(subCanvases: [new BlockSubCanvasDescriptor("S", DeclarationSamples.Many(Bound, index => DeclarationSamples.Port("p" + index)), [])])),
         ["port-allowed-values"] = WithBlock(DeclarationSamples.Block(inputs: [DeclarationSamples.Port() with { AllowedValues = Strings(Bound) }])),
         ["port-scope-variables"] = WithBlock(DeclarationSamples.Block(inputs: [DeclarationSamples.Port() with { ScopeVariables = DeclarationSamples.Many(Bound, index => new BlockScopeVariableDescriptor("v" + index, "T")) }])),
-        ["trigger-fields"] = DeclarationSamples.Of(null, triggers: [DeclarationSamples.Trigger(schema: DeclarationSamples.Many(Bound, index => Field("f" + index)))]),
-        ["trigger-payload"] = DeclarationSamples.Of(null, triggers: [DeclarationSamples.Trigger(payload: DeclarationSamples.Many(Bound, index => new TriggerPayloadFieldDescriptor("p" + index, "String", "d")))]),
         ["factory-fields"] = WithFactory(DeclarationSamples.Factory(schema: DeclarationSamples.Many(Bound, index => Field("f" + index)))),
         ["options"] = WithFactory(DeclarationSamples.Factory(schema: [Field(options: DeclarationSamples.Many(Bound, index => new PluginConfigFieldOption("v" + index, "l")))])),
         ["matchers"] = WithFactory(DeclarationSamples.Factory(matchers: DeclarationSamples.Many(Bound, index => new PluginDiscoveryMatcher("mdns", new Dictionary<string, string>(), null)))),
@@ -105,8 +100,7 @@ public sealed class PluginDeclarationRulesTests
             [new BlockTypeParameterDescriptor(Long, [Long])],
             [new BlockSubCanvasDescriptor(Long, [port], [port])],
             false, false, false, Long);
-        var trigger = new TriggerTypeDescriptor(Long, Long, Long, [field], [new TriggerPayloadFieldDescriptor(Long, Long, Long)]);
-        return DeclarationSamples.Of(factory, [block], [trigger], [new AlertSubscriberDescriptor(Long)]);
+        return DeclarationSamples.Of(factory, [block], [new AlertSubscriberDescriptor(Long)]);
     }
 
     [Theory]
