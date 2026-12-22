@@ -1,1 +1,5 @@
 #nullable enable
+Reeve.Contracts.CameraListeningReporting
+const Reeve.Contracts.DeviceEventTypeTokens.CameraListening = "camera.listening" -> string!
+static Reeve.Contracts.CameraListeningReporting.RepeatEvery.get -> System.TimeSpan
+static Reeve.Contracts.CameraListeningReporting.StaleAfter.get -> System.TimeSpan

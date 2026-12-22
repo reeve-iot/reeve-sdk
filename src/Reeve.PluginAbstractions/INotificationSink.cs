@@ -11,10 +11,10 @@ public interface INotificationSink : IOutputPlugin
     /// <paramref name="userId"/> is set; alert deliveries pass none. Returning means every applicable channel took the
     /// notification. When any of them did not (an unreachable endpoint, a refused request, a timeout), or when no
     /// channel applies to the call at all, the sink throws, and the exception message says which channels failed and
-    /// why; it never logs the failure and returns. On an alert delivery a throw makes the delivery outbox retry the
-    /// sink later, to all of its channels again, so delivery is at least once and a channel that took the first attempt
-    /// can receive the notification twice. On a workflow notification a throw fails the block that sent it, after the
-    /// other sinks were tried. Cancellation of <paramref name="cancellationToken"/> ends the call with
+    /// why; it never logs the failure and returns. A throw makes the host retry the sink for up to 24 hours, to all of
+    /// its channels again, so delivery is at least once and a channel that took the first attempt can receive the
+    /// notification twice. This holds for an alert and for a workflow notification; a throw does not fail the block that
+    /// sent it. Cancellation of <paramref name="cancellationToken"/> ends the call with
     /// <see cref="OperationCanceledException"/>.</remarks>
     Task SendNotificationAsync(string title, string message, string? level = null, Guid? userId = null, CancellationToken cancellationToken = default);
 

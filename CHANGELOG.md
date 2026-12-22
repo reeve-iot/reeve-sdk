@@ -11,6 +11,16 @@ change.
 
 - `WorkloadSessionOptions.ConnectTimeout` (`Reeve.Adapters.Protocol`) and `connectTimeoutMs`
   (`@reeve-iot/workload-client`) limit one connect attempt to the gateway, 5 seconds by default.
+- The device event `camera.listening` (`DeviceEventTypeTokens.CameraListening`) reports that a sound source hears a
+  camera. The source sends it every `CameraListeningReporting.RepeatEvery` (5 seconds) while audio really arrives, once
+  per sound going on now with `SoundClass`, or once without it; after `CameraListeningReporting.StaleAfter` (20 seconds)
+  without it nobody hears the camera. The host never publishes or stores it. The baby monitor shows a camera whose source
+  does not send it as "nobody hears".
+
+### Changed
+
+- When `INotificationSink.SendNotificationAsync` throws, the host retries the sink for up to 24 hours, for a workflow
+  notification too; the throw no longer fails the workflow block that sent it.
 
 ### Fixed
 
