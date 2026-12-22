@@ -21,6 +21,9 @@ change.
 
 - When `INotificationSink.SendNotificationAsync` throws, the host retries the sink for up to 24 hours, for a workflow
   notification too; the throw no longer fails the workflow block that sent it.
+- The documentation of `IPluginDistributedCache` says that an entry may be gone at any time, before its TTL too, for
+  example after a failure of the host's database. A plugin must be able to fetch or compute the value again; what must
+  last goes into the settings store or object storage.
 
 ### Fixed
 
