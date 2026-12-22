@@ -18,6 +18,9 @@ lifecycle, so a sidecar only implements a small owner interface and publishes da
 - self-**heartbeats** at the negotiated cadence and answers server heartbeats;
 - **acks + de-dupes** inbound frames (`messageId`, at-least-once), routes **COMMAND → COMMAND_RESPONSE**,
   and reconnects on `reauth`/`close`;
+- gives a **connect attempt** up after 5 s (`connectTimeoutMs`) and drops a session whose server sends no frame for
+  twice the negotiated heartbeat interval, at least 60 s. Both reconnect as below; the first is reported to
+  `onConnectFailed`, the second to `onSessionFaulted`;
 - **reconnects** with exponential backoff + full jitter (start ~500 ms, cap 30 s), reset by a session that served for
   the cap or ended on a gateway CLOSE frame;
 - has a bounded outbound queue (1024 frames, drop-on-full; a fresh snapshot follows once the backlog drains).

@@ -16,7 +16,8 @@ export interface WorkloadClientTransport {
   /** Best-effort orderly close; never rejects (a peer that has already vanished is not an error). */
   close(code: number, reason: string): Promise<void>;
 
-  /** Releases resources for this connection attempt. */
+  /** Releases the resources of this connection attempt and drops a connection that is still open, without a close
+   * handshake. May be called more than once. */
   dispose(): Promise<void>;
 }
 

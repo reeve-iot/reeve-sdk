@@ -7,6 +7,18 @@ change.
 
 ## Unreleased
 
+### Added
+
+- `WorkloadSessionOptions.ConnectTimeout` (`Reeve.Adapters.Protocol`) and `connectTimeoutMs`
+  (`@reeve-iot/workload-client`) limit one connect attempt to the gateway, 5 seconds by default.
+
+### Fixed
+
+- An adapter notices a gateway that no longer answers. Both session clients give a connect attempt up at its limit and
+  drop a session that receives no frame for twice the negotiated heartbeat interval, at least 60 seconds, then reconnect
+  with the existing backoff. Before, a connect to an unreachable node waited for the operating system's TCP timeout. The
+  observer reports both, as a failed connect and as a faulted session. Rebuild the adapter with this release to get it.
+
 ## 1.12.0 - 2026-12-21
 
 ### Removed

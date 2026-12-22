@@ -22,6 +22,7 @@ export const PROTOCOL_VERSION = '1';
 
 const DEFAULT_HEARTBEAT_MS = 30_000;
 const MIN_HEARTBEAT_MS = 1_000;
+const MIN_SILENCE_LIMIT_MS = 60_000;
 const DEFAULT_OUTBOUND_CAPACITY = 1024;
 const SNAPSHOT_OBSERVATION_KIND = 'snapshot';
 
@@ -54,6 +55,9 @@ export interface WorkloadSessionClientOptions {
    * with a CLOSE frame after the handshake, resets the backoff to its base delay. One that drops sooner keeps
    * climbing, so a server that keeps dropping fresh sessions is retried no faster than the backoff allows. */
   backoffMaxMs?: number;
+  /** How long (ms) one connect attempt may take before it is given up and tried again after the backoff.
+   * Default 5000. */
+  connectTimeoutMs?: number;
   /** How long (ms) to wait for the server's HELLO_ACK before treating the attempt as failed. Default 10000. */
   helloAckTimeoutMs?: number;
   /** De-dup window size for inbound frames. Default 4096. */
@@ -84,6 +88,7 @@ export class WorkloadSessionClient {
   private readonly backoff: ReconnectBackoff;
   private readonly delay: (ms: number, signal: AbortSignal) => Promise<void>;
   private readonly heartbeatDelay: (ms: number, signal: AbortSignal) => Promise<void>;
+  private readonly connectTimeoutMs: number;
   private readonly helloAckTimeoutMs: number;
   private readonly deduplicatorCapacity: number;
   private readonly outboundCapacity: number;
@@ -108,6 +113,7 @@ export class WorkloadSessionClient {
     this.owner = options.owner;
     this.observer = options.observer ?? {};
     this.protocol = options.protocol ?? { version: PROTOCOL_VERSION, minSupported: PROTOCOL_VERSION };
+    this.connectTimeoutMs = options.connectTimeoutMs ?? 5_000;
     this.helloAckTimeoutMs = options.helloAckTimeoutMs ?? 10_000;
     this.deduplicatorCapacity = options.deduplicatorCapacity ?? MessageDeduplicator.DEFAULT_CAPACITY;
     this.outboundCapacity = options.outboundCapacity ?? DEFAULT_OUTBOUND_CAPACITY;
@@ -226,7 +232,7 @@ export class WorkloadSessionClient {
     const transport = this.transportFactory.create();
     try {
       try {
-        await transport.connect(stoppingSignal);
+        await withDeadline(this.connectTimeoutMs, stoppingSignal, (signal) => transport.connect(signal));
       } catch (err) {
         if (stoppingSignal.aborted) throw err;
         this.observer.onConnectFailed?.(err);
@@ -250,6 +256,7 @@ export class WorkloadSessionClient {
 
       this.observer.onSessionEstablished?.();
       const heartbeatMs = negotiateHeartbeatMs(ack.heartbeatSeconds);
+      const silenceLimitMs = Math.max(MIN_SILENCE_LIMIT_MS, heartbeatMs * 2);
 
       this.drainOutbound();
       this.resyncPending = false;
@@ -271,19 +278,24 @@ export class WorkloadSessionClient {
 
       const sessionSignal = sessionController.signal;
       const send = this.pumpOutbound(transport, sendState, sessionSignal);
-      const receive = this.receiveLoop(transport, sendState, deduplicator, sessionSignal);
+      const receive = this.receiveLoop(transport, sendState, deduplicator, silenceLimitMs, sessionSignal);
       const heartbeat = this.selfHeartbeatLoop(transport, sendState, heartbeatMs, sessionSignal);
 
+      let serverSilent = false;
       let closedByGateway = false;
       try {
-        await Promise.race([send, receive, heartbeat]);
+        serverSilent = (await Promise.race([send, receive, heartbeat])) === 'serverSilent';
       } finally {
         sessionController.abort();
         stoppingSignal.removeEventListener('abort', linkedAbort);
         this.wakeOutbound();
-        await transport.close(1000, 'session ending');
+        if (serverSilent) await transport.dispose();
+        else await transport.close(1000, 'session ending');
         const [, received] = await Promise.allSettled([send, receive, heartbeat]);
-        closedByGateway = received.status === 'fulfilled' && received.value;
+        closedByGateway = received.status === 'fulfilled' && received.value === 'closedByServer';
+      }
+      if (serverSilent) {
+        this.observer.onSessionFaulted?.(new Error(`The server was silent for ${silenceLimitMs / 1000} seconds.`));
       }
 
       // A CLOSE frame after the handshake is the gateway asking for a reconnect (a plugin instance start wants a
@@ -387,13 +399,14 @@ export class WorkloadSessionClient {
     transport: WorkloadClientTransport,
     sendState: SendState,
     deduplicator: MessageDeduplicator,
+    silenceLimitMs: number,
     signal: AbortSignal,
-  ): Promise<boolean> {
+  ): Promise<ReceiveEnd> {
     try {
       while (!signal.aborted) {
-        const raw = await transport.receive(signal);
+        const raw = await withDeadline(silenceLimitMs, signal, (receiving) => transport.receive(receiving));
         if (raw === null) {
-          return false;
+          return 'dropped';
         }
         const parsed = SessionProtocol.parseBytes(raw);
         if (!parsed.isSuccess) {
@@ -403,10 +416,13 @@ export class WorkloadSessionClient {
       }
     } catch (error) {
       if (error instanceof SessionClosedByPeerError) {
-        return true;
+        return 'closedByServer';
+      }
+      if (error instanceof DeadlineError) {
+        return 'serverSilent';
       }
     }
-    return false;
+    return 'dropped';
   }
 
   private async dispatch(
@@ -546,6 +562,10 @@ interface SendState {
   chain: Promise<void>;
 }
 
+type ReceiveEnd = 'dropped' | 'closedByServer' | 'serverSilent';
+
+class DeadlineError extends Error {}
+
 class SessionClosedByPeerError extends Error {}
 
 class ReauthReconnectError extends Error {}
@@ -556,6 +576,22 @@ function linkAbort(signal: AbortSignal, onAbort: () => void): void {
     return;
   }
   signal.addEventListener('abort', onAbort, { once: true });
+}
+
+async function withDeadline<T>(ms: number, signal: AbortSignal, work: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const deadline = new AbortController();
+  const onStop = () => deadline.abort();
+  linkAbort(signal, onStop);
+  const timer = setTimeout(() => deadline.abort(), ms);
+  try {
+    return await work(deadline.signal);
+  } catch (err) {
+    if (deadline.signal.aborted && !signal.aborted) throw new DeadlineError(`No answer within ${ms / 1000} seconds.`);
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', onStop);
+  }
 }
 
 function negotiateHeartbeatMs(heartbeatSeconds: number): number {

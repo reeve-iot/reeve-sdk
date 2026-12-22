@@ -10,6 +10,13 @@ dotnet add package Reeve.Adapters.Protocol
 
 Adapter and sidecar plugins use it to talk to the host.
 
+## When the server stops answering
+
+`WorkloadSessionClient` gives one connect attempt up after 5 seconds (`WorkloadSessionOptions.ConnectTimeout`) and drops
+a session whose server sends no frame for twice the negotiated heartbeat interval, at least 60 seconds. In both cases it
+reconnects with its usual backoff. The first is reported to `IWorkloadSessionObserver.OnConnectFailed` and the second to
+`OnSessionFaulted`, each with a `TimeoutException`, so log both.
+
 ## Sealed secrets
 
 `AdapterSecretEncryptor` seals a secret, such as a device key, to one adapter process. The adapter creates a key pair at
