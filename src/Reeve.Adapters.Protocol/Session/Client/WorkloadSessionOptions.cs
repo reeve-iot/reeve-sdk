@@ -39,8 +39,12 @@ public sealed class WorkloadSessionOptions
     /// so a server that keeps dropping fresh sessions is retried no faster than the backoff allows.</summary>
     public TimeSpan BackoffMaxDelay { get; init; } = ReconnectBackoff.DefaultMaxDelay;
 
-    /// <summary>The clock that times a session against <see cref="BackoffMaxDelay"/>.</summary>
+    /// <summary>The clock that times a session against <see cref="BackoffMaxDelay"/>, a connect attempt against
+    /// <see cref="ConnectTimeout"/> and the wait for the server's next frame.</summary>
     public TimeProvider Time { get; init; } = TimeProvider.System;
+
+    /// <summary>How long one connect attempt may take before it is given up and tried again after the backoff.</summary>
+    public TimeSpan ConnectTimeout { get; init; } = TimeSpan.FromSeconds(5);
 
     /// <summary>How long to wait for the server's HELLO_ACK before treating the attempt as failed.</summary>
     public TimeSpan HelloAckTimeout { get; init; } = TimeSpan.FromSeconds(10);

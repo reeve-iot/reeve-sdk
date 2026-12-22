@@ -6,7 +6,7 @@
     <PackageId>Reeve.PluginTemplate</PackageId>
     <PackageType>Template</PackageType>
     <Title>Reeve plugin template</Title>
-    <Description>The dotnet new template for a Reeve plugin: an Input, Output, Trigger, Block or Notification project with its manifest, smoke tests, launch profile and release workflow.</Description>
+    <Description>The dotnet new template for a Reeve plugin: an Input, Output, Block or Notification project with its manifest, smoke tests, launch profile and release workflow.</Description>
     <PackageTags>reeve plugin sdk dotnet-new templates</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeBuildOutput>false</IncludeBuildOutput>

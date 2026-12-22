@@ -88,7 +88,7 @@ public sealed class PluginManifestReaderDocumentRulesTests
     public void A_declared_factory_that_breaks_a_factory_rule_becomes_the_declared_problem()
     {
         var factory = new PluginFactoryDescriptor("Acme", "Acme", PluginCategory.Input, [], [], [], [], ["api.acme.com"], false);
-        var declaration = new PluginDeclaration(PluginDeclarationSchema.Current, factory, new PluginPartsDescriptor([], [], []));
+        var declaration = new PluginDeclaration(PluginDeclarationSchema.Current, factory, new PluginPartsDescriptor([], []));
         var manifest = Native($",\"{PluginDeclarationSchema.Member}\":{PluginDeclarations.ToNode(declaration)!.ToJsonString()}");
 
         var document = PluginManifestReader.Read(manifest, new RecordingDeploymentRule().RefuseDeployment);
@@ -101,13 +101,43 @@ public sealed class PluginManifestReaderDocumentRulesTests
     public void A_declared_factory_that_meets_the_rules_is_kept()
     {
         var factory = new PluginFactoryDescriptor("Acme", "Acme", PluginCategory.Input, [], [], [], [], [], false);
-        var declaration = new PluginDeclaration(PluginDeclarationSchema.Current, factory, new PluginPartsDescriptor([], [], []));
+        var declaration = new PluginDeclaration(PluginDeclarationSchema.Current, factory, new PluginPartsDescriptor([], []));
         var manifest = Native($",\"{PluginDeclarationSchema.Member}\":{PluginDeclarations.ToNode(declaration)!.ToJsonString()}");
 
         var document = PluginManifestReader.Read(manifest, new RecordingDeploymentRule().RefuseDeployment);
 
         document.DeclaredProblem.Should().BeNull();
         document.Declared.Should().NotBeNull();
+    }
+
+    [Fact]
+    public void A_declared_section_with_a_triggers_list_is_read_without_it()
+    {
+        var manifest = Native($$"""
+            ,"{{PluginDeclarationSchema.Member}}": {
+              "schemaVersion": 1,
+              "factory": null,
+              "parts": {
+                "blocks": [],
+                "triggers": [
+                  {
+                    "triggerTypeId": "acme.trigger",
+                    "displayName": "Trigger",
+                    "description": "A trigger",
+                    "configurationSchema": [],
+                    "firePayloadSchema": [{ "name": "level", "type": "Number", "description": "How strong it was." }]
+                  }
+                ],
+                "alertSubscribers": [{ "typeName": "Acme.Subscriber" }]
+              }
+            }
+            """);
+
+        var document = PluginManifestReader.Read(manifest, new RecordingDeploymentRule().RefuseDeployment);
+
+        document.DeclaredProblem.Should().BeNull();
+        PluginDeclarations.Canonical(document.Declared!).Should().Be(PluginDeclarations.Canonical(
+            new PluginDeclaration(1, null, new PluginPartsDescriptor([], [new AlertSubscriberDescriptor("Acme.Subscriber")]))));
     }
 
     [Fact]

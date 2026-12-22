@@ -192,11 +192,7 @@ Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.AlertSubscribers.get ->
 Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.AlertSubscribers.init -> void
 Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.Blocks.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockTypeDescriptor!>!
 Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.Blocks.init -> void
-Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.Deconstruct(out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockTypeDescriptor!>! Blocks, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor!>! Triggers, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor!>! AlertSubscribers) -> void
 Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.Equals(Reeve.PluginPackaging.Declarations.PluginPartsDescriptor? other) -> bool
-Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.PluginPartsDescriptor(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.BlockTypeDescriptor!>! Blocks, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor!>! Triggers, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.AlertSubscriberDescriptor!>! AlertSubscribers) -> void
-Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.Triggers.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor!>!
-Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.Triggers.init -> void
 Reeve.PluginPackaging.Declarations.PluginTypeDescriptor
 Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.PluginTypeDescriptor!
 Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.Deconstruct(out string! PluginTypeId, out Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor? Factory, out Reeve.PluginPackaging.Declarations.PluginPartsDescriptor! Parts) -> void
@@ -210,32 +206,6 @@ Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.PluginTypeId.get -> stri
 Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.PluginTypeId.init -> void
 Reeve.PluginPackaging.Declarations.StrictStringEnumConverter<TEnum>
 Reeve.PluginPackaging.Declarations.StrictStringEnumConverter<TEnum>.StrictStringEnumConverter() -> void
-Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor
-Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor!
-Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Deconstruct(out string! Name, out string! Type, out string! Description) -> void
-Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Description.get -> string!
-Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Description.init -> void
-Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Equals(Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor? other) -> bool
-Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Name.get -> string!
-Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Name.init -> void
-Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.TriggerPayloadFieldDescriptor(string! Name, string! Type, string! Description) -> void
-Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Type.get -> string!
-Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Type.init -> void
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.<Clone>$() -> Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor!
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.ConfigurationSchema.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigField!>!
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.ConfigurationSchema.init -> void
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.Deconstruct(out string! TriggerTypeId, out string! DisplayName, out string! Description, out System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigField!>! ConfigurationSchema, out System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor!>! FirePayloadSchema) -> void
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.Description.get -> string!
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.Description.init -> void
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.DisplayName.get -> string!
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.DisplayName.init -> void
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.Equals(Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor? other) -> bool
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.FirePayloadSchema.get -> System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor!>!
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.FirePayloadSchema.init -> void
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.TriggerTypeDescriptor(string! TriggerTypeId, string! DisplayName, string! Description, System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigField!>! ConfigurationSchema, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor!>! FirePayloadSchema) -> void
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.TriggerTypeId.get -> string!
-Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.TriggerTypeId.init -> void
 Reeve.PluginPackaging.Hosts.DnsHostName
 Reeve.PluginPackaging.Hosts.PluginConfigHostFault
 Reeve.PluginPackaging.Hosts.PluginConfigHostFault.<Clone>$() -> Reeve.PluginPackaging.Hosts.PluginConfigHostFault!
@@ -447,7 +417,6 @@ const Reeve.PluginPackaging.Declarations.PluginDeclarationRules.MaxAlertSubscrib
 const Reeve.PluginPackaging.Declarations.PluginDeclarationRules.MaxBlocks = 256 -> int
 const Reeve.PluginPackaging.Declarations.PluginDeclarationRules.MaxListEntries = 256 -> int
 const Reeve.PluginPackaging.Declarations.PluginDeclarationRules.MaxTextLength = 2048 -> int
-const Reeve.PluginPackaging.Declarations.PluginDeclarationRules.MaxTriggers = 64 -> int
 const Reeve.PluginPackaging.Declarations.PluginDeclarationSchema.Current = 1 -> int
 const Reeve.PluginPackaging.Declarations.PluginDeclarationSchema.Member = "declared" -> string!
 const Reeve.PluginPackaging.Declarations.PluginDeclarationSchema.Minimum = 1 -> int
@@ -510,12 +479,6 @@ override Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.GetHashCode() -
 override Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.ToString() -> string!
 override Reeve.PluginPackaging.Declarations.StrictStringEnumConverter<TEnum>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> TEnum
 override Reeve.PluginPackaging.Declarations.StrictStringEnumConverter<TEnum>.Write(System.Text.Json.Utf8JsonWriter! writer, TEnum value, System.Text.Json.JsonSerializerOptions! options) -> void
-override Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.Equals(object? obj) -> bool
-override Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.GetHashCode() -> int
-override Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.ToString() -> string!
-override Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.Equals(object? obj) -> bool
-override Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.GetHashCode() -> int
-override Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.ToString() -> string!
 override Reeve.PluginPackaging.Hosts.PluginConfigHostFault.Equals(object? obj) -> bool
 override Reeve.PluginPackaging.Hosts.PluginConfigHostFault.GetHashCode() -> int
 override Reeve.PluginPackaging.Hosts.PluginConfigHostFault.ToString() -> string!
@@ -593,10 +556,6 @@ static Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.operator !=(Reev
 static Reeve.PluginPackaging.Declarations.PluginPartsDescriptor.operator ==(Reeve.PluginPackaging.Declarations.PluginPartsDescriptor? left, Reeve.PluginPackaging.Declarations.PluginPartsDescriptor? right) -> bool
 static Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.operator !=(Reeve.PluginPackaging.Declarations.PluginTypeDescriptor? left, Reeve.PluginPackaging.Declarations.PluginTypeDescriptor? right) -> bool
 static Reeve.PluginPackaging.Declarations.PluginTypeDescriptor.operator ==(Reeve.PluginPackaging.Declarations.PluginTypeDescriptor? left, Reeve.PluginPackaging.Declarations.PluginTypeDescriptor? right) -> bool
-static Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.operator !=(Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor? left, Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor? right) -> bool
-static Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor.operator ==(Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor? left, Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor? right) -> bool
-static Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.operator !=(Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor? left, Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor? right) -> bool
-static Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor.operator ==(Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor? left, Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor? right) -> bool
 static Reeve.PluginPackaging.Hosts.DnsHostName.Normalize(string! host) -> string!
 static Reeve.PluginPackaging.Hosts.PluginConfigHostFault.NoFactoryFor(string! pluginTypeId) -> Reeve.PluginPackaging.Hosts.PluginConfigHostFault!
 static Reeve.PluginPackaging.Hosts.PluginConfigHostFault.Of(string! token, Reeve.PluginPackaging.Hosts.PluginConfigHostTokenFault code) -> Reeve.PluginPackaging.Hosts.PluginConfigHostFault!
@@ -626,7 +585,6 @@ static Reeve.PluginPackaging.Loading.PluginFactoryScan.Find(System.Reflection.As
 static Reeve.PluginPackaging.Loading.PluginFactoryScan.FindOrNone(System.Reflection.Assembly! assembly, string! pluginTypeId) -> Reeve.PluginAbstractions.IPluginFactory?
 static Reeve.PluginPackaging.Loading.PluginFactoryScan.RegistrationFailed(System.Type! registration, System.Exception! exception) -> Reeve.PluginPackaging.Loading.PluginLoadException!
 static Reeve.PluginPackaging.Loading.PluginFactoryScan.ReportPartialLoad(System.Reflection.Assembly! assembly, Microsoft.Extensions.Logging.ILogger! logger) -> void
-static Reeve.PluginPackaging.Loading.PluginFactoryScan.TriggerFactories(System.Reflection.Assembly! assembly) -> System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.ITriggerPluginFactory!>!
 static Reeve.PluginPackaging.Loading.PluginFactoryScan.TypeIds(System.Reflection.Assembly! assembly) -> System.Collections.Generic.IReadOnlyList<string!>!
 static Reeve.PluginPackaging.Loading.PluginFactoryScan.TypesAssignableTo(System.Reflection.Assembly! assembly, System.Type! contract) -> System.Type![]!
 static Reeve.PluginPackaging.Loading.PluginLoadContext.Open(string! assemblyPath, string! name) -> Reeve.PluginPackaging.Loading.PluginLoadContext!
@@ -701,8 +659,6 @@ virtual Reeve.PluginPackaging.Versioning.PluginBuildSelection.PrintMembers(Syste
 ~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListPluginConfigFieldOption.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.PluginConfigFieldOption>>
 ~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListPluginDiscoveryMatcher.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginAbstractions.Discovery.PluginDiscoveryMatcher>>
 ~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListString.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<string>>
-~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListTriggerPayloadFieldDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor>>
-~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.IReadOnlyListTriggerTypeDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor>>
 ~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.Int32.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<int>
 ~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginCategory.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginAbstractions.PluginCategory>
 ~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginConfigField.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginAbstractions.PluginConfigField>
@@ -713,8 +669,6 @@ virtual Reeve.PluginPackaging.Versioning.PluginBuildSelection.PrintMembers(Syste
 ~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginFactoryDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.PluginFactoryDescriptor>
 ~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.PluginPartsDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.PluginPartsDescriptor>
 ~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.String.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<string>
-~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.TriggerPayloadFieldDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.TriggerPayloadFieldDescriptor>
-~Reeve.PluginPackaging.Declarations.PluginDeclarationJsonContext.TriggerTypeDescriptor.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Reeve.PluginPackaging.Declarations.TriggerTypeDescriptor>
 ~override Reeve.PluginPackaging.CompatibilityRange.Equals(object obj) -> bool
 ~override Reeve.PluginPackaging.CompatibilityRange.ToString() -> string
 ~override Reeve.PluginPackaging.SemVer.Equals(object obj) -> bool

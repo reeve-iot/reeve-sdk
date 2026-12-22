@@ -23,18 +23,6 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
         }
         """;
 
-    private const string TriggerOnly = """
-        using System.Collections.Generic;
-        using Reeve.PluginAbstractions;
-
-        namespace Acme.Parts;
-
-        public sealed class Registration : ITriggerPluginRegistration
-        {
-            public IReadOnlyCollection<ITriggerPluginFactory> GetTriggerPluginFactories() => new ITriggerPluginFactory[0];
-        }
-        """;
-
     private const string NoParts = """
         namespace Acme.Parts;
 
@@ -86,12 +74,10 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
         try { Directory.Delete(dir, recursive: true); } catch { }
     }
 
-    [Theory]
-    [InlineData(BlockOnly, "block")]
-    [InlineData(TriggerOnly, "trigger")]
-    public async Task An_assembly_that_contributes_only_blocks_or_triggers_passes(string source, string capability)
+    [Fact]
+    public async Task An_assembly_that_contributes_only_blocks_passes()
     {
-        var (exitCode, stdout) = await ValidateAsync(source, Manifest(capability));
+        var (exitCode, stdout) = await ValidateAsync(BlockOnly, Manifest("block"));
 
         exitCode.Should().Be(0, stdout);
         stdout.Should().Contain("\"status\":\"ok\"");
@@ -284,7 +270,7 @@ public sealed class ValidateManifestAndPartKindsTests : IDisposable
     {
         var requested = requestedHost.Length == 0 ? [] : new[] { requestedHost };
         var factory = new PluginFactoryDescriptor("Acme", "Acme", PluginCategory.Input, [], [], [], [], requested, false);
-        var declaration = new PluginDeclaration(PluginDeclarationSchema.Current, factory, new PluginPartsDescriptor([], [], []));
+        var declaration = new PluginDeclaration(PluginDeclarationSchema.Current, factory, new PluginPartsDescriptor([], []));
         var (exitCode, stdout) = await ValidateAsync(BlockOnly, $$"""
             {
               "pluginTypeId": "acme-parts",

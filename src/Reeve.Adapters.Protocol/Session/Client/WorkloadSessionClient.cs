@@ -19,6 +19,7 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
 
     private static readonly TimeSpan MinHeartbeatInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan DefaultHeartbeatInterval = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan MinSilenceLimit = TimeSpan.FromSeconds(60);
 
     private readonly Channel<byte[]> outbound =
         Channel.CreateBounded<byte[]>(new BoundedChannelOptions(1024)
@@ -171,7 +172,7 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
 
         try
         {
-            await transport.ConnectAsync(stoppingToken).ConfigureAwait(false);
+            await ConnectWithinDeadlineAsync(transport, stoppingToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -197,6 +198,7 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
         observer.OnSessionEstablished();
 
         var heartbeatInterval = NegotiateHeartbeatInterval(established.Ack.HeartbeatSeconds);
+        var silenceLimit = heartbeatInterval * 2 > MinSilenceLimit ? heartbeatInterval * 2 : MinSilenceLimit;
 
         DrainOutbound();
         Volatile.Write(ref resyncPending, 0);
@@ -219,22 +221,54 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
         using var sessionCts = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
         using var sendLock = new SemaphoreSlim(1, 1);
         var send = PumpOutboundAsync(transport, sendLock, sessionCts.Token);
-        var receive = ReceiveLoopAsync(transport, sendLock, deduplicator, established.PreHandshakeFrames, sessionCts.Token);
+        var receive = ReceiveLoopAsync(transport, sendLock, deduplicator, established.PreHandshakeFrames, silenceLimit, sessionCts.Token);
         var heartbeat = SelfHeartbeatLoopAsync(transport, sendLock, heartbeatInterval, sessionCts.Token);
 
+        var serverSilent = false;
         try
         {
-            await Task.WhenAny(send, receive, heartbeat).ConfigureAwait(false);
+            var ended = await Task.WhenAny(send, receive, heartbeat).ConfigureAwait(false);
+            serverSilent = ended == receive && await receive.ConfigureAwait(false) == ReceiveEnd.ServerSilent;
         }
         finally
         {
             await sessionCts.CancelAsync().ConfigureAwait(false);
-            await transport.CloseAsync(WebSocketCloseStatus.NormalClosure, "session ending", CancellationToken.None).ConfigureAwait(false);
+            if (!serverSilent)
+            {
+                await transport.CloseAsync(WebSocketCloseStatus.NormalClosure, "session ending", CancellationToken.None).ConfigureAwait(false);
+            }
+
             await Task.WhenAll(Swallow(send), Swallow(receive), Swallow(heartbeat)).ConfigureAwait(false);
         }
 
-        var closedByGateway = receive.IsCompletedSuccessfully && receive.Result;
+        if (serverSilent)
+        {
+            observer.OnSessionFaulted(new TimeoutException($"The server was silent for {silenceLimit.TotalSeconds} seconds."));
+        }
+
+        var closedByGateway = receive.IsCompletedSuccessfully && receive.Result == ReceiveEnd.ClosedByServer;
         return closedByGateway || options.Time.GetElapsedTime(servingSince) >= options.BackoffMaxDelay;
+    }
+
+    private async Task ConnectWithinDeadlineAsync(IWorkloadClientTransport transport, CancellationToken stoppingToken)
+    {
+        using var deadline = new CancellationTokenSource(options.ConnectTimeout, options.Time);
+        using var connecting = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken, deadline.Token);
+        try
+        {
+            await transport.ConnectAsync(connecting.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested && !stoppingToken.IsCancellationRequested)
+        {
+            throw new TimeoutException($"The connection was not open after {options.ConnectTimeout.TotalSeconds} seconds.");
+        }
+    }
+
+    private enum ReceiveEnd
+    {
+        Dropped,
+        ClosedByServer,
+        ServerSilent
     }
 
     private readonly record struct HandshakeOutcome(HelloAckFrame Ack, IReadOnlyList<SessionEnvelope> PreHandshakeFrames);
@@ -370,11 +404,12 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
         }
     }
 
-    private async Task<bool> ReceiveLoopAsync(
+    private async Task<ReceiveEnd> ReceiveLoopAsync(
         IWorkloadClientTransport transport,
         SemaphoreSlim sendLock,
         MessageDeduplicator deduplicator,
         IReadOnlyList<SessionEnvelope> preHandshakeFrames,
+        TimeSpan silenceLimit,
         CancellationToken token)
     {
         using var commands = new InboundCommandScope(Math.Max(1, options.MaxConcurrentCommands));
@@ -384,7 +419,7 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
             {
                 if (token.IsCancellationRequested)
                 {
-                    return false;
+                    return ReceiveEnd.Dropped;
                 }
 
                 await DispatchAsync(transport, sendLock, deduplicator, commands, buffered, token).ConfigureAwait(false);
@@ -392,10 +427,10 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
 
             while (!token.IsCancellationRequested)
             {
-                var raw = await transport.ReceiveAsync(token).ConfigureAwait(false);
+                var raw = await transport.ReceiveAsync(token).WaitAsync(silenceLimit, options.Time, token).ConfigureAwait(false);
                 if (raw is null)
                 {
-                    return false;
+                    return ReceiveEnd.Dropped;
                 }
 
                 var parsed = SessionProtocol.Parse(raw);
@@ -409,7 +444,11 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
         }
         catch (SessionClosedByPeerException)
         {
-            return true;
+            return ReceiveEnd.ClosedByServer;
+        }
+        catch (TimeoutException)
+        {
+            return ReceiveEnd.ServerSilent;
         }
         catch (OperationCanceledException)
         {
@@ -422,7 +461,7 @@ public sealed class WorkloadSessionClient : IAsyncDisposable
             await commands.DrainAsync().ConfigureAwait(false);
         }
 
-        return false;
+        return ReceiveEnd.Dropped;
     }
 
     private async Task DispatchAsync(

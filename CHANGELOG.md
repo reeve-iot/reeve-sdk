@@ -7,6 +7,44 @@ change.
 
 ## Unreleased
 
+### Added
+
+- `WorkloadSessionOptions.ConnectTimeout` (`Reeve.Adapters.Protocol`) and `connectTimeoutMs`
+  (`@reeve-iot/workload-client`) limit one connect attempt to the gateway, 5 seconds by default.
+- The device event `camera.listening` (`DeviceEventTypeTokens.CameraListening`) reports that a sound source hears a
+  camera. The source sends it every `CameraListeningReporting.RepeatEvery` (5 seconds) while audio really arrives, once
+  per sound going on now with `SoundClass`, or once without it; after `CameraListeningReporting.StaleAfter` (20 seconds)
+  without it nobody hears the camera. The host never publishes or stores it. The baby monitor shows a camera whose source
+  does not send it as "nobody hears".
+
+### Changed
+
+- When `INotificationSink.SendNotificationAsync` throws, the host retries the sink for up to 24 hours, for a workflow
+  notification too; the throw no longer fails the workflow block that sent it.
+- The documentation of `IPluginDistributedCache` says that an entry may be gone at any time, before its TTL too, for
+  example after a failure of the host's database. A plugin must be able to fetch or compute the value again; what must
+  last goes into the settings store or object storage.
+
+### Removed
+
+- The plugin trigger types and the location feed are removed, in a minor version because a host refuses a plugin built
+  for another major version. `ITriggerPlugin`, `ITriggerPluginFactory`, `ITriggerPluginRegistration`,
+  `IUserLocationFeed`, `UserLocationSnapshot`, `GeofenceEvent` and `GeofenceEventType` are gone from
+  `Reeve.PluginAbstractions`. `TriggerTypeDescriptor`, `TriggerPayloadFieldDescriptor`,
+  `PluginFactoryScan.TriggerFactories` and `PluginDeclarationRules.MaxTriggers` are gone from `Reeve.PluginPackaging`,
+  and `PluginPartsDescriptor` lost `Triggers` (its constructor and `Deconstruct` change). A plugin that implements a
+  trigger drops it before it moves to this version. A manifest whose `declared` section carries a `triggers` list is
+  still read, and the list is ignored. A host on SDK 1.12 or earlier refuses a manifest packed by this version of
+  `reeve-plugindev`, so pack with the tool of the SDK version the plugin is built against.
+- `dotnet new reeve-plugin` no longer has the `Trigger` kind.
+
+### Fixed
+
+- An adapter notices a gateway that no longer answers. Both session clients give a connect attempt up at its limit and
+  drop a session that receives no frame for twice the negotiated heartbeat interval, at least 60 seconds, then reconnect
+  with the existing backoff. Before, a connect to an unreachable node waited for the operating system's TCP timeout. The
+  observer reports both, as a failed connect and as a faulted session. Rebuild the adapter with this release to get it.
+
 ## 1.12.0 - 2026-12-21
 
 ### Removed

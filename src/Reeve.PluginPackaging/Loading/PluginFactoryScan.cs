@@ -47,17 +47,6 @@ public static partial class PluginFactoryScan
         return factories;
     }
 
-    public static IReadOnlyList<ITriggerPluginFactory> TriggerFactories(Assembly assembly)
-    {
-        var factories = new List<ITriggerPluginFactory>();
-        foreach (var type in TypesAssignableTo(assembly, typeof(ITriggerPluginRegistration)))
-        {
-            factories.AddRange(Run(type, () => ((ITriggerPluginRegistration)Activator.CreateInstance(type)!).GetTriggerPluginFactories().ToArray()));
-        }
-
-        return factories;
-    }
-
     public static IReadOnlyList<Type> AlertSubscriberTypes(Assembly assembly) =>
         TypesAssignableTo(assembly, typeof(ISystemAlertSubscriber));
 

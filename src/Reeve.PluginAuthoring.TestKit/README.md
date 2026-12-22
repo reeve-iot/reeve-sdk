@@ -60,8 +60,8 @@ from the folder it loads the plugin from.
 
 - `LoadFactory(path)` loads the DLL and creates its single `IPluginFactory`. It throws `InvalidOperationException` when
   the DLL has no factory or more than one.
-- `LoadInstance<T>(path)` creates the single concrete implementation of `T`, for a Block or Trigger plugin that has no
-  `IPluginFactory` (pass its `IWorkflowBlockFactory` or `ITriggerPluginFactory`).
+- `LoadInstance<T>(path)` creates the single concrete implementation of `T`, for a Block plugin that has no
+  `IPluginFactory` (pass its `IWorkflowBlockFactory`).
 - `StartAsync(path, config, host, instanceId?, ct)` loads the factory, calls `Create` and `StartAsync`, and returns the
   running `IReevePlugin`.
 - Disposing the harness stops and disposes every plugin `StartAsync` created, also one whose start threw, ignores

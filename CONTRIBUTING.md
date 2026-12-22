@@ -69,7 +69,7 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   artifact and runs the .NET test projects.
 - `plugin-template`: needs `build-and-test` and runs under the same `dotnet` list. It restores the packed packages from a
   local feed that `packageSourceMapping` maps to every package id this repository packs, with nuget.org for everything else. It installs the template from the packed
-  `Reeve.PluginTemplate` package and, for each of the five plugin kinds, generates a plugin, restores the `reeve.plugindev` tool, builds, tests and runs `reeve-plugindev validate`.
+  `Reeve.PluginTemplate` package and, for each of the four plugin kinds, generates a plugin, restores the `reeve.plugindev` tool, builds, tests and runs `reeve-plugindev validate`.
   A template pin that differs from `<Version>` fails the job.
 - `node-client`: with Node.js 26 and .NET 11, runs `npm ci`, `npm run lint`, `npm run build` and `npm run test:all`,
   which includes the wire-conformance tests against `Reeve.Adapters.Protocol` and its mock gateway, and
@@ -146,14 +146,15 @@ in `Directory.Build.props`; `node/package.json` and the root of `node/package-lo
 2. Set every SDK package pin under `templates/` to the same version: `Reeve.PluginAbstractions` and
    `Reeve.PluginAuthoring.TestKit` in the `MyPlugin.csproj` and `MyPlugin.Tests.csproj` files, and `reeve.plugindev` in
    each `.config/dotnet-tools.json`. The template job of CI fails when a pin differs from `<Version>`. The
-   `ReeveWorkflow.Abstractions` pin in the Trigger and Block `MyPlugin.csproj` equals the lower bound of its range in
+   `ReeveWorkflow.Abstractions` pin in the Block `MyPlugin.csproj` equals the lower bound of its range in
    `Directory.Packages.props`, the version the `reeve-plugindev` tool ships, and the template job fails when it
    differs. Renovate does not update these pins; third-party pins under `templates/` stay with Renovate.
 3. Merge to `main`, then push the tag `v<version>`.
 4. Approve the `nuget` environment when the `publish-nuget` job waits for it. Only a `v*` tag can deploy to that
    environment.
 5. After the release is on nuget.org, set `PackageValidationBaselineVersion` in `Directory.Build.targets` for the
-   published libraries to that version, so that package validation compares the next packages against it.
+   published libraries to that version, so that package validation compares the next packages against it, and delete
+   every `CompatibilitySuppressions.xml` under `src/`: a suppression the new baseline no longer needs fails the pack.
 
 The tag starts `.github/workflows/release.yml`, which publishes in this order:
 

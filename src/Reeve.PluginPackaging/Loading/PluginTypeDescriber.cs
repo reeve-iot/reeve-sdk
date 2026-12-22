@@ -68,7 +68,6 @@ public sealed class PluginTypeDescriber(ILogger? logger = null)
         var factory = PluginFactoryScan.FindOrNone(assembly, pluginTypeId);
         var parts = new PluginPartsDescriptor(
             PluginFactoryScan.BlockFactories(assembly).Select(Copy).OrderBy(block => block.BlockTypeId, StringComparer.Ordinal).ToList(),
-            PluginFactoryScan.TriggerFactories(assembly).Select(Copy).OrderBy(trigger => trigger.TriggerTypeId, StringComparer.Ordinal).ToList(),
             PluginFactoryScan.AlertSubscriberTypes(assembly).Select(type => new AlertSubscriberDescriptor(type.FullName!)).OrderBy(subscriber => subscriber.TypeName, StringComparer.Ordinal).ToList());
         return factory is null
             ? new PluginTypeDescriptor(pluginTypeId, null, parts)
@@ -110,25 +109,6 @@ public sealed class PluginTypeDescriber(ILogger? logger = null)
             throw new PluginLoadException(
                 PluginLoadCodes.FactoryFailed,
                 $"The block factory {factory.GetType().FullName} failed to describe itself: {PluginExceptionText.MessageOf(exception.GetBaseException())}");
-        }
-    }
-
-    private static TriggerTypeDescriptor Copy(ITriggerPluginFactory factory)
-    {
-        try
-        {
-            return new TriggerTypeDescriptor(
-                factory.TriggerTypeId,
-                factory.DisplayName,
-                factory.Description,
-                factory.ConfigurationSchema.Select(CopyField).ToList(),
-                factory.FirePayloadSchema.Select(field => new TriggerPayloadFieldDescriptor(field.Name, field.Type, field.Description)).ToList());
-        }
-        catch (Exception exception)
-        {
-            throw new PluginLoadException(
-                PluginLoadCodes.FactoryFailed,
-                $"The trigger factory {factory.GetType().FullName} failed to describe itself: {PluginExceptionText.MessageOf(exception.GetBaseException())}");
         }
     }
 

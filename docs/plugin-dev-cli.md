@@ -86,7 +86,7 @@ reeve-plugindev validate \
   `MetadataLoadContext`, so no plugin code executes.
 - It then reads the `declared` section as the install reads it, in both modes and before the comparison below. A section
   the install's reading of the manifest refuses is rejected with `invalid_declaration` and the backend's reason. The
-  tool's reading of the section does not judge the parts as the install does: it passes a trigger type id or an alert
+  tool's reading of the section does not judge the parts as the install does: it passes an alert
   subscriber name declared twice, and a block with a port that is both an input and an output or a shape the workflow
   library refuses, which the install refuses. A built manifest, one that names `builds` or whose `sha256` is not the
   placeholder `REPLACED_BY_CI`, without the section is rejected with `declaration_missing`. A source manifest, one with
@@ -102,8 +102,8 @@ reeve-plugindev validate \
   `declaration_mismatch`, naming the member path of the first difference and no
   value ("The manifest's declaration differs from the code at `factory.displayName`. Pack the plugin again.").
   `--metadata-only` skips the comparison, so no plugin code runs.
-- An assembly with no `IPluginFactory` passes when it exports a workflow block, trigger or alert subscriber
-  registration, as a `Block` or `Trigger` plugin does. Its manifest's SDK floor is still checked.
+- An assembly with no `IPluginFactory` passes when it exports a workflow block or alert subscriber registration,
+  as a `Block` plugin does. Its manifest's SDK floor is still checked.
 - It refuses a `pluginTypeId` that contains `:` or is `.` or `..` (`preflight_reserved_storage_namespace`), as the
   host does at install.
 - It prints `{"status":"ok"}` on success (exit 0) or the structured `PreflightValidationFailure` JSON on rejection
@@ -149,7 +149,7 @@ reeve-plugindev declare --manifest <path>
 - The manifest's directory is the root. Without `builds` the tool describes `<root>/<dllAssetName>`; with `builds` it
   describes `<root>/<targetFramework>/<dllAssetName>` for every entry and refuses builds that declare different
   things, naming both frameworks and the member path of the first difference.
-- It loads the build the way the plugin host does, reads the factory, the workflow blocks, the triggers and the alert
+- It loads the build the way the plugin host does, reads the factory, the workflow blocks and the alert
   subscribers, and writes the result into the manifest's `declared` section. Every other member keeps its place. The
   file is written indented with a final newline, and it is not touched when the text does not change.
 - It refuses, with `declare: <reason>` on stderr and exit code 1, a build that needs an assembly that is neither among

@@ -16,13 +16,12 @@ or retries it.
 
 Code of a type that is not an instance may run in several processes of the pool at the same time:
 
-- the factory and everything it provides: `IPluginFactory`, `ITriggerPluginFactory`, `IConfigFlowFactory`,
-  `IRepairFlowFactory` and `ITriggerPluginRegistration` are implemented on a factory or a registration,
+- the factory and everything it provides: `IPluginFactory`, `IConfigFlowFactory` and `IRepairFlowFactory` are
+  implemented on a factory,
 - the static constructors and module initializers of the build: they run in every process that loads it, including a
   process that only describes the type,
 - workflow blocks (`IWorkflowBlockFactory` and the `IWorkflowBlockPlugin` it creates, both from the
   `ReeveWorkflow.Abstractions` package),
-- triggers (`ITriggerPlugin`),
 - configuration flows (`IConfigFlowFactory`), repair flows (`IRepairFlow`) and action flows (`IInstanceActionFlow`),
 - alert subscribers (`ISystemAlertSubscriber`).
 
@@ -33,7 +32,9 @@ Such code keeps no shared state in statics, and no other process-wide state that
 `static` field or property, a singleton, a process-wide cache, a lock that is meant to serialise work across callers,
 a file or port that only one process may hold. Each process has its own copy, so two copies disagree and a lock in one
 does not stop the other. State the code needs between calls belongs to the object the host created for it, or to what
-the host gives the plugin through `IPluginHostServices`.
+the host gives the plugin through `IPluginHostServices`. An entry of the distributed cache (`IPluginDistributedCache`)
+may be gone at any time, so keep there only what the code can fetch or compute again; what must last goes into the
+settings store or object storage.
 
 Type-level code does not assume that the instance lives in its own process. It reaches the instance only through the
 host.

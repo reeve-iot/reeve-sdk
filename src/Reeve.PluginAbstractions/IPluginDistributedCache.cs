@@ -1,7 +1,10 @@
 namespace Reeve.PluginAbstractions;
 
 /// <summary>Per-instance namespaced distributed cache with TTL, keys prefixed by the host. DISTINCT from the
-/// in-process <see cref="IPluginHostServices.Cache"/>: it survives a restart and is shared across replicas.</summary>
+/// in-process <see cref="IPluginHostServices.Cache"/>: it survives a restart and is shared across replicas.
+/// An entry may still be gone at any time, before its TTL too, for example after a failure of the host's database, so
+/// a plugin must be able to fetch or compute the value again. What must last goes into the settings store
+/// (<see cref="ISettingsStoreAccess"/>) or object storage (<see cref="IObjectStorageAccess"/>).</summary>
 public interface IPluginDistributedCache
 {
     /// <summary>The value for <paramref name="key"/> in this instance's namespace, or null when

@@ -49,6 +49,12 @@ public static class DeviceEventTypeTokens
     /// <c>EventId</c> is the stretch id and pairs it with its <see cref="CameraMotionStarted"/>.</summary>
     public const string CameraMotionStopped = "camera.motionStopped";
 
+    /// <summary>A sound source hears this camera: sent every <see cref="CameraListeningReporting.RepeatEvery"/> while
+    /// audio really arrives, once per sound going on now with its <c>SoundClass</c>, or once without it when none is.
+    /// The host never publishes or stores it. The baby monitor shows a camera whose source does not send it as "nobody
+    /// hears". Camera devices only.</summary>
+    public const string CameraListening = "camera.listening";
+
     public const string Raw = "raw";
 
     public static IReadOnlyCollection<string> All { get; } = new[]
@@ -68,6 +74,7 @@ public static class DeviceEventTypeTokens
         CameraMotionDetected,
         CameraMotionStarted,
         CameraMotionStopped,
+        CameraListening,
         Raw,
     };
 
@@ -89,6 +96,7 @@ public static class DeviceEventTypeTokens
         CameraMotionDetected,
         CameraMotionStarted,
         CameraMotionStopped,
+        CameraListening,
     };
 }
 
@@ -100,6 +108,16 @@ public static class CameraMotionReporting
 
     /// <summary>How long after the last heartbeat from any source the camera's motion stretch ends. It tolerates two lost repeats.</summary>
     public static TimeSpan Hold { get; } = TimeSpan.FromSeconds(6);
+}
+
+/// <summary>The timing a camera's sound source and the host agree on.</summary>
+public static class CameraListeningReporting
+{
+    /// <summary>How often a source repeats <see cref="DeviceEventTypeTokens.CameraListening"/> while audio arrives.</summary>
+    public static TimeSpan RepeatEvery { get; } = TimeSpan.FromSeconds(5);
+
+    /// <summary>How long after the last report from its source nobody hears the camera.</summary>
+    public static TimeSpan StaleAfter { get; } = TimeSpan.FromSeconds(20);
 }
 
 /// <summary>Structured payload for a <see cref="DeviceEventOccurredEvent"/>; unused fields are null. Confidence
@@ -127,7 +145,7 @@ public sealed record DeviceEventPayload(
     [Range(0.0, 1.0)] public double? PlateScore { get; init; }
 
     /// <summary>What the camera heard, as the classifier names it — <c>bark</c>, <c>crying</c>, <c>fire_alarm</c>
-    /// (camera.soundDetected). A label the detector read, never a class seen in frame.</summary>
+    /// (camera.soundDetected, camera.listening). A label the detector read, never a class seen in frame.</summary>
     public string? SoundClass { get; init; }
 }
 

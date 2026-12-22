@@ -1,1 +1,3 @@
 #nullable enable
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.ConnectTimeout.get -> System.TimeSpan
+Reeve.Adapters.Protocol.Session.Client.WorkloadSessionOptions.ConnectTimeout.init -> void
