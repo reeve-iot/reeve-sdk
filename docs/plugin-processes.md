@@ -1,7 +1,7 @@
 # Processes of a plugin
 
-A pool runs plugin code in processes, as many as its required process count says. This page says which code runs in
-which process and what that asks of a plugin. The rules hold whenever a pool runs more than one process.
+A pool runs plugin code in processes, as many as its replica count says. This page says which code runs in which
+process and what that asks of a plugin. The rules hold whenever a pool runs more than one process.
 
 ## An instance has a process of its own
 
@@ -41,5 +41,6 @@ host.
 ## A plugin that needs exactly one process
 
 A plugin whose code cannot run in two processes at once says so in its own documentation, and tells its users to give
-it a dedicated pool, with a required process count of one. A pool with one process runs the code once. The SDK has no
-means to force this and takes no dependency for it: the choice of the pool is the user's.
+it a dedicated pool with one replica, which is the default. A pool with one process runs the code once. The pool's
+required process count does not limit its processes: it only decides whether Reeve raises an alert when the pool is
+away. The SDK has no means to force this and takes no dependency for it: the choice of the pool is the user's.
