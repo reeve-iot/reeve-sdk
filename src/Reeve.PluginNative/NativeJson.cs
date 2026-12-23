@@ -19,7 +19,7 @@ public static class NativeJson
     /// <summary>The JSON contract of a record.</summary>
     /// <typeparam name="T">The record.</typeparam>
     /// <returns>The contract.</returns>
-    public static JsonTypeInfo<T> Info<T>() => (JsonTypeInfo<T>)Options.GetTypeInfo(typeof(T));
+    public static JsonTypeInfo<T> Info<T>() => Options.GetTypeInfo<T>();
 
     /// <summary>Writes a record.</summary>
     /// <typeparam name="T">The record.</typeparam>

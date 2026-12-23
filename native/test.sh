@@ -11,7 +11,8 @@ fail() {
 }
 
 needs_the_library() {
-  readelf -d "$1" | grep -q 'NEEDED.*\[libreeve\.so\.1\]' || fail "$1 does not need libreeve.so.1"
+  local program="$1"
+  readelf -d "$program" | grep -q 'NEEDED.*\[libreeve\.so\.1\]' || fail "$program does not need libreeve.so.1"
 }
 
 "$native/build-stub.sh" "$work/stub"

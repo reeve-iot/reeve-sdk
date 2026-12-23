@@ -96,28 +96,29 @@ internal sealed class SchemaExporter(Documentation documentation)
     {
         var info = Info(type);
         var defaults = new Lazy<object>(() => NewWithDefaults(info));
+        var members = info.Properties.Where(property => property.Get is not null && property.Name != discriminator).ToList();
         var properties = new JsonObject();
-        var required = new JsonArray();
         if (discriminator is not null)
         {
             properties[discriminator] = new JsonObject { ["const"] = discriminatorValue };
-            required.Add(discriminator);
         }
 
-        foreach (var property in info.Properties.Where(property => property.Get is not null && property.Name != discriminator))
+        foreach (var property in members)
         {
             properties[property.Name] = PropertySchema(type, property, defaults);
-            if (property.IsRequired)
-            {
-                required.Add(property.Name);
-            }
+        }
+
+        var required = members.Where(property => property.IsRequired).Select(property => property.Name);
+        if (discriminator is not null)
+        {
+            required = required.Prepend(discriminator);
         }
 
         var schema = Described(new JsonObject { ["type"] = "object" }, documentation.OfType(type));
         schema["properties"] = properties;
-        if (required.Count > 0)
+        if (required.Any())
         {
-            schema["required"] = required;
+            schema["required"] = new JsonArray([.. required.Select(name => JsonValue.Create(name))]);
         }
 
         return schema;
