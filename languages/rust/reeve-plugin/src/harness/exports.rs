@@ -15,12 +15,19 @@ pub(super) struct Stage {
 
 thread_local! {
     pub(super) static STAGE: RefCell<Option<Stage>> = const { RefCell::new(None) };
-    static LAST_ERROR: RefCell<Error> = RefCell::new(Error::new("nothing failed"));
+    static LAST_ERROR: RefCell<Option<Error>> = const { RefCell::new(None) };
 }
 
 fn failed(error: Error) -> i32 {
-    LAST_ERROR.set(error);
+    LAST_ERROR.set(Some(error));
     sys::REEVE_FAILED
+}
+
+fn give(target: *mut *mut c_char, text: Option<&str>) {
+    if !target.is_null() {
+        let text = text.map_or(std::ptr::null_mut(), |text| c_text(text).into_raw());
+        unsafe { *target = text };
+    }
 }
 
 fn ask(host: *mut sys::reeve_host, operation: *const c_char, request: *const c_char) -> Result<String> {
@@ -48,9 +55,10 @@ extern "C" fn reeve_call(
     request_json: *const c_char,
     response_json: *mut *mut c_char,
 ) -> i32 {
+    give(response_json, None);
     match ask(host, operation, request_json) {
         Ok(response) => {
-            unsafe { *response_json = c_text(&response).into_raw() };
+            give(response_json, Some(&response));
             sys::REEVE_OK
         }
         Err(error) => failed(error),
@@ -146,8 +154,8 @@ extern "C" fn reeve_free(text: *mut c_char) {
 
 #[unsafe(no_mangle)]
 extern "C" fn reeve_last_error(error_json: *mut *mut c_char) -> i32 {
-    let error = LAST_ERROR.with_borrow(Error::to_json);
-    unsafe { *error_json = c_text(&error).into_raw() };
+    let error = LAST_ERROR.with_borrow(|error| error.as_ref().map(Error::to_json));
+    give(error_json, error.as_deref());
     sys::REEVE_OK
 }
 

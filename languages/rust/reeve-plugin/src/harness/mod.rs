@@ -200,15 +200,15 @@ impl Harness {
         let (operation, request) = (c_text(operation), json::write(request).map(|request| c_text(&request)));
         let request = request.expect("the request cannot be written as JSON");
         let name = operation.to_string_lossy().into_owned();
-        let called = host.clone();
-        let answer = on_thread(move |reply| {
-            let (table, instance) = (table, instance);
+        let called = Pointer(host.raw().cast());
+        let answer = on_thread(Some(host.clone()), move |reply| {
+            let (table, instance, called) = (table, instance, called);
             let call = table.0.call.expect("the plugin has no call");
             unsafe {
                 call(
                     table.0.user,
                     instance.0,
-                    called.raw(),
+                    called.0.cast(),
                     operation.as_ptr(),
                     request.as_ptr(),
                     reply,
@@ -234,9 +234,12 @@ fn read_all<Q: DeserializeOwned>(asked: &[(String, Value)], operation: &str) -> 
         .collect()
 }
 
-fn on_thread(call: impl FnOnce(*mut sys::reeve_reply) + Send + 'static) -> Receiver<Result<String>> {
+fn on_thread(
+    host: Option<Arc<HostHandle>>,
+    call: impl FnOnce(*mut sys::reeve_reply) + Send + 'static,
+) -> Receiver<Result<String>> {
     let (sender, answer) = channel();
-    let reply = open_reply(sender);
+    let reply = open_reply(sender, host);
     thread::spawn(move || call(std::ptr::without_provenance_mut(reply)));
     answer
 }
@@ -340,7 +343,7 @@ impl Instance<'_> {
     ) -> Result<()> {
         let callback = callback.expect("the plugin lacks a callback");
         let instance = self.instance;
-        let answer = on_thread(move |reply| {
+        let answer = on_thread(None, move |reply| {
             let instance = instance;
             unsafe { callback(instance.0, reply) }
         });

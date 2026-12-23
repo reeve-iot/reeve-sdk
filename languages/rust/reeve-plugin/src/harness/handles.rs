@@ -9,7 +9,12 @@ use crate::{Error, Result, sys};
 
 static NEXT: AtomicUsize = AtomicUsize::new(1);
 static HOSTS: LazyLock<Mutex<HashMap<usize, Arc<Scope>>>> = LazyLock::new(Mutex::default);
-static REPLIES: LazyLock<Mutex<HashMap<usize, Sender<Result<String>>>>> = LazyLock::new(Mutex::default);
+static REPLIES: LazyLock<Mutex<HashMap<usize, Reply>>> = LazyLock::new(Mutex::default);
+
+struct Reply {
+    answer: Sender<Result<String>>,
+    host: Option<Arc<HostHandle>>,
+}
 
 pub(super) struct Scope {
     pub(super) state: Arc<State>,
@@ -67,14 +72,16 @@ impl Drop for HostHandle {
     }
 }
 
-pub(super) fn open_reply(answer: Sender<Result<String>>) -> usize {
+pub(super) fn open_reply(answer: Sender<Result<String>>, host: Option<Arc<HostHandle>>) -> usize {
     let id = NEXT.fetch_add(1, Ordering::Relaxed);
-    locked(&REPLIES).insert(id, answer);
+    locked(&REPLIES).insert(id, Reply { answer, host });
     id
 }
 
 pub(super) fn close_reply(raw: *mut sys::reeve_reply, result: Result<String>) {
-    if let Some(answer) = locked(&REPLIES).remove(&raw.addr()) {
+    let reply = locked(&REPLIES).remove(&raw.addr());
+    if let Some(Reply { answer, host }) = reply {
+        drop(host);
         let _ = answer.send(result);
     }
 }
