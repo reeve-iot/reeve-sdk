@@ -329,6 +329,7 @@ jobs:
           RUSTDOCFLAGS: -D warnings
         run: cargo doc --locked --no-deps -p reeve-plugin --all-features
       - run: cargo test --locked
+      - run: cargo package --locked -p reeve-plugin
       - name: Build the example for both architectures
         run: |
           set -euo pipefail

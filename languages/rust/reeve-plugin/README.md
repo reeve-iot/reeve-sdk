@@ -118,11 +118,11 @@ show `***` for theirs when they are printed.
 
 ```toml
 [dependencies]
-reeve-plugin = { git = "https://github.com/reeve-iot/reeve-sdk", tag = "v1.14.0", features = ["http"] }
+reeve-plugin = { version = "1.14", features = ["http"] }
 serde = { version = "1", features = ["derive"] }
 
 [dev-dependencies]
-reeve-plugin = { git = "https://github.com/reeve-iot/reeve-sdk", tag = "v1.14.0", features = ["harness"] }
+reeve-plugin = { version = "1.14", features = ["harness"] }
 ```
 
 Plugins run on Linux with glibc, on x64 and arm64. Building one takes a C compiler for the target, which Rust needs for

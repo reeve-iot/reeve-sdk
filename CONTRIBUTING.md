@@ -84,7 +84,7 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
 - `native-plugins`: with clang and a pinned Rust version, runs `native/test.sh`, which compiles the header as C11 and C++17
   and links the stub on both architectures, and checks the Rust crate in `languages/rust`: its version equals `<Version>`,
   its generated files are up to date, and `cargo fmt --check`, `cargo clippy`, `cargo doc` and `cargo test` pass. It builds
-  the example and the sample in C, `samples/native-c`, for `linux-x64` and `linux-arm64`, and the crate with the oldest Rust version it names.
+  the example and the sample in C, `samples/native-c`, for `linux-x64` and `linux-arm64`, the package that goes to crates.io, and the crate with the oldest Rust version it names.
 - `sonar`: runs when a path in the `dotnet` or the `node` list, in `.github/sonarqube/` or `release.yml` changed, builds
   `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
   `dotnet-sonarscanner`. It also runs the Node.js client tests (Vitest, LCOV report at `node/coverage/lcov.info`, written
@@ -175,7 +175,8 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
 - `verify` refuses the run unless the tag is `v` followed by a SemVer version, equals `v<Version>`, equals the version
   of `node/package.json`, `node/package-lock.json` and `languages/rust/Cargo.toml`, points at a commit on `main`, `CHANGELOG.md` has notes under
   `## <version>`, and a `ci.yml` run for the tagged commit concluded `success`. It also checks, before anything is
-  published, that no NuGet package of the SDK at that version is on nuget.org and that the npm version is not on npm.
+  published, that no NuGet package of the SDK at that version is on nuget.org, that the npm version is not on npm and
+  that crates.io has the crate `reeve-plugin`, but not that version.
   A heading in the changelog may carry a date after the version.
 - `build` builds `Reeve.Sdk.slnx`, checks the capability catalog, runs the .NET test projects that CI runs, and packs
   every NuGet package, with its symbol package, and the `Reeve.PluginTemplate` template package. `build-npm` lints,
@@ -187,8 +188,10 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
   that is already on nuget.org fails the job.
 - `publish-npm` runs after `publish-nuget`. It publishes `@reeve-iot/workload-client` with npm trusted publishing and
   provenance; a prerelease version goes to the `next` tag.
-- `github-release` creates the GitHub release with the notes of the version from `CHANGELOG.md` and the files of
-  `build-native`, once both publish jobs have succeeded. The crate is not published on crates.io.
+- `publish-crate` runs after `publish-nuget`. It publishes `reeve-plugin` with crates.io trusted publishing. With
+  `--no-verify` Cargo does not build the crate beside the token; `build-native` has built and tested it.
+- `github-release` creates the GitHub release with the notes of the version from `CHANGELOG.md` and the archive of
+  `build-native`, once all three publish jobs have succeeded.
 
 Each job holds only the permissions it needs. The jobs that run repository code have a read-only token and no OIDC
 permission; the publish jobs run no repository code. No job retries or continues on error. A run that fails after

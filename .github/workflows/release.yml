@@ -92,7 +92,7 @@ jobs:
             echo "::error::No ci.yml run for $GITHUB_SHA concluded success. Runs found: $(jq -c . <<< "$runs")"
             exit 1
           fi
-      - name: No NuGet package or npm version is published yet
+      - name: No NuGet package, npm version or crate version is published yet
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -116,6 +116,13 @@ jobs:
             200) echo "::error::@reeve-iot/workload-client $VERSION is already on npm."; taken=1 ;;
             *) echo "::error::The npm registry answered $code for $VERSION."; taken=1 ;;
           esac
+          if ! versions="$(curl -sf --retry 3 https://index.crates.io/re/ev/reeve-plugin)"; then
+            echo "::error::crates.io does not answer for reeve-plugin. The first version of a crate is published by hand."
+            taken=1
+          elif jq -e --arg version "$VERSION" 'select(.vers == $version)' <<< "$versions" > /dev/null; then
+            echo "::error::reeve-plugin $VERSION is already on crates.io."
+            taken=1
+          fi
           exit "$taken"
 
   build:
@@ -239,12 +246,7 @@ jobs:
           rustup default "$RUST_VERSION"
       - run: ../../native/test.sh
       - run: cargo test --locked
-      - name: Pack the crate
-        run: |
-          set -euo pipefail
-          cargo package --locked -p reeve-plugin
-          mkdir -p "$RUNNER_TEMP/native"
-          cp target/package/reeve-plugin-*.crate "$RUNNER_TEMP/native/"
+      - run: cargo package --locked -p reeve-plugin
       - name: Pack the header and the stub for both architectures
         env:
           VERSION: ${{ needs.verify.outputs.version }}
@@ -313,10 +315,32 @@ jobs:
           esac
           npm publish ./npm/*.tgz --provenance --access public "${tag[@]}"
 
+  publish-crate:
+    name: Publish the Rust crate
+    needs: [verify, build, build-npm, build-native, publish-nuget]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: login
+      - name: Publish
+        working-directory: languages/rust
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.login.outputs.token }}
+        run: cargo "+$RUST_VERSION" publish --locked --no-verify -p reeve-plugin
+
   github-release:
     name: GitHub release
-    needs: [verify, publish-nuget, publish-npm]
-    if: "!cancelled() && needs.publish-nuget.result == 'success' && needs.publish-npm.result == 'success'"
+    needs: [verify, publish-nuget, publish-npm, publish-crate]
+    if: "!cancelled() && needs.publish-nuget.result == 'success' && needs.publish-npm.result == 'success' && needs.publish-crate.result == 'success'"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

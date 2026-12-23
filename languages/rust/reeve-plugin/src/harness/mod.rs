@@ -4,7 +4,7 @@
 //!
 //! ```toml
 //! [dev-dependencies]
-//! reeve-plugin = { version = "1", features = ["harness"] }
+//! reeve-plugin = { version = "1.14", features = ["harness"] }
 //! ```
 //!
 //! The harness calls the plugin through the same C interface as the real library: on threads of its own, with JSON,
