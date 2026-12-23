@@ -336,6 +336,8 @@ jobs:
             cargo build --locked --release -p lamp --target "$target"
             readelf -d "target/$target/release/lamp" | grep -q 'NEEDED.*\[libreeve\.so\.1\]'
           done
+      - name: Build the sample in C for both architectures
+        run: make -C ../../samples/native-c
       - name: The crate builds with the oldest Rust it names
         run: |
           set -euo pipefail

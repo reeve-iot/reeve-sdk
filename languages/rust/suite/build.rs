@@ -1,10 +1,23 @@
 //! Compiles the C sources that the tests compare the crate with.
 
+const SAMPLE: &str = "../../../samples/native-c";
+
 const EXAMPLES: &str = "../../../tests/Reeve.PluginNative.Tests/Examples";
 
 fn main() -> std::io::Result<()> {
     println!("cargo::rerun-if-changed=c");
     println!("cargo::rerun-if-changed=../../../native/include/reeve.h");
+    println!("cargo::rerun-if-changed={SAMPLE}");
+    cc::Build::new()
+        .include("../../../native/include")
+        .include(format!("{SAMPLE}/vendor"))
+        .files([format!("{SAMPLE}/plugin.c"), format!("{SAMPLE}/vendor/cJSON.c")])
+        .define("_POSIX_C_SOURCE", "200809L")
+        .define("main", "sample_main")
+        .std("c11")
+        .warnings_into_errors(true)
+        .extra_warnings(true)
+        .compile("sample");
     cc::Build::new()
         .include("../../../native/include")
         .file("c/layout.c")

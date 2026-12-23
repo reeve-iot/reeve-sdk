@@ -84,7 +84,7 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
 - `native-plugins`: with clang and a pinned Rust version, runs `native/test.sh`, which compiles the header as C11 and C++17
   and links the stub on both architectures, and checks the Rust crate in `languages/rust`: its version equals `<Version>`,
   its generated files are up to date, and `cargo fmt --check`, `cargo clippy`, `cargo doc` and `cargo test` pass. It builds
-  the example for `linux-x64` and `linux-arm64`, and the crate with the oldest Rust version it names.
+  the example and the sample in C, `samples/native-c`, for `linux-x64` and `linux-arm64`, and the crate with the oldest Rust version it names.
 - `sonar`: runs when a path in any other list, in `.github/sonarqube/` or `release.yml` changed, builds
   `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
   `dotnet-sonarscanner`. It also runs the Node.js client tests (Vitest, LCOV report at `node/coverage/lcov.info`, written
