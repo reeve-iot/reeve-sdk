@@ -491,6 +491,8 @@ impl AlarmControlPanelDevice {
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct AlertDeliverRequest {
+    /// The subscription. Several of one subscriber can be there at the same time.
+    pub subscription_id: Uuid,
     /// Its name in the declaration of the plugin.
     pub subscriber: String,
     /// The alert.
@@ -500,8 +502,9 @@ pub struct AlertDeliverRequest {
 impl AlertDeliverRequest {
     /// Makes one with everything it needs.
     #[must_use]
-    pub fn new(subscriber: impl Into<String>, alert: RepairsIssueRaisedEvent) -> Self {
+    pub fn new(subscription_id: Uuid, subscriber: impl Into<String>, alert: RepairsIssueRaisedEvent) -> Self {
         Self {
+            subscription_id,
             subscriber: subscriber.into(),
             alert,
         }
@@ -513,6 +516,8 @@ impl AlertDeliverRequest {
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct AlertSubscribeRequest {
+    /// The subscription. Several of one subscriber can be there at the same time.
+    pub subscription_id: Uuid,
     /// Its name in the declaration of the plugin.
     pub subscriber: String,
 }
@@ -520,8 +525,9 @@ pub struct AlertSubscribeRequest {
 impl AlertSubscribeRequest {
     /// Makes one with everything it needs.
     #[must_use]
-    pub fn new(subscriber: impl Into<String>) -> Self {
+    pub fn new(subscription_id: Uuid, subscriber: impl Into<String>) -> Self {
         Self {
+            subscription_id,
             subscriber: subscriber.into(),
         }
     }
@@ -532,6 +538,8 @@ impl AlertSubscribeRequest {
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct AlertUnsubscribeRequest {
+    /// The subscription. Several of one subscriber can be there at the same time.
+    pub subscription_id: Uuid,
     /// Its name in the declaration of the plugin.
     pub subscriber: String,
 }
@@ -539,8 +547,9 @@ pub struct AlertUnsubscribeRequest {
 impl AlertUnsubscribeRequest {
     /// Makes one with everything it needs.
     #[must_use]
-    pub fn new(subscriber: impl Into<String>) -> Self {
+    pub fn new(subscription_id: Uuid, subscriber: impl Into<String>) -> Self {
         Self {
+            subscription_id,
             subscriber: subscriber.into(),
         }
     }

@@ -211,7 +211,8 @@ A `reeve_host` says for whom you ask the host. You get one in two places:
 | `call` | everything that belongs to this one operation | its reply is sent | that the host gave this call up |
 
 What you ask through the `host` of a call is part of that call and is cancelled with it. For what goes on after the reply, use
-the one of `create`.
+the one of `create`. An alert subscriber has none, so the `host` of `alert.subscribe` stays usable until its
+`alert.unsubscribe` is answered. For it `reeve_cancelled` says that the subscription is being ended.
 
 There are three kinds of `reeve_host`:
 
