@@ -19,6 +19,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_VERSION: 11.0.x
   NODE_VERSION: "26"
+  RUST_VERSION: 1.97.0
 
 jobs:
   changes:
@@ -34,6 +35,7 @@ jobs:
     outputs:
       dotnet: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.dotnet == 'true' }}
       node: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.node == 'true' }}
+      native: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.native == 'true' }}
       sonar: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.sonar == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -83,6 +85,7 @@ jobs:
               - 'templates/**'
               - 'tools/**'
               - 'schemas/**'
+              - 'native/**'
               - 'node/tools/**'
               - 'node/package.json'
               - 'node/package-lock.json'
@@ -93,6 +96,13 @@ jobs:
               - 'node/**'
               - 'src/**'
               - 'tools/third-party-notices/**'
+            native:
+              - *workflows
+              - 'Directory.Build.props'
+              - 'native/**'
+              - 'languages/rust/**'
+              - 'samples/native-c/**'
+              - 'tests/Reeve.PluginNative.Tests/Examples/**'
             sonar:
               - *dotnet
               - *node
@@ -126,6 +136,8 @@ jobs:
       - run: dotnet build Reeve.Sdk.slnx -c Release
       - name: Canonical capability catalog is up to date
         run: dotnet run --project tools/contracts-codegen -c Release --no-build -- check
+      - name: The files of the native plugin contract are up to date
+        run: dotnet run --project tools/native-codegen -c Release --no-build -- check
       - run: dotnet pack Reeve.Sdk.slnx -c Release -o artifacts/nupkg --no-build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -143,6 +155,7 @@ jobs:
                          tests/Reeve.PluginAuthoring.TestKit.Tests \
                          tests/Reeve.PluginDeployment.Tests \
                          tests/Reeve.PluginPackaging.Tests \
+                         tests/Reeve.PluginNative.Tests \
                          tests/Reeve.PluginDev.Tests \
                          tests/Reeve.PluginDev.IntegrationTests \
                          samples/HelloWorldPlugin.Tests; do
@@ -266,6 +279,71 @@ jobs:
         run: npm run test:all
       - run: npm pack --dry-run
 
+  native-plugins:
+    name: Native plugins (contract, crate and example)
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+    defaults:
+      run:
+        working-directory: languages/rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the compilers
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clang lld gcc-aarch64-linux-gnu
+          rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy --component rustfmt \
+            --target aarch64-unknown-linux-gnu
+          rustup default "$RUST_VERSION"
+      - name: The header compiles as C11 and C++17, and the stub links on both architectures
+        run: ../../native/test.sh
+      - name: The crate carries the SDK version
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' ../../Directory.Build.props)
+          test -n "$version"
+          test "$(cargo metadata --locked --no-deps --format-version 1 \
+            | jq -r '.packages[] | select(.name == "reeve-plugin") | .version')" = "$version"
+      - name: The generated part of the crate is up to date
+        run: cargo run --locked -p codegen -- check
+      - run: cargo fmt --check
+      - name: Lint every combination of features
+        run: |
+          set -euo pipefail
+          cargo clippy --locked --all-targets -- -D warnings
+          for features in "" async http harness async,http; do
+            cargo clippy --locked -p reeve-plugin --features "$features" -- -D warnings
+          done
+      - name: Build the documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --locked --no-deps -p reeve-plugin --all-features
+      - run: cargo test --locked
+      - name: Build the example for both architectures
+        run: |
+          set -euo pipefail
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+            cargo build --locked --release -p lamp --target "$target"
+            readelf -d "target/$target/release/lamp" | grep -q 'NEEDED.*\[libreeve\.so\.1\]'
+          done
+      - name: The crate builds with the oldest Rust it names
+        run: |
+          set -euo pipefail
+          oldest=$(cargo metadata --locked --no-deps --format-version 1 \
+            | jq -r '.packages[] | select(.name == "reeve-plugin") | .rust_version')
+          rustup toolchain install "$oldest" --profile minimal
+          cargo "+$oldest" check --locked -p reeve-plugin --all-features
+
   sonar:
     name: SonarQube Cloud analysis
     needs: changes
@@ -319,6 +397,7 @@ jobs:
                          tests/Reeve.PluginAuthoring.TestKit.Tests \
                          tests/Reeve.PluginDeployment.Tests \
                          tests/Reeve.PluginPackaging.Tests \
+                         tests/Reeve.PluginNative.Tests \
                          tests/Reeve.PluginDev.Tests; do
             dotnet test "$project" -c Release --no-build --collect "XPlat Code Coverage;Format=opencover"
           done
