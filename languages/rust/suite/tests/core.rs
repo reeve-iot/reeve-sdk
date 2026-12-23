@@ -151,15 +151,12 @@ fn answers_and_failures_of_the_host_arrive_in_the_plugin() {
 }
 
 #[test]
-fn a_call_is_given_up_alone_and_with_its_instance() {
+fn a_call_is_given_up_without_its_instance() {
     let harness = Harness::new(lamp());
     let instance = harness.create(config());
     let running = instance.begin::<_, (bool, bool)>("test.wait", &());
     running.cancel();
     assert_eq!(running.wait().unwrap(), (true, false));
-    let running = instance.begin::<_, (bool, bool)>("test.wait", &());
-    let _ = instance.stop();
-    assert_eq!(running.wait().unwrap(), (true, true));
 }
 
 #[test]

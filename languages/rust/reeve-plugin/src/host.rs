@@ -39,8 +39,8 @@ impl Level {
 
 /// The way to the host during one call: a run of a block, a step of a flow, a command to a device.
 ///
-/// It stands for that call: [`is_cancelled`](Self::is_cancelled) says whether the caller gave up. The lifetime keeps it
-/// from being used after the call. What goes on longer uses the [`Host`] of the instance.
+/// It belongs to that call: when the host gives the call up, [`is_cancelled`](Self::is_cancelled) says so and what the
+/// plugin asks through it is cancelled too. The lifetime keeps it from being used after the call. What goes on longer uses the [`Host`] of the instance.
 ///
 /// ```compile_fail
 /// # use reeve_plugin::{PluginType};
@@ -96,7 +96,8 @@ impl CallHost<'_> {
         }
     }
 
-    /// Whether the work is given up: the caller of this call gave up, or the instance is being stopped or has ended.
+    /// Whether the work is given up. For the host of a call this means that the host gave up this one call, for the
+    /// [`Host`] of an instance that the instance is being stopped or has ended.
     pub fn is_cancelled(&self) -> bool {
         self.wait_cancelled(Duration::ZERO)
     }

@@ -763,6 +763,21 @@ impl<'a> CallHost<'a> {
         self.call_async("notify.send", request)
     }
 
+    /// Sends a test notification through an output instance of this plugin and says how each channel did. This is
+    /// `notify.test`, since SDK 1.14.0.
+    pub fn notify_test(&self, request: &NotifySendRequest) -> Result<NotificationTestResponse> {
+        self.call("notify.test", request)
+    }
+
+    /// Does the same as [`notify_test`](Self::notify_test) without blocking the thread.
+    #[cfg(feature = "async")]
+    pub fn notify_test_async(
+        &self,
+        request: &NotifySendRequest,
+    ) -> impl Future<Output = Result<NotificationTestResponse>> + Send + use<'a> {
+        self.call_async("notify.test", request)
+    }
+
     /// Shows a problem to the people of the home; of the type only a repair flow can. This is `issue.raise`, since SDK
     /// 1.14.0.
     pub fn issue_raise(&self, request: &IssueReport) -> Result<()> {

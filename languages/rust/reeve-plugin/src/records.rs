@@ -13763,7 +13763,7 @@ impl NotificationTestResponse {
 pub struct NotifyOutput {
     /// The instance.
     pub instance_id: Uuid,
-    /// Whether `notify.send` can use it.
+    /// Whether `notify.send` and `notify.test` can use it.
     pub takes_notifications: bool,
     /// How it is doing.
     pub health: HealthReport,
@@ -13800,7 +13800,7 @@ impl NotifyOutputsResponse {
     }
 }
 
-/// Sends a notification through an output instance of this plugin.
+/// A notification for an output instance of this plugin.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]

@@ -18,7 +18,6 @@ struct Reply {
 
 pub(super) struct Scope {
     pub(super) state: Arc<State>,
-    instance: Option<usize>,
     cancelled: Mutex<bool>,
     changed: Condvar,
 }
@@ -40,20 +39,14 @@ impl Scope {
 pub(super) struct HostHandle(usize);
 
 impl HostHandle {
-    pub(super) fn open(state: &Arc<State>, instance: Option<&HostHandle>) -> Self {
+    pub(super) fn open(state: &Arc<State>) -> Self {
         let id = NEXT.fetch_add(1, Ordering::Relaxed);
-        let instance = instance.map(|instance| instance.0);
-        let mut hosts = locked(&HOSTS);
-        let stopped = instance
-            .and_then(|id| hosts.get(&id))
-            .is_some_and(|instance| *locked(&instance.cancelled));
         let scope = Scope {
             state: state.clone(),
-            instance,
-            cancelled: Mutex::new(stopped),
+            cancelled: Mutex::new(false),
             changed: Condvar::new(),
         };
-        hosts.insert(id, Arc::new(scope));
+        locked(&HOSTS).insert(id, Arc::new(scope));
         Self(id)
     }
 
@@ -67,10 +60,8 @@ impl HostHandle {
     }
 
     pub(super) fn cancel(&self) {
-        for (id, scope) in locked(&HOSTS).iter() {
-            if *id == self.0 || scope.instance == Some(self.0) {
-                scope.cancel();
-            }
+        if let Ok(scope) = Self::find(self.raw()) {
+            scope.cancel();
         }
     }
 }

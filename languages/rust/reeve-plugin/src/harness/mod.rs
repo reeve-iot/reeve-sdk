@@ -190,7 +190,7 @@ impl Harness {
     pub fn begin<Q: Serialize + ?Sized, R: DeserializeOwned>(&self, operation: &str, request: &Q) -> Running<R> {
         self.begin_on(
             Pointer(std::ptr::null_mut()),
-            HostHandle::open(&self.state, None),
+            HostHandle::open(&self.state),
             operation,
             request,
         )
@@ -266,7 +266,7 @@ impl Harness {
     ///
     /// When a plugin in another language returns a failure.
     pub fn create(&self, configuration: Value) -> Instance<'_> {
-        let host = HostHandle::open(&self.state, None);
+        let host = HostHandle::open(&self.state);
         let configuration = c_text(&as_text_fields(configuration).to_string());
         let create = self.table.0.create.expect("the plugin has no create");
         let mut instance = std::ptr::null_mut();
@@ -323,7 +323,7 @@ impl Instance<'_> {
         self.lifecycle("start", self.harness.table.0.start)
     }
 
-    /// Stops the instance. First [`wait_cancelled`](crate::CallHost::wait_cancelled) returns for the instance and its calls.
+    /// Stops the instance. The [`wait_cancelled`](crate::CallHost::wait_cancelled) of its own host returns first.
     pub fn stop(&self) -> Result<()> {
         self.host.cancel();
         self.lifecycle("stop", self.harness.table.0.stop)
@@ -340,12 +340,8 @@ impl Instance<'_> {
 
     /// Calls an operation of the instance without waiting.
     pub fn begin<Q: Serialize + ?Sized, R: DeserializeOwned>(&self, operation: &str, request: &Q) -> Running<R> {
-        self.harness.begin_on(
-            self.instance,
-            HostHandle::open(&self.harness.state, Some(&self.host)),
-            operation,
-            request,
-        )
+        self.harness
+            .begin_on(self.instance, HostHandle::open(&self.harness.state), operation, request)
     }
 
     fn lifecycle(

@@ -24,7 +24,7 @@ pub const OPERATION_UNKNOWN: &str = "OPERATION_UNKNOWN";
 /// The operation does not go with this kind of `reeve_host`.
 pub const WRONG_SCOPE: &str = "WRONG_SCOPE";
 
-/// The caller gave up.
+/// The caller gave up, or the call that the `reeve_host` belongs to was given up.
 pub const CANCELLED: &str = "CANCELLED";
 
 /// No answer came in time.
