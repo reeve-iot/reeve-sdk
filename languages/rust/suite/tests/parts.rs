@@ -124,7 +124,8 @@ fn a_config_flow_goes_from_the_first_step_to_the_configuration() {
 fn a_repair_flow_runs_with_and_without_an_instance() {
     let harness = Harness::new(plugin::<()>("cloud").repair_flow(
         "sign-in",
-        |instance, _| {
+        |instance, _, request| {
+            assert_eq!(request.repair_flow_id, "sign-in");
             let title = if instance.is_some() { "running" } else { "stopped" };
             Ok(ConfigFlowStep::validate("again", title))
         },
@@ -146,8 +147,12 @@ fn a_repair_flow_runs_with_and_without_an_instance() {
 
 #[test]
 fn an_alert_reaches_its_subscriber() {
-    let harness = Harness::new(plugin::<()>("siren").alert_subscriber("siren", |host, alert| {
-        host.info(alert.message);
+    let harness = Harness::new(plugin::<()>("siren").alert_subscriber("siren", |host, delivery| {
+        host.info(format!(
+            "{} {}",
+            delivery.subscription_id.as_u128(),
+            delivery.alert.message
+        ));
         Ok(())
     }));
     let alert = json!({
@@ -174,7 +179,7 @@ fn an_alert_reaches_its_subscriber() {
             &AlertUnsubscribeRequest::new(subscription, "siren"),
         )
         .unwrap();
-    assert_eq!(harness.log()[0].1, "Water!");
+    assert_eq!(harness.log()[0].1, "3 Water!");
     let error = harness
         .call::<_, ()>("alert.subscribe", &AlertSubscribeRequest::new(subscription, "bell"))
         .unwrap_err();

@@ -10,7 +10,8 @@ use crate::records::{
 };
 use crate::{CallHost, Error, Plugin, PluginType, Result, codes, json};
 
-type StartRepair<P> = Box<dyn Fn(Option<&P>, &CallHost<'_>) -> Result<ConfigFlowStep> + Send + Sync>;
+type StartRepair<P> =
+    Box<dyn Fn(Option<&P>, &CallHost<'_>, RepairFlowStartRequest) -> Result<ConfigFlowStep> + Send + Sync>;
 type SubmitRepair<P> =
     Box<dyn Fn(Option<&P>, &CallHost<'_>, RepairFlowSubmitRequest) -> Result<FlowSubmitResponse> + Send + Sync>;
 
@@ -123,7 +124,7 @@ impl<P: Plugin> PluginType<P> {
     pub fn repair_flow(
         mut self,
         repair_flow_id: &str,
-        start: impl Fn(Option<&P>, &CallHost<'_>) -> Result<ConfigFlowStep> + Send + Sync + 'static,
+        start: impl Fn(Option<&P>, &CallHost<'_>, RepairFlowStartRequest) -> Result<ConfigFlowStep> + Send + Sync + 'static,
         submit: impl Fn(Option<&P>, &CallHost<'_>, RepairFlowSubmitRequest) -> Result<FlowSubmitResponse>
         + Send
         + Sync
@@ -139,7 +140,7 @@ impl<P: Plugin> PluginType<P> {
         self.fact("repairFlowIds", ids)
             .on("repair_flow.start", |call| {
                 let request: RepairFlowStartRequest = call.read()?;
-                (repair_of(call, &request.repair_flow_id)?.start)(call.instance, call.host)
+                (repair_of(call, &request.repair_flow_id)?.start)(call.instance, call.host, request)
             })
             .on("repair_flow.submit", |call| {
                 let request: RepairFlowSubmitRequest = call.read()?;

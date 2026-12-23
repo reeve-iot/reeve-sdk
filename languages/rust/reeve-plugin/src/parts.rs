@@ -1,18 +1,19 @@
 use crate::records::{
     AlertDeliverRequest, AlertSubscribeRequest, AlertUnsubscribeRequest, CommissionResult, DiscoveryScanResponse,
-    OnboardingCompleteRequest, OnboardingContext, RepairsIssueRaisedEvent,
+    OnboardingCompleteRequest, OnboardingContext,
 };
 use crate::{CallHost, Error, Plugin, PluginType, Result, codes};
 
-pub(crate) type TakeAlert = Box<dyn Fn(&CallHost<'_>, RepairsIssueRaisedEvent) -> Result<()> + Send + Sync>;
+pub(crate) type TakeAlert = Box<dyn Fn(&CallHost<'_>, AlertDeliverRequest) -> Result<()> + Send + Sync>;
 
 impl<P: Plugin> PluginType<P> {
-    /// Adds an alert subscriber under its name in the manifest. `take` gets every alert.
+    /// Adds an alert subscriber under its name in the manifest. `take` gets every alert together
+    /// with the subscription it is for.
     #[must_use]
     pub fn alert_subscriber(
         mut self,
         name: &str,
-        take: impl Fn(&CallHost<'_>, RepairsIssueRaisedEvent) -> Result<()> + Send + Sync + 'static,
+        take: impl Fn(&CallHost<'_>, AlertDeliverRequest) -> Result<()> + Send + Sync + 'static,
     ) -> Self {
         self.alerts.insert(name.to_owned(), Box::new(take));
         self.on("alert.subscribe", |call| {
@@ -21,7 +22,7 @@ impl<P: Plugin> PluginType<P> {
         })
         .on("alert.deliver", |call| {
             let request: AlertDeliverRequest = call.read()?;
-            subscriber(&call.plugin.alerts, &request.subscriber)?(call.host, request.alert)
+            subscriber(&call.plugin.alerts, &request.subscriber)?(call.host, request)
         })
         .on("alert.unsubscribe", |call| {
             call.read::<AlertUnsubscribeRequest>().map(|_| ())
