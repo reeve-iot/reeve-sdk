@@ -2,6 +2,8 @@
 //!
 //! A plugin needs them only for something the rest of the crate does not offer. The rules for pointers, threads and
 //! errors are in the header.
+//!
+//! This module follows the header and is outside of the version promise of the crate: it can change in any release.
 
 #![allow(non_camel_case_types)]
 

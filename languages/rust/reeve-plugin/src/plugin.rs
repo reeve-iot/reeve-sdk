@@ -20,7 +20,8 @@ use crate::{CallHost, Error, Host, Result, codes, config, json, sys};
 /// The host may call an instance from several threads at once, and every call may block.
 pub trait Plugin: Send + Sync + Sized + 'static {
     /// The configuration of an instance. The host sends every field as text; the crate parses it into the type of the
-    /// field, and lists and structures from JSON. An empty text is `None` for an [`Option`].
+    /// field, and lists and structures from JSON. An empty text is `None` for an [`Option`]. `()` takes no notice of
+    /// the configuration.
     type Config: DeserializeOwned;
 
     /// Makes an instance. A failure is reported as the failure of the start. Reach for devices in
@@ -50,7 +51,7 @@ impl Plugin for () {
 
 pub(crate) struct Call<'a, P> {
     pub(crate) plugin: &'a PluginType<P>,
-    pub(crate) instance: Option<&'a P>,
+    pub(crate) instance: Option<&'a Arc<P>>,
     pub(crate) host: &'a CallHost<'a>,
     operation: &'a str,
     request: &'a str,
@@ -93,11 +94,13 @@ pub fn plugin<P: Plugin>(type_id: &str) -> PluginType<P> {
 impl<P: Plugin> PluginType<P> {
     /// Answers an operation of an instance by its name. The typed methods do the same; this one also reaches operations
     /// that are newer than the crate.
+    ///
+    /// The handler gets the [`Arc`] of the instance: a thread that goes on after the call holds a clone of it.
     #[must_use]
     pub fn on_instance<Q, R>(
         self,
         operation: &str,
-        handler: impl Fn(&P, &CallHost<'_>, Q) -> Result<R> + Send + Sync + 'static,
+        handler: impl Fn(&Arc<P>, &CallHost<'_>, Q) -> Result<R> + Send + Sync + 'static,
     ) -> Self
     where
         Q: DeserializeOwned,
@@ -181,7 +184,13 @@ impl<P: Plugin> PluginType<P> {
         })
     }
 
-    fn answer(&self, instance: Option<&P>, host: &CallHost<'_>, operation: &CStr, request: &str) -> Result<String> {
+    fn answer(
+        &self,
+        instance: Option<&Arc<P>>,
+        host: &CallHost<'_>,
+        operation: &CStr,
+        request: &str,
+    ) -> Result<String> {
         let name = operation.to_string_lossy();
         let handler = self
             .handlers
@@ -206,7 +215,9 @@ unsafe extern "C" fn create<P: Plugin>(
     instance: *mut *mut c_void,
 ) -> i32 {
     let config_json = unsafe { borrowed(config_json) };
-    let created: Created<P> = guarded(|| Ok(Arc::new(P::create(Host::new(host), config::read(&config_json)?)?)));
+    let created: Created<P> = guarded("the plugin", || {
+        Ok(Arc::new(P::create(Host::new(host), config::read(&config_json)?)?))
+    });
     unsafe { *instance = Box::into_raw(Box::new(created)).cast() };
     sys::REEVE_OK
 }
@@ -232,7 +243,7 @@ unsafe extern "C" fn stop<P: Plugin>(instance: *mut c_void, reply: *mut sys::ree
 }
 
 unsafe extern "C" fn destroy<P: Plugin>(instance: *mut c_void) {
-    let _ = guarded(|| {
+    let _ = guarded("the plugin", || {
         drop(unsafe { Box::from_raw(instance.cast::<Created<P>>()) });
         Ok(())
     });
@@ -256,7 +267,7 @@ unsafe extern "C" fn call<P: Plugin>(
             };
             let operation = CStr::from_ptr(operation);
             plugin.answer(
-                instance.as_deref(),
+                instance.as_ref(),
                 &CallHost::new(host),
                 operation,
                 &borrowed(request_json),

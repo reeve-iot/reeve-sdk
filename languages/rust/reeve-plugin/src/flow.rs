@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use std::time::Duration;
 
 use serde::de::DeserializeOwned;
@@ -11,9 +12,9 @@ use crate::records::{
 use crate::{CallHost, Error, Plugin, PluginType, Result, codes, json};
 
 type StartRepair<P> =
-    Box<dyn Fn(Option<&P>, &CallHost<'_>, RepairFlowStartRequest) -> Result<ConfigFlowStep> + Send + Sync>;
+    Box<dyn Fn(Option<&Arc<P>>, &CallHost<'_>, RepairFlowStartRequest) -> Result<ConfigFlowStep> + Send + Sync>;
 type SubmitRepair<P> =
-    Box<dyn Fn(Option<&P>, &CallHost<'_>, RepairFlowSubmitRequest) -> Result<FlowSubmitResponse> + Send + Sync>;
+    Box<dyn Fn(Option<&Arc<P>>, &CallHost<'_>, RepairFlowSubmitRequest) -> Result<FlowSubmitResponse> + Send + Sync>;
 
 pub(crate) struct Repair<P> {
     start: StartRepair<P>,
@@ -124,8 +125,11 @@ impl<P: Plugin> PluginType<P> {
     pub fn repair_flow(
         mut self,
         repair_flow_id: &str,
-        start: impl Fn(Option<&P>, &CallHost<'_>, RepairFlowStartRequest) -> Result<ConfigFlowStep> + Send + Sync + 'static,
-        submit: impl Fn(Option<&P>, &CallHost<'_>, RepairFlowSubmitRequest) -> Result<FlowSubmitResponse>
+        start: impl Fn(Option<&Arc<P>>, &CallHost<'_>, RepairFlowStartRequest) -> Result<ConfigFlowStep>
+        + Send
+        + Sync
+        + 'static,
+        submit: impl Fn(Option<&Arc<P>>, &CallHost<'_>, RepairFlowSubmitRequest) -> Result<FlowSubmitResponse>
         + Send
         + Sync
         + 'static,

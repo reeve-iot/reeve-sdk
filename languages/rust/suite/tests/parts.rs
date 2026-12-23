@@ -45,7 +45,8 @@ fn blocks() -> Harness {
             .block("blocks.rename", |run, (): ()| {
                 let details = run.script_devices_get(&DeviceIdRequest::new(run.request.user_id))?;
                 Ok(json!({ "Name": details.friendly_name }))
-            }),
+            })
+            .block("blocks.ring", |_, (): ()| Ok(())),
     )
 }
 
@@ -53,6 +54,13 @@ fn blocks() -> Harness {
 fn a_block_gets_inputs_and_gives_outputs() {
     let outputs = run(&blocks(), "blocks.kelvin", json!({ "Mired": 250 })).unwrap();
     assert_eq!(outputs, json!({ "outputs": { "Kelvin": 4000.0 } }));
+}
+
+#[test]
+fn a_block_may_do_without_inputs_and_outputs() {
+    for inputs in [json!({}), json!({ "Volume": 3 })] {
+        assert_eq!(run(&blocks(), "blocks.ring", inputs).unwrap(), json!({ "outputs": {} }));
+    }
 }
 
 #[test]

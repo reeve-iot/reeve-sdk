@@ -29,19 +29,24 @@ pub enum Level {
 
 #[cfg(feature = "harness")]
 impl Level {
-    pub(crate) fn from_number(number: i32) -> Self {
-        let levels = [Self::Trace, Self::Debug, Self::Info, Self::Warning, Self::Error];
-        levels
-            .into_iter()
-            .find(|level| *level as i32 == number)
-            .unwrap_or(Self::Critical)
+    pub(crate) fn from_number(number: i32) -> Option<Self> {
+        let levels = [
+            Self::Trace,
+            Self::Debug,
+            Self::Info,
+            Self::Warning,
+            Self::Error,
+            Self::Critical,
+        ];
+        levels.into_iter().find(|level| *level as i32 == number)
     }
 }
 
 /// The way to the host during one call: a run of a block, a step of a flow, a command to a device.
 ///
 /// It belongs to that call: when the host gives the call up, [`is_cancelled`](Self::is_cancelled) says so and what the
-/// plugin asks through it is cancelled too. The lifetime keeps it from being used after the call. What goes on longer uses the [`Host`] of the instance.
+/// plugin asks through it is cancelled too. The lifetime keeps it from being used after the call. What goes on longer uses
+/// the [`Host`] of the instance.
 ///
 /// ```compile_fail
 /// # use reeve_plugin::{PluginType};
@@ -69,8 +74,8 @@ impl CallHost<'_> {
         Self(raw, PhantomData)
     }
 
-    #[cfg(any(feature = "async", feature = "http"))]
-    pub(crate) fn raw(&self) -> *mut sys::reeve_host {
+    /// The pointer that the functions in [`sys`](crate::sys) take. It is valid as long as this host is.
+    pub fn raw(&self) -> *mut sys::reeve_host {
         self.0
     }
 

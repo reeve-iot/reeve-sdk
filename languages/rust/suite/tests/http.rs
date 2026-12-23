@@ -3,6 +3,7 @@
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, TcpListener};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use rcgen::{BasicConstraints, CertificateParams, CertifiedIssuer, IsCa, KeyPair};
 use reeve_plugin::harness::{Harness, Instance};
@@ -18,6 +19,7 @@ use serde_json::json;
 #[derive(Deserialize)]
 struct Config {
     pin: Option<String>,
+    timeout: Option<u64>,
 }
 
 struct Client(Agent);
@@ -31,20 +33,24 @@ impl Plugin for Client {
             Some(pin) => options.pin("localhost", &pin),
             None => options,
         };
+        let options = match config.timeout {
+            Some(seconds) => options.timeout(Duration::from_secs(seconds)),
+            None => options,
+        };
         Ok(Self(host.http(&options)?))
     }
 }
 
 fn harness() -> Harness {
     Harness::new(
-        plugin("client").on_instance("test.get", |client: &Client, _, url: String| {
+        plugin::<Client>("client").on_instance("http.request", |client, _, url: String| {
             Ok(client.0.get(url).call()?.body_mut().read_to_string()?)
         }),
     )
 }
 
 fn get(client: &Instance<'_>, url: &str) -> Result<String> {
-    client.call("test.get", url)
+    client.call("http.request", url)
 }
 
 fn answer(stream: impl Read + Write) -> std::io::Result<()> {
@@ -164,4 +170,34 @@ fn a_listed_certificate_is_accepted_only_for_its_name() {
     get(&client, &server(&other, &other_key)).unwrap_err();
     let refused = harness.asked::<TlsRejectedRequest>("tls.rejected");
     assert_eq!(refused[0].problems, [TlsProblem::NameMismatch]);
+}
+
+fn take(client: &mut impl Read) -> std::io::Result<usize> {
+    client.read(&mut [0; 512])
+}
+
+fn slow_proxy_to_a_silent_server(mut client: impl Read + Write) -> std::io::Result<()> {
+    take(&mut client)?;
+    std::thread::sleep(Duration::from_millis(1500));
+    client.write_all(&[5, 0])?;
+    take(&mut client)?;
+    client.write_all(&[5, 0, 0, 1, 0, 0, 0, 0, 0, 0])?;
+    while take(&mut client)? > 0 {}
+    Ok(())
+}
+
+#[test]
+fn the_handshake_has_only_the_time_that_the_connection_left() {
+    let proxy = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = proxy.local_addr().unwrap().port();
+    std::thread::spawn(move || proxy.accept().map(|(client, _)| slow_proxy_to_a_silent_server(client)));
+    let harness = harness();
+    harness.open_network("");
+    let proxy = EgressProxyResponse::new("127.0.0.1", port.into(), "a", "b", 10_000, 1000);
+    harness.answer("egress.proxy", move |()| Ok(proxy.clone()));
+    let client = harness.create(json!({ "timeout": 2 }));
+    let started = Instant::now();
+    get(&client, "https://localhost/").unwrap_err();
+    let taken = started.elapsed();
+    assert!(taken < Duration::from_secs(3), "{taken:?}");
 }

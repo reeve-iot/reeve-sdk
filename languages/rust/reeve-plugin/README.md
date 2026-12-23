@@ -71,7 +71,11 @@ impl Lamp {
     }
 
     fn command(&self, command: &DeviceCommand) -> Result<()> {
-        let Some(on) = command.values.first().and_then(|value| value.bool_value) else {
+        let on = match &command.values[..] {
+            [value] if value.key == "switch.channels[0].isOn" => value.bool_value,
+            _ => None,
+        };
+        let Some(on) = on else {
             return Err(Error::coded(codes::NOT_SUPPORTED, "The lamp can only be switched."));
         };
         self.http.put(self.url()).send(if on { "on" } else { "off" })?;
@@ -92,8 +96,8 @@ struct Temperature {
 }
 
 fn lamp() -> PluginType<Lamp> {
-    plugin("lamp")
-        .input_command(|lamp: &Lamp, _, request| lamp.command(&request.command))
+    plugin::<Lamp>("lamp")
+        .input_command(|lamp, _, request| lamp.command(&request.command))
         .input_resync(|lamp, _| lamp.describe())
         .block("lamp.kelvin", |_, color: Color| {
             Ok(Temperature {
@@ -108,8 +112,9 @@ fn main() -> ExitCode {
 ```
 
 What a plugin registers is what the host knows it can do. Every operation of the host is a method of the host in the crate, and every
-operation of the plugin a method of `PluginType`, with typed records in `reeve_plugin::records`. A device command, a run of
-a block or another call gets a host of its own that ends with the call; `is_cancelled` says whether its caller gave up.
+operation of the plugin a method of `PluginType`, with typed records in `reeve_plugin::records`. A handler gets the `Arc` of
+its instance, so a thread that it starts can keep a clone. A device command, a run of a block or another call gets a host of
+its own that ends with the call; `is_cancelled` says whether its caller gave up.
 
 An error or a panic fails one call, never the plugin. The message is for people, so leave secrets out of it. The records
 show `***` for theirs when they are printed.
@@ -141,7 +146,9 @@ cargo build --release --target aarch64-unknown-linux-gnu
 The manifest `reeve-plugin.json` names the program and declares what the plugin offers; the example has
 [one](https://github.com/reeve-iot/reeve-sdk/blob/main/languages/rust/example/reeve-plugin.json). Put the program for each
 platform into a directory of its own and pack them with
-[`reeve-plugindev`](https://github.com/reeve-iot/reeve-sdk/blob/main/docs/plugin-dev-cli.md#pack-for-a-native-plugin):
+[`reeve-plugindev`](https://github.com/reeve-iot/reeve-sdk/blob/main/docs/plugin-dev-cli.md#pack-for-a-native-plugin).
+Run `cargo build --release` last, right before you pack: `cargo test --release` and `--all-targets` build the harness into
+the same program, which then does not run on the host.
 
 ```bash
 reeve-plugindev pack --build linux-x64=build/x64 --build linux-arm64=build/arm64 --key key.pem --signed-by me

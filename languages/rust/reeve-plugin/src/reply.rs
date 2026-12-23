@@ -5,7 +5,7 @@ use crate::text::c_text;
 use crate::{Error, Result, sys};
 
 pub(crate) unsafe fn answer(reply: *mut sys::reeve_reply, work: impl FnOnce() -> Result<String>) {
-    match guarded(work) {
+    match guarded("the plugin", work) {
         Ok(response) => {
             let response = c_text(&response);
             unsafe { sys::reeve_reply_ok(reply, response.as_ptr()) }
@@ -20,15 +20,15 @@ pub(crate) unsafe fn answer(reply: *mut sys::reeve_reply, work: impl FnOnce() ->
     }
 }
 
-pub(crate) fn guarded<T>(work: impl FnOnce() -> Result<T>) -> Result<T> {
-    catch_unwind(AssertUnwindSafe(work)).unwrap_or_else(|panic| Err(panicked(panic.as_ref())))
+pub(crate) fn guarded<T>(who: &str, work: impl FnOnce() -> Result<T>) -> Result<T> {
+    catch_unwind(AssertUnwindSafe(work)).unwrap_or_else(|panic| Err(panicked(who, panic.as_ref())))
 }
 
-fn panicked(panic: &(dyn Any + Send)) -> Error {
+fn panicked(who: &str, panic: &(dyn Any + Send)) -> Error {
     let message = panic
         .downcast_ref::<String>()
         .map(String::as_str)
         .or_else(|| panic.downcast_ref::<&str>().copied())
         .unwrap_or("no message");
-    Error::new(format!("the plugin panicked: {message}"))
+    Error::new(format!("{who} panicked: {message}"))
 }

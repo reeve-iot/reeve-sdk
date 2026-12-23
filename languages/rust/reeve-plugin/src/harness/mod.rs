@@ -40,6 +40,9 @@
 //! # Ok::<(), reeve_plugin::Error>(())
 //! ```
 //!
+//! The harness refuses what the host refuses: operations it does not know, a part of a group that belongs together, a call
+//! that does not go with the kind of its host. It knows the operations of this version of the crate.
+//!
 //! A plugin in C runs in it too: build its sources into the test with `-Dmain=plugin_main` and start it with
 //! [`Harness::main`].
 
@@ -47,13 +50,15 @@ mod calls;
 mod exports;
 mod handles;
 mod network;
+mod rules;
+mod scopes;
 
 use std::collections::HashMap;
-use std::ffi::{c_char, c_void};
+use std::ffi::{CStr, c_char, c_void};
 use std::fmt;
 use std::marker::PhantomData;
 use std::sync::mpsc::{Receiver, Sender, channel};
-use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, Weak};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
@@ -61,8 +66,9 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
+use crate::reply::guarded;
 use crate::text::{borrowed, c_text};
-use crate::{Level, Plugin, PluginType, Result, json, sys};
+use crate::{Error, Level, Plugin, PluginType, Result, codes, json, sys};
 use calls::Calls;
 use exports::{STAGE, Stage};
 use handles::{HostHandle, open_reply};
@@ -75,8 +81,22 @@ fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-fn optional<'a>(text: *const c_char) -> Option<std::borrow::Cow<'a, str>> {
-    (!text.is_null()).then(|| unsafe { borrowed(text) })
+fn optional<'a>(name: &str, text: *const c_char) -> Result<Option<&'a str>> {
+    if text.is_null() {
+        return Ok(None);
+    }
+    let text = unsafe { CStr::from_ptr(text) }.to_str();
+    let text = text.map_err(|_| Error::coded(codes::INVALID_ARGUMENT, format!("{name} is not UTF-8.")))?;
+    Ok(Some(text))
+}
+
+fn required<'a>(name: &str, text: *const c_char) -> Result<&'a str> {
+    optional(name, text)?.ok_or_else(|| Error::coded(codes::INVALID_ARGUMENT, format!("{name} is NULL.")))
+}
+
+fn read_text<T: DeserializeOwned>(name: &str, text: &str) -> Result<T> {
+    serde_json::from_str(text)
+        .map_err(|error| Error::coded(codes::INVALID_JSON, format!("{name} cannot be read: {error}")))
 }
 
 #[derive(Default)]
@@ -89,18 +109,27 @@ struct State {
 
 impl State {
     fn ask(&self, operation: &str, request: &str) -> Result<String> {
-        let request: Value = json::request(operation, request)?;
+        let request: Value = read_text("request_json", request)?;
         let answer = locked(&self.answers).get(operation).cloned();
         locked(&self.asked).push((operation.to_owned(), request.clone()));
         self.asked_more.notify_all();
         match answer {
-            Some(answer) => json::write_response(operation, &answer(request)?),
+            Some(answer) => guarded("the answer of the test", || {
+                json::write_response(operation, &answer(request)?)
+            }),
             None => Ok(String::from("{}")),
         }
     }
 
-    fn log(&self, level: Level, message: String) {
-        locked(&self.log).push((level, message));
+    fn log(&self, level: Level, message: &str) {
+        locked(&self.log).push((level, message.to_owned()));
+    }
+
+    fn log_once(&self, level: Level, message: &str) {
+        let mut log = locked(&self.log);
+        if !log.iter().any(|(_, line)| line == message) {
+            log.push((level, message.to_owned()));
+        }
     }
 }
 
@@ -126,6 +155,10 @@ pub struct Harness {
 
 impl Harness {
     /// Starts a plugin written with this crate.
+    ///
+    /// # Panics
+    ///
+    /// When the host would refuse the plugin.
     pub fn new<P: Plugin>(plugin: PluginType<P>) -> Self {
         Self::main(move || {
             let _ = plugin.run();
@@ -133,6 +166,10 @@ impl Harness {
     }
 
     /// Starts a plugin by its main function, which calls `reeve_run`. This is the way for a plugin in C.
+    ///
+    /// # Panics
+    ///
+    /// When the host would refuse the plugin, or when `reeve_run` is not called within ten seconds.
     pub fn main(main: impl FnOnce() + Send + 'static) -> Self {
         let (opened, table) = channel();
         let (close, closed) = channel();
@@ -141,11 +178,14 @@ impl Harness {
             main();
             STAGE.set(None);
         });
-        let table = table.recv_timeout(PATIENCE);
+        let table = match table.recv_timeout(PATIENCE).expect("the plugin did not call reeve_run") {
+            Ok(table) => table,
+            Err(refused) => panic!("reeve_run refused the plugin: {refused}"),
+        };
         Self {
             state: Arc::default(),
             calls: Arc::default(),
-            table: table.expect("the plugin did not call reeve_run"),
+            table,
             close: Some(close),
             main: Some(main),
         }
@@ -164,16 +204,11 @@ impl Harness {
 
     /// The operations the plugin registered.
     pub fn operations(&self) -> Vec<String> {
-        let mut names = Vec::new();
-        let mut next = self.table.0.operations;
-        while let Some(name) = optional(unsafe { *next }) {
-            names.push(name.into_owned());
-            next = unsafe { next.add(1) };
-        }
-        names
+        rules::names(&self.table.0).expect("the operations are not UTF-8")
     }
 
     /// Decides what the host answers to an operation. Without it the answer is `{}`, which is right for reports.
+    /// A panic in `answer` fails the call of the plugin and not the test.
     pub fn answer<Q: DeserializeOwned, R: Serialize>(
         &self,
         operation: &str,
@@ -230,7 +265,7 @@ impl Harness {
     pub fn begin<Q: Serialize + ?Sized, R: DeserializeOwned>(&self, operation: &str, request: &Q) -> Running<R> {
         self.begin_on(
             Pointer(std::ptr::null_mut()),
-            HostHandle::open(&self.state),
+            HostHandle::of_call(&self.state, operation, false),
             operation,
             request,
         )
@@ -249,7 +284,8 @@ impl Harness {
         let name = operation.to_string_lossy().into_owned();
         let host = Arc::new(host);
         let called = Pointer(host.raw().cast());
-        let answer = self.on_thread(instance, Some(host.clone()), move |reply| {
+        let handle = Arc::downgrade(&host);
+        let answer = self.on_thread(instance, Some(host), move |reply| {
             let (table, instance, called) = (table, instance, called);
             let call = table.0.call.expect("the plugin has no call");
             unsafe {
@@ -265,7 +301,7 @@ impl Harness {
         });
         Running {
             name,
-            host,
+            host: handle,
             answer,
             response: PhantomData,
         }
@@ -297,7 +333,7 @@ impl Harness {
     ) -> Receiver<Result<String>> {
         let ticket = self.calls.begin(instance.0.addr(), host.as_ref());
         let (sender, answer) = channel();
-        let reply = open_reply(sender, host, ticket.clone());
+        let reply = open_reply(&self.state, sender, host, ticket.clone());
         thread::spawn(move || {
             call(std::ptr::without_provenance_mut(reply));
             drop(ticket);
@@ -310,14 +346,15 @@ impl Harness {
     ///
     /// # Panics
     ///
-    /// When a plugin in another language returns a failure.
+    /// When a plugin in another language returns a failure or stores no instance.
     pub fn create(&self, configuration: Value) -> Instance<'_> {
-        let host = HostHandle::open(&self.state);
+        let host = HostHandle::of_instance(&self.state);
         let configuration = c_text(&as_text_fields(configuration).to_string());
         let create = self.table.0.create.expect("the plugin has no create");
         let mut instance = std::ptr::null_mut();
         let status = unsafe { create(self.table.0.user, host.raw(), configuration.as_ptr(), &mut instance) };
         assert_eq!(status, sys::REEVE_OK, "create failed");
+        assert!(!instance.is_null(), "create stored no instance");
         Instance {
             harness: self,
             host,
@@ -400,8 +437,8 @@ impl Instance<'_> {
 
     /// Calls an operation of the instance without waiting.
     pub fn begin<Q: Serialize + ?Sized, R: DeserializeOwned>(&self, operation: &str, request: &Q) -> Running<R> {
-        self.harness
-            .begin_on(self.instance, HostHandle::open(&self.harness.state), operation, request)
+        let host = HostHandle::of_call(&self.harness.state, operation, true);
+        self.harness.begin_on(self.instance, host, operation, request)
     }
 
     fn lifecycle(
@@ -440,15 +477,18 @@ impl Drop for Instance<'_> {
 /// A call the plugin is working on.
 pub struct Running<R> {
     name: String,
-    host: Arc<HostHandle>,
+    host: Weak<HostHandle>,
     answer: Receiver<Result<String>>,
     response: PhantomData<fn() -> R>,
 }
 
 impl<R: DeserializeOwned> Running<R> {
-    /// Gives the call up, as the caller would do it.
+    /// Gives the call up, as the caller would do it. What the plugin asks through the host of the call fails from then on
+    /// with [`CANCELLED`](crate::codes::CANCELLED).
     pub fn cancel(&self) {
-        self.host.cancel();
+        if let Some(host) = self.host.upgrade() {
+            host.cancel();
+        }
     }
 
     /// Waits for the answer.

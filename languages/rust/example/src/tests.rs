@@ -38,9 +38,12 @@ fn device() -> String {
     address
 }
 
-fn command(value: Value) -> InputCommandRequest {
-    let value = json!({ "key": "switch.channels[0].isOn", "kind": "Toggle", "boolValue": value });
-    let command = json!({ "deviceType": "Switch", "values": [value] });
+fn switch(on: bool) -> Value {
+    json!({ "key": "switch.channels[0].isOn", "kind": "Toggle", "boolValue": on })
+}
+
+fn command(values: &[Value]) -> InputCommandRequest {
+    let command = json!({ "deviceType": "Switch", "values": values });
     serde_json::from_value(json!({ "sourceId": "lamp", "command": command })).unwrap()
 }
 
@@ -50,15 +53,19 @@ fn the_lamp_is_found_and_switched() {
     harness.open_network("");
     let instance = harness.create(json!({ "address": device() }));
     instance.start().unwrap();
-    instance.call::<_, ()>("input.command", &command(json!(true))).unwrap();
-    let refused = instance
-        .call::<_, ()>("input.command", &command(Value::Null))
-        .unwrap_err();
-    assert_eq!(refused.code(), Some("NOT_SUPPORTED"));
-    assert_eq!(harness.asked::<DeviceDiscoveredRequest>("device.discovered").len(), 1);
+    let switched = |values: &[Value]| instance.call::<_, ()>("input.command", &command(values));
+    switched(&[switch(true)]).unwrap();
+    let dimmed = json!({ "key": "light.brightness", "kind": "Number", "numberValue": 40 });
+    let other = json!({ "key": "switch.channels[1].isOn", "kind": "Toggle", "boolValue": false });
+    let without_value = json!({ "key": "switch.channels[0].isOn", "kind": "Toggle" });
+    for refused in [vec![], vec![without_value], vec![other], vec![switch(false), dimmed]] {
+        assert_eq!(switched(&refused).unwrap_err().code(), Some("NOT_SUPPORTED"));
+    }
+    instance.call::<_, ()>("input.resync", &()).unwrap();
+    assert_eq!(harness.asked::<DeviceDiscoveredRequest>("device.discovered").len(), 2);
     let states = harness.asked::<DeviceStateRequest>("device.state");
     let states = serde_json::to_value(states).unwrap();
-    assert_eq!(states[0]["state"]["channels"][0]["isOn"], false);
-    assert_eq!(states[1]["state"]["channels"][0]["isOn"], true);
+    let is_on: Vec<&Value> = (0..3).map(|at| &states[at]["state"]["channels"][0]["isOn"]).collect();
+    assert_eq!(is_on, [false, true, true]);
     instance.stop().unwrap();
 }

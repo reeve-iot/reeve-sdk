@@ -3,13 +3,16 @@ use std::ffi::{c_char, c_int, c_void};
 use std::sync::mpsc::{Receiver, Sender};
 use std::time::Duration;
 
+use serde_json::Value;
+
 use super::handles::{HostHandle, close_reply};
-use super::{Table, optional};
-use crate::text::{borrowed, c_text};
-use crate::{Error, Level, Result, sys};
+use super::rules::check_plugin;
+use super::{Table, optional, read_text, required};
+use crate::text::c_text;
+use crate::{Error, Level, Result, codes, sys};
 
 pub(super) struct Stage {
-    pub(super) opened: Sender<Table>,
+    pub(super) opened: Sender<Result<Table>>,
     pub(super) closed: Receiver<()>,
 }
 
@@ -19,8 +22,23 @@ thread_local! {
 }
 
 fn failed(error: Error) -> i32 {
+    let status = status_of(&error);
     LAST_ERROR.set(Some(error));
-    sys::REEVE_FAILED
+    status
+}
+
+fn status_of(error: &Error) -> i32 {
+    match error.code() {
+        Some(codes::INVALID_ARGUMENT) => sys::REEVE_INVALID_ARGUMENT,
+        Some(codes::INVALID_JSON) => sys::REEVE_INVALID_JSON,
+        Some(codes::INVALID_STATE) => sys::REEVE_INVALID_STATE,
+        Some(codes::INTERNAL) => sys::REEVE_INTERNAL,
+        _ => sys::REEVE_FAILED,
+    }
+}
+
+fn invalid(message: impl Into<String>) -> Error {
+    Error::coded(codes::INVALID_ARGUMENT, message)
 }
 
 fn give(target: *mut *mut c_char, text: Option<&str>) {
@@ -31,21 +49,27 @@ fn give(target: *mut *mut c_char, text: Option<&str>) {
 }
 
 fn ask(host: *mut sys::reeve_host, operation: *const c_char, request: *const c_char) -> Result<String> {
-    let (operation, request) = unsafe { (borrowed(operation), borrowed(request)) };
-    HostHandle::find(host)?.state.ask(&operation, &request)
+    let host = HostHandle::find(host)?;
+    host.ask(
+        required("operation", operation)?,
+        optional("request_json", request)?.unwrap_or("{}"),
+    )
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn reeve_run(plugin: *const sys::reeve_plugin, _argc: c_int, _argv: *mut *mut c_char) -> i32 {
-    match STAGE.take() {
-        Some(stage) => {
-            if stage.opened.send(Table(unsafe { *plugin })).is_ok() {
-                let _ = stage.closed.recv();
-            }
-            sys::REEVE_OK
-        }
-        None => failed(Error::new("reeve_run was called outside of a harness")),
+    let Some(stage) = STAGE.take() else {
+        let message = "reeve_run was called a second time or outside of a harness.";
+        return failed(Error::coded(codes::INVALID_STATE, message));
+    };
+    if let Err(error) = check_plugin(plugin) {
+        let _ = stage.opened.send(Err(error.clone()));
+        return failed(error);
     }
+    if stage.opened.send(Ok(Table(unsafe { *plugin }))).is_ok() {
+        let _ = stage.closed.recv();
+    }
+    sys::REEVE_OK
 }
 
 #[unsafe(no_mangle)]
@@ -76,34 +100,48 @@ extern "C" fn reeve_call_async(
     done: Option<sys::reeve_done>,
     state: *mut c_void,
 ) -> i32 {
-    let Some(done) = done else {
-        return failed(Error::new("done is missing"));
-    };
-    let scope = match HostHandle::find(host) {
-        Ok(scope) => scope,
-        Err(error) => return failed(error),
-    };
-    let (operation, request) = unsafe { (borrowed(operation).into_owned(), borrowed(request_json).into_owned()) };
-    let state = Waiting(state);
+    match begin_ask(host, operation, request_json, done, Waiting(state)) {
+        Ok(()) => sys::REEVE_OK,
+        Err(error) => failed(error),
+    }
+}
+
+fn begin_ask(
+    host: *mut sys::reeve_host,
+    operation: *const c_char,
+    request: *const c_char,
+    done: Option<sys::reeve_done>,
+    state: Waiting,
+) -> Result<()> {
+    let done = done.ok_or_else(|| invalid("done is NULL."))?;
+    let host = HostHandle::find(host)?;
+    let operation = required("operation", operation)?.to_owned();
+    let request = optional("request_json", request)?.unwrap_or("{}").to_owned();
     std::thread::spawn(move || {
         let state = state;
-        match scope.state.ask(&operation, &request) {
+        match host.ask(&operation, &request) {
             Ok(response) => {
                 let response = c_text(&response);
                 unsafe { done(state.0, sys::REEVE_OK, response.as_ptr(), std::ptr::null()) }
             }
             Err(error) => {
+                let status = status_of(&error);
                 let error = c_text(&error.to_json());
-                unsafe { done(state.0, sys::REEVE_FAILED, std::ptr::null(), error.as_ptr()) }
+                unsafe { done(state.0, status, std::ptr::null(), error.as_ptr()) }
             }
         }
     });
-    sys::REEVE_OK
+    Ok(())
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn reeve_reply_ok(reply: *mut sys::reeve_reply, response_json: *const c_char) {
-    close_reply(reply, Ok(unsafe { borrowed(response_json) }.into_owned()));
+    let response = || {
+        let response = optional("response_json", response_json)?.unwrap_or("{}");
+        read_text::<Value>("response_json", response)?;
+        Ok(response.to_owned())
+    };
+    close_reply(reply, response());
 }
 
 #[unsafe(no_mangle)]
@@ -113,35 +151,41 @@ extern "C" fn reeve_reply_fail(
     message: *const c_char,
     details_json: *const c_char,
 ) {
-    let text = |text| unsafe { borrowed(text) };
-    let error = match optional(code) {
-        Some(code) => Error::coded(code, text(message)),
-        None => Error::new(text(message)),
+    let failure = || {
+        let message = optional("message", message)?.unwrap_or("The plugin gave no reason.");
+        let error = match optional("code", code)? {
+            Some(code) => Error::coded(code, message),
+            None => Error::new(message),
+        };
+        Ok(match optional("details_json", details_json)? {
+            Some(details) => error.with_details(read_text("details_json", details)?),
+            None => error,
+        })
     };
-    let error = match optional(details_json).and_then(|details| serde_json::from_str(&details).ok()) {
-        Some(details) => error.with_details(details),
-        None => error,
-    };
-    close_reply(reply, Err(error));
+    close_reply(reply, Err(failure().unwrap_or_else(|error: Error| error)));
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn reeve_cancelled(host: *mut sys::reeve_host, wait_ms: i32) -> i32 {
+    let Ok(time) = wait_ms.try_into().map(Duration::from_millis) else {
+        return failed(invalid("wait_ms is negative."));
+    };
     match HostHandle::find(host) {
-        Ok(scope) => {
-            let time = Duration::from_millis(wait_ms.max(0).unsigned_abs().into());
-            scope.wait_cancelled(time).into()
-        }
+        Ok(host) => host.wait_cancelled(time).into(),
         Err(error) => failed(error),
     }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn reeve_log(host: *mut sys::reeve_host, level: i32, message: *const c_char) {
-    if let Ok(scope) = HostHandle::find(host) {
-        scope
-            .state
-            .log(Level::from_number(level), unsafe { borrowed(message) }.into_owned());
+    let log = || {
+        let level = Level::from_number(level).ok_or_else(|| invalid(format!("{level} is not a level of the log.")))?;
+        let host = HostHandle::find(host)?;
+        host.state.log(level, required("message", message)?);
+        Ok(())
+    };
+    if let Err(error) = log() {
+        failed(error);
     }
 }
 
@@ -154,6 +198,9 @@ extern "C" fn reeve_free(text: *mut c_char) {
 
 #[unsafe(no_mangle)]
 extern "C" fn reeve_last_error(error_json: *mut *mut c_char) -> i32 {
+    if error_json.is_null() {
+        return failed(invalid("error_json is NULL."));
+    }
     let error = LAST_ERROR.with_borrow(|error| error.as_ref().map(Error::to_json));
     give(error_json, error.as_deref());
     sys::REEVE_OK

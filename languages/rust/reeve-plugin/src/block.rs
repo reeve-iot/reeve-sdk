@@ -2,6 +2,7 @@ use std::ops::Deref;
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
 
 use crate::plugin::Call;
 use crate::records::{BlockExecuteRequest, BlockExecuteResponse, BlockFailureDetails, BlockFailureKind};
@@ -28,7 +29,7 @@ impl<'a> Deref for BlockRun<'a> {
 
 impl<P: Plugin> PluginType<P> {
     /// Adds a workflow block. `run` gets the inputs and gives the outputs, each as a type whose fields are named like
-    /// the ports.
+    /// the ports. `()` stands for no inputs and for no outputs.
     ///
     /// The [code](Error::coded) of a failure is the code that a workflow can match in its error handling.
     ///
@@ -70,7 +71,11 @@ impl<P: Plugin> PluginType<P> {
         let what = format!("the inputs of '{block_type_id}'");
         let run = move |block: &BlockRun<'_>| {
             let outputs = run(block, json::convert(&what, &block.request.inputs)?)?;
-            json::convert("the outputs", &serde_json::json!({ "outputs": outputs }))
+            let outputs = match serde_json::to_value(outputs)? {
+                Value::Null => json!({}),
+                outputs => outputs,
+            };
+            json::convert("the outputs", &json!({ "outputs": outputs }))
         };
         self.blocks.insert(block_type_id.to_owned(), Box::new(run));
         self.on("block.execute", run_block)

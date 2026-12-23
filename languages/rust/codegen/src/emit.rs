@@ -39,6 +39,11 @@ const HAS_PLAIN_VALUES: &[&str] = &[
     "PluginConfigFieldOption",
 ];
 
+/// The record of an operation that has no request or no response. Its methods keep the short form for good, without the
+/// parameter and with `()` as the result: a member that a later version adds to such a record is ignored, and only the
+/// methods by name reach it.
+const EMPTY: &str = "Empty";
+
 const WRITTEN_BY_HAND: &[&str] = &[
     "alert.deliver",
     "alert.subscribe",
@@ -60,7 +65,7 @@ pub(crate) fn records(api: &Api) -> String {
              use jiff::Timestamp;\nuse serde::{Deserialize, Serialize};\nuse serde_json::Value;\nuse uuid::Uuid;\n\n\
              use crate::Bytes;\n\n";
     for (name, r#type) in &api.types {
-        if name == "Empty" {
+        if name == EMPTY {
             continue;
         }
         let about = format!("`{name}` of the contract.");
@@ -222,7 +227,7 @@ pub(crate) fn codes(api: &Api) -> String {
 
 pub(crate) fn operations(api: &Api) -> String {
     let mut text = String::from(HEAD);
-    text += "use crate::records::*;\nuse crate::{CallHost, Plugin, PluginType, Result};\n\n\
+    text += "use std::sync::Arc;\n\nuse crate::records::*;\nuse crate::{CallHost, Plugin, PluginType, Result};\n\n\
              /// Every operation of the host.\nimpl<'a> CallHost<'a> {\n";
     for operation in api.operations.iter().filter(|operation| !operation.asked_of_plugin) {
         write_host_method(&mut text, operation);
@@ -237,12 +242,28 @@ pub(crate) fn operations(api: &Api) -> String {
     text
 }
 
+pub(crate) fn scopes(api: &Api) -> String {
+    let mut text = String::from(HEAD);
+    text += "use super::rules::Scope::{self, Instance, Run, Type};\n\n";
+    for (list, asked_of_plugin) in [("OF_THE_HOST", false), ("OF_THE_PLUGIN", true)] {
+        let _ = writeln!(text, "pub(super) const {list}: &[(&str, &[Scope])] = &[");
+        for operation in &api.operations {
+            if operation.asked_of_plugin == asked_of_plugin {
+                let scopes: Vec<String> = operation.scopes.iter().map(|scope| pascal(scope)).collect();
+                let _ = writeln!(text, "(\"{}\", &[{}]),", operation.name, scopes.join(", "));
+            }
+        }
+        text += "];\n\n";
+    }
+    text
+}
+
 fn write_host_method(text: &mut String, operation: &Operation) {
     let method = operation.name.replace('.', "_");
     let name = &operation.name;
     let about = operation_doc(operation) + &scope_doc(&operation.scopes);
     let (parameter, request) = match operation.request.as_str() {
-        "Empty" => (String::new(), "&()"),
+        EMPTY => (String::new(), "&()"),
         record => (format!(", request: &{record}"), "request"),
     };
     let response = message(&operation.response);
@@ -263,12 +284,12 @@ fn write_plugin_method(text: &mut String, operation: &Operation) {
     let method = operation.name.replace('.', "_");
     let name = &operation.name;
     let (whose, register, names) = if operation.scopes == ["instance"] {
-        ("&P, &CallHost<'_>", "on_instance", "plugin, host")
+        ("&Arc<P>, &CallHost<'_>", "on_instance", "plugin, host")
     } else {
         ("&CallHost<'_>", "on_type", "host")
     };
     let (parameters, handler) = match operation.request.as_str() {
-        "Empty" => (String::from(whose), format!("move |{names}, (): ()| handler({names})")),
+        EMPTY => (String::from(whose), format!("move |{names}, (): ()| handler({names})")),
         record => (format!("{whose}, {record}"), String::from("handler")),
     };
     let response = message(&operation.response);
@@ -296,7 +317,7 @@ fn scope_doc(scopes: &[String]) -> String {
 }
 
 fn message(record: &str) -> &str {
-    if record == "Empty" { "()" } else { record }
+    if record == EMPTY { "()" } else { record }
 }
 
 fn member_doc(member: &Member) -> String {

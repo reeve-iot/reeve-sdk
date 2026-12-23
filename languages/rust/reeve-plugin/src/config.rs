@@ -12,10 +12,10 @@ type Reader<'a> = serde_json::Deserializer<serde_json::de::IoRead<&'a [u8]>>;
 pub(crate) fn read<T: DeserializeOwned>(json: &str) -> Result<T> {
     let fields: BTreeMap<String, String> = json::read("the configuration", json)?;
     let fields = MapDeserializer::new(fields.into_iter().map(|(name, text)| (name, Field(text))));
-    serde_path_to_error::deserialize(fields).map_err(|error: serde_path_to_error::Error<_>| {
+    serde_path_to_error::deserialize(fields).or_else(|error: serde_path_to_error::Error<_>| {
         let path = error.path().to_string();
         let reason: serde_json::Error = error.into_inner();
-        json::unreadable("the configuration", &path, &reason.to_string())
+        json::nothing(json).ok_or_else(|| json::unreadable("the configuration", &path, &reason.to_string()))
     })
 }
 
@@ -174,6 +174,12 @@ mod tests {
         let error = read::<Config>(&with("1", r#"[{"id":"a","channel":"hunter2"}]"#)).unwrap_err();
         assert!(error.message().contains("lamps[0].channel"), "{error}");
         assert!(!error.message().contains("hunter2"), "{error}");
+    }
+
+    #[test]
+    fn a_configuration_that_is_not_read_may_have_any_field() {
+        assert_eq!(read::<()>("{}"), Ok(()));
+        assert_eq!(read::<()>(&with("8080", "[]")), Ok(()));
     }
 
     #[test]

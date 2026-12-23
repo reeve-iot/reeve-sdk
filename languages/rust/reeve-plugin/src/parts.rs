@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use crate::records::{
     AlertDeliverRequest, AlertSubscribeRequest, AlertUnsubscribeRequest, CommissionResult, DiscoveryScanResponse,
     OnboardingCompleteRequest, OnboardingContext,
@@ -9,6 +11,9 @@ pub(crate) type TakeAlert = Box<dyn Fn(&CallHost<'_>, AlertDeliverRequest) -> Re
 impl<P: Plugin> PluginType<P> {
     /// Adds an alert subscriber under its name in the manifest. `take` gets every alert together
     /// with the subscription it is for.
+    ///
+    /// The host that `take` gets ends with the delivery. The one that `alert.subscribe` brings lives until the
+    /// subscription ends, and the crate does not offer it.
     #[must_use]
     pub fn alert_subscriber(
         mut self,
@@ -35,7 +40,7 @@ impl<P: Plugin> PluginType<P> {
     pub fn discovery(
         self,
         provider_type: &str,
-        scan: impl Fn(&P, &CallHost<'_>) -> Result<DiscoveryScanResponse> + Send + Sync + 'static,
+        scan: impl Fn(&Arc<P>, &CallHost<'_>) -> Result<DiscoveryScanResponse> + Send + Sync + 'static,
     ) -> Self {
         self.fact("discoveryProviderType", provider_type.into())
             .on_instance("discovery.scan", move |plugin, host, (): ()| scan(plugin, host))
@@ -48,8 +53,11 @@ impl<P: Plugin> PluginType<P> {
         self,
         kind: &str,
         display_name: &str,
-        context: impl Fn(&P, &CallHost<'_>) -> Result<OnboardingContext> + Send + Sync + 'static,
-        complete: impl Fn(&P, &CallHost<'_>, OnboardingCompleteRequest) -> Result<CommissionResult> + Send + Sync + 'static,
+        context: impl Fn(&Arc<P>, &CallHost<'_>) -> Result<OnboardingContext> + Send + Sync + 'static,
+        complete: impl Fn(&Arc<P>, &CallHost<'_>, OnboardingCompleteRequest) -> Result<CommissionResult>
+        + Send
+        + Sync
+        + 'static,
     ) -> Self {
         self.fact("onboardingKind", kind.into())
             .fact("onboardingDisplayName", display_name.into())

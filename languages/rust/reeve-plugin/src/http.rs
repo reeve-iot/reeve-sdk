@@ -16,6 +16,7 @@ use rustls::{
 };
 use ureq::config::Config;
 use ureq::unversioned::resolver::DefaultResolver;
+use ureq::unversioned::transport::time::{self, Instant};
 use ureq::unversioned::transport::{
     Buffers, ConnectionDetails, Connector, Either, LazyBuffers, NextTimeout, SocksConnector, Transport,
     TransportAdapter,
@@ -65,6 +66,8 @@ impl CallHost<'_> {
     /// An instance makes the client once and keeps it: that is quicker, and clones share their connections. The client
     /// asks for the proxy again whenever it opens a connection, so it follows the proxy to a new address. When the host
     /// cannot say where the proxy is, the client tries the address it had last.
+    ///
+    /// A workflow block asks [`script_http_check`](Self::script_http_check) whether it may call an address before it does.
     ///
     /// ```no_run
     /// # fn read(host: &reeve_plugin::Host) -> reeve_plugin::Result<()> {
@@ -269,7 +272,7 @@ impl<In: Transport> Connector<In> for TlsConnector {
             .with_no_client_auth();
         let mut connection = ClientConnection::new(Arc::new(config), server).map_err(ureq_error)?;
         let mut socket = TransportAdapter::new(transport.boxed(), details.current_time.clone());
-        socket.set_timeout(details.timeout);
+        socket.set_timeout(remaining_time(details));
         if let Err(failure) = connection.complete_io(&mut socket) {
             if let Some(refused) = locked(&check.refused).take() {
                 self.report_refused(name, port, &refused);
@@ -283,6 +286,16 @@ impl<In: Transport> Connector<In> for TlsConnector {
             stream: StreamOwned::new(connection, socket),
         })))
     }
+}
+
+fn remaining_time(details: &ConnectionDetails) -> NextTimeout {
+    let mut timeout = details.timeout;
+    if let (time::Duration::Exact(after), Instant::Exact(started), Instant::Exact(now)) =
+        (timeout.after, details.now, (details.current_time)())
+    {
+        timeout.after = after.saturating_sub(now.saturating_duration_since(started)).into();
+    }
+    timeout
 }
 
 struct Refused {

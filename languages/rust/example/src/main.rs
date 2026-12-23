@@ -61,7 +61,11 @@ impl Lamp {
     }
 
     fn command(&self, command: &DeviceCommand) -> Result<()> {
-        let Some(on) = command.values.first().and_then(|value| value.bool_value) else {
+        let on = match &command.values[..] {
+            [value] if value.key == "switch.channels[0].isOn" => value.bool_value,
+            _ => None,
+        };
+        let Some(on) = on else {
             return Err(Error::coded(codes::NOT_SUPPORTED, "The lamp can only be switched."));
         };
         self.http.put(self.url()).send(if on { "on" } else { "off" })?;
@@ -82,8 +86,8 @@ struct Temperature {
 }
 
 fn lamp() -> PluginType<Lamp> {
-    plugin("lamp")
-        .input_command(|lamp: &Lamp, _, request| lamp.command(&request.command))
+    plugin::<Lamp>("lamp")
+        .input_command(|lamp, _, request| lamp.command(&request.command))
         .input_resync(|lamp, _| lamp.describe())
         .block("lamp.kelvin", |_, color: Color| {
             Ok(Temperature {

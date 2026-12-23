@@ -16,10 +16,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     let source = workspace.join("../../native/operations.json");
     let api = model::read(&serde_json::from_str(&fs::read_to_string(source)?)?)?;
     let target = workspace.join("reeve-plugin/src");
-    let files: [(PathBuf, String); 3] = [
+    let files: [(PathBuf, String); 4] = [
         (target.join("records.rs"), emit::records(&api)),
         (target.join("codes.rs"), emit::codes(&api)),
         (target.join("operations.rs"), emit::operations(&api)),
+        (target.join("harness/scopes.rs"), emit::scopes(&api)),
     ];
     let mut stale = false;
     for (path, text) in files {

@@ -1,5 +1,5 @@
-use serde::Serialize;
 use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
 
 use crate::{Error, Result};
 
@@ -57,10 +57,19 @@ pub(crate) fn response<T: DeserializeOwned>(operation: &str, json: &str) -> Resu
 }
 
 fn read_message<T: DeserializeOwned>(what: &str, json: &str) -> Result<T> {
-    if matches!(json, "" | "{}") {
-        read(what, "{}").or_else(|error| serde_json::from_str("null").map_err(|_| error))
+    let json = if json.is_empty() { "{}" } else { json };
+    read(what, json).or_else(|error| nothing(json).ok_or(error))
+}
+
+#[derive(Deserialize)]
+struct Empty {}
+
+pub(crate) fn nothing<T: DeserializeOwned>(json: &str) -> Option<T> {
+    let holds_nothing = size_of::<T>() == 0;
+    if json == "{}" || holds_nothing && serde_json::from_str::<Empty>(json).is_ok() {
+        serde_json::from_str("null").ok()
     } else {
-        read(what, json)
+        None
     }
 }
 

@@ -73,7 +73,8 @@ impl Error {
 
     #[cfg(feature = "harness")]
     pub(crate) fn to_json(&self) -> String {
-        serde_json::json!({ "code": self.code, "message": self.message, "details": self.details }).to_string()
+        let code = self.code.as_deref().unwrap_or(crate::codes::FAILED);
+        serde_json::json!({ "code": code, "message": self.message, "details": self.details }).to_string()
     }
 
     /// The details, if the failure has any.
