@@ -1,0 +1,30 @@
+{
+  "sourceId": "100137b2",
+  "command": {
+    "deviceType": "Light",
+    "values": [
+      {
+        "key": "light.isOn",
+        "kind": "Toggle",
+        "boolValue": true
+      },
+      {
+        "key": "light.brightness",
+        "kind": "Number",
+        "numberValue": 40.5
+      },
+      {
+        "key": "light.color",
+        "kind": "Color",
+        "colorValue": {
+          "red": 255,
+          "green": 120,
+          "blue": 0,
+          "model": "HueSaturation",
+          "hue": 28.2,
+          "saturation": 100
+        }
+      }
+    ]
+  }
+}

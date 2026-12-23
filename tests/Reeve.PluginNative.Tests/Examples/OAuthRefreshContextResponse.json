@@ -1,0 +1,7 @@
+{
+  "context": {
+    "tokenEndpoint": "https://example.com/token",
+    "clientId": "reeve",
+    "clientSecret": "example"
+  }
+}

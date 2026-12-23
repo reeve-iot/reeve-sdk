@@ -1,0 +1,49 @@
+{
+  "kind": "Described",
+  "devices": [
+    {
+      "deviceKind": "switch",
+      "sourceId": "100137b2",
+      "friendlyName": "Hall light",
+      "sourceTopic": "ewelink/100137b2",
+      "channels": [
+        {
+          "index": 1,
+          "name": "Left",
+          "stateKey": "switch_1",
+          "isControllable": true,
+          "sourceId": "100137b2:1"
+        }
+      ],
+      "powerOnBehavior": {
+        "stateKey": "startup",
+        "displayName": "Power-on behavior",
+        "isControllable": true,
+        "allowedValues": [
+          "on",
+          "off",
+          "previous"
+        ]
+      },
+      "replacements": [
+        {
+          "oldSourceId": "100137b1",
+          "newSourceId": "100137b2",
+          "newChannelNumber": 1,
+          "oldChannelNumber": 2
+        }
+      ]
+    }
+  ],
+  "replacesSourceIds": [
+    "100137b1"
+  ],
+  "replacements": [
+    {
+      "oldSourceId": "100137b1",
+      "oldChannelSourceId": "100137b1:1",
+      "newSourceId": "100137b2",
+      "newChannelNumber": 1
+    }
+  ]
+}

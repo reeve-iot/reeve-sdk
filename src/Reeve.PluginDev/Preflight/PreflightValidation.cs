@@ -39,6 +39,8 @@ public sealed record PreflightValidationFailure(string Code, IReadOnlyList<strin
 
         public const string HostTypeMissing = "preflight_host_type_missing";
 
+        public const string NativeBuildInvalid = "preflight_native_build_invalid";
+
         public const string PaddedTypeId = "preflight_padded_plugin_type_id";
 
         public const string UnroutableTypeId = "preflight_unroutable_plugin_type_id";

@@ -53,6 +53,11 @@ public static class PluginDeclarations
         }
         catch (JsonException exception)
         {
+            if (FirstMissing(section, StrictInfo, PluginDeclarationSchema.Member) is { } missing)
+            {
+                return Problem($"The declaration lacks {missing}. Every member must be there, null where it has no value.");
+            }
+
             return Problem($"The declaration is malformed at {PathOf(exception.Path)}.");
         }
 
@@ -91,6 +96,38 @@ public static class PluginDeclarations
         {
             property.IsRequired = true;
         }
+    }
+
+    private static string? FirstMissing(JsonElement element, JsonTypeInfo info, string path)
+    {
+        if (info.Kind == JsonTypeInfoKind.Enumerable && element.ValueKind == JsonValueKind.Array)
+        {
+            var itemInfo = RequiredMembers.GetTypeInfo(info.ElementType!);
+            return element.EnumerateArray()
+                .Select((item, index) => FirstMissing(item, itemInfo, $"{path}[{index.ToString(CultureInfo.InvariantCulture)}]"))
+                .FirstOrDefault(missing => missing is not null);
+        }
+
+        if (info.Kind != JsonTypeInfoKind.Object || element.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        foreach (var property in info.Properties)
+        {
+            var member = element.EnumerateObject()
+                .FirstOrDefault(candidate => candidate.Name.Equals(property.Name, StringComparison.OrdinalIgnoreCase)).Value;
+            var memberPath = $"{path}.{property.Name}";
+            var missing = member.ValueKind == JsonValueKind.Undefined
+                ? memberPath
+                : FirstMissing(member, RequiredMembers.GetTypeInfo(property.PropertyType), memberPath);
+            if (missing is not null)
+            {
+                return missing;
+            }
+        }
+
+        return null;
     }
 
     private static PluginDeclarationReading Problem(string problem) => new(null, problem);

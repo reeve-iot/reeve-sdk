@@ -32,6 +32,12 @@ public static class DeployManifestLoader
                     $"Manifest root must be a JSON object but was {root.ValueKind} ({manifestPath}).");
             }
 
+            if (root.TryGetProperty("executable", out _))
+            {
+                throw new DeployManifestException(
+                    $"The manifest ({manifestPath}) is of a native plugin, which cannot deploy workloads: it has an 'executable'.");
+            }
+
             if (root.TryGetProperty("deployment", out var nested))
             {
                 if (nested.ValueKind != JsonValueKind.Object)

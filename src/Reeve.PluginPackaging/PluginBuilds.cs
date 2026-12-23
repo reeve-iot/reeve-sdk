@@ -6,6 +6,12 @@ namespace Reeve.PluginPackaging;
 public sealed record PluginBuildDeclaration(
     string? TargetFramework, string? Sha256, string? Signature, SemVer? SdkFloor)
 {
+    /// <summary>The platform of a build that is a native program; <see langword="null"/> for a .NET build, which has a <see cref="TargetFramework"/>.</summary>
+    public string? RuntimeIdentifier { get; init; }
+
+    /// <summary>The name that tells the build from the others of its manifest and names its directory in the layer: its framework or its runtime identifier.</summary>
+    public string? Target => TargetFramework ?? RuntimeIdentifier;
+
     public int? FrameworkMajor => TargetFramework is null ? null : PluginBuildsReader.FrameworkMajor(TargetFramework);
 }
 
@@ -19,10 +25,12 @@ public static partial class PluginBuildsReader
 {
     private const string Sha256Field = "sha256";
     private const string SignatureField = "signature";
+    private const string FrameworkField = "targetFramework";
+    private const string RuntimeField = "runtimeIdentifier";
 
     private static readonly string[] TopLevelBuildFields =
         [Sha256Field, SignatureField, "minSdkVersion", "minBackendVersion", "compatibility"];
-    private static readonly string[] BuildFields = ["targetFramework", Sha256Field, SignatureField, "manifestSha256", "minSdkVersion", "minBackendVersion"];
+    private static readonly string[] BuildFields = [FrameworkField, RuntimeField, Sha256Field, SignatureField, "manifestSha256", "minSdkVersion", "minBackendVersion"];
 
     [GeneratedRegex(@"^net([1-9][0-9]{0,2})\.0$")]
     private static partial Regex FrameworkName();
@@ -78,14 +86,16 @@ public static partial class PluginBuildsReader
             return Invalid(shapeError);
 
         var result = new List<PluginBuildDeclaration>();
-        var frameworks = new HashSet<string>(StringComparer.Ordinal);
+        var targets = new HashSet<string>(StringComparer.Ordinal);
         foreach (var element in builds.EnumerateArray())
         {
-            if (ReadBuild(element, frameworks, out var error) is not { } build)
+            if (ReadBuild(element, targets, out var error) is not { } build)
                 return Invalid(error!);
             result.Add(build);
         }
 
+        if (result.Any(b => b.TargetFramework is null) && result.Any(b => b.RuntimeIdentifier is null))
+            return Invalid($"Some builds have a '{FrameworkField}' and others a '{RuntimeField}'; a plugin is either a .NET assembly or a native program.");
         if (result.Any(b => b.Signature is null) && result.Any(b => b.Signature is not null))
             return Invalid("Some builds are signed and others are not; sign every build or none.");
         return new PluginBuildsReading(result, IsList: true, null);
@@ -103,13 +113,26 @@ public static partial class PluginBuildsReader
         return null;
     }
 
-    private static PluginBuildDeclaration? ReadBuild(JsonElement element, HashSet<string> frameworks, out string? error)
+    private static PluginBuildDeclaration? ReadBuild(JsonElement element, HashSet<string> targets, out string? error)
     {
         error = BuildShapeError(element);
         if (error is not null)
             return null;
-        var framework = ReadFramework(element, frameworks, out error);
-        return framework is null ? null : ReadBuildDetails(element, framework, out error);
+        var isNative = element.TryGetProperty(RuntimeField, out _);
+        if (isNative && element.TryGetProperty(FrameworkField, out _))
+        {
+            error = $"A build has both a '{FrameworkField}' and a '{RuntimeField}'; keep the one that names what it was built for.";
+            return null;
+        }
+        var target = isNative ? ReadRuntime(element, out error) : ReadFramework(element, out error);
+        if (target is null)
+            return null;
+        if (!targets.Add(target))
+        {
+            error = $"Two builds declare {(isNative ? RuntimeField : FrameworkField)} '{target}'.";
+            return null;
+        }
+        return ReadBuildDetails(element, target, isNative, out error);
     }
 
     private static string? BuildShapeError(JsonElement element)
@@ -122,56 +145,66 @@ public static partial class PluginBuildsReader
         return null;
     }
 
-    private static string? ReadFramework(JsonElement element, HashSet<string> frameworks, out string? error)
+    private static string? ReadRuntime(JsonElement element, out string? error)
+    {
+        var runtime = Text(element, RuntimeField, out _);
+        error = runtime is not null && PluginRuntimeIdentifiers.All.Contains(runtime, StringComparer.Ordinal)
+            ? null
+            : $"{RuntimeField} '{runtime}' is not one of {string.Join(", ", PluginRuntimeIdentifiers.All)}.";
+        return error is null ? runtime : null;
+    }
+
+    private static string? ReadFramework(JsonElement element, out string? error)
     {
         error = null;
-        var framework = Text(element, "targetFramework", out var frameworkError);
+        var framework = Text(element, FrameworkField, out var frameworkError);
         if (frameworkError is not null || framework is null)
-            error = "Each build requires a string 'targetFramework'.";
+            error = $"Each build requires a string '{FrameworkField}', or a '{RuntimeField}' when it is a native program.";
         else if (!FrameworkName().IsMatch(framework))
             error = $"targetFramework '{framework}' is not of the form netN.0 with N below 1000.";
-        else if (!frameworks.Add(framework))
-            error = $"Two builds declare targetFramework '{framework}'.";
         return error is null ? framework : null;
     }
 
-    private static PluginBuildDeclaration? ReadBuildDetails(JsonElement element, string framework, out string? error)
+    private static PluginBuildDeclaration? ReadBuildDetails(JsonElement element, string target, bool isNative, out string? error)
     {
         error = null;
         var sha = Text(element, Sha256Field, out var shaError);
         if (shaError is not null || sha is null || !Hex64().IsMatch(NormalizeSha256(sha)))
         {
-            error = $"Build {framework} requires a 'sha256' of 64 hex characters.";
+            error = $"Build {target} requires a 'sha256' of 64 hex characters.";
             return null;
         }
 
         var signature = Text(element, SignatureField, out var signatureError);
         if (signatureError is not null)
         {
-            error = $"Build {framework} has a 'signature' that is not a string.";
+            error = $"Build {target} has a 'signature' that is not a string.";
             return null;
         }
 
         if (signature is not null
             && PluginManifestSignatureRules.ValidateSignatureFields(signature, null) is { Count: > 0 } signatureErrors)
         {
-            error = $"Build {framework} has an invalid 'signature': {string.Join("; ", signatureErrors)}";
+            error = $"Build {target} has an invalid 'signature': {string.Join("; ", signatureErrors)}";
             return null;
         }
 
         var manifestSha = Text(element, PluginManifestDigest.DeclaredDigestMember, out var manifestShaError);
         if (manifestShaError is not null || manifestSha is not null && !Hex64().IsMatch(manifestSha))
         {
-            error = $"Build {framework} has a '{PluginManifestDigest.DeclaredDigestMember}' that is not 64 lowercase hex characters.";
+            error = $"Build {target} has a '{PluginManifestDigest.DeclaredDigestMember}' that is not 64 lowercase hex characters.";
             return null;
         }
 
-        var floor = ReadFloor(element, $"Build {framework}", out error);
+        var floor = ReadFloor(element, $"Build {target}", out error);
         if (error is not null)
             return null;
 
         return new PluginBuildDeclaration(
-            framework, NormalizeSha256(sha), string.IsNullOrWhiteSpace(signature) ? null : signature, floor);
+            isNative ? null : target, NormalizeSha256(sha), string.IsNullOrWhiteSpace(signature) ? null : signature, floor)
+        {
+            RuntimeIdentifier = isNative ? target : null,
+        };
     }
 
     public static SemVer? LowestFloor(IReadOnlyList<PluginBuildDeclaration> builds)
@@ -209,6 +242,10 @@ public static partial class PluginBuildsReader
         }
         return floor;
     }
+
+    internal static bool IsTarget(JsonElement build, string target) =>
+        build.ValueKind == JsonValueKind.Object
+        && (Text(build, FrameworkField, out _) == target || Text(build, RuntimeField, out _) == target);
 
     private static string? Text(JsonElement element, string name, out string? error)
     {

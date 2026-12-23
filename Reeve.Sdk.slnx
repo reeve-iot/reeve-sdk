@@ -9,6 +9,7 @@
     <Project Path="src/Reeve.PluginAuthoring.TestKit/Reeve.PluginAuthoring.TestKit.csproj" />
     <Project Path="src/Reeve.PluginDeployment/Reeve.PluginDeployment.csproj" />
     <Project Path="src/Reeve.PluginDev/Reeve.PluginDev.csproj" />
+    <Project Path="src/Reeve.PluginNative/Reeve.PluginNative.csproj" />
     <Project Path="src/Reeve.PluginObservation/Reeve.PluginObservation.csproj" />
     <Project Path="src/Reeve.PluginPackaging/Reeve.PluginPackaging.csproj" />
   </Folder>
@@ -28,6 +29,7 @@
     <Project Path="tests/Reeve.PluginDeployment.Tests/Reeve.PluginDeployment.Tests.csproj" />
     <Project Path="tests/Reeve.PluginDev.IntegrationTests/Reeve.PluginDev.IntegrationTests.csproj" />
     <Project Path="tests/Reeve.PluginDev.Tests/Reeve.PluginDev.Tests.csproj" />
+    <Project Path="tests/Reeve.PluginNative.Tests/Reeve.PluginNative.Tests.csproj" />
     <Project Path="tests/Reeve.PluginPackaging.Tests/Reeve.PluginPackaging.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Fixtures/">
@@ -69,6 +71,7 @@
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/contracts-codegen/ContractsCodegen.csproj" />
+    <Project Path="tools/native-codegen/NativeCodegen.csproj" />
   </Folder>
   <Folder Name="/node/">
     <Project Path="node/tools/dotnet-wire-conformance/DotnetWireConformance.csproj" />

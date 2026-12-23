@@ -1,0 +1,17 @@
+{
+  "scenes": [
+    {
+      "id": "7d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+      "name": "Evening",
+      "description": "Dim the lights.",
+      "isEnabled": true,
+      "lastActivatedAtUtc": "2026-01-02T03:04:05+00:00",
+      "createdAtUtc": "2026-01-02T03:04:05+00:00",
+      "updatedAtUtc": "2026-01-02T03:05:00+00:00",
+      "modelFindingCount": 0,
+      "modelWarningCount": 0,
+      "actionCount": 1,
+      "missingDeviceActionCount": 0
+    }
+  ]
+}

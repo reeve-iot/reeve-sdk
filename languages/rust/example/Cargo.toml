@@ -1,0 +1,18 @@
+[package]
+name = "lamp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+reeve-plugin = { workspace = true, features = ["http"] }
+serde.workspace = true
+
+[dev-dependencies]
+reeve-plugin = { workspace = true, features = ["harness"] }
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,6 +1,7 @@
 bin/
 obj/
 artifacts/
+native/build/
 *.user
 .vs/
 .idea/

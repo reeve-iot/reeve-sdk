@@ -7,12 +7,46 @@ change.
 
 ## Unreleased
 
+### Added
+
+- The contract for native plugins, written in Rust, C or another language with a C interface: the header
+  `native/include/reeve.h` with the functions of `libreeve.so.1`, and the package `Reeve.PluginNative` with every operation
+  that the host and a plugin ask of each other and the records they carry as JSON. A plugin in .NET is not affected.
+- `native/README.md`, the guide for authors of native plugins with a complete example in C; `native/operations.json`, every
+  operation with JSON schemas for code generators; and `native/build-stub.sh`, which builds the library that a native
+  plugin links against for `linux-x64` and `linux-arm64`.
+- Plugins can be written in Rust with the crate `reeve-plugin` in `languages/rust`: typed operations and records, builders
+  for blocks and flows, an HTTP client for the egress proxy and the certificates of the home, and a test harness that runs
+  a plugin without a host, a plugin in C too. The crate is on crates.io. A release carries the archive
+  `reeve-native-<version>.tar.gz` with the header, the guide and the library to link against for `linux-x64` and
+  `linux-arm64`.
+- `samples/native-c`, a complete native plugin in C with its manifest, and `languages/rust/example`, one in Rust.
+- Plugins that are native programs for Linux can be packed. Their manifest names an `executable` instead of a
+  `dllAssetName` and has one build per `runtimeIdentifier` (`linux-x64`, `linux-arm64`) instead of one per
+  `targetFramework`; signature, digest and layer are those of a .NET plugin. The author writes the `declared` section. A
+  Reeve release that does not support native plugins refuses such a manifest as invalid.
+- `reeve-plugindev pack` and `validate` take `--build <runtime identifier>=<directory>`, once per platform, for a native
+  plugin. They check that the executable is a glibc program for that platform that needs `libreeve.so.1`, that neither it
+  nor a library beside it needs a newer glibc than the 2.43 of the host, and that a packed build describes the plugin of
+  its manifest. `pack` refuses an output directory or a signing key inside a build. `test` runs `cargo test` for a native
+  plugin in Rust; `deploy` and `declare` refuse a native plugin with the reason.
+- `Reeve.PluginPackaging`: `PluginManifestDocument.Executable` and `EntryFileName`,
+  `PluginBuildDeclaration.RuntimeIdentifier` and `Target`, `PluginRuntimeIdentifiers`, an overload of
+  `PluginBuildSelector.Select` that takes the host's runtime identifier, `NativeBuildCheck` for the files of a native
+  build, and `NativePluginFile` for `reeve-native.json`, the file by which a host recognises one.
+
 ### Changed
 
 - The SDK packages accept `ReeveWorkflow.Abstractions` 2.x as well as 1.x. They still build against 1.3.1, the version the
   Block template pins and the `reeve-plugindev` tool ships, so a plugin changes nothing. A plugin that uses a type
   ReeveWorkflow 2.0 removed, such as `ISubCanvasExecutor`, still builds, but a host that brings 2.x refuses to load it and
   names the type.
+- A `declared` section that lacks a member is refused with the path of that member.
+- `reeve-plugindev pack` refuses a .NET plugin whose build contains a `reeve-native.json`.
+
+### Security
+
+- `Reeve.PluginDeployment` requires YamlDotNet 18.1.2, which fixes GHSA-r5w3-c3gf-w53h. The Kubernetes client brings 18.1.0.
 
 ## 1.13.0 - 2026-12-22
 

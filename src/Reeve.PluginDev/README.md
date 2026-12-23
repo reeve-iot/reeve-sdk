@@ -1,6 +1,6 @@
 # Reeve.PluginDev
 
-Reeve.PluginDev is the Reeve plugin development tool. It watches a plugin project and reloads it on a running host, validates a manifest and assembly the way the host does, and packs a release.
+Reeve.PluginDev is the Reeve plugin development tool. It watches a plugin project and reloads it on a running host, validates a manifest and assembly the way the host does, and packs a release. It packs plugins that are .NET assemblies and native plugins, which are Linux programs in Rust, C or another compiled language.
 
 Install it as a dotnet tool:
 

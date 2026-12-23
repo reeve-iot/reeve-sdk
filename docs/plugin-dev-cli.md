@@ -2,7 +2,7 @@
 
 `reeve-plugindev` is a .NET tool for plugin authors. It rebuilds and reloads a plugin while you work, runs the
 pre-flight checks locally, validates and renders a deployment manifest, replays adapter frames against an
-observer, and packs a plugin for release. It is published on nuget.org as the `Reeve.PluginDev` dotnet tool, at the
+observer, and packs a plugin for release, whether it is a .NET assembly or a native program. It is published on nuget.org as the `Reeve.PluginDev` dotnet tool, at the
 same version as the SDK packages.
 
 The tool is a thin wrapper around `dotnet build`, `dotnet test` and an HTTP client that drives the host's existing
@@ -109,13 +109,34 @@ reeve-plugindev validate \
 - It prints `{"status":"ok"}` on success (exit 0) or the structured `PreflightValidationFailure` JSON on rejection
   (exit 3), for the declaration codes too. It contacts no backend and uploads nothing.
 
+#### `validate` for a native plugin
+
+```bash
+reeve-plugindev validate \
+    --manifest <path-to-reeve-plugin.json> \
+    --build linux-x64=<directory> [--build linux-arm64=<directory>] \
+    [--sdk-version <version>]
+```
+
+A manifest that names an `executable` belongs to a [native plugin](#pack-for-a-native-plugin) and is checked with
+`--build` instead of `--dll`. No plugin code runs. `--build` names your build directories for the source manifest, and
+the directories in the output of `pack` for the manifest that `pack` wrote, which has `builds`. The checks are:
+
+- the manifest reader of the install, the rules for `pluginTypeId` and the SDK floor, with the codes above;
+- the `declared` section, which a source manifest must have too (`declaration_missing`, `invalid_declaration`);
+- the program and the libraries in each directory, with the checks `pack` makes. For a manifest with `builds` the SHA-256
+  of the program must be the declared one, and the `reeve-native.json` beside it must be there and name the same
+  `pluginTypeId`, `version`, `executable` and `declared` as the manifest. The code is `preflight_native_build_invalid`.
+
 ### `test`: run the plugin's test project
 
 ```bash
 reeve-plugindev test --project <path-to-plugin-csproj-folder>
 ```
 
-A wrapper around `dotnet test <project>/tests`. Authors normally run `dotnet test` directly.
+A wrapper around `dotnet test <project>/tests`. Authors normally run `dotnet test` directly. In the folder of a native
+plugin that has a `Cargo.toml` it runs `cargo test`; for any other native plugin it exits with 2 and asks you to run the
+tests with the plugin's own build tool.
 
 ### `deploy validate` and `deploy render`: check a sidecar deployment
 
@@ -130,7 +151,8 @@ reeve-plugindev deploy render <manifest> --provider kubernetes|compose|manual [-
 paths, and exits 0 when valid and 1 when not. `render` produces the deployment artifacts (Kubernetes objects, a
 Compose service or Helm values) from the same desired-spec and renderer registry the backend's Manual provider uses. A
 revealed token is the placeholder `rwt_PLACEHOLDER`, never a real credential. Extra trusted root certificates come from
-the `Tls__TrustedCaCertificates` environment variable as a single-line PEM with line breaks written as `\n`.
+the `Tls__TrustedCaCertificates` environment variable as a single-line PEM with line breaks written as `\n`. A native
+plugin cannot deploy workloads, so both refuse a manifest that names an `executable`.
 
 ### `observe replay`: prove an adapter observer
 
@@ -159,6 +181,7 @@ reeve-plugindev declare --manifest <path>
   `Reeve.PluginAbstractions` than the tool carries, a factory that fails to describe itself, a build whose types do not
   all load, and a declaration the backend's readers or its checks on a factory would refuse, which the message starts
   with `invalid_declaration:`.
+- It refuses the manifest of a native plugin: the author writes that `declared` section.
 - What the plugin host provides is computed from the tool's own SDK: the assemblies in the SDK's host-shared list
   (`Reeve.PluginPackaging`), every assembly they reference transitively that ships beside the tool, and the shared frameworks the tool
   runs on.
@@ -235,6 +258,120 @@ reeve-plugindev pack \
   `pack` refuse before it publishes. Every refusal exits with code 1. The
   [authoring guide](https://github.com/reeve-iot/reeve/blob/main/docs/development/plugin-authoring.md#publishing-builds-for-several-runtimes-reeve-plugindev-pack) lists what it
   strips and refuses.
+
+#### `pack` for a native plugin
+
+A native plugin is a Linux program in Rust, C or another compiled language that links `libreeve.so.1`. Its manifest
+names an `executable` where a .NET plugin has a `dllAssetName`. You build the program for each platform, put it into a
+directory per platform together with the files it needs, and pack the directories:
+
+```bash
+reeve-plugindev pack \
+    --build linux-x64=build/x64 --build linux-arm64=build/arm64 \
+    [--manifest reeve-plugin.json] [--out reeve-plugin-pack] \
+    (--key <pem> [--signed-by <label>] | --unsigned) [--version <semver>]
+```
+
+- The runtime identifiers are `linux-x64` and `linux-arm64`, once each; one of them is enough. `--manifest` defaults to
+  `reeve-plugin.json` in the current directory. `--build` and `--project` exclude each other.
+- The tool cannot read from a program what it declares, so the source manifest carries the `declared` section. `pack`
+  checks it with the rules it applies to a .NET plugin. Every member must be there, `null` where it has no value; a
+  refusal names the first one that is missing.
+- `minSdkVersion` in the source manifest goes into each build as it is.
+- It takes the files of each directory as they are, subdirectories included, and adds `reeve-native.json`, by which the
+  host recognises and describes the build. Strip debug symbols yourself.
+- `<out>` holds `<runtime identifier>/`, `reeve-plugin.json` and `layer.tar`, in which the executable has the execute
+  bit. The options for signing, `--version` and `--out` work as for a .NET plugin, and a signature covers the same
+  things with `runtimeIdentifier` in the place of `targetFramework`.
+
+`pack` refuses a build when
+
+- the executable is not at the top of the directory, not an ELF program for that platform, statically linked, linked for
+  another C library than glibc, or does not need `libreeve.so.1`;
+- the executable or a library in the directory needs a newer glibc than 2.43, the version of the host (Ubuntu 26.04).
+  Build on a system with glibc 2.43 or older;
+- it contains a `libreeve.so*`, because the host provides that library;
+- it contains a symbolic link or a `reeve-native.json`;
+- the layer with all platforms is 50 MiB or larger, the limit of the host;
+- the manifest has a `deployment`: a native plugin cannot deploy workloads;
+- `--out` lies in a build directory, or a build directory in `--out`, also through a symbolic link. The package would
+  become a part of the next one. With `--build linux-x64=.` pass an `--out` outside the current directory;
+- the file of `--key` lies in a build directory, because it would be published with the plugin.
+
+A source manifest for a plugin with one configuration field and one workflow block:
+
+```json
+{
+  "pluginTypeId": "acme-lamp",
+  "displayName": "Acme Lamp",
+  "version": "1.0.0",
+  "executable": "acme-lamp",
+  "minSdkVersion": "1.14.0",
+  "permissions": ["http.outbound"],
+  "hosts": ["*"],
+  "declared": {
+    "schemaVersion": 1,
+    "factory": {
+      "displayName": "Acme Lamp",
+      "description": "Lamps of Acme on the local network.",
+      "category": "Input",
+      "configurationSchema": [
+        { "name": "address", "label": "Address", "type": "Text", "required": true, "sensitive": false, "defaultValue": null, "description": "The address of the lamp.", "options": null }
+      ],
+      "discoveryMatchers": [],
+      "requestedPermissions": ["http.outbound"],
+      "requestedDeviceTypes": [],
+      "requestedHosts": ["*"],
+      "supportsConfigFlow": false
+    },
+    "parts": {
+      "blocks": [
+        {
+          "blockTypeId": "acme.pulse",
+          "displayName": "Pulse",
+          "description": "Switches a lamp on for a time.",
+          "category": "Devices",
+          "inputs": [
+            { "name": "Seconds", "displayName": "Seconds", "type": "Number", "isRequired": true, "allowedValues": null, "scopeVariables": [], "sensitive": false }
+          ],
+          "outputs": [],
+          "configurationSchema": [],
+          "isIdempotent": false,
+          "isPrivileged": false,
+          "source": null,
+          "hasDynamicPorts": false,
+          "supportsDeclaredOutputs": false,
+          "declaredOutputsCollect": false,
+          "typeParameters": [],
+          "subCanvases": [],
+          "onlyDrivesItsSubCanvases": false,
+          "canSuspend": false,
+          "portsAreResolvedElsewhere": false,
+          "runsWorkflowFrom": null
+        }
+      ],
+      "alertSubscribers": []
+    }
+  }
+}
+```
+
+The manifest `pack` writes keeps these members, without `minSdkVersion`, and adds the builds:
+
+```json
+"builds": [
+  {
+    "runtimeIdentifier": "linux-arm64",
+    "sha256": "<SHA-256 of the executable>",
+    "minSdkVersion": "1.14.0",
+    "manifestSha256": "<manifest digest, only when signed>",
+    "signature": "<signature, only when signed>"
+  },
+  { "runtimeIdentifier": "linux-x64", "...": "..." }
+]
+```
+
+An older Reeve that does not know native plugins refuses such a manifest as `invalid_build`.
 
 #### Signing is not optional
 
@@ -342,7 +479,7 @@ prints that, any other prints the tool's. An unknown command is refused with exi
 | --- | --- |
 | 0 | Success |
 | 1 | An unexpected error (written with its stack trace); a missing required flag (one line and the usage, no stack trace); a `pack` or `declare` refusal, a `pack` project, manifest or key file that does not exist included; a `validate` manifest that cannot be parsed; or a `deploy validate` or `deploy render` manifest that does not exist, cannot be read or is invalid |
-| 2 | No subcommand or an unknown one; a `watch` project directory, a `test` project's `tests` folder, a `validate` manifest or DLL, or a `declare` manifest that does not exist; a missing `deploy` manifest argument or `deploy render` provider, or an unknown provider; or an `observe replay` that was refused its usage or could not certify anything |
+| 2 | No subcommand or an unknown one; a `watch` project directory, a `test` project's `tests` folder, a `validate` manifest, DLL or build directory, or a `declare` manifest that does not exist; a `--build` of `validate` that is not usable; `test` for a native plugin without a `Cargo.toml`; a missing `deploy` manifest argument or `deploy render` provider, or an unknown provider; or an `observe replay` that was refused its usage or could not certify anything |
 | 3 | Pre-flight validation rejected the candidate (`validate`), or an `observe replay` verdict of failure |
 
 ## Auth header for protected backends

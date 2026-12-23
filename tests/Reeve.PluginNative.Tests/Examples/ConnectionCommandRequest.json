@@ -1,0 +1,14 @@
+{
+  "resourceId": "gateway-1",
+  "sourceId": "100137b2",
+  "command": {
+    "deviceType": "Switch",
+    "values": [
+      {
+        "key": "switch.channels[1].isOn",
+        "kind": "Toggle",
+        "boolValue": false
+      }
+    ]
+  }
+}

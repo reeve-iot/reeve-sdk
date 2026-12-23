@@ -1,0 +1,5 @@
+{
+  "kind": "Coded",
+  "workflowCode": "DEVICE_BUSY",
+  "exceptionType": "BusyError"
+}

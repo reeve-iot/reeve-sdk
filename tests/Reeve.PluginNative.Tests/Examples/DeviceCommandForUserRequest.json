@@ -1,0 +1,27 @@
+{
+  "userId": "11111111-2222-3333-4444-555555555555",
+  "deviceId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "command": {
+    "deviceType": "Light",
+    "values": [
+      {
+        "key": "light.isOn",
+        "kind": "Toggle",
+        "boolValue": true
+      },
+      {
+        "key": "light.effect",
+        "kind": "Enum",
+        "tokenValue": "rainbow"
+      },
+      {
+        "key": "vacuum.selectedAreas",
+        "kind": "TokenSet",
+        "tokensValue": [
+          "hall",
+          "kitchen"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "status": "Degraded",
+  "message": "1 of 4 devices does not answer.",
+  "checkedAtUtc": "2026-01-02T03:04:05+00:00"
+}

@@ -1,0 +1,88 @@
+{
+  "pluginTypeId": "lamp",
+  "displayName": "Lamp",
+  "version": "1.0.0",
+  "executable": "lamp",
+  "minSdkVersion": "1.14.0",
+  "permissions": [
+    "http.outbound"
+  ],
+  "hosts": [
+    "config:address:host"
+  ],
+  "declared": {
+    "schemaVersion": 1,
+    "factory": {
+      "displayName": "Lamp",
+      "description": "A lamp with an HTTP interface.",
+      "category": "Input",
+      "configurationSchema": [
+        {
+          "name": "address",
+          "label": "Address",
+          "type": "Text",
+          "required": true,
+          "sensitive": false,
+          "defaultValue": null,
+          "description": "The address of the lamp, such as 192.0.2.10.",
+          "options": null
+        }
+      ],
+      "discoveryMatchers": [],
+      "requestedPermissions": [
+        "http.outbound"
+      ],
+      "requestedDeviceTypes": [],
+      "requestedHosts": [
+        "config:address:host"
+      ],
+      "supportsConfigFlow": false
+    },
+    "parts": {
+      "blocks": [
+        {
+          "blockTypeId": "lamp.kelvin",
+          "displayName": "Mired to kelvin",
+          "description": "Converts a color temperature.",
+          "category": "Devices",
+          "inputs": [
+            {
+              "name": "Mired",
+              "displayName": "Mired",
+              "type": "Number",
+              "isRequired": true,
+              "allowedValues": null,
+              "scopeVariables": [],
+              "sensitive": false
+            }
+          ],
+          "outputs": [
+            {
+              "name": "Kelvin",
+              "displayName": "Kelvin",
+              "type": "Number",
+              "isRequired": true,
+              "allowedValues": null,
+              "scopeVariables": [],
+              "sensitive": false
+            }
+          ],
+          "configurationSchema": [],
+          "isIdempotent": true,
+          "isPrivileged": false,
+          "source": null,
+          "hasDynamicPorts": false,
+          "supportsDeclaredOutputs": false,
+          "declaredOutputsCollect": false,
+          "typeParameters": [],
+          "subCanvases": [],
+          "onlyDrivesItsSubCanvases": false,
+          "canSuspend": false,
+          "portsAreResolvedElsewhere": false,
+          "runsWorkflowFrom": null
+        }
+      ],
+      "alertSubscribers": []
+    }
+  }
+}

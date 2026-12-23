@@ -1,0 +1,12 @@
+{
+  "origin": {
+    "baseUri": "http://192.0.2.30:1984/",
+    "snapshotPath": "/api/frame.jpeg?src=door",
+    "mseStreamPath": "/api/ws?src=door",
+    "headers": {
+      "Authorization": "Basic ZXhhbXBsZQ=="
+    },
+    "eventSnapshotPathTemplate": "/events/{eventId}/snapshot.jpg",
+    "eventClipPathTemplate": "/events/{eventId}/clip.mp4"
+  }
+}

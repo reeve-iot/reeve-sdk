@@ -234,4 +234,49 @@ public sealed class PluginBuildSelectorTests
         PluginBuildSelector.Select([], 10, V("1.0.0"), warnOnFloor: false).Should()
             .BeEquivalentTo(new PluginBuildSelection.Refused(PluginBuildRefusal.NoBuilds, null, null, null));
     }
+
+    private static PluginBuildDeclaration Native(string runtimeIdentifier, string? floor = "1.14.0") =>
+        new(null, new string('a', 64), null, floor is null ? null : V(floor)) { RuntimeIdentifier = runtimeIdentifier };
+
+    [Theory]
+    [InlineData("linux-x64")]
+    [InlineData("linux-arm64")]
+    public void A_host_runs_the_native_build_of_its_own_platform(string host)
+    {
+        var selection = PluginBuildSelector.Select(
+            [Native("linux-x64"), Native("linux-arm64")], 11, host, V("1.14.0"), warnOnFloor: false);
+
+        selection.Should().BeOfType<PluginBuildSelection.Selected>().Which.Build.RuntimeIdentifier.Should().Be(host);
+    }
+
+    [Theory]
+    [InlineData("linux-arm64")]
+    [InlineData(null)]
+    public void A_native_plugin_without_a_build_for_the_host_is_refused_for_its_platform(string? host)
+    {
+        var selection = PluginBuildSelector.Select([Native("linux-x64")], 11, host, V("1.14.0"), warnOnFloor: true);
+
+        selection.Should().BeOfType<PluginBuildSelection.Refused>()
+            .Which.Reason.Should().Be(PluginBuildRefusal.RuntimeIdentifierUnsupported);
+    }
+
+    [Fact]
+    public void The_floor_of_a_native_build_is_judged_like_that_of_a_framework_build()
+    {
+        PluginBuildSelection Select(bool warn) =>
+            PluginBuildSelector.Select([Native("linux-x64", "1.15.0")], 11, "linux-x64", V("1.14.0"), warn);
+
+        Select(warn: false).Should().BeOfType<PluginBuildSelection.Refused>().Which.Reason.Should().Be(PluginBuildRefusal.SdkIncompatible);
+        Select(warn: true).Should().BeOfType<PluginBuildSelection.Selected>().Which.UnmetFloor.Should().Be(V("1.15.0"));
+    }
+
+    [Fact]
+    public void Without_a_named_platform_the_native_build_of_this_process_is_selected()
+    {
+        var selection = PluginBuildSelector.Select(
+            [Native("linux-x64"), Native("linux-arm64")], 11, V("1.14.0"), warnOnFloor: false);
+
+        selection.Should().BeOfType<PluginBuildSelection.Selected>()
+            .Which.Build.RuntimeIdentifier.Should().Be(PluginRuntimeIdentifiers.Current);
+    }
 }

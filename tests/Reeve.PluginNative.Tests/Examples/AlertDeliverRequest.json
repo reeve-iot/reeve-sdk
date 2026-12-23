@@ -1,0 +1,14 @@
+{
+  "subscriptionId": "3a4b5c6d-7e8f-4a1b-9c2d-3e4f5a6b7c8d",
+  "subscriber": "Alerts",
+  "alert": {
+    "issueId": "7d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+    "pluginInstanceId": "6f1c2a34-0b5d-4e6f-8a7b-9c0d1e2f3a4b",
+    "code": "unreachable",
+    "severity": "Warning",
+    "message": "The gateway does not answer.",
+    "fixHint": "Check its power.",
+    "repairFlowId": "reconnect",
+    "raisedAtUtc": "2026-01-02T03:04:05+00:00"
+  }
+}
