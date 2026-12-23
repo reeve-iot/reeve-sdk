@@ -1553,6 +1553,23 @@
       }
     },
     {
+      "name": "notify.test",
+      "direction": "host",
+      "scopes": [
+        "instance",
+        "type",
+        "run"
+      ],
+      "since": "1.14.0",
+      "summary": "Sends a test notification through an output instance of this plugin and says how each channel did.",
+      "request": {
+        "$ref": "#/$defs/NotifySendRequest"
+      },
+      "response": {
+        "$ref": "#/$defs/NotificationTestResponse"
+      }
+    },
+    {
       "name": "issue.raise",
       "direction": "host",
       "scopes": [
@@ -2147,7 +2164,7 @@
     },
     {
       "code": "CANCELLED",
-      "description": "The caller gave up."
+      "description": "The caller gave up, or the call that the `reeve_host` belongs to was given up."
     },
     {
       "code": "TIMEOUT",
@@ -9563,7 +9580,7 @@
         },
         "takesNotifications": {
           "type": "boolean",
-          "description": "Whether `notify.send` can use it."
+          "description": "Whether `notify.send` and `notify.test` can use it."
         },
         "health": {
           "$ref": "#/$defs/HealthReport",
@@ -9594,7 +9611,7 @@
     },
     "NotifySendRequest": {
       "type": "object",
-      "description": "Sends a notification through an output instance of this plugin.",
+      "description": "A notification for an output instance of this plugin.",
       "properties": {
         "instanceId": {
           "type": "string",

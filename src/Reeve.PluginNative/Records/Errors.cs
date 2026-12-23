@@ -58,7 +58,7 @@ public static class NativeErrorCodes
     /// <summary>The operation does not go with this kind of <c>reeve_host</c>.</summary>
     public const string WrongScope = "WRONG_SCOPE";
 
-    /// <summary>The caller gave up.</summary>
+    /// <summary>The caller gave up, or the call that the <c>reeve_host</c> belongs to was given up.</summary>
     public const string Cancelled = "CANCELLED";
 
     /// <summary>No answer came in time.</summary>

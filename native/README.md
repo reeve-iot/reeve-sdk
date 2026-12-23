@@ -126,8 +126,8 @@ static int32_t report(reeve_host *host) {
   return reeve_call(host, REEVE_OP_DEVICE_STATE, state, NULL);
 }
 
-static void report_and_reply(void *instance, reeve_reply *reply) {
-  if (report(((thermometer *)instance)->host) == REEVE_OK) {
+static void report_and_reply(reeve_host *host, reeve_reply *reply) {
+  if (report(host) == REEVE_OK) {
     reeve_reply_ok(reply, NULL);
     return;
   }
@@ -138,6 +138,10 @@ static void report_and_reply(void *instance, reeve_reply *reply) {
   reeve_free(error);
 }
 
+static void start(void *instance, reeve_reply *reply) {
+  report_and_reply(((thermometer *)instance)->host, reply);
+}
+
 static void stop(void *instance, reeve_reply *reply) {
   (void)instance;
   reeve_reply_ok(reply, NULL);
@@ -146,12 +150,12 @@ static void stop(void *instance, reeve_reply *reply) {
 static void call(void *user, void *instance, reeve_host *host, const char *operation, const char *request_json,
                  reeve_reply *reply) {
   (void)user;
-  (void)host;
+  (void)instance;
   (void)request_json;
   if (strcmp(operation, REEVE_OP_HEALTH_GET) == 0) {
     reeve_reply_ok(reply, "{\"status\":\"Healthy\"}");
   } else if (strcmp(operation, REEVE_OP_INPUT_RESYNC) == 0) {
-    report_and_reply(instance, reply);
+    report_and_reply(host, reply);
   } else {
     reeve_reply_fail(reply, "NOT_SUPPORTED", operation, NULL);
   }
@@ -165,7 +169,7 @@ int main(int argc, char **argv) {
   plugin.plugin_type_id = "acme-thermometer";
   plugin.operations = operations;
   plugin.create = create;
-  plugin.start = report_and_reply;
+  plugin.start = start;
   plugin.stop = stop;
   plugin.destroy = destroy;
   plugin.call = call;
@@ -197,13 +201,25 @@ After a `start` that failed, `destroy` may come without `stop`.
 Some operations belong to the plugin and not to an instance: a workflow block (`block.execute`), a config flow
 (`config_flow.*`), an alert subscriber (`alert.*`) and a repair flow without an instance. For them `instance` is `NULL`.
 
-Use the `host` that `call` gets for everything that belongs to the operation. There are three kinds of `reeve_host`:
+## Which `reeve_host` to use
 
-| Kind | Stands for | Lives until |
-|---|---|---|
-| instance | an instance of the plugin | `destroy` returns |
-| type | the plugin without an instance | the reply is sent |
-| run | one run of a workflow block | the reply is sent |
+A `reeve_host` says for whom you ask the host. You get one in two places:
+
+| From | Use it for | Lives until | `reeve_cancelled` says |
+|---|---|---|---|
+| `create` | work of the instance that is not part of a call, such as a loop that reads the device | `destroy` returns | that the instance is being stopped |
+| `call` | everything that belongs to this one operation | its reply is sent | that the host gave this call up |
+
+What you ask through the `host` of a call is part of that call and is cancelled with it. For what goes on after the reply, use
+the one of `create`.
+
+There are three kinds of `reeve_host`:
+
+| Kind | Stands for |
+|---|---|
+| instance | an instance of the plugin: the one of `create`, and the one of each call to the instance |
+| type | the plugin without an instance |
+| run | one run of a workflow block |
 
 The tables below say which kinds an operation goes with. With another kind it fails with `WRONG_SCOPE`. The operations
 `script.*` and `block.secret` are for blocks only. `script.*` works with the rights of the person who owns the workflow.
@@ -252,9 +268,9 @@ from another thread. A second answer is ignored. An answer that never comes ends
 
 **Exceptions.** No exception and no panic may leave a callback. Catch it and answer with `reeve_reply_fail`.
 
-**Cancellation.** `reeve_cancelled(host, wait_ms)` returns 1 when the work that `host` stands for is given up: the run or
-the call was cancelled, or the instance is being stopped. A single call to an instance cannot be given up. It waits up to `wait_ms` milliseconds for that. Use it in the
-place of a sleep, and ask with 0 between the steps of long work.
+**Cancellation.** `reeve_cancelled(host, wait_ms)` returns 1 when the work that `host` stands for is given up: this
+one call for the `host` of `call`, the whole instance for the `host` of `create`. It waits up to `wait_ms` milliseconds for
+that. Use it in the place of a sleep, and ask with 0 between the steps of long work.
 
 **The life of `reeve_host`.** Do not use a `reeve_host` after its end, see the table above. A function that gets one then
 returns `REEVE_INVALID_STATE`.
@@ -307,7 +323,7 @@ in `operations.json` has its schema:
 | `INTERNAL` | The library itself failed. |
 | `OPERATION_UNKNOWN` | The library does not know the operation. |
 | `WRONG_SCOPE` | The operation does not go with this kind of `reeve_host`. |
-| `CANCELLED` | The caller gave up. |
+| `CANCELLED` | The caller gave up, or the call that the `reeve_host` belongs to was given up. |
 | `TIMEOUT` | No answer came in time. |
 | `NOT_SUPPORTED` | The operation is not supported here. A plugin uses it too, for example for a command it does not know. |
 | `FAILED` | The operation failed for a reason of its own. |
@@ -472,6 +488,7 @@ The plugin asks with `reeve_call` or `reeve_call_async`, the host answers.
 | `peers.invoke` | any | `PeerInvokeRequest` | `PeerResponse` | 1.14.0 | Calls another plugin. |
 | `notify.outputs` | any | `{}` | `NotifyOutputsResponse` | 1.14.0 | Lists the running output instances of this plugin. |
 | `notify.send` | any | `NotifySendRequest` | `{}` | 1.14.0 | Sends a notification through an output instance of this plugin. |
+| `notify.test` | any | `NotifySendRequest` | `NotificationTestResponse` | 1.14.0 | Sends a test notification through an output instance of this plugin and says how each channel did. |
 | `issue.raise` | instance, type | `IssueReport` | `{}` | 1.14.0 | Shows a problem to the people of the home; of the type only a repair flow can. |
 | `issue.clear` | instance, type | `IssueClearRequest` | `{}` | 1.14.0 | Takes a problem back once it is solved; of the type only a repair flow can. |
 | `audit.write` | any | `AuditWriteRequest` | `{}` | 1.14.0 | Writes an entry into the audit log. |
