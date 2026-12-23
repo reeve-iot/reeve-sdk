@@ -59,6 +59,21 @@ public sealed record NativePluginFile(string PluginTypeId, string Version, strin
         }
     }
 
+    /// <summary>Compares the file with the manifest of its package.</summary>
+    /// <param name="manifest">The manifest, as <see cref="PluginManifestReader.Read"/> returns it.</param>
+    /// <returns>The path of the first member that differs, or <see langword="null"/> when the file describes the plugin of the manifest. Letter case does not tell two plugin type ids apart.</returns>
+    public string? FirstDifference(PluginManifestDocument manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        if (!string.Equals(PluginTypeId, manifest.PluginTypeId, StringComparison.OrdinalIgnoreCase)) return "pluginTypeId";
+        if (Version != manifest.Version) return "version";
+        if (Executable != manifest.Executable) return "executable";
+        if (manifest.Declared is null) return PluginDeclarationSchema.Member;
+        return PluginDeclarations.FirstDifference(manifest.Declared, Declared) is { } difference
+            ? $"{PluginDeclarationSchema.Member}.{difference}"
+            : null;
+    }
+
     /// <summary>The text of the file.</summary>
     public string ToJson() => new JsonObject
     {

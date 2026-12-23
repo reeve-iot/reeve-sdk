@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using AwesomeAssertions;
 using Reeve.Tests.Shared;
 using Xunit;
@@ -69,5 +70,81 @@ public sealed class NativeBuildCheckTests
         File.WriteAllBytes(Path.Combine(build, path), []);
 
         Refusal(NativePrograms.ForPlugin("linux-x64")).Should().Contain(path);
+    }
+
+    [Theory]
+    [InlineData("linux-x64")]
+    [InlineData("linux-arm64")]
+    public void A_program_that_needs_a_newer_glibc_than_the_host_has_is_refused(string runtimeIdentifier)
+    {
+        Refusal(NativePrograms.ForGlibc(runtimeIdentifier, "2.99"), runtimeIdentifier)
+            .Should().Contain("'acme'").And.Contain("glibc 2.99").And.Contain(NativeBuildCheck.HostGlibc);
+        Refusal(NativePrograms.ForGlibc(runtimeIdentifier, NativeBuildCheck.HostGlibc), runtimeIdentifier).Should().BeNull();
+        Refusal(NativePrograms.ForGlibc(runtimeIdentifier, "2.2.5"), runtimeIdentifier).Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("3.0")]
+    [InlineData("2.99999999999")]
+    public void A_glibc_version_is_compared_as_a_number(string version) =>
+        Refusal(NativePrograms.ForGlibc("linux-x64", version)).Should().Contain($"glibc {version}");
+
+    [Fact]
+    public void A_glibc_version_that_the_program_can_do_without_is_accepted()
+    {
+        const ushort Weak = 2;
+        var program = NativePrograms.ForGlibc("linux-x64", "2.99");
+        var needed = program.AsSpan().IndexOf(ElfHashOf("GLIBC_2.99"));
+        BinaryPrimitives.WriteUInt16LittleEndian(program.AsSpan(needed + sizeof(uint)), Weak);
+
+        Refusal(program).Should().BeNull();
+    }
+
+    [Fact]
+    public void A_library_in_the_build_that_needs_a_newer_glibc_is_refused()
+    {
+        Directory.CreateDirectory(Path.Combine(build, "lib"));
+        var library = Path.Combine(build, "lib", "libextra.so");
+
+        File.WriteAllBytes(library, NativePrograms.LibraryForGlibc("linux-x64", "2.99"));
+        Refusal(NativePrograms.ForPlugin("linux-x64")).Should().Contain("'lib/libextra.so'").And.Contain("glibc 2.99");
+
+        File.WriteAllBytes(library, NativePrograms.LibraryForGlibc("linux-x64", "2.17"));
+        Refusal(NativePrograms.ForPlugin("linux-x64")).Should().BeNull();
+    }
+
+    [Fact]
+    public void A_truncated_library_in_the_build_is_refused()
+    {
+        File.WriteAllBytes(Path.Combine(build, "libextra.so"), NativePrograms.LibraryForGlibc("linux-x64", "2.17")[..100]);
+
+        Refusal(NativePrograms.ForPlugin("linux-x64")).Should().Contain("'libextra.so'").And.Contain("damaged");
+    }
+
+    [Fact]
+    public void Damaged_bytes_anywhere_in_a_program_never_escape_as_an_exception()
+    {
+        var program = NativePrograms.ForGlibc("linux-x64", "2.17");
+        for (var at = 0; at < program.Length; at++)
+        {
+            var damaged = program.ToArray();
+            damaged[at] ^= 0xff;
+            var check = () => Refusal(damaged);
+            check.Should().NotThrow($"byte {at} is damaged");
+        }
+    }
+
+    private static byte[] ElfHashOf(string name)
+    {
+        var hash = 0u;
+        foreach (var letter in name)
+        {
+            hash = (hash << 4) + letter;
+            var high = hash & 0xf0000000;
+            hash = (hash ^ (high >> 24)) & ~high;
+        }
+        var bytes = new byte[sizeof(uint)];
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes, hash);
+        return bytes;
     }
 }

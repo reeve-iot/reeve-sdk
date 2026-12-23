@@ -119,13 +119,14 @@ reeve-plugindev validate \
 ```
 
 A manifest that names an `executable` belongs to a [native plugin](#pack-for-a-native-plugin) and is checked with
-`--build` instead of `--dll`. No plugin code runs. The checks are the same for the source manifest and for the one
-`pack` writes:
+`--build` instead of `--dll`. No plugin code runs. `--build` names your build directories for the source manifest, and
+the directories in the output of `pack` for the manifest that `pack` wrote, which has `builds`. The checks are:
 
 - the manifest reader of the install, the rules for `pluginTypeId` and the SDK floor, with the codes above;
 - the `declared` section, which a source manifest must have too (`declaration_missing`, `invalid_declaration`);
-- the program in each directory, with the checks `pack` makes, and for a manifest with `builds` that its SHA-256 is the
-  declared one. The code is `preflight_native_build_invalid`.
+- the program and the libraries in each directory, with the checks `pack` makes. For a manifest with `builds` the SHA-256
+  of the program must be the declared one, and the `reeve-native.json` beside it must be there and name the same
+  `pluginTypeId`, `version`, `executable` and `declared` as the manifest. The code is `preflight_native_build_invalid`.
 
 ### `test`: run the plugin's test project
 
@@ -287,10 +288,15 @@ reeve-plugindev pack \
 
 - the executable is not at the top of the directory, not an ELF program for that platform, statically linked, linked for
   another C library than glibc, or does not need `libreeve.so.1`;
+- the executable or a library in the directory needs a newer glibc than 2.43, the version of the host (Ubuntu 26.04).
+  Build on a system with glibc 2.43 or older;
 - it contains a `libreeve.so*`, because the host provides that library;
 - it contains a symbolic link or a `reeve-native.json`;
 - the layer with all platforms is 50 MiB or larger, the limit of the host;
-- the manifest has a `deployment`: a native plugin cannot deploy workloads.
+- the manifest has a `deployment`: a native plugin cannot deploy workloads;
+- `--out` lies in a build directory, or a build directory in `--out`, also through a symbolic link. The package would
+  become a part of the next one. With `--build linux-x64=.` pass an `--out` outside the current directory;
+- the file of `--key` lies in a build directory, because it would be published with the plugin.
 
 A source manifest for a plugin with one configuration field and one workflow block:
 

@@ -61,6 +61,31 @@ internal static class NativeBuilds
             : files;
     }
 
+    public static IReadOnlyList<PluginBuildFile> SourceFiles(NativeBuildDirectory build, string executable)
+    {
+        var files = CheckedFiles(build, executable);
+        return files.Any(file => file.RelativePath == NativePluginFile.FileName)
+            ? throw new NativeBuildException($"The {build.RuntimeIdentifier} build contains '{NativePluginFile.FileName}', which pack writes. Remove the file.")
+            : files;
+    }
+
+    public static void RefuseOverlap(IReadOnlyList<NativeBuildDirectory> builds, string output, string? keyPath)
+    {
+        var resolvedOutput = ResolvedPath.Of(output);
+        var resolvedKey = keyPath is null ? null : ResolvedPath.Of(keyPath);
+        foreach (var build in builds)
+        {
+            var directory = ResolvedPath.Of(build.Path);
+            if (ResolvedPath.Holds(directory, resolvedOutput) || ResolvedPath.Holds(resolvedOutput, directory))
+                throw new NativeBuildException(
+                    $"The output directory {output} and the {build.RuntimeIdentifier} build {build.Path} are the same directory or one holds the other: "
+                    + "pack would take its own output for a part of the plugin or delete the build. Pass directories beside each other.");
+            if (resolvedKey is not null && ResolvedPath.Holds(directory, resolvedKey))
+                throw new NativeBuildException(
+                    $"The signing key {keyPath} lies in the {build.RuntimeIdentifier} build {build.Path} and would become a part of the package. Keep it outside.");
+        }
+    }
+
     public static PluginDeclaration Declaration(JsonObject manifest, string pluginTypeId)
     {
         using var document = JsonDocument.Parse(manifest.ToJsonString());
@@ -71,10 +96,7 @@ internal static class NativeBuilds
 
     public static void Stage(NativeBuildDirectory build, string target, NativePluginFile description)
     {
-        var files = CheckedFiles(build, description.Executable);
-        if (files.Any(file => file.RelativePath == NativePluginFile.FileName))
-            throw new NativeBuildException($"The {build.RuntimeIdentifier} build contains '{NativePluginFile.FileName}', which pack writes. Remove the file.");
-        foreach (var file in files)
+        foreach (var file in SourceFiles(build, description.Executable))
         {
             var copy = Path.Combine(target, file.RelativePath);
             Directory.CreateDirectory(Path.GetDirectoryName(copy)!);

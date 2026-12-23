@@ -13626,6 +13626,10 @@ pub struct NativePluginFacts {
     /// The kind of onboarding, for a plugin that answers `onboarding.context`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub onboarding_kind: Option<String>,
+    /// The ids of the repair flows, for a plugin that answers `repair_flow.start`. The host answers for any other id
+    /// itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repair_flow_ids: Option<Vec<String>>,
 }
 
 impl NativePluginFacts {
@@ -13638,6 +13642,7 @@ impl NativePluginFacts {
             is_output: None,
             onboarding_display_name: None,
             onboarding_kind: None,
+            repair_flow_ids: None,
         }
     }
 
@@ -13673,6 +13678,13 @@ impl NativePluginFacts {
     #[must_use]
     pub fn with_onboarding_kind(mut self, onboarding_kind: impl Into<String>) -> Self {
         self.onboarding_kind = Some(onboarding_kind.into());
+        self
+    }
+
+    /// Sets [`repair_flow_ids`](Self::repair_flow_ids).
+    #[must_use]
+    pub fn with_repair_flow_ids(mut self, repair_flow_ids: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.repair_flow_ids = Some(repair_flow_ids.into_iter().map(Into::into).collect());
         self
     }
 }

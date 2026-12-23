@@ -1,6 +1,3 @@
-using System.Buffers.Binary;
-using System.Text;
-
 namespace Reeve.PluginPackaging;
 
 /// <summary>Checks that the files of a plugin build are a native program the plugin host can start.</summary>
@@ -9,20 +6,24 @@ public static class NativeBuildCheck
     /// <summary>The library of the plugin host that a native plugin links. It comes from the host and is never in a build.</summary>
     public const string HostLibrary = "libreeve.so.1";
 
+    /// <summary>
+    /// The glibc version of the plugin host, the newest one a native plugin may need. It is the one in the image
+    /// <c>mcr.microsoft.com/dotnet/aspnet:11.0</c> (Ubuntu 26.04), which <c>backend/Dockerfile</c> in
+    /// <c>reeve-iot/reeve</c> names as <c>DOTNET_ASPNET_IMAGE</c>.
+    /// </summary>
+    public const string HostGlibc = "2.43";
+
     private const string HostLibraryPrefix = "libreeve.so";
-    private const int HeaderSize = 64;
-    private const int ProgramHeaderSize = 56;
-    private const int DynamicEntrySize = 16;
+    private const string GlibcVersionPrefix = "GLIBC_";
+    private const string Damaged = "is a damaged ELF file";
 
     private readonly record struct Platform(ushort Machine, string Interpreter);
-
-    private readonly record struct Segment(uint Type, ulong Offset, ulong Address, ulong FileSize);
 
     /// <summary>Says why a host refuses a build.</summary>
     /// <param name="files">The files of the build, as <see cref="PluginBuildDigest.Files"/> returns them.</param>
     /// <param name="executable">The <c>executable</c> of the manifest.</param>
     /// <param name="runtimeIdentifier">The <c>runtimeIdentifier</c> of the build, one of <see cref="PluginRuntimeIdentifiers.All"/>.</param>
-    /// <returns>The reason, or <see langword="null"/> when the executable is a dynamically linked glibc program for that platform that needs <see cref="HostLibrary"/>, and no file is a copy of that library.</returns>
+    /// <returns>The reason, or <see langword="null"/> when the executable is a dynamically linked glibc program for that platform that needs <see cref="HostLibrary"/>, neither it nor a library in the build needs a newer glibc than <see cref="HostGlibc"/>, and no file is a copy of the host library.</returns>
     public static string? Refusal(IReadOnlyList<PluginBuildFile> files, string executable, string runtimeIdentifier)
     {
         ArgumentNullException.ThrowIfNull(files);
@@ -32,14 +33,14 @@ public static class NativeBuildCheck
             return $"The {runtimeIdentifier} build contains '{library.RelativePath}'. The plugin host provides that library; remove the file.";
         if (files.FirstOrDefault(file => file.RelativePath == executable) is not { } program)
             return $"The {runtimeIdentifier} build has no file '{executable}' at its top.";
+        if (ProgramProblem(File.ReadAllBytes(program.FullPath), platform) is { } problem)
+            return $"The executable '{executable}' of the {runtimeIdentifier} build {problem}.";
 
-        string? problem;
-        try { problem = Problem(File.ReadAllBytes(program.FullPath), platform); }
-        catch (Exception ex) when (ex is ArgumentOutOfRangeException or OverflowException)
-        {
-            problem = "is a damaged ELF file";
-        }
-        return problem is null ? null : $"The executable '{executable}' of the {runtimeIdentifier} build {problem}.";
+        return files.Where(file => file != program)
+            .Select(file => LibraryProblem(file.FullPath, platform) is { } fault
+                ? $"The library '{file.RelativePath}' of the {runtimeIdentifier} build {fault}."
+                : null)
+            .FirstOrDefault(refusal => refusal is not null);
     }
 
     private static Platform PlatformOf(string runtimeIdentifier) => runtimeIdentifier switch
@@ -49,76 +50,42 @@ public static class NativeBuildCheck
         _ => throw new ArgumentException($"'{runtimeIdentifier}' is not a runtime identifier of a native plugin build.", nameof(runtimeIdentifier)),
     };
 
-    private static string? Problem(ReadOnlySpan<byte> file, Platform platform)
+    private static string? ProgramProblem(byte[] file, Platform platform)
     {
-        if (!file.StartsWith("\u007fELF"u8))
+        if (!ElfFile.IsElf(file))
             return "is not an ELF program";
-        const byte Bits64 = 2, LittleEndian = 1;
-        if (file.Length < HeaderSize || file[4] != Bits64 || file[5] != LittleEndian
-            || BinaryPrimitives.ReadUInt16LittleEndian(file[18..]) != platform.Machine)
+        if (!ElfFile.IsFor(file, platform.Machine))
             return "is built for another architecture";
-
-        const uint Dynamic = 2, Interpreter = 3;
-        var segments = Segments(file);
-        if (segments.FirstOrDefault(segment => segment.Type == Interpreter) is not { FileSize: > 0 } interpreter)
+        if (ElfFile.Read(file) is not { } program)
+            return Damaged;
+        if (program.Interpreter is not { } loader)
             return "is not a dynamically linked program: it is a library or statically linked";
-        var loader = Text(Slice(file, interpreter.Offset, interpreter.FileSize));
         if (loader != platform.Interpreter)
             return $"needs the loader '{loader}'; build it for glibc, whose loader is '{platform.Interpreter}'";
-        return segments.FirstOrDefault(segment => segment.Type == Dynamic) is { FileSize: > 0 } dynamic
-            && Needed(file, segments, dynamic).Contains(HostLibrary)
-            ? null
+        return program.NeededLibraries.Contains(HostLibrary)
+            ? GlibcProblem(program)
             : $"does not need {HostLibrary}; link it against that library";
     }
 
-    private static List<Segment> Segments(ReadOnlySpan<byte> file)
+    private static string? LibraryProblem(string path, Platform platform)
     {
-        var table = BinaryPrimitives.ReadUInt64LittleEndian(file[32..]);
-        var count = BinaryPrimitives.ReadUInt16LittleEndian(file[56..]);
-        var segments = new List<Segment>(count);
-        for (var index = 0; index < count; index++)
-        {
-            var header = Slice(file, checked(table + (ulong)(index * ProgramHeaderSize)), ProgramHeaderSize);
-            segments.Add(new Segment(
-                BinaryPrimitives.ReadUInt32LittleEndian(header),
-                BinaryPrimitives.ReadUInt64LittleEndian(header[8..]),
-                BinaryPrimitives.ReadUInt64LittleEndian(header[16..]),
-                BinaryPrimitives.ReadUInt64LittleEndian(header[32..])));
-        }
-        return segments;
+        Span<byte> start = stackalloc byte[64];
+        using (var stream = File.OpenRead(path))
+            start = start[..stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false)];
+        if (!ElfFile.IsElf(start) || !ElfFile.IsFor(start, platform.Machine))
+            return null;
+        return ElfFile.Read(File.ReadAllBytes(path)) is { } library ? GlibcProblem(library) : Damaged;
     }
 
-    private static List<string> Needed(ReadOnlySpan<byte> file, List<Segment> segments, Segment dynamic)
-    {
-        const ulong End = 0, NeededLibrary = 1, StringTable = 5;
-        var entries = Slice(file, dynamic.Offset, dynamic.FileSize);
-        var names = new List<ulong>();
-        var strings = 0UL;
-        for (var at = 0; at + DynamicEntrySize <= entries.Length; at += DynamicEntrySize)
-        {
-            var tag = BinaryPrimitives.ReadUInt64LittleEndian(entries[at..]);
-            var value = BinaryPrimitives.ReadUInt64LittleEndian(entries[(at + 8)..]);
-            if (tag == End) break;
-            if (tag == NeededLibrary) names.Add(value);
-            if (tag == StringTable) strings = value;
-        }
+    private static string? GlibcProblem(ElfFile file) =>
+        file.NeededVersions
+            .Where(version => version.StartsWith(GlibcVersionPrefix, StringComparison.Ordinal))
+            .Select(version => version[GlibcVersionPrefix.Length..])
+            .FirstOrDefault(IsNewerThanTheHost) is { } newer
+            ? $"needs glibc {newer}, but the plugin host has glibc {HostGlibc}; build it on a system whose glibc is not newer than that"
+            : null;
 
-        const uint Load = 1;
-        var holder = segments.FirstOrDefault(segment =>
-            segment.Type == Load && strings >= segment.Address && strings - segment.Address < segment.FileSize);
-        var table = Slice(file, checked(holder.Offset + (strings - holder.Address)), holder.FileSize - (strings - holder.Address));
-        var needed = new List<string>(names.Count);
-        foreach (var name in names)
-            needed.Add(Text(table[checked((int)name)..]));
-        return needed;
-    }
-
-    private static ReadOnlySpan<byte> Slice(ReadOnlySpan<byte> file, ulong offset, ulong length) =>
-        file.Slice(checked((int)offset), checked((int)length));
-
-    private static string Text(ReadOnlySpan<byte> bytes)
-    {
-        var end = bytes.IndexOf((byte)0);
-        return Encoding.UTF8.GetString(end < 0 ? bytes : bytes[..end]);
-    }
+    private static bool IsNewerThanTheHost(string version) =>
+        version.Length > 0 && char.IsAsciiDigit(version[0])
+        && !(Version.TryParse(version, out var needed) && needed <= Version.Parse(HostGlibc));
 }

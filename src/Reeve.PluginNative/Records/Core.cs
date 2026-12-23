@@ -28,6 +28,10 @@ public sealed record NativePluginFacts
     /// <summary>Whether other plugins can call this one, for a plugin that answers <c>peer.call</c>. With <c>false</c>
     /// <c>peers.list</c> does not name it and calls to it fail.</summary>
     public bool ExposesPeerCalls { get; init; } = true;
+
+    /// <summary>The ids of the repair flows, for a plugin that answers <c>repair_flow.start</c>. The host answers for any other
+    /// id itself.</summary>
+    public IReadOnlyList<string>? RepairFlowIds { get; init; }
 }
 
 /// <summary>How an instance is doing.</summary>
