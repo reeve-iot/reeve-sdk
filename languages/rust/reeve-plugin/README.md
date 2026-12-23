@@ -135,3 +135,15 @@ export CC_aarch64_unknown_linux_gnu=aarch64-linux-gnu-gcc
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
 cargo build --release --target aarch64-unknown-linux-gnu
 ```
+
+## Pack
+
+The manifest `reeve-plugin.json` names the program and declares what the plugin offers; the example has
+[one](https://github.com/reeve-iot/reeve-sdk/blob/main/languages/rust/example/reeve-plugin.json). Put the program for each
+platform into a directory of its own and pack them with
+[`reeve-plugindev`](https://github.com/reeve-iot/reeve-sdk/blob/main/docs/plugin-dev-cli.md#pack-for-a-native-plugin):
+
+```bash
+reeve-plugindev pack --build linux-x64=build/x64 --build linux-arm64=build/arm64 --key key.pem --signed-by me
+```
+

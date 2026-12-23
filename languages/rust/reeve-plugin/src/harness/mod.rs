@@ -8,7 +8,40 @@
 //! ```
 //!
 //! The harness calls the plugin through the same C interface as the real library: on threads of its own, with JSON,
-//! with panics caught.
+//! with panics caught. [`Harness::answer`] decides what the host says, [`Harness::asked`] and
+//! [`Harness::wait_asked`] read what the plugin asked for:
+//!
+//! ```
+//! use std::sync::Arc;
+//!
+//! use reeve_plugin::harness::Harness;
+//! use reeve_plugin::records::*;
+//! use reeve_plugin::{Host, Plugin, Result, plugin};
+//!
+//! struct Lamp(Host);
+//!
+//! impl Plugin for Lamp {
+//!     type Config = serde_json::Value;
+//!
+//!     fn create(host: Host, _: Self::Config) -> Result<Self> {
+//!         Ok(Self(host))
+//!     }
+//!
+//!     fn start(self: &Arc<Self>) -> Result<()> {
+//!         let lamp = DiscoveredSwitchDevice::new([], "lamp", "Lamp");
+//!         self.0.device_discovered(&DeviceDiscoveredRequest::new(lamp))
+//!     }
+//! }
+//!
+//! let harness = Harness::new(plugin::<Lamp>("lamp"));
+//! let instance = harness.create(serde_json::json!({}));
+//! instance.start()?;
+//! assert_eq!(harness.asked::<DeviceDiscoveredRequest>("device.discovered").len(), 1);
+//! # Ok::<(), reeve_plugin::Error>(())
+//! ```
+//!
+//! A plugin in C runs in it too: build its sources into the test with `-Dmain=plugin_main` and start it with
+//! [`Harness::main`].
 
 mod exports;
 mod handles;

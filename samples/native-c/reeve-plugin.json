@@ -1,0 +1,79 @@
+{
+  "pluginTypeId": "sample-native-c",
+  "displayName": "Sample in C",
+  "version": "1.0.0",
+  "executable": "sample-native-c",
+  "minSdkVersion": "1.14.0",
+  "permissions": [],
+  "declared": {
+    "schemaVersion": 1,
+    "factory": {
+      "displayName": "Sample in C",
+      "description": "A lamp that exists only in the memory of the plugin.",
+      "category": "Input",
+      "configurationSchema": [
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "Text",
+          "required": true,
+          "sensitive": false,
+          "defaultValue": "Lamp",
+          "description": "The name of the lamp.",
+          "options": null
+        }
+      ],
+      "discoveryMatchers": [],
+      "requestedPermissions": [],
+      "requestedDeviceTypes": [],
+      "requestedHosts": [],
+      "supportsConfigFlow": false
+    },
+    "parts": {
+      "blocks": [
+        {
+          "blockTypeId": "sample-native-c.kelvin",
+          "displayName": "Mired to kelvin",
+          "description": "Converts a color temperature.",
+          "category": "Devices",
+          "inputs": [
+            {
+              "name": "Mired",
+              "displayName": "Mired",
+              "type": "Number",
+              "isRequired": true,
+              "allowedValues": null,
+              "scopeVariables": [],
+              "sensitive": false
+            }
+          ],
+          "outputs": [
+            {
+              "name": "Kelvin",
+              "displayName": "Kelvin",
+              "type": "Number",
+              "isRequired": true,
+              "allowedValues": null,
+              "scopeVariables": [],
+              "sensitive": false
+            }
+          ],
+          "configurationSchema": [],
+          "isIdempotent": true,
+          "isPrivileged": false,
+          "source": null,
+          "hasDynamicPorts": false,
+          "supportsDeclaredOutputs": false,
+          "declaredOutputsCollect": false,
+          "typeParameters": [],
+          "subCanvases": [],
+          "onlyDrivesItsSubCanvases": false,
+          "canSuspend": false,
+          "portsAreResolvedElsewhere": false,
+          "runsWorkflowFrom": null
+        }
+      ],
+      "alertSubscribers": []
+    }
+  }
+}

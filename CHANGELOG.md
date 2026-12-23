@@ -15,6 +15,11 @@ change.
 - `native/README.md`, the guide for authors of native plugins with a complete example in C; `native/operations.json`, every
   operation with JSON schemas for code generators; and `native/build-stub.sh`, which builds the library that a native
   plugin links against for `linux-x64` and `linux-arm64`.
+- Plugins can be written in Rust with the crate `reeve-plugin` in `languages/rust`: typed operations and records, builders
+  for blocks and flows, an HTTP client for the egress proxy and the certificates of the home, and a test harness that runs
+  a plugin without a host, a plugin in C too. A release carries the crate, and an archive `reeve-native-<version>.tar.gz`
+  with the header, the guide and the library to link against for `linux-x64` and `linux-arm64`.
+- `samples/native-c`, a complete native plugin in C with its manifest, and `languages/rust/example`, one in Rust.
 - Plugins that are native programs for Linux can be packed. Their manifest names an `executable` instead of a
   `dllAssetName` and has one build per `runtimeIdentifier` (`linux-x64`, `linux-arm64`) instead of one per
   `targetFramework`; signature, digest and layer are those of a .NET plugin. The author writes the `declared` section. A
@@ -31,6 +36,10 @@ change.
 
 - A `declared` section that lacks a member is refused with the path of that member.
 - `reeve-plugindev pack` refuses a .NET plugin whose build contains a `reeve-native.json`.
+
+### Security
+
+- `Reeve.PluginDeployment` requires YamlDotNet 18.1.2, which fixes GHSA-r5w3-c3gf-w53h. The Kubernetes client brings 18.1.0.
 
 ## 1.13.0 - 2026-12-22
 
