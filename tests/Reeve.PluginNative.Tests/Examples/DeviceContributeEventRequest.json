@@ -1,0 +1,15 @@
+{
+  "deviceId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "event": {
+    "deviceId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "eventType": "camera.objectDetected",
+    "payload": {
+      "objectClass": "person",
+      "zone": "door",
+      "confidence": 0.92,
+      "eventId": "1704164645.1-abc"
+    },
+    "occurredAtUtc": "2026-01-02T03:04:05+00:00"
+  },
+  "observedAtUtc": "2026-01-02T03:05:00+00:00"
+}

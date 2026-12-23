@@ -1,0 +1,34 @@
+{
+  "kind": "Next",
+  "step": {
+    "id": "login",
+    "title": "Sign in",
+    "description": "Use the account of the app.",
+    "mode": "Form",
+    "fields": [
+      {
+        "name": "region",
+        "label": "Region",
+        "type": "Select",
+        "required": true,
+        "sensitive": false,
+        "defaultValue": "eu",
+        "description": "Where the account is.",
+        "options": [
+          {
+            "value": "eu",
+            "label": "Europe"
+          }
+        ]
+      },
+      {
+        "name": "password",
+        "label": "Password",
+        "type": "Password",
+        "required": true,
+        "sensitive": true
+      }
+    ],
+    "allowBack": true
+  }
+}

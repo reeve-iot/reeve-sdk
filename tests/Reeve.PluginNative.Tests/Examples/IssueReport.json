@@ -1,0 +1,13 @@
+{
+  "code": "unreachable",
+  "severity": "Warning",
+  "message": "The gateway does not answer.",
+  "fixHint": "Check its power.",
+  "repairFlowId": "reconnect",
+  "metadata": {
+    "host": "192.0.2.10",
+    "tries": 3
+  },
+  "subject": "gateway-1",
+  "docsUrl": "https://example.com/help"
+}

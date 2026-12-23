@@ -1,0 +1,9 @@
+{
+  "channels": [
+    {
+      "channelName": "phone",
+      "success": false,
+      "errorMessage": "The token is dead."
+    }
+  ]
+}

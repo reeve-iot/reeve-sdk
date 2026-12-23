@@ -19,7 +19,7 @@ public sealed record PeerInvokeRequest(string PluginTypeId, string Payload, Guid
 /// <param name="Result">The answer, in words the two plugins agree on.</param>
 public sealed record PeerResponse(string Result);
 
-/// <summary>The plugin instances that take calls.</summary>
+/// <summary>The plugin instances that take calls, without the caller.</summary>
 /// <param name="Peers">The instances.</param>
 public sealed record PeersListResponse(IReadOnlyList<PeerPluginRef> Peers);
 
@@ -53,16 +53,16 @@ public sealed record NotifyOutputsResponse(IReadOnlyList<NotifyOutput> Outputs);
 
 /// <summary>An output instance.</summary>
 /// <param name="InstanceId">The instance.</param>
-/// <param name="TakesNotifications">Whether <c>notify.send</c> can use it.</param>
+/// <param name="TakesNotifications">Whether <c>notify.send</c> and <c>notify.test</c> can use it.</param>
 /// <param name="Health">How it is doing.</param>
 public sealed record NotifyOutput(Guid InstanceId, bool TakesNotifications, HealthReport Health);
 
-/// <summary>Sends a notification through an output instance of this plugin.</summary>
+/// <summary>A notification for an output instance of this plugin.</summary>
 /// <param name="InstanceId">The instance.</param>
 /// <param name="Title">Its title.</param>
 /// <param name="Message">Its text.</param>
 /// <param name="Level">How urgent it is.</param>
-/// <param name="UserId">Whom it is for; for everybody when left out.</param>
+/// <param name="UserId">Whom it is for; when left out, channels that need a user do not apply.</param>
 public sealed record NotifySendRequest(
     Guid InstanceId, string Title, string Message, string? Level = null, Guid? UserId = null);
 
@@ -78,8 +78,9 @@ public sealed record PushDeleteRequest(Guid PushDeviceId);
 /// <param name="ResourceId">The connection, in the plugin's own words.</param>
 public sealed record ConnectionResourceRequest(string ResourceId);
 
-/// <summary>Whether this replica holds the connection.</summary>
-/// <param name="Held">Whether it does.</param>
+/// <summary>Whether this instance holds the connection.</summary>
+/// <param name="Held">Whether it does. <c>connection.acquire</c> also says no when the instance held it before the call; no
+/// means "not now", so try again after a while.</param>
 public sealed record ConnectionHeldResponse(bool Held);
 
 /// <summary>A device command for the replica that holds the connection: <see cref="Command"/>, or

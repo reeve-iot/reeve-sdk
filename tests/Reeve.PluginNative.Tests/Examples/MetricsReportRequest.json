@@ -1,0 +1,51 @@
+{
+  "meters": [
+    {
+      "name": "Reeve.Plugins.Sonoff",
+      "instruments": [
+        {
+          "name": "requests",
+          "kind": "Counter",
+          "points": [
+            {
+              "value": 3,
+              "tags": {
+                "result": "ok",
+                "retry": false
+              }
+            }
+          ],
+          "integral": true,
+          "unit": "{request}",
+          "description": "Requests to devices.",
+          "tags": {
+            "mode": "lan"
+          }
+        },
+        {
+          "name": "latency",
+          "kind": "Histogram",
+          "points": [
+            {
+              "value": 12.5
+            },
+            {
+              "value": 80
+            }
+          ],
+          "integral": false,
+          "unit": "ms",
+          "bucketBoundaries": [
+            10,
+            50,
+            100
+          ]
+        }
+      ],
+      "version": "1.0.0",
+      "tags": {
+        "region": "eu"
+      }
+    }
+  ]
+}

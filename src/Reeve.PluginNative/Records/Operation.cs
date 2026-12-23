@@ -84,7 +84,9 @@ public sealed record MetricInstrument(string Name, MetricInstrumentKind Kind, IR
 /// <param name="Tags">Its tags.</param>
 public sealed record MetricPoint(double Value, IReadOnlyDictionary<string, JsonElement>? Tags = null);
 
-/// <summary>The proxy that requests to the outside go through.</summary>
+/// <summary>The SOCKS5 proxy with user name and password that connections to the outside go through. Give it the name of the
+/// target and not its address, since the permission is by name; its answer 2 means that the plugin was not given the host. The
+/// address can change: ask again after a connection to the proxy failed.</summary>
 /// <param name="Host">Its host.</param>
 /// <param name="Port">Its port.</param>
 /// <param name="Username">The user name for it.</param>

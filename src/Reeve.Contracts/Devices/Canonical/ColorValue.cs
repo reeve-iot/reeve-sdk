@@ -1,7 +1,7 @@
 namespace Reeve.Contracts.Devices.Canonical;
 
-/// <summary>Which colour representation a plugin treated as authoritative. Deliberately carries NO
-/// <c>JsonStringEnumConverter</c> — unlike its string-enum siblings, it serialises as its numeric ordinal.</summary>
+/// <summary>Which colour representation a plugin treated as authoritative. Unlike the other enums here it has no converter of its
+/// own: it is written as a number, unless the options of the serializer write enums by name.</summary>
 public enum ColorModel
 {
     /// <summary>sRGB 8-bit channels were authoritative.</summary>

@@ -1,0 +1,32 @@
+{
+  "deviceId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "fromUtc": "2026-01-02T03:04:05+00:00",
+  "toUtc": "2026-01-02T03:05:00+00:00",
+  "telemetry": [
+    {
+      "id": "7d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+      "recordedAtUtc": "2026-01-02T03:04:05+00:00",
+      "metricName": "temperature",
+      "numericValue": 21.5,
+      "unit": "°C",
+      "quality": "Good"
+    },
+    {
+      "id": "7d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+      "recordedAtUtc": "2026-01-02T03:04:05+00:00",
+      "metricName": "mode",
+      "textValue": "auto",
+      "boolValue": true
+    }
+  ],
+  "stateEvents": [
+    {
+      "id": "7d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+      "occurredAtUtc": "2026-01-02T03:04:05+00:00",
+      "stateProperty": "isOn",
+      "previousValue": "false",
+      "newValue": "true",
+      "eventSource": "Device"
+    }
+  ]
+}

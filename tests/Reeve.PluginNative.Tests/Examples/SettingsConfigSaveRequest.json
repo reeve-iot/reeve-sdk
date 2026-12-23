@@ -1,0 +1,11 @@
+{
+  "instanceId": "6f1c2a34-0b5d-4e6f-8a7b-9c0d1e2f3a4b",
+  "config": {
+    "region": "eu",
+    "password": "example"
+  },
+  "sensitiveFieldNames": [
+    "password"
+  ],
+  "updatedAtUtc": "2026-01-02T03:04:05+00:00"
+}

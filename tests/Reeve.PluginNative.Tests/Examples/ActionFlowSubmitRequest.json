@@ -1,0 +1,14 @@
+{
+  "actionId": "pair",
+  "flowId": "f-3",
+  "userId": "11111111-2222-3333-4444-555555555555",
+  "stepId": "confirm",
+  "answers": {
+    "seconds": 60
+  },
+  "priorStepAnswers": {
+    "start": {
+      "kind": "switch"
+    }
+  }
+}

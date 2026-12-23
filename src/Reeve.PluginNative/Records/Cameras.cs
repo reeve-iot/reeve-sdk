@@ -54,7 +54,8 @@ public sealed record CameraCanNegotiateResponse(bool CanNegotiate);
 
 /// <summary>Opens a WebRTC session.</summary>
 /// <param name="SourceId">The id the plugin gave the camera.</param>
-/// <param name="SessionId">The id of the session; signals in both directions carry it.</param>
+/// <param name="SessionId">The id of the session; signals in both directions carry it. <c>camera.signal</c> may use it before this
+/// operation is answered.</param>
 public sealed record CameraSessionOpenRequest(string SourceId, Guid SessionId);
 
 /// <summary>Whether a session was opened.</summary>
@@ -69,6 +70,7 @@ public sealed record CameraSessionOpenResponse(
 /// <param name="Signal">The signal.</param>
 public sealed record CameraSignalRequest(Guid SessionId, CameraSignal Signal);
 
-/// <summary>Closes a WebRTC session.</summary>
+/// <summary>Closes a WebRTC session. Sessions that are open when the instance stops are not closed one by one: end them in
+/// <c>stop</c>.</summary>
 /// <param name="SessionId">The session.</param>
 public sealed record CameraSessionCloseRequest(Guid SessionId);

@@ -50,6 +50,7 @@ npm install @reeve-iot/workload-client@<version>
 | `tests/` | Unit tests, the plugin fixtures they build and the helpers they share |
 | `samples/` | `HelloWorldPlugin` and the sample plugins the TestKit tests load |
 | `templates/` | The `dotnet new` plugin template |
+| `native/` | The C header, the operations and the link library of native plugins, with a guide for their authors |
 | `node/` | `@reeve-iot/workload-client`, a TypeScript port of the adapter session client |
 | `analyzers/` | The analyzer configuration of the published libraries and the analyzer that refuses comments |
 | `schemas/` | JSON schemas of the sidecar deployment section and the Reeve extension |

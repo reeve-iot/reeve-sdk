@@ -152,6 +152,7 @@ and stays out of the catalog.
 `tests/Reeve.Contracts.Tests` guards this: the capability-kind ordinals, the primary-constructor signature of every
 canonical record and of the records plugins construct, and the shape of `DeviceEventPayload.EventId`.
 `CanonicalCapabilityCatalog.g.cs` is generated from the canonical records and checked by `contracts-codegen check`.
+The generated files under `native/` are checked by `native-codegen check`.
 
 ## Releases
 

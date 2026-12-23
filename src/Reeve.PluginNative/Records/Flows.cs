@@ -8,7 +8,9 @@ namespace Reeve.PluginNative;
 /// <param name="UserId">Who goes through it.</param>
 /// <param name="StepId">The step that was answered.</param>
 /// <param name="Answers">The answers by field name.</param>
-/// <param name="PriorStepAnswers">The answers to the steps before, by step and field name.</param>
+/// <param name="PriorStepAnswers">The answers to the steps before, by step and field name. When an existing instance is
+/// configured again, its configuration is there under the step <c>__options_flow_prior__</c>, with <c>***REDACTED***</c> for each
+/// secret; a field that the flow finishes with that text keeps its value.</param>
 public sealed record ConfigFlowSubmitRequest(
     string FlowId,
     Guid UserId,

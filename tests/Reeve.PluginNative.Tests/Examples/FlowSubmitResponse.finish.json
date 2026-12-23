@@ -1,0 +1,7 @@
+{
+  "kind": "Finish",
+  "finalConfig": {
+    "region": "eu",
+    "port": 8081
+  }
+}

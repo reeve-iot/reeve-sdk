@@ -5,7 +5,7 @@
  * `libreeve.so.1`; the program runs next to the real library on the host, the SDK has a stub to link against.
  *
  * Everything beyond the life of an instance is an operation: a name, a request and an answer, both JSON. The host asks the
- * plugin through `call`, the plugin asks the host with `reeve_call`. The README beside this file lists the operations,
+ * plugin through `call`, the plugin asks the host with `reeve_call`. The README in the folder above lists the operations,
  * `operations.json` has a JSON schema for each.
  *
  * Rules that hold everywhere:
@@ -50,8 +50,10 @@ extern "C" {
 /*
  * Whom a call to the host is made for: an instance of the plugin, the plugin type, or one run of a block.
  *
- * The one of an instance lives until `destroy` returns, the one of a call without an instance until its reply is sent. A later
- * use returns REEVE_INVALID_STATE.
+ * `create` gets one for the instance, which lives until `destroy` returns. It is for all that is not part of a call. Every
+ * `call` gets one of its own, which lives until the reply is sent and carries that call: when the host gives the call up,
+ * `reeve_cancelled` says so and the calls made through it are cancelled too. For an operation of an instance it acts for that
+ * instance. A later use returns REEVE_INVALID_STATE.
  */
 typedef struct reeve_host reeve_host;
 
@@ -84,7 +86,8 @@ typedef struct reeve_plugin {
    * `start`, whose reply can say what went wrong. After a failure `host` is gone and `destroy` is not called. */
   int32_t (*create)(void *user, reeve_host *host, const char *config_json, void **instance);
 
-  /* Start and stop the instance; the answer is `{}` or NULL. After a `start` that failed `destroy` may come without `stop`. */
+  /* Start and stop the instance; the answer is `{}` or NULL. `stop` also ends the camera sessions and the connections of the
+   * instance. After a `start` that failed `destroy` may come without `stop`. */
   void (*start)(void *instance, reeve_reply *reply);
   void (*stop)(void *instance, reeve_reply *reply);
 
@@ -92,7 +95,8 @@ typedef struct reeve_plugin {
   void (*destroy)(void *instance);
 
   /* Answers the operation `operation`. `instance` is NULL for an operation of the type: a block, a config flow, an alert
-   * subscriber. `host` is the one to use for calls that belong to this operation. */
+   * subscriber. `host` is the one of this call; use it for all that belongs to the operation, and the one of `create` for what
+   * goes on after the reply. */
   void (*call)(void *user, void *instance, reeve_host *host, const char *operation, const char *request_json,
                reeve_reply *reply);
 } reeve_plugin;
@@ -119,9 +123,9 @@ void reeve_reply_ok(reeve_reply *reply, const char *response_json);
  * NULL. `details_json` is an object with more about it, or NULL; for REEVE_OP_BLOCK_EXECUTE it is a `BlockFailureDetails`. */
 void reeve_reply_fail(reeve_reply *reply, const char *code, const char *message, const char *details_json);
 
-/* Waits up to `wait_ms` milliseconds and returns 1 as soon as the work that `host` stands for is given up: a run or another
- * call without an instance was cancelled, or an instance is being stopped. Returns 0 when the time is over, a negative status
- * on failure. With 0 it only looks. */
+/* Waits up to `wait_ms` milliseconds and returns 1 as soon as the work that `host` stands for is given up: for the one of a
+ * `call` that this call was given up, for the one of `create` that the instance is being stopped. Returns 0 when the time is
+ * over, a negative status on failure. With 0 it only looks. */
 int32_t reeve_cancelled(reeve_host *host, int32_t wait_ms);
 
 /* Writes to the log of the host. `level` is one of the REEVE_LOG values. */
@@ -240,6 +244,7 @@ const char *reeve_sdk_version(void);
 #define REEVE_OP_PEERS_INVOKE "peers.invoke"
 #define REEVE_OP_NOTIFY_OUTPUTS "notify.outputs"
 #define REEVE_OP_NOTIFY_SEND "notify.send"
+#define REEVE_OP_NOTIFY_TEST "notify.test"
 #define REEVE_OP_ISSUE_RAISE "issue.raise"
 #define REEVE_OP_ISSUE_CLEAR "issue.clear"
 #define REEVE_OP_AUDIT_WRITE "audit.write"

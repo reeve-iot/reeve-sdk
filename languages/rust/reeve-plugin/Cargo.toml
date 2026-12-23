@@ -1,0 +1,36 @@
+[package]
+name = "reeve-plugin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Write Reeve plugins in Rust"
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["reeve", "smart-home", "plugin"]
+categories = ["api-bindings"]
+links = "reeve"
+
+[features]
+async = []
+harness = []
+http = ["dep:aws-lc-rs", "dep:rustls", "dep:rustls-native-certs", "dep:ureq", "dep:x509-parser"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+serde_path_to_error = "0.1"
+base64 = "0.22"
+jiff = { version = "1", default-features = false, features = ["std", "serde"] }
+uuid = { version = "1", features = ["serde"] }
+aws-lc-rs = { version = "1", optional = true }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"], optional = true }
+rustls-native-certs = { version = "0.8", optional = true }
+ureq = { version = "~3.6", default-features = false, features = ["gzip", "json", "socks-proxy"], optional = true }
+x509-parser = { version = "0.18", optional = true }
+
+[build-dependencies]
+cc = "1"
+
+[lints]
+workspace = true

@@ -13,6 +13,9 @@ public static class NativeJson
     /// <summary>The options that every record is written and read with.</summary>
     public static JsonSerializerOptions Options { get; } = CreateOptions();
 
+    /// <summary>The record that carries the state of each type of device, by the value of its member <c>type</c>.</summary>
+    public static IReadOnlyDictionary<DeviceType, Type> DeviceRecords => CanonicalDeviceConverter.Records;
+
     /// <summary>The JSON contract of a record.</summary>
     /// <typeparam name="T">The record.</typeparam>
     /// <returns>The contract.</returns>

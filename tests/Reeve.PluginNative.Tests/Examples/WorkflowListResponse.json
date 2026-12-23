@@ -1,0 +1,22 @@
+{
+  "workflows": [
+    {
+      "id": "7d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+      "name": "Night",
+      "description": "Closes the house.",
+      "hostMetadata": {
+        "icon": "moon"
+      },
+      "hasImportWarnings": true,
+      "importWarningsJson": "[]",
+      "updatedAtUtc": "2026-01-02T03:05:00+00:00",
+      "currentVersionNumber": 2,
+      "hasInputParameters": true,
+      "hasOutputParameters": false,
+      "lastExecutedAtUtc": "2026-01-02T03:04:05+00:00",
+      "executionCount": 7,
+      "lastExecutionStatus": "Completed",
+      "hasUnpublishedChanges": false
+    }
+  ]
+}

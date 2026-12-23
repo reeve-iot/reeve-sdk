@@ -1,0 +1,26 @@
+//! Compiles the C sources that the tests compare the crate with.
+
+const EXAMPLES: &str = "../../../tests/Reeve.PluginNative.Tests/Examples";
+
+fn main() -> std::io::Result<()> {
+    println!("cargo::rerun-if-changed=c");
+    println!("cargo::rerun-if-changed=../../../native/include/reeve.h");
+    cc::Build::new()
+        .include("../../../native/include")
+        .file("c/layout.c")
+        .warnings_into_errors(true)
+        .extra_warnings(true)
+        .compile("suite");
+    println!("cargo::rerun-if-changed={EXAMPLES}");
+    let mut tests = String::new();
+    for file in std::fs::read_dir(EXAMPLES)? {
+        let path = std::fs::canonicalize(file?.path())?;
+        let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        let record = name.split('.').next().unwrap_or_default();
+        if record != "Empty" && record != "NativeError" {
+            tests += &format!("({record}, {:?}),\n", path);
+        }
+    }
+    let target = std::path::Path::new(&std::env::var("OUT_DIR").unwrap_or_default()).join("examples.rs");
+    std::fs::write(target, format!("round_trips! {{ {tests} }}"))
+}

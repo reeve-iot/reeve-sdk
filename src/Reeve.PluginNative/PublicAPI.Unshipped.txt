@@ -1462,6 +1462,7 @@ const Reeve.PluginNative.NativeErrorCodes.Failed = "FAILED" -> string!
 const Reeve.PluginNative.NativeErrorCodes.Internal = "INTERNAL" -> string!
 const Reeve.PluginNative.NativeErrorCodes.InvalidArgument = "INVALID_ARGUMENT" -> string!
 const Reeve.PluginNative.NativeErrorCodes.InvalidJson = "INVALID_JSON" -> string!
+const Reeve.PluginNative.NativeErrorCodes.InvalidOperation = "INVALID_OPERATION" -> string!
 const Reeve.PluginNative.NativeErrorCodes.InvalidState = "INVALID_STATE" -> string!
 const Reeve.PluginNative.NativeErrorCodes.LimitReached = "LIMIT_REACHED" -> string!
 const Reeve.PluginNative.NativeErrorCodes.NotSupported = "NOT_SUPPORTED" -> string!
@@ -1471,6 +1472,7 @@ const Reeve.PluginNative.NativeErrorCodes.PeerFailed = "PEER_FAILED" -> string!
 const Reeve.PluginNative.NativeErrorCodes.PeerNotAvailable = "PEER_NOT_AVAILABLE" -> string!
 const Reeve.PluginNative.NativeErrorCodes.PermissionDenied = "PERMISSION_DENIED" -> string!
 const Reeve.PluginNative.NativeErrorCodes.ServiceUnavailable = "SERVICE_UNAVAILABLE" -> string!
+const Reeve.PluginNative.NativeErrorCodes.StorageHandleClosed = "STORAGE_HANDLE_CLOSED" -> string!
 const Reeve.PluginNative.NativeErrorCodes.StorageMigrating = "STORAGE_MIGRATING" -> string!
 const Reeve.PluginNative.NativeErrorCodes.StorageUnavailable = "STORAGE_UNAVAILABLE" -> string!
 const Reeve.PluginNative.NativeErrorCodes.Timeout = "TIMEOUT" -> string!
@@ -2135,6 +2137,7 @@ static Reeve.PluginNative.MetricsReportRequest.operator !=(Reeve.PluginNative.Me
 static Reeve.PluginNative.MetricsReportRequest.operator ==(Reeve.PluginNative.MetricsReportRequest? left, Reeve.PluginNative.MetricsReportRequest? right) -> bool
 static Reeve.PluginNative.NativeError.operator !=(Reeve.PluginNative.NativeError? left, Reeve.PluginNative.NativeError? right) -> bool
 static Reeve.PluginNative.NativeError.operator ==(Reeve.PluginNative.NativeError? left, Reeve.PluginNative.NativeError? right) -> bool
+static Reeve.PluginNative.NativeJson.DeviceRecords.get -> System.Collections.Generic.IReadOnlyDictionary<Reeve.Contracts.Devices.Canonical.DeviceType, System.Type!>!
 static Reeve.PluginNative.NativeJson.Info<T>() -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>!
 static Reeve.PluginNative.NativeJson.Options.get -> System.Text.Json.JsonSerializerOptions!
 static Reeve.PluginNative.NativeJson.Read<T>(string? json) -> T!
@@ -2218,6 +2221,7 @@ static Reeve.PluginNative.NativeOperations.NotificationSend.get -> Reeve.PluginN
 static Reeve.PluginNative.NativeOperations.NotificationTest.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.NotificationRequest!, Reeve.PluginNative.NotificationTestResponse!>!
 static Reeve.PluginNative.NativeOperations.NotifyOutputs.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.Empty!, Reeve.PluginNative.NotifyOutputsResponse!>!
 static Reeve.PluginNative.NativeOperations.NotifySend.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.NotifySendRequest!, Reeve.PluginNative.Empty!>!
+static Reeve.PluginNative.NativeOperations.NotifyTest.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.NotifySendRequest!, Reeve.PluginNative.NotificationTestResponse!>!
 static Reeve.PluginNative.NativeOperations.OAuthRefreshContext.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.Empty!, Reeve.PluginNative.OAuthRefreshContextResponse!>!
 static Reeve.PluginNative.NativeOperations.OAuthTokens.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.InstanceIdRequest!, Reeve.PluginNative.OAuthTokensResponse!>!
 static Reeve.PluginNative.NativeOperations.OnboardingComplete.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.OnboardingCompleteRequest!, Reeve.PluginAbstractions.Onboarding.CommissionResult!>!

@@ -36,7 +36,7 @@ public static class NativeStatus
 /// <summary>The codes of failures that the library and the host give.</summary>
 public static class NativeErrorCodes
 {
-    /// <summary>A pointer is NULL, a text is not UTF-8 or a number is out of range.</summary>
+    /// <summary>A pointer is NULL, a text is not UTF-8, a number is out of range, or the host refuses a value of the request.</summary>
     public const string InvalidArgument = "INVALID_ARGUMENT";
 
     /// <summary>A text is not JSON or lacks a required member.</summary>
@@ -44,6 +44,10 @@ public static class NativeErrorCodes
 
     /// <summary>The <c>reeve_host</c> is no longer alive, or the plugin already runs.</summary>
     public const string InvalidState = "INVALID_STATE";
+
+    /// <summary>The host cannot do it as things are, for example because the device, scene or workflow does not exist or the
+    /// device is offline.</summary>
+    public const string InvalidOperation = "INVALID_OPERATION";
 
     /// <summary>The library itself failed.</summary>
     public const string Internal = "INTERNAL";
@@ -54,7 +58,7 @@ public static class NativeErrorCodes
     /// <summary>The operation does not go with this kind of <c>reeve_host</c>.</summary>
     public const string WrongScope = "WRONG_SCOPE";
 
-    /// <summary>The caller gave up.</summary>
+    /// <summary>The caller gave up, or the call that the <c>reeve_host</c> belongs to was given up.</summary>
     public const string Cancelled = "CANCELLED";
 
     /// <summary>No answer came in time.</summary>
@@ -75,11 +79,15 @@ public static class NativeErrorCodes
     /// <summary>A limit of the host was reached; <see cref="LimitReachedDetails"/>.</summary>
     public const string LimitReached = "LIMIT_REACHED";
 
-    /// <summary><c>data.unprotect</c> got bytes that <c>data.protect</c> of this plugin did not make.</summary>
+    /// <summary><c>data.unprotect</c> got bytes that <c>data.protect</c> of the same instance did not make.</summary>
     public const string CryptographyFailed = "CRYPTOGRAPHY_FAILED";
 
     /// <summary>The object storage is being moved; try again later.</summary>
     public const string StorageMigrating = "STORAGE_MIGRATING";
+
+    /// <summary>The host closed the handle of a read, write or list, for example because it was unused for two minutes; do the
+    /// transfer again.</summary>
+    public const string StorageHandleClosed = "STORAGE_HANDLE_CLOSED";
 
     /// <summary>The object storage does not answer.</summary>
     public const string StorageUnavailable = "STORAGE_UNAVAILABLE";
