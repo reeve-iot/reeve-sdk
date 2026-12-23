@@ -286,6 +286,15 @@ returns `REEVE_INVALID_STATE`.
 that lists `input.command` takes commands. Name only what you answer. A name that the library does not know ends
 `reeve_run` with an error.
 
+Some operations belong together. Answer all of a group or none, otherwise `reeve_run` ends with an error:
+
+- `camera.session_open`, `camera.session_signal`, `camera.session_close`
+- `drain.capture`, `drain.restore`
+- `notification.send`, `notification.test`
+- `onboarding.context`, `onboarding.complete`
+
+A plugin that calls `devices.feed.subscribe` answers `feed.event`.
+
 `facts_json` holds the few facts that are not operations. It is a `NativePluginFacts` object, and `NULL` when you need none
 of them:
 
@@ -409,7 +418,7 @@ The host asks, the plugin answers in `call`. The records are in `$defs` of `oper
 | `repair_flow.start` | instance, type | `RepairFlowStartRequest` | `ConfigFlowStep` | 1.14.0 | Gives the first step of a repair flow. |
 | `repair_flow.submit` | instance, type | `RepairFlowSubmitRequest` | `FlowSubmitResponse` | 1.14.0 | Takes the answers to a step of a repair flow. |
 | `action_flow.start` | instance | `ActionFlowStartRequest` | `ConfigFlowStep` | 1.14.0 | Gives the first step of an action of the instance. |
-| `action_flow.submit` | instance | `ActionFlowSubmitRequest` | `FlowSubmitResponse` | 1.14.0 | Takes the answers to a step of an action. |
+| `action_flow.submit` | instance | `ActionFlowSubmitRequest` | `FlowSubmitResponse` | 1.14.0 | Takes the answers to a step of an action. Its host acts for the flow: connection.* and devices.feed.* need the host of create. |
 | `action_flow.ended` | instance | `ActionFlowEndedRequest` | `{}` | 1.14.0 | Tells that an action ended without a result. |
 | `notification.send` | instance | `NotificationRequest` | `{}` | 1.14.0 | Sends a notification to people. Fails when a channel did not take it or none applied; the host then sends it again, for up to 24 hours. |
 | `notification.test` | instance | `NotificationRequest` | `NotificationTestResponse` | 1.14.0 | Sends a test notification and says how each channel did; a channel that failed is no failure of the operation. |
@@ -450,7 +459,7 @@ The plugin asks with `reeve_call` or `reeve_call_async`, the host answers.
 | `device.capabilities` | instance, type | `DeviceCapabilitiesRequest` | `{}` | 1.14.0 | Reports what a device can do now, when that changed; of the type only a repair flow can. |
 | `device.availability` | instance, type | `DeviceAvailabilityRequest` | `{}` | 1.14.0 | Reports whether a device is reachable; of the type only a repair flow can. |
 | `device.event` | instance, type | `DeviceEventRequest` | `{}` | 1.14.0 | Reports a momentary event, such as a pressed button; of the type only a repair flow can. |
-| `health.report` | instance | `HealthReport` | `{}` | 1.14.0 | Reports how the instance is doing, as soon as that changes. |
+| `health.report` | instance | `HealthReport` | `{}` | 1.14.0 | Reports how the instance is doing, as soon as that changes. Fails with INVALID_OPERATION when the plugin answers health.get: it is asked then. |
 | `devices.list` | any | `{}` | `DeviceListResponse` | 1.14.0 | Lists the devices the plugin may see. |
 | `devices.get` | any | `DeviceIdRequest` | `DeviceGetResponse` | 1.14.0 | Gives one device in detail. |
 | `devices.list_for_user` | any | `UserIdRequest` | `DeviceListResponse` | 1.14.0 | Lists the devices a user may see. |

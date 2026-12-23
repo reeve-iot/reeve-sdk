@@ -284,7 +284,7 @@
         "instance"
       ],
       "since": "1.14.0",
-      "summary": "Takes the answers to a step of an action.",
+      "summary": "Takes the answers to a step of an action. Its host acts for the flow: connection.* and devices.feed.* need the host of create.",
       "request": {
         "$ref": "#/$defs/ActionFlowSubmitRequest"
       },
@@ -742,7 +742,7 @@
         "instance"
       ],
       "since": "1.14.0",
-      "summary": "Reports how the instance is doing, as soon as that changes.",
+      "summary": "Reports how the instance is doing, as soon as that changes. Fails with INVALID_OPERATION when the plugin answers health.get: it is asked then.",
       "request": {
         "$ref": "#/$defs/HealthReport"
       },

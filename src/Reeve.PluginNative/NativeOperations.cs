@@ -73,7 +73,7 @@ public static class NativeOperations
         Plugin<ActionFlowStartRequest, ConfigFlowStep>("action_flow.start", Instance, "Gives the first step of an action of the instance.");
 
     public static NativeOperation<ActionFlowSubmitRequest, FlowSubmitResponse> ActionFlowSubmit { get; } =
-        Plugin<ActionFlowSubmitRequest, FlowSubmitResponse>("action_flow.submit", Instance, "Takes the answers to a step of an action.");
+        Plugin<ActionFlowSubmitRequest, FlowSubmitResponse>("action_flow.submit", Instance, "Takes the answers to a step of an action. Its host acts for the flow: connection.* and devices.feed.* need the host of create.");
 
     public static NativeOperation<ActionFlowEndedRequest, Empty> ActionFlowEnded { get; } =
         Plugin<ActionFlowEndedRequest, Empty>("action_flow.ended", Instance, "Tells that an action ended without a result.");
@@ -163,7 +163,7 @@ public static class NativeOperations
         Host<DeviceEventRequest, Empty>("device.event", Instance | NativeScopes.Type, "Reports a momentary event, such as a pressed button; of the type only a repair flow can.");
 
     public static NativeOperation<HealthReport, Empty> HealthReport { get; } =
-        Host<HealthReport, Empty>("health.report", Instance, "Reports how the instance is doing, as soon as that changes.");
+        Host<HealthReport, Empty>("health.report", Instance, "Reports how the instance is doing, as soon as that changes. Fails with INVALID_OPERATION when the plugin answers health.get: it is asked then.");
 
     public static NativeOperation<Empty, DeviceListResponse> DevicesList { get; } =
         Host<Empty, DeviceListResponse>("devices.list", Any, "Lists the devices the plugin may see.");

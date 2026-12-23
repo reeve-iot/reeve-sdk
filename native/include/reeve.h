@@ -55,8 +55,9 @@ extern "C" {
  * `create` gets one for the instance, which lives until `destroy` returns. It is for all that is not part of a call. Every
  * `call` gets one of its own, which lives until the reply is sent and carries that call: when the host gives the call up,
  * `reeve_cancelled` says so and the calls made through it are cancelled too. For an operation of an instance it acts for that
- * instance. The one of REEVE_OP_ALERT_SUBSCRIBE stands for the subscription: it lives on until REEVE_OP_ALERT_UNSUBSCRIBE of it is
- * answered or the subscribing failed. A later use returns REEVE_INVALID_STATE.
+ * instance, except for REEVE_OP_ACTION_FLOW_SUBMIT: there it acts for the flow, and `connection.*` and `devices.feed.*` need the
+ * one of `create`. The one of REEVE_OP_ALERT_SUBSCRIBE stands for the subscription: it lives on until REEVE_OP_ALERT_UNSUBSCRIBE of
+ * it is answered or the subscribing failed. A later use returns REEVE_INVALID_STATE.
  */
 typedef struct reeve_host reeve_host;
 

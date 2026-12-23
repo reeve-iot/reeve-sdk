@@ -105,8 +105,8 @@ impl<'a> CallHost<'a> {
         self.call_async("device.event", request)
     }
 
-    /// Reports how the instance is doing, as soon as that changes. This is `health.report`, since SDK 1.14.0. It needs
-    /// the host of an instance.
+    /// Reports how the instance is doing, as soon as that changes. Fails with INVALID_OPERATION when the plugin answers
+    /// health.get: it is asked then. This is `health.report`, since SDK 1.14.0. It needs the host of an instance.
     pub fn health_report(&self, request: &HealthReport) -> Result<()> {
         self.call("health.report", request)
     }
@@ -1387,7 +1387,8 @@ impl<P: Plugin> PluginType<P> {
         self.on_instance("action_flow.start", handler)
     }
 
-    /// Takes the answers to a step of an action. This is `action_flow.submit`, since SDK 1.14.0.
+    /// Takes the answers to a step of an action. Its host acts for the flow: connection.* and devices.feed.* need the
+    /// host of create. This is `action_flow.submit`, since SDK 1.14.0.
     #[must_use]
     pub fn action_flow_submit(
         self,
