@@ -16,6 +16,7 @@ public static class NativeBuildCheck
     private const string HostLibraryPrefix = "libreeve.so";
     private const string GlibcVersionPrefix = "GLIBC_";
     private const string Damaged = "is a damaged ELF file";
+    private const string OtherArchitecture = "is built for another architecture";
 
     private readonly record struct Platform(ushort Machine, string Interpreter);
 
@@ -23,7 +24,7 @@ public static class NativeBuildCheck
     /// <param name="files">The files of the build, as <see cref="PluginBuildDigest.Files"/> returns them.</param>
     /// <param name="executable">The <c>executable</c> of the manifest.</param>
     /// <param name="runtimeIdentifier">The <c>runtimeIdentifier</c> of the build, one of <see cref="PluginRuntimeIdentifiers.All"/>.</param>
-    /// <returns>The reason, or <see langword="null"/> when the executable is a dynamically linked glibc program for that platform that needs <see cref="HostLibrary"/>, neither it nor a library in the build needs a newer glibc than <see cref="HostGlibc"/>, and no file is a copy of the host library.</returns>
+    /// <returns>The reason, or <see langword="null"/> when the executable is a dynamically linked glibc program for that platform that needs <see cref="HostLibrary"/>, neither it nor a library in the build needs a newer glibc than <see cref="HostGlibc"/>, no library the executable needs is built for another architecture, and no file is a copy of the host library.</returns>
     public static string? Refusal(IReadOnlyList<PluginBuildFile> files, string executable, string runtimeIdentifier)
     {
         ArgumentNullException.ThrowIfNull(files);
@@ -33,11 +34,13 @@ public static class NativeBuildCheck
             return $"The {runtimeIdentifier} build contains '{library.RelativePath}'. The plugin host provides that library; remove the file.";
         if (files.FirstOrDefault(file => file.RelativePath == executable) is not { } program)
             return $"The {runtimeIdentifier} build has no file '{executable}' at its top.";
-        if (ProgramProblem(File.ReadAllBytes(program.FullPath), platform) is { } problem)
+        var content = File.ReadAllBytes(program.FullPath);
+        if (ProgramProblem(content, platform) is { } problem)
             return $"The executable '{executable}' of the {runtimeIdentifier} build {problem}.";
 
+        var needed = ElfFile.Read(content)!.NeededLibraries;
         return files.Where(file => file != program)
-            .Select(file => LibraryProblem(file.FullPath, platform) is { } fault
+            .Select(file => LibraryProblem(file.FullPath, platform, needed) is { } fault
                 ? $"The library '{file.RelativePath}' of the {runtimeIdentifier} build {fault}."
                 : null)
             .FirstOrDefault(refusal => refusal is not null);
@@ -55,7 +58,7 @@ public static class NativeBuildCheck
         if (!ElfFile.IsElf(file))
             return "is not an ELF program";
         if (!ElfFile.IsFor(file, platform.Machine))
-            return "is built for another architecture";
+            return OtherArchitecture;
         if (ElfFile.Read(file) is not { } program)
             return Damaged;
         if (program.Interpreter is not { } loader)
@@ -67,13 +70,15 @@ public static class NativeBuildCheck
             : $"does not need {HostLibrary}; link it against that library";
     }
 
-    private static string? LibraryProblem(string path, Platform platform)
+    private static string? LibraryProblem(string path, Platform platform, IReadOnlyList<string> needed)
     {
         Span<byte> start = stackalloc byte[64];
         using (var stream = File.OpenRead(path))
             start = start[..stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false)];
-        if (!ElfFile.IsElf(start) || !ElfFile.IsFor(start, platform.Machine))
+        if (!ElfFile.IsElf(start))
             return null;
+        if (!ElfFile.IsFor(start, platform.Machine))
+            return needed.Contains(Path.GetFileName(path)) ? OtherArchitecture : null;
         return ElfFile.Read(File.ReadAllBytes(path)) is { } library ? GlibcProblem(library) : Damaged;
     }
 

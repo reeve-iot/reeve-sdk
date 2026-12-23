@@ -15,6 +15,9 @@ internal static class NativeBuilds
     public const string DeclarationRequired =
         "The manifest of a native plugin requires a 'declared' section, written by its author: the tool cannot read from a program what it declares.";
 
+    public const string NothingDeclared = "The 'declared' section names no plugin type, no workflow block and no alert subscriber.";
+    private const string ManifestName = "reeve-plugin.json";
+
     public static bool AreDeclaredIn(string manifestPath)
     {
         try
@@ -56,6 +59,12 @@ internal static class NativeBuilds
         {
             throw new NativeBuildException($"The {build.RuntimeIdentifier} build: {ex.Message}");
         }
+        if (files.FirstOrDefault(file => PluginReleaseFiles.IsDebugSymbols(file.RelativePath)) is { } symbols)
+            throw new NativeBuildException(
+                $"The {build.RuntimeIdentifier} build contains '{symbols.RelativePath}'. The host leaves *.pdb files out, so the signature would not match; remove the file.");
+        if (files.FirstOrDefault(file => Path.GetFileName(file.RelativePath).Equals(ManifestName, StringComparison.OrdinalIgnoreCase)) is { } manifest)
+            throw new NativeBuildException(
+                $"The {build.RuntimeIdentifier} build contains '{manifest.RelativePath}'. The host refuses a manifest inside a build; remove the file.");
         return NativeBuildCheck.Refusal(files, executable, build.RuntimeIdentifier) is { } refusal
             ? throw new NativeBuildException(refusal)
             : files;
@@ -90,9 +99,15 @@ internal static class NativeBuilds
     {
         using var document = JsonDocument.Parse(manifest.ToJsonString());
         var reading = ManifestDeclarationReader.Read(document.RootElement, pluginTypeId);
-        return reading.Declaration ?? throw new NativeBuildException(
+        var declaration = reading.Declaration ?? throw new NativeBuildException(
             reading.Problem is { } problem ? $"{PluginManifestReasons.InvalidDeclaration}: {problem}" : DeclarationRequired);
+        return DeclaresNothing(declaration)
+            ? throw new NativeBuildException($"{PluginManifestReasons.InvalidDeclaration}: {NothingDeclared}")
+            : declaration;
     }
+
+    public static bool DeclaresNothing(PluginDeclaration declaration) =>
+        declaration is { Factory: null, Parts: { Blocks.Count: 0, AlertSubscribers.Count: 0 } };
 
     public static void Stage(NativeBuildDirectory build, string target, NativePluginFile description)
     {

@@ -12,6 +12,7 @@ internal sealed class ElfFile
     private const int NeededVersionSize = 16;
     private const int LongestName = 4096;
     private const int MostNames = 4096;
+    private const int MostVersionRecords = 16384;
 
     private readonly record struct Segment(uint Type, ulong Offset, ulong Address, ulong FileSize);
 
@@ -19,6 +20,7 @@ internal sealed class ElfFile
     private readonly List<Segment> segments = [];
     private readonly List<string> neededLibraries = [];
     private readonly List<string> neededVersions = [];
+    private int versionRecords;
 
     private ElfFile(byte[] file)
     {
@@ -99,6 +101,7 @@ internal sealed class ElfFile
         for (var remaining = fileCount; remaining > 0; remaining--)
         {
             _ = table[..NeededFileSize];
+            CountVersionRecord();
             var versionCount = BinaryPrimitives.ReadUInt16LittleEndian(table[2..]);
             if (versionCount > 0)
                 ReadVersionsOfOneFile(table[checked((int)BinaryPrimitives.ReadUInt32LittleEndian(table[8..]))..], versionCount, texts);
@@ -114,6 +117,7 @@ internal sealed class ElfFile
         for (var remaining = count; remaining > 0; remaining--)
         {
             _ = table[..NeededVersionSize];
+            CountVersionRecord();
             if ((BinaryPrimitives.ReadUInt16LittleEndian(table[4..]) & Weak) == 0)
                 Add(neededVersions, texts, BinaryPrimitives.ReadUInt32LittleEndian(table[8..]));
             var next = BinaryPrimitives.ReadUInt32LittleEndian(table[12..]);
@@ -121,6 +125,9 @@ internal sealed class ElfFile
             table = table[checked((int)next)..];
         }
     }
+
+    private void CountVersionRecord() =>
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(++versionRecords, MostVersionRecords);
 
     private static void Add(List<string> names, ReadOnlySpan<byte> texts, ulong at)
     {

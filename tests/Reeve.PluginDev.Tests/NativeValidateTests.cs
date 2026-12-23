@@ -59,6 +59,62 @@ public sealed class NativeValidateTests
     }
 
     [Theory]
+    [InlineData("acme-lamp.pdb", "leaves *.pdb files out")]
+    [InlineData("assets/reeve-plugin.json", "'assets/reeve-plugin.json'")]
+    [InlineData("Reeve-Plugin.json", "'Reeve-Plugin.json'")]
+    public async Task A_file_that_the_host_drops_or_refuses_is_rejected(string path, string detail)
+    {
+        var file = Path.Combine(plugin.BuildOf("linux-x64"), path);
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        await File.WriteAllTextAsync(file, "{}");
+
+        await RejectsAsync("preflight_native_build_invalid", detail);
+        var packed = await plugin.PackAsync();
+        packed.ExitCode.Should().NotBe(0);
+        packed.Error.Should().Contain(detail);
+    }
+
+    [Fact]
+    public async Task A_declaration_that_names_nothing_is_rejected()
+    {
+        plugin.Edit(manifest =>
+        {
+            manifest["declared"]!["factory"] = null;
+            manifest["declared"]!["parts"]!["blocks"] = new JsonArray();
+        });
+
+        await RejectsAsync("invalid_declaration", "names no plugin type");
+        (await plugin.PackAsync()).Error.Should().Contain("names no plugin type");
+    }
+
+    [Fact]
+    public Task A_host_token_for_a_field_that_does_not_exist_is_rejected()
+    {
+        plugin.Edit(manifest =>
+        {
+            manifest["hosts"] = new JsonArray("config:nosuch:host");
+            manifest["declared"]!["factory"]!["requestedHosts"] = new JsonArray("config:nosuch:host");
+        });
+
+        return RejectsAsync("invalid_manifest", "UndeclaredField");
+    }
+
+    [Theory]
+    [InlineData("samples/native-c")]
+    [InlineData("languages/rust/example")]
+    public async Task The_manifest_of_a_sample_is_valid(string sample)
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "Reeve.Sdk.slnx"))) root = Path.GetDirectoryName(root)!;
+        var manifest = Path.Combine(root, sample, "reeve-plugin.json");
+        var executable = JsonNode.Parse(await File.ReadAllTextAsync(manifest))!["executable"]!.GetValue<string>();
+        foreach (var platform in new[] { "linux-x64", "linux-arm64" })
+            await File.WriteAllBytesAsync(Path.Combine(plugin.BuildOf(platform), executable), NativePrograms.ForPlugin(platform));
+
+        (await NativePluginSource.ValidateAsync(manifest, plugin.BothBuilds)).ExitCode.Should().Be(0);
+    }
+
+    [Theory]
     [InlineData("2.0.0", "sdk_major_mismatch")]
     [InlineData("1.99.0", "sdk_too_old")]
     [InlineData(null, "sdk_floor_missing")]

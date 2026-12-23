@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using Reeve.PluginDev.Preflight;
 using Reeve.PluginPackaging;
+using Reeve.PluginPackaging.Hosts;
 
 namespace Reeve.PluginDev;
 
@@ -25,6 +26,12 @@ internal static class NativeValidation
         {
             return new PreflightValidationFailure(ex.Reason, [ex.Message]);
         }
+
+        if (NativeBuilds.DeclaresNothing(document.Declared!))
+            return new PreflightValidationFailure(PluginManifestReasons.InvalidDeclaration, [NativeBuilds.NothingDeclared]);
+        if (PluginConfigHostToken.AnyIn(document.Permissions.Hosts)
+            && PluginConfigHostToken.DeclaredFaults(document.Declared!.Factory, document.PluginTypeId, document.Permissions.Hosts) is { Count: > 0 } faults)
+            return new PreflightValidationFailure(PluginManifestReasons.InvalidManifest, [.. faults.Select(fault => $"{fault.Code}: {fault.Message}")]);
 
         foreach (var build in document.Builds!)
             if (SdkCompatibility.JudgeBuild(providedSdk, build) is { IsCompatible: false } verdict)

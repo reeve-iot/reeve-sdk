@@ -86,6 +86,7 @@ jobs:
               - 'tools/**'
               - 'schemas/**'
               - 'native/**'
+              - 'languages/rust/example/reeve-plugin.json'
               - 'node/tools/**'
               - 'node/package.json'
               - 'node/package-lock.json'

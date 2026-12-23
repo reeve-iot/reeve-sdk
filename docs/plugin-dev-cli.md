@@ -371,7 +371,7 @@ The manifest `pack` writes keeps these members, without `minSdkVersion`, and add
 ]
 ```
 
-An older Reeve that does not know native plugins refuses such a manifest as `invalid_manifest`.
+An older Reeve that does not know native plugins refuses such a manifest as `invalid_build`.
 
 #### Signing is not optional
 

@@ -122,6 +122,65 @@ public sealed class NativeBuildCheckTests
     }
 
     [Fact]
+    public async Task A_library_whose_version_records_overlap_is_refused_at_once()
+    {
+        File.WriteAllBytes(Path.Combine(build, "libextra.so"), WithOverlappingVersionRecords(8 << 20));
+
+        var refusal = await Task.Run(() => Refusal(NativePrograms.ForPlugin("linux-x64"))).WaitAsync(TimeSpan.FromSeconds(10));
+
+        refusal.Should().Contain("'libextra.so'").And.Contain("damaged");
+    }
+
+    private static byte[] WithOverlappingVersionRecords(int length)
+    {
+        const int Dynamic = 176, Records = 256;
+        const ulong StringTable = 5, VersionTable = 0x6ffffffe, VersionTableCount = 0x6fffffff;
+        var library = new byte[length];
+        "\u007fELF\u0002\u0001"u8.CopyTo(library);
+        BinaryPrimitives.WriteUInt16LittleEndian(library.AsSpan(18), 62);
+        BinaryPrimitives.WriteUInt64LittleEndian(library.AsSpan(32), 64);
+        BinaryPrimitives.WriteUInt16LittleEndian(library.AsSpan(56), 2);
+        WriteSegment(64, 1, 0, length);
+        WriteSegment(120, 2, Dynamic, 48);
+        WriteEntry(Dynamic, StringTable, 0);
+        WriteEntry(Dynamic + 16, VersionTable, Records);
+        WriteEntry(Dynamic + 32, VersionTableCount, uint.MaxValue);
+        for (var at = Records; at + 16 <= length; at += 16)
+        {
+            BinaryPrimitives.WriteUInt16LittleEndian(library.AsSpan(at + 2), ushort.MaxValue);
+            BinaryPrimitives.WriteUInt16LittleEndian(library.AsSpan(at + 4), 2);
+            BinaryPrimitives.WriteUInt32LittleEndian(library.AsSpan(at + 8), 16);
+            BinaryPrimitives.WriteUInt32LittleEndian(library.AsSpan(at + 12), 16);
+        }
+        return library;
+
+        void WriteSegment(int at, uint type, ulong offset, int size)
+        {
+            BinaryPrimitives.WriteUInt32LittleEndian(library.AsSpan(at), type);
+            BinaryPrimitives.WriteUInt64LittleEndian(library.AsSpan(at + 8), offset);
+            BinaryPrimitives.WriteUInt64LittleEndian(library.AsSpan(at + 16), offset);
+            BinaryPrimitives.WriteUInt64LittleEndian(library.AsSpan(at + 32), (ulong)size);
+        }
+
+        void WriteEntry(int at, ulong tag, ulong value)
+        {
+            BinaryPrimitives.WriteUInt64LittleEndian(library.AsSpan(at), tag);
+            BinaryPrimitives.WriteUInt64LittleEndian(library.AsSpan(at + 8), value);
+        }
+    }
+
+    [Fact]
+    public void A_library_for_another_architecture_is_refused_when_the_program_needs_it()
+    {
+        var foreign = NativePrograms.LibraryForGlibc("linux-arm64", "2.17");
+        File.WriteAllBytes(Path.Combine(build, "libextra.so"), foreign);
+        Refusal(NativePrograms.ForPlugin("linux-x64")).Should().BeNull();
+
+        File.WriteAllBytes(Path.Combine(build, "libc.so.6"), foreign);
+        Refusal(NativePrograms.ForGlibc("linux-x64", "2.17")).Should().Contain("'libc.so.6'").And.Contain("another architecture");
+    }
+
+    [Fact]
     public void Damaged_bytes_anywhere_in_a_program_never_escape_as_an_exception()
     {
         var program = NativePrograms.ForGlibc("linux-x64", "2.17");

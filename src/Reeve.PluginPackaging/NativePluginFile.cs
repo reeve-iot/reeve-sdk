@@ -26,8 +26,13 @@ public sealed record NativePluginFile(string PluginTypeId, string Version, strin
     /// <summary>Reads the file of a build directory.</summary>
     /// <param name="buildDirectory">The build directory.</param>
     /// <exception cref="PluginManifestException">The content is not a valid file of this kind.</exception>
-    public static NativePluginFile ReadFrom(string buildDirectory) =>
-        Parse(File.ReadAllText(Path.Combine(buildDirectory, FileName)));
+    public static NativePluginFile ReadFrom(string buildDirectory)
+    {
+        var file = new FileInfo(Path.Combine(buildDirectory, FileName));
+        return file.Length <= PluginManifestLimits.MaxManifestBytes
+            ? Parse(File.ReadAllText(file.FullName))
+            : throw Invalid($"it is larger than {PluginManifestLimits.MaxManifestBytes} bytes");
+    }
 
     /// <summary>Reads the text of the file.</summary>
     /// <param name="json">The decoded text.</param>
@@ -40,22 +45,8 @@ public sealed record NativePluginFile(string PluginTypeId, string Version, strin
 
         using (document)
         {
-            var root = document.RootElement;
-            if (root.ValueKind != JsonValueKind.Object)
-                throw Invalid("it is not an object");
-            if (!root.TryGetProperty("schemaVersion", out var schema) || schema.ValueKind != JsonValueKind.Number
-                || !schema.TryGetInt32(out var schemaVersion) || schemaVersion < CurrentSchemaVersion)
-                throw Invalid($"'schemaVersion' is not a number of at least {CurrentSchemaVersion}");
-
-            var pluginTypeId = Text(root, "pluginTypeId");
-            var version = Text(root, "version");
-            var executable = Text(root, "executable");
-            if (!PluginManifestReader.IsExecutableName(executable))
-                throw Invalid($"'executable' is not a file name: '{executable}'");
-            var declared = ManifestDeclarationReader.Read(root, pluginTypeId);
-            return new NativePluginFile(pluginTypeId, version, executable,
-                declared.Declaration ?? throw new PluginManifestException(
-                    PluginManifestReasons.InvalidDeclaration, declared.Problem ?? $"{FileName} has no '{PluginDeclarationSchema.Member}' section."));
+            try { return Read(document.RootElement); }
+            catch (InvalidOperationException ex) { throw Invalid("it holds text that is not Unicode", ex); }
         }
     }
 
@@ -87,6 +78,25 @@ public sealed record NativePluginFile(string PluginTypeId, string Version, strin
     /// <summary>Writes the file into a build directory.</summary>
     /// <param name="buildDirectory">The build directory.</param>
     public void WriteTo(string buildDirectory) => File.WriteAllText(Path.Combine(buildDirectory, FileName), ToJson());
+
+    private static NativePluginFile Read(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object)
+            throw Invalid("it is not an object");
+        if (!root.TryGetProperty("schemaVersion", out var schema) || schema.ValueKind != JsonValueKind.Number
+            || !schema.TryGetInt32(out var schemaVersion) || schemaVersion < CurrentSchemaVersion)
+            throw Invalid($"'schemaVersion' is not a number of at least {CurrentSchemaVersion}");
+
+        var pluginTypeId = Text(root, "pluginTypeId");
+        var version = Text(root, "version");
+        var executable = Text(root, "executable");
+        if (!PluginManifestReader.IsExecutableName(executable))
+            throw Invalid($"'executable' is not a file name: '{executable}'");
+        var declared = ManifestDeclarationReader.Read(root, pluginTypeId);
+        return new NativePluginFile(pluginTypeId, version, executable,
+            declared.Declaration ?? throw new PluginManifestException(
+                PluginManifestReasons.InvalidDeclaration, declared.Problem ?? $"{FileName} has no '{PluginDeclarationSchema.Member}' section."));
+    }
 
     private static string Text(JsonElement root, string name) =>
         root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String && value.GetString() is { } text

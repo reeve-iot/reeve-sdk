@@ -59,6 +59,19 @@ public sealed class NativePluginFileTests
         Refusal(json).Reason.Should().Be(PluginManifestReasons.InvalidManifest);
 
     [Fact]
+    public void Text_that_is_not_Unicode_is_refused() =>
+        Refusal(Sample().ToJson().Replace("\"demo\"", "\"\\ud800\"", StringComparison.Ordinal)).Reason.Should().Be(PluginManifestReasons.InvalidManifest);
+
+    [Fact]
+    public void A_file_larger_than_a_manifest_may_be_is_refused()
+    {
+        var directory = Directory.CreateTempSubdirectory("native-file-").FullName;
+        File.WriteAllText(Path.Combine(directory, NativePluginFile.FileName), Sample().ToJson() + new string(' ', 1024 * 1024));
+
+        FluentActions.Invoking(() => NativePluginFile.ReadFrom(directory)).Should().Throw<PluginManifestException>().WithMessage("*larger than*");
+    }
+
+    [Fact]
     public void An_executable_outside_the_build_is_refused() =>
         Refusal((Sample() with { Executable = "../demo" }).ToJson()).Message.Should().Contain("executable");
 }
