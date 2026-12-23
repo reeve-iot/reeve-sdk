@@ -4,6 +4,7 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Condvar, LazyLock, Mutex};
 use std::time::Duration;
 
+use super::calls::Ticket;
 use super::{State, locked};
 use crate::{Error, Result, sys};
 
@@ -11,9 +12,14 @@ static NEXT: AtomicUsize = AtomicUsize::new(1);
 static HOSTS: LazyLock<Mutex<HashMap<usize, Arc<Scope>>>> = LazyLock::new(Mutex::default);
 static REPLIES: LazyLock<Mutex<HashMap<usize, Reply>>> = LazyLock::new(Mutex::default);
 
+pub(super) fn next_id() -> usize {
+    NEXT.fetch_add(1, Ordering::Relaxed)
+}
+
 struct Reply {
     answer: Sender<Result<String>>,
     host: Option<Arc<HostHandle>>,
+    ticket: Arc<Ticket>,
 }
 
 pub(super) struct Scope {
@@ -40,7 +46,7 @@ pub(super) struct HostHandle(usize);
 
 impl HostHandle {
     pub(super) fn open(state: &Arc<State>) -> Self {
-        let id = NEXT.fetch_add(1, Ordering::Relaxed);
+        let id = next_id();
         let scope = Scope {
             state: state.clone(),
             cancelled: Mutex::new(false),
@@ -72,16 +78,17 @@ impl Drop for HostHandle {
     }
 }
 
-pub(super) fn open_reply(answer: Sender<Result<String>>, host: Option<Arc<HostHandle>>) -> usize {
-    let id = NEXT.fetch_add(1, Ordering::Relaxed);
-    locked(&REPLIES).insert(id, Reply { answer, host });
+pub(super) fn open_reply(answer: Sender<Result<String>>, host: Option<Arc<HostHandle>>, ticket: Arc<Ticket>) -> usize {
+    let id = next_id();
+    locked(&REPLIES).insert(id, Reply { answer, host, ticket });
     id
 }
 
 pub(super) fn close_reply(raw: *mut sys::reeve_reply, result: Result<String>) {
     let reply = locked(&REPLIES).remove(&raw.addr());
-    if let Some(Reply { answer, host }) = reply {
+    if let Some(Reply { answer, host, ticket }) = reply {
         drop(host);
         let _ = answer.send(result);
+        drop(ticket);
     }
 }

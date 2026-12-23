@@ -63,7 +63,7 @@ impl<'a> CallHost<'a> {
         R: DeserializeOwned,
     {
         let name = operation.to_owned();
-        let begun = json::write(request).and_then(|request| self.begin(operation, &request));
+        let begun = json::write_request(operation, request).and_then(|request| self.begin(operation, &request));
         async move { json::response(&name, &begun?.await?) }
     }
 

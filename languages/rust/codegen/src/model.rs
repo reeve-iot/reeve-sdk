@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
 
@@ -6,6 +6,7 @@ pub(crate) struct Api {
     pub(crate) operations: Vec<Operation>,
     pub(crate) types: BTreeMap<String, Type>,
     pub(crate) error_codes: Vec<(String, String)>,
+    pub(crate) received: BTreeSet<String>,
 }
 
 pub(crate) struct Operation {
@@ -69,7 +70,7 @@ pub(crate) fn read(document: &Value) -> Read<Api> {
     }
     remove_tags(&mut types);
     let operations = document["operations"].as_array().ok_or("operations is missing")?;
-    let operations = operations.iter().map(read_operation).collect::<Read<_>>()?;
+    let operations = operations.iter().map(read_operation).collect::<Read<Vec<_>>>()?;
     let code = |code: &Value| Some((code["code"].as_str()?.to_owned(), doc(code)));
     let error_codes = document["errorCodes"].as_array().ok_or("errorCodes is missing")?;
     let error_codes = error_codes
@@ -77,11 +78,52 @@ pub(crate) fn read(document: &Value) -> Read<Api> {
         .map(code)
         .collect::<Option<_>>()
         .ok_or("an error has no code")?;
+    let details = document["errorDetails"].as_object().ok_or("errorDetails is missing")?;
+    let mut received = BTreeSet::new();
+    for name in details.values().filter_map(reference) {
+        add_received(&types, &name, &mut received);
+    }
+    for operation in &operations {
+        let name = if operation.asked_of_plugin {
+            &operation.request
+        } else {
+            &operation.response
+        };
+        add_received(&types, name, &mut received);
+    }
     Ok(Api {
         operations,
         types,
         error_codes,
+        received,
     })
+}
+
+fn add_received(types: &BTreeMap<String, Type>, name: &str, received: &mut BTreeSet<String>) {
+    if !received.insert(name.to_owned()) {
+        return;
+    }
+    match types.get(name).map(|r#type| &r#type.shape) {
+        Some(Shape::Record(members)) => {
+            for name in members.iter().filter_map(|member| named(&member.kind)) {
+                add_received(types, name, received);
+            }
+        }
+        Some(Shape::Union { variants, .. }) => {
+            for (_, record) in variants {
+                add_received(types, record, received);
+            }
+        }
+        Some(Shape::Enum(_)) | None => {}
+    }
+}
+
+fn named(kind: &Kind) -> Option<&str> {
+    match kind {
+        Kind::Named(name) => Some(name),
+        Kind::List(item) | Kind::Map(item) | Kind::Nullable(item) => named(item),
+        _ => None,
+    }
 }
 
 fn read_operation(operation: &Value) -> Read<Operation> {

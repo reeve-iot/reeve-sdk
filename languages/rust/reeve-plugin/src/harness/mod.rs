@@ -43,6 +43,7 @@
 //! A plugin in C runs in it too: build its sources into the test with `-Dmain=plugin_main` and start it with
 //! [`Harness::main`].
 
+mod calls;
 mod exports;
 mod handles;
 mod network;
@@ -62,6 +63,7 @@ use serde_json::Value;
 
 use crate::text::{borrowed, c_text};
 use crate::{Level, Plugin, PluginType, Result, json, sys};
+use calls::Calls;
 use exports::{STAGE, Stage};
 use handles::{HostHandle, open_reply};
 
@@ -92,7 +94,7 @@ impl State {
         locked(&self.asked).push((operation.to_owned(), request.clone()));
         self.asked_more.notify_all();
         match answer {
-            Some(answer) => json::write(&answer(request)?),
+            Some(answer) => json::write_response(operation, &answer(request)?),
             None => Ok(String::from("{}")),
         }
     }
@@ -111,8 +113,12 @@ struct Pointer(*mut c_void);
 unsafe impl Send for Pointer {}
 
 /// A plugin under test, with a host whose answers the test decides.
+///
+/// Dropping it gives up the calls that still run and waits for them. The drop panics when one of them does not return
+/// within ten seconds.
 pub struct Harness {
     state: Arc<State>,
+    calls: Arc<Calls>,
     table: Table,
     close: Option<Sender<()>>,
     main: Option<JoinHandle<()>>,
@@ -138,6 +144,7 @@ impl Harness {
         let table = table.recv_timeout(PATIENCE);
         Self {
             state: Arc::default(),
+            calls: Arc::default(),
             table: table.expect("the plugin did not call reeve_run"),
             close: Some(close),
             main: Some(main),
@@ -237,12 +244,12 @@ impl Harness {
         request: &Q,
     ) -> Running<R> {
         let table = self.table;
-        let (operation, request) = (c_text(operation), json::write(request).map(|request| c_text(&request)));
-        let request = request.expect("the request cannot be written as JSON");
+        let request = json::write_request(operation, request).expect("the request is not JSON");
+        let (operation, request) = (c_text(operation), c_text(&request));
         let name = operation.to_string_lossy().into_owned();
         let host = Arc::new(host);
         let called = Pointer(host.raw().cast());
-        let answer = on_thread(Some(host.clone()), move |reply| {
+        let answer = self.on_thread(instance, Some(host.clone()), move |reply| {
             let (table, instance, called) = (table, instance, called);
             let call = table.0.call.expect("the plugin has no call");
             unsafe {
@@ -275,16 +282,6 @@ fn read_all<Q: DeserializeOwned>(asked: &[(String, Value)], operation: &str) -> 
         .collect()
 }
 
-fn on_thread(
-    host: Option<Arc<HostHandle>>,
-    call: impl FnOnce(*mut sys::reeve_reply) + Send + 'static,
-) -> Receiver<Result<String>> {
-    let (sender, answer) = channel();
-    let reply = open_reply(sender, host);
-    thread::spawn(move || call(std::ptr::without_provenance_mut(reply)));
-    answer
-}
-
 fn wait_for(what: &str, answer: &Receiver<Result<String>>) -> Result<String> {
     answer
         .recv_timeout(PATIENCE)
@@ -292,6 +289,22 @@ fn wait_for(what: &str, answer: &Receiver<Result<String>>) -> Result<String> {
 }
 
 impl Harness {
+    fn on_thread(
+        &self,
+        instance: Pointer,
+        host: Option<Arc<HostHandle>>,
+        call: impl FnOnce(*mut sys::reeve_reply) + Send + 'static,
+    ) -> Receiver<Result<String>> {
+        let ticket = self.calls.begin(instance.0.addr(), host.as_ref());
+        let (sender, answer) = channel();
+        let reply = open_reply(sender, host, ticket.clone());
+        thread::spawn(move || {
+            call(std::ptr::without_provenance_mut(reply));
+            drop(ticket);
+        });
+        answer
+    }
+
     /// Makes an instance of the plugin. Fields of the configuration that are not text are sent as JSON text, as the
     /// host does it. A plugin that refuses the configuration says so in [`Instance::start`].
     ///
@@ -336,6 +349,10 @@ impl fmt::Debug for Harness {
 
 impl Drop for Harness {
     fn drop(&mut self) {
+        if !self.calls.give_up(None) {
+            std::mem::forget(self.close.take());
+            return stuck("the harness");
+        }
         self.close = None;
         if let Some(main) = self.main.take() {
             let _ = main.join();
@@ -343,7 +360,17 @@ impl Drop for Harness {
     }
 }
 
-/// An instance of the plugin under test. Dropping it destroys the instance.
+fn stuck(what: &str) {
+    assert!(
+        thread::panicking(),
+        "a call of the plugin still ran when {what} was dropped, and it did not give up"
+    );
+}
+
+/// An instance of the plugin under test.
+///
+/// Dropping it gives up the calls that still run, waits for them and destroys the instance. The drop panics when one of
+/// them does not return within ten seconds.
 pub struct Instance<'a> {
     harness: &'a Harness,
     host: HostHandle,
@@ -384,7 +411,7 @@ impl Instance<'_> {
     ) -> Result<()> {
         let callback = callback.expect("the plugin lacks a callback");
         let instance = self.instance;
-        let answer = on_thread(None, move |reply| {
+        let answer = self.harness.on_thread(instance, None, move |reply| {
             let instance = instance;
             unsafe { callback(instance.0, reply) }
         });
@@ -400,6 +427,10 @@ impl fmt::Debug for Instance<'_> {
 
 impl Drop for Instance<'_> {
     fn drop(&mut self) {
+        self.host.cancel();
+        if !self.harness.calls.give_up(Some(self.instance.0.addr())) {
+            return stuck("its instance");
+        }
         if let Some(destroy) = self.harness.table.0.destroy {
             unsafe { destroy(self.instance.0) };
         }

@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::channel;
 use std::time::Duration;
 
 use reeve_plugin::harness::Harness;
@@ -190,4 +191,55 @@ fn a_host_that_has_ended_answers_with_an_error() {
     let error = host.call::<_, ()>("test.question", &()).unwrap_err();
     assert_eq!(error.code(), Some(reeve_plugin::codes::INVALID_STATE));
     assert!(host.is_cancelled());
+}
+
+struct Lingering {
+    entered: std::sync::mpsc::Receiver<()>,
+    finished: Arc<AtomicBool>,
+}
+
+fn lingering() -> (Harness, Lingering) {
+    let (enter, entered) = channel();
+    let finished = Arc::new(AtomicBool::new(false));
+    let done = finished.clone();
+    let harness = Harness::new(plugin::<()>("lingering").on_type("test.linger", move |host, (): ()| {
+        enter.send(())?;
+        host.wait_cancelled(Duration::from_secs(60));
+        done.store(true, Ordering::SeqCst);
+        Ok(())
+    }));
+    (harness, Lingering { entered, finished })
+}
+
+#[test]
+fn a_dropped_instance_gives_its_calls_up_and_waits_for_them() {
+    let (harness, lingering) = lingering();
+    let instance = harness.create(json!({}));
+    let running = instance.begin::<_, ()>("test.linger", &());
+    lingering.entered.recv().unwrap();
+    drop(instance);
+    assert!(lingering.finished.load(Ordering::SeqCst));
+    running.wait().unwrap();
+}
+
+#[test]
+fn a_dropped_harness_gives_its_calls_up_and_waits_for_them() {
+    let (harness, lingering) = lingering();
+    let running = harness.begin::<_, ()>("test.linger", &());
+    lingering.entered.recv().unwrap();
+    drop(harness);
+    assert!(lingering.finished.load(Ordering::SeqCst));
+    running.wait().unwrap();
+}
+
+#[test]
+fn what_a_plugin_registers_outlives_its_run() {
+    let used_by_a_late_call = Arc::new(());
+    let kept = Arc::downgrade(&used_by_a_late_call);
+    let harness = Harness::new(plugin::<()>("late").on_type("test.late", move |_, (): ()| {
+        let _ = &used_by_a_late_call;
+        Ok(())
+    }));
+    drop(harness);
+    assert!(kept.upgrade().is_some());
 }
