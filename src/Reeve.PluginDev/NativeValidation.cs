@@ -32,7 +32,11 @@ internal static class NativeValidation
 
         try
         {
-            foreach (var build in builds) CheckBuild(document, build);
+            foreach (var build in builds)
+            {
+                if (isSource) NativeBuilds.SourceFiles(build, document.Executable!);
+                else CheckPackedBuild(document, build);
+            }
             return null;
         }
         catch (NativeBuildException ex)
@@ -41,7 +45,7 @@ internal static class NativeValidation
         }
     }
 
-    private static void CheckBuild(PluginManifestDocument document, NativeBuildDirectory build)
+    private static void CheckPackedBuild(PluginManifestDocument document, NativeBuildDirectory build)
     {
         var declared = document.Builds!.FirstOrDefault(candidate => candidate.RuntimeIdentifier == build.RuntimeIdentifier)
             ?? throw new NativeBuildException($"The manifest declares no {build.RuntimeIdentifier} build.");
@@ -49,6 +53,22 @@ internal static class NativeValidation
         if (declared.Sha256 != Sha256(Path.Combine(build.Path, document.Executable!)))
             throw new NativeBuildException(
                 $"The executable '{document.Executable}' is not the one the manifest declares for {build.RuntimeIdentifier}: its SHA-256 differs.");
+        CheckDescription(document, build);
+    }
+
+    private static void CheckDescription(PluginManifestDocument document, NativeBuildDirectory build)
+    {
+        if (!NativePluginFile.IsIn(build.Path))
+            throw new NativeBuildException($"The {build.RuntimeIdentifier} build has no '{NativePluginFile.FileName}'. Pack the plugin again.");
+        NativePluginFile description;
+        try { description = NativePluginFile.ReadFrom(build.Path); }
+        catch (PluginManifestException ex)
+        {
+            throw new NativeBuildException($"The {build.RuntimeIdentifier} build: {ex.Message}");
+        }
+        if (description.FirstDifference(document) is { } difference)
+            throw new NativeBuildException(
+                $"The '{NativePluginFile.FileName}' of the {build.RuntimeIdentifier} build differs from the manifest at {difference}. Pack the plugin again.");
     }
 
     private static void StandInBuilds(JsonObject manifest, IReadOnlyList<NativeBuildDirectory> builds)

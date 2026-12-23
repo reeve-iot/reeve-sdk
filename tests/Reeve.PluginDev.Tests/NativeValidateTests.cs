@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
 using Reeve.PluginDev.TestSupport;
+using Reeve.PluginPackaging;
 using Reeve.Tests.Shared;
 
 namespace Reeve.PluginDev.Tests;
@@ -90,6 +91,51 @@ public sealed class NativeValidateTests
 
         await RejectsAsync("preflight_native_build_invalid", "SHA-256 differs", "--build", $"linux-x64={plugin.PackedBuildOf("linux-x64")}");
         await RejectsAsync("preflight_native_build_invalid", "declares no linux-arm64 build", "--build", $"linux-arm64={plugin.BuildOf("linux-arm64")}");
+    }
+
+    [Fact]
+    public Task A_source_build_that_already_has_the_describing_file_is_rejected()
+    {
+        File.WriteAllText(Path.Combine(plugin.BuildOf("linux-x64"), NativePluginFile.FileName), "{}");
+
+        return RejectsAsync("preflight_native_build_invalid", "which pack writes");
+    }
+
+    private async Task<string> PackedX64Async()
+    {
+        (await plugin.PackWithAsync("--build", $"linux-x64={plugin.BuildOf("linux-x64")}", "--unsigned")).ExitCode.Should().Be(0);
+        File.Copy(Path.Combine(plugin.Output, "reeve-plugin.json"), plugin.ManifestPath, overwrite: true);
+        return plugin.PackedBuildOf("linux-x64");
+    }
+
+    [Fact]
+    public async Task A_packed_build_without_a_readable_describing_file_is_rejected()
+    {
+        var build = await PackedX64Async();
+        var describing = Path.Combine(build, NativePluginFile.FileName);
+
+        await File.WriteAllTextAsync(describing, "{");
+        await RejectsAsync("preflight_native_build_invalid", "The linux-x64 build: reeve-native.json cannot be read", "--build", $"linux-x64={build}");
+
+        File.Delete(describing);
+        await RejectsAsync("preflight_native_build_invalid", "The linux-x64 build has no 'reeve-native.json'", "--build", $"linux-x64={build}");
+    }
+
+    [Theory]
+    [InlineData("pluginTypeId", "\"acme-other\"", "pluginTypeId")]
+    [InlineData("version", "\"1.0.1\"", "version")]
+    [InlineData("executable", "\"acme-other\"", "executable")]
+    [InlineData("declared.factory.description", "\"Another text.\"", "declared.factory.description")]
+    public async Task A_packed_build_that_describes_another_plugin_than_the_manifest_is_rejected(string member, string value, string difference)
+    {
+        var build = await PackedX64Async();
+        var describing = Path.Combine(build, NativePluginFile.FileName);
+        var file = JsonNode.Parse(await File.ReadAllTextAsync(describing))!;
+        var path = member.Split('.');
+        path[..^1].Aggregate(file, (node, name) => node[name]!)[path[^1]] = JsonNode.Parse(value);
+        await File.WriteAllTextAsync(describing, file.ToJsonString());
+
+        await RejectsAsync("preflight_native_build_invalid", $"differs from the manifest at {difference}.", "--build", $"linux-x64={build}");
     }
 
     [Fact]

@@ -156,6 +156,76 @@ public sealed class NativePackTests
         await RefusesAsync("which pack writes");
     }
 
+    private string LinkTo(string target)
+    {
+        var link = Path.Combine(plugin.Root, "link");
+        Directory.CreateSymbolicLink(link, target);
+        return link;
+    }
+
+    private async Task RefusesToWriteAsync(string output, string build)
+    {
+        var before = Directory.GetFileSystemEntries(plugin.Root, "*", SearchOption.AllDirectories);
+
+        var result = await plugin.PackWithAsync("--out", output, "--build", $"linux-x64={build}", "--unsigned");
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("The output directory").And.Contain("the linux-x64 build");
+        Directory.GetFileSystemEntries(plugin.Root, "*", SearchOption.AllDirectories).Should().BeEquivalentTo(before);
+    }
+
+    [Fact]
+    public async Task An_output_directory_inside_a_build_is_refused()
+    {
+        var build = plugin.BuildOf("linux-x64");
+
+        await RefusesToWriteAsync(build, build);
+        await RefusesToWriteAsync(Path.Combine(build, "packed"), build);
+        await RefusesToWriteAsync(Path.Combine(build, "packed") + "/", build + "/");
+        await RefusesToWriteAsync(Path.Combine(build, "packed"), LinkTo(build));
+        await RefusesToWriteAsync(Path.Combine(plugin.Root, "link", "not", "there", "yet"), build);
+    }
+
+    [Fact]
+    public async Task An_output_directory_around_a_build_is_refused()
+    {
+        var build = plugin.BuildOf("linux-x64");
+        Directory.CreateDirectory(Path.Combine(plugin.Root, "release"));
+        Directory.Move(build, Path.Combine(plugin.Root, "release", "linux-x64"));
+        Directory.CreateSymbolicLink(build, Path.Combine("..", "release", "linux-x64"));
+
+        await RefusesToWriteAsync(Path.Combine(plugin.Root, "release"), build);
+        await RefusesToWriteAsync(LinkTo("release"), build);
+    }
+
+    [Fact]
+    public async Task An_output_directory_whose_name_only_starts_like_a_build_is_accepted()
+    {
+        var result = await plugin.PackWithAsync(
+            "--out", plugin.BuildOf("linux-x64") + "-packed", "--build", $"linux-x64={plugin.BuildOf("linux-x64")}", "--unsigned");
+
+        result.ExitCode.Should().Be(0, result.Error);
+    }
+
+    [Fact]
+    public async Task An_output_link_that_leads_back_to_itself_is_refused()
+    {
+        var output = Path.Combine(LinkTo("link"), "packed");
+
+        var result = await plugin.PackWithAsync("--out", output, "--build", $"linux-x64={plugin.BuildOf("linux-x64")}", "--unsigned");
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("symbolic links");
+    }
+
+    [Fact]
+    public async Task A_signing_key_inside_a_build_is_refused()
+    {
+        var (keyPath, _) = await PackHarness.CreateKeyAsync(plugin.BuildOf("linux-x64"), "release");
+
+        await RefusesAsync("The signing key", [.. plugin.BothBuilds, "--key", keyPath, "--signed-by", "acme"]);
+    }
+
     [Fact]
     public async Task Builds_that_together_exceed_the_layer_limit_of_the_host_are_refused()
     {

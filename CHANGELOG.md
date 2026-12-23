@@ -25,8 +25,10 @@ change.
   `targetFramework`; signature, digest and layer are those of a .NET plugin. The author writes the `declared` section. A
   Reeve release that does not support native plugins refuses such a manifest as invalid.
 - `reeve-plugindev pack` and `validate` take `--build <runtime identifier>=<directory>`, once per platform, for a native
-  plugin. They check that the executable is a glibc program for that platform that needs `libreeve.so.1`. `test` runs
-  `cargo test` for a native plugin in Rust; `deploy` and `declare` refuse a native plugin with the reason.
+  plugin. They check that the executable is a glibc program for that platform that needs `libreeve.so.1`, that neither it
+  nor a library beside it needs a newer glibc than the 2.43 of the host, and that a packed build describes the plugin of
+  its manifest. `pack` refuses an output directory or a signing key inside a build. `test` runs `cargo test` for a native
+  plugin in Rust; `deploy` and `declare` refuse a native plugin with the reason.
 - `Reeve.PluginPackaging`: `PluginManifestDocument.Executable` and `EntryFileName`,
   `PluginBuildDeclaration.RuntimeIdentifier` and `Target`, `PluginRuntimeIdentifiers`, an overload of
   `PluginBuildSelector.Select` that takes the host's runtime identifier, `NativeBuildCheck` for the files of a native

@@ -50,8 +50,12 @@ cc -std=c11 -Wall -Wextra -I include -o build/acme-thermometer example/plugin.c 
 Write `-l:libreeve.so.1`, with the colon: the file has no `libreeve.so` beside it. The program must be linked dynamically
 against glibc. The host runs plugins on `linux-x64` and `linux-arm64`.
 
-[The guide of `reeve-plugindev`](https://github.com/reeve-iot/reeve-sdk/blob/main/docs/plugin-dev-cli.md#pack-for-a-native-plugin) describes the manifest and how to pack the
-program.
+The host has glibc 2.43, the version of Ubuntu 26.04. A program runs on the glibc version it was built against and on newer
+ones, so build on a system with glibc 2.43 or older. `reeve-plugindev` and the host refuse a program, or a library beside
+it, that needs a newer one. `readelf -V <program>` lists the versions it needs as `GLIBC_<version>`.
+
+[The guide of `reeve-plugindev`](https://github.com/reeve-iot/reeve-sdk/blob/main/docs/plugin-dev-cli.md#pack-for-a-native-plugin)
+describes the manifest and how to pack the program.
 
 ## A complete example
 
