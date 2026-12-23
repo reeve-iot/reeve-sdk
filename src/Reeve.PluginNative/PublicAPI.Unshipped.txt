@@ -959,6 +959,8 @@ Reeve.PluginNative.NativePluginFacts.OnboardingDisplayName.get -> string?
 Reeve.PluginNative.NativePluginFacts.OnboardingDisplayName.init -> void
 Reeve.PluginNative.NativePluginFacts.OnboardingKind.get -> string?
 Reeve.PluginNative.NativePluginFacts.OnboardingKind.init -> void
+Reeve.PluginNative.NativePluginFacts.RepairFlowIds.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Reeve.PluginNative.NativePluginFacts.RepairFlowIds.init -> void
 Reeve.PluginNative.NativeScopes
 Reeve.PluginNative.NativeScopes.Any = Reeve.PluginNative.NativeScopes.Instance | Reeve.PluginNative.NativeScopes.Type | Reeve.PluginNative.NativeScopes.Run -> Reeve.PluginNative.NativeScopes
 Reeve.PluginNative.NativeScopes.Instance = 1 -> Reeve.PluginNative.NativeScopes

@@ -16,8 +16,8 @@ impl<'a> CallHost<'a> {
         self.call_async("host.info", &())
     }
 
-    /// Reports a device with everything it can do. This is `device.discovered`, since SDK 1.14.0. It needs the host of
-    /// an instance.
+    /// Reports a device with everything it can do; of the type only a repair flow can. This is `device.discovered`,
+    /// since SDK 1.14.0.
     pub fn device_discovered(&self, request: &DeviceDiscoveredRequest) -> Result<()> {
         self.call("device.discovered", request)
     }
@@ -31,8 +31,8 @@ impl<'a> CallHost<'a> {
         self.call_async("device.discovered", request)
     }
 
-    /// Reports that a device is gone for good. This is `device.removed`, since SDK 1.14.0. It needs the host of an
-    /// instance.
+    /// Reports that a device is gone for good; of the type only a repair flow can. This is `device.removed`, since SDK
+    /// 1.14.0.
     pub fn device_removed(&self, request: &DeviceRemovedRequest) -> Result<()> {
         self.call("device.removed", request)
     }
@@ -46,7 +46,7 @@ impl<'a> CallHost<'a> {
         self.call_async("device.removed", request)
     }
 
-    /// Reports the state of a device. This is `device.state`, since SDK 1.14.0. It needs the host of an instance.
+    /// Reports the state of a device; of the type only a repair flow can. This is `device.state`, since SDK 1.14.0.
     pub fn device_state(&self, request: &DeviceStateRequest) -> Result<()> {
         self.call("device.state", request)
     }
@@ -60,8 +60,8 @@ impl<'a> CallHost<'a> {
         self.call_async("device.state", request)
     }
 
-    /// Reports what a device can do now, when that changed. This is `device.capabilities`, since SDK 1.14.0. It needs
-    /// the host of an instance.
+    /// Reports what a device can do now, when that changed; of the type only a repair flow can. This is
+    /// `device.capabilities`, since SDK 1.14.0.
     pub fn device_capabilities(&self, request: &DeviceCapabilitiesRequest) -> Result<()> {
         self.call("device.capabilities", request)
     }
@@ -75,8 +75,8 @@ impl<'a> CallHost<'a> {
         self.call_async("device.capabilities", request)
     }
 
-    /// Reports whether a device is reachable. This is `device.availability`, since SDK 1.14.0. It needs the host of an
-    /// instance.
+    /// Reports whether a device is reachable; of the type only a repair flow can. This is `device.availability`, since
+    /// SDK 1.14.0.
     pub fn device_availability(&self, request: &DeviceAvailabilityRequest) -> Result<()> {
         self.call("device.availability", request)
     }
@@ -90,8 +90,8 @@ impl<'a> CallHost<'a> {
         self.call_async("device.availability", request)
     }
 
-    /// Reports a momentary event, such as a pressed button. This is `device.event`, since SDK 1.14.0. It needs the host
-    /// of an instance.
+    /// Reports a momentary event, such as a pressed button; of the type only a repair flow can. This is `device.event`,
+    /// since SDK 1.14.0.
     pub fn device_event(&self, request: &DeviceEventRequest) -> Result<()> {
         self.call("device.event", request)
     }
