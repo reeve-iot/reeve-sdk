@@ -30,7 +30,6 @@ public static class ValidateCommand
             return 2;
         }
         var manifestPath = Path.GetFullPath(parsed.Require("manifest"));
-        var dllPath = Path.GetFullPath(parsed.Require("dll"));
         var sdkVersion = parsed.GetValueOrDefault("sdk-version") ?? DefaultSdkVersion;
 
         if (!File.Exists(manifestPath))
@@ -38,6 +37,9 @@ public static class ValidateCommand
             log.LogError("Manifest not found: {Path}", manifestPath);
             return 2;
         }
+        if (parsed.ContainsKey(NativeBuilds.BuildOption) || NativeBuilds.AreDeclaredIn(manifestPath))
+            return await RunNativeAsync(args, log, manifestPath, sdkVersion);
+        var dllPath = Path.GetFullPath(parsed.Require("dll"));
         if (!File.Exists(dllPath))
         {
             log.LogError("DLL not found: {Path}", dllPath);
@@ -46,18 +48,11 @@ public static class ValidateCommand
 
         if (!SemVer.TryParse(sdkVersion, out var providedSdk))
         {
-            return Reject(log, new PreflightValidationFailure(
-                PreflightValidationFailure.Codes.SdkVersionInvalid, new[] { $"The SDK version '{sdkVersion}' is not a version." }));
+            return Reject(log, SdkVersionInvalid(sdkVersion));
         }
 
-        try
-        {
-            PluginManifestLimits.Refuse(await File.ReadAllTextAsync(manifestPath));
-        }
-        catch (PluginManifestException ex)
-        {
-            return Reject(log, new PreflightValidationFailure(ex.Reason, new[] { ex.Message }));
-        }
+        if (ManifestSizeRefusal(await File.ReadAllTextAsync(manifestPath)) is { } tooLarge)
+            return Reject(log, tooLarge);
 
         PreflightManifest manifest;
         try
@@ -92,6 +87,57 @@ public static class ValidateCommand
             default:
                 await Console.Error.WriteLineAsync($"Unexpected validation result: {result.GetType().Name}");
                 return 1;
+        }
+    }
+
+    private static async Task<int> RunNativeAsync(string[] args, ILogger log, string manifestPath, string sdkVersion)
+    {
+        if (!NativeBuilds.AreDeclaredIn(manifestPath))
+        {
+            log.LogError("--build is for a native plugin, whose manifest names an 'executable'. Pass --dll for a .NET plugin.");
+            return 2;
+        }
+        IReadOnlyList<NativeBuildDirectory> builds;
+        try { builds = NativeBuilds.Of(args); }
+        catch (NativeBuildException ex)
+        {
+            log.LogError("{Problem}", ex.Message);
+            return 2;
+        }
+        if (builds.Count == 0)
+            throw new MissingArgumentException(NativeBuilds.BuildOption);
+        if (!SemVer.TryParse(sdkVersion, out var providedSdk))
+            return Reject(log, SdkVersionInvalid(sdkVersion));
+
+        var manifestJson = await File.ReadAllTextAsync(manifestPath);
+        if (ManifestSizeRefusal(manifestJson) is { } tooLarge)
+            return Reject(log, tooLarge);
+        var pluginTypeId = JsonNode.Parse(manifestJson)!["pluginTypeId"] is JsonValue value && value.TryGetValue<string>(out var id) ? id : "";
+        if ((PluginTypeIdRefusal(pluginTypeId) ?? NativeValidation.Refusal(manifestJson, builds, providedSdk)) is { } refusal)
+            return Reject(log, refusal);
+        return Accept(log);
+    }
+
+    private static int Accept(ILogger log)
+    {
+        log.LogInformation("Pre-flight OK.");
+        Console.WriteLine("{\"status\":\"ok\"}");
+        return 0;
+    }
+
+    private static PreflightValidationFailure SdkVersionInvalid(string sdkVersion) =>
+        new(PreflightValidationFailure.Codes.SdkVersionInvalid, new[] { $"The SDK version '{sdkVersion}' is not a version." });
+
+    private static PreflightValidationFailure? ManifestSizeRefusal(string manifestJson)
+    {
+        try
+        {
+            PluginManifestLimits.Refuse(manifestJson);
+            return null;
+        }
+        catch (PluginManifestException ex)
+        {
+            return new PreflightValidationFailure(ex.Reason, new[] { ex.Message });
         }
     }
 
@@ -215,9 +261,7 @@ public static class ValidateCommand
         if (!metadataOnly && DeclarationRefusal(dllPath, manifest.PluginTypeId, document.Declared) is { } refusedByDeclaration)
             return RejectDeclaration(log, refusedByDeclaration);
 
-        log.LogInformation("Pre-flight OK.");
-        Console.WriteLine("{\"status\":\"ok\"}");
-        return 0;
+        return Accept(log);
     }
 
     private static int RejectDeclaration(ILogger log, PreflightValidationFailure failure)

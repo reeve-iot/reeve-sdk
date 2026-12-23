@@ -75,6 +75,17 @@ public sealed class PackCommandTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_framework_build_that_holds_the_file_of_a_native_plugin_is_refused()
+    {
+        var mock = new MockPack(root, FixtureFramework) { ExtraFiles = new Dictionary<string, byte[]> { [NativePluginFile.FileName] = "{}"u8.ToArray() } };
+
+        var result = await RunPackAsync(mock.Project, mock.Manifest, Path.Combine(root, "native-marker"), runner: mock.Runner);
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("the file that marks a native plugin");
+    }
+
+    [Fact]
     public async Task A_signed_dual_framework_pack_stamps_each_build_and_emits_one_reproducible_layer()
     {
         var frameworks = $"{FixtureFramework};{NextFramework}";
