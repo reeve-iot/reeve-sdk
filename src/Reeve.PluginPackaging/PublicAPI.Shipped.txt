@@ -264,18 +264,38 @@ Reeve.PluginPackaging.Loading.PluginTypeDescriber.ContextUsed.init -> void
 Reeve.PluginPackaging.Loading.PluginTypeDescriber.Describe(string! assemblyPath, string! pluginTypeId) -> Reeve.PluginPackaging.Declarations.PluginTypeDescriptor!
 Reeve.PluginPackaging.Loading.PluginTypeDescriber.ExportedTypeIds(string! assemblyPath) -> System.Collections.Generic.IReadOnlyList<string!>!
 Reeve.PluginPackaging.Loading.PluginTypeDescriber.PluginTypeDescriber(Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Reeve.PluginPackaging.NativeBuildCheck
+Reeve.PluginPackaging.NativePluginFile
+Reeve.PluginPackaging.NativePluginFile.<Clone>$() -> Reeve.PluginPackaging.NativePluginFile!
+Reeve.PluginPackaging.NativePluginFile.Declared.get -> Reeve.PluginPackaging.Declarations.PluginDeclaration!
+Reeve.PluginPackaging.NativePluginFile.Declared.init -> void
+Reeve.PluginPackaging.NativePluginFile.Deconstruct(out string! PluginTypeId, out string! Version, out string! Executable, out Reeve.PluginPackaging.Declarations.PluginDeclaration! Declared) -> void
+Reeve.PluginPackaging.NativePluginFile.Equals(Reeve.PluginPackaging.NativePluginFile? other) -> bool
+Reeve.PluginPackaging.NativePluginFile.Executable.get -> string!
+Reeve.PluginPackaging.NativePluginFile.Executable.init -> void
+Reeve.PluginPackaging.NativePluginFile.FirstDifference(Reeve.PluginPackaging.PluginManifestDocument! manifest) -> string?
+Reeve.PluginPackaging.NativePluginFile.NativePluginFile(string! PluginTypeId, string! Version, string! Executable, Reeve.PluginPackaging.Declarations.PluginDeclaration! Declared) -> void
+Reeve.PluginPackaging.NativePluginFile.PluginTypeId.get -> string!
+Reeve.PluginPackaging.NativePluginFile.PluginTypeId.init -> void
+Reeve.PluginPackaging.NativePluginFile.ToJson() -> string!
+Reeve.PluginPackaging.NativePluginFile.Version.get -> string!
+Reeve.PluginPackaging.NativePluginFile.Version.init -> void
+Reeve.PluginPackaging.NativePluginFile.WriteTo(string! buildDirectory) -> void
 Reeve.PluginPackaging.PluginBuildDeclaration
 Reeve.PluginPackaging.PluginBuildDeclaration.<Clone>$() -> Reeve.PluginPackaging.PluginBuildDeclaration!
 Reeve.PluginPackaging.PluginBuildDeclaration.Deconstruct(out string? TargetFramework, out string? Sha256, out string? Signature, out Reeve.PluginPackaging.SemVer? SdkFloor) -> void
 Reeve.PluginPackaging.PluginBuildDeclaration.Equals(Reeve.PluginPackaging.PluginBuildDeclaration? other) -> bool
 Reeve.PluginPackaging.PluginBuildDeclaration.FrameworkMajor.get -> int?
 Reeve.PluginPackaging.PluginBuildDeclaration.PluginBuildDeclaration(string? TargetFramework, string? Sha256, string? Signature, Reeve.PluginPackaging.SemVer? SdkFloor) -> void
+Reeve.PluginPackaging.PluginBuildDeclaration.RuntimeIdentifier.get -> string?
+Reeve.PluginPackaging.PluginBuildDeclaration.RuntimeIdentifier.init -> void
 Reeve.PluginPackaging.PluginBuildDeclaration.SdkFloor.get -> Reeve.PluginPackaging.SemVer?
 Reeve.PluginPackaging.PluginBuildDeclaration.SdkFloor.init -> void
 Reeve.PluginPackaging.PluginBuildDeclaration.Sha256.get -> string?
 Reeve.PluginPackaging.PluginBuildDeclaration.Sha256.init -> void
 Reeve.PluginPackaging.PluginBuildDeclaration.Signature.get -> string?
 Reeve.PluginPackaging.PluginBuildDeclaration.Signature.init -> void
+Reeve.PluginPackaging.PluginBuildDeclaration.Target.get -> string?
 Reeve.PluginPackaging.PluginBuildDeclaration.TargetFramework.get -> string?
 Reeve.PluginPackaging.PluginBuildDeclaration.TargetFramework.init -> void
 Reeve.PluginPackaging.PluginBuildDigest
@@ -321,7 +341,10 @@ Reeve.PluginPackaging.PluginManifestDocument.DisplayName.get -> string!
 Reeve.PluginPackaging.PluginManifestDocument.DisplayName.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.DllAssetName.get -> string?
 Reeve.PluginPackaging.PluginManifestDocument.DllAssetName.init -> void
+Reeve.PluginPackaging.PluginManifestDocument.EntryFileName.get -> string?
 Reeve.PluginPackaging.PluginManifestDocument.Equals(Reeve.PluginPackaging.PluginManifestDocument? other) -> bool
+Reeve.PluginPackaging.PluginManifestDocument.Executable.get -> string?
+Reeve.PluginPackaging.PluginManifestDocument.Executable.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.Permissions.get -> Reeve.PluginAbstractions.PluginManifestPermissions!
 Reeve.PluginPackaging.PluginManifestDocument.Permissions.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.PluginManifestDocument(string! PluginTypeId, string! Version, string! DisplayName, string? DllAssetName, string! Sha256, System.Collections.Generic.IReadOnlyList<string!>! Capabilities, Reeve.PluginPackaging.SemVer? SdkFloor, string? Signature, string? SignedBy, Reeve.PluginAbstractions.PluginManifestPermissions! Permissions, System.Text.Json.JsonElement? Deployment, bool PluginTypeIdWasPadded, System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>? Builds, Reeve.PluginPackaging.Declarations.PluginDeclaration? Declared, string? DeclaredProblem) -> void
@@ -347,6 +370,7 @@ Reeve.PluginPackaging.PluginManifestReader
 Reeve.PluginPackaging.PluginManifestReasons
 Reeve.PluginPackaging.PluginManifestSignatureRules
 Reeve.PluginPackaging.PluginReleaseFiles
+Reeve.PluginPackaging.PluginRuntimeIdentifiers
 Reeve.PluginPackaging.PluginTargetFrameworkReader
 Reeve.PluginPackaging.PluginTypeIdRule
 Reeve.PluginPackaging.SdkCompatibility
@@ -387,6 +411,7 @@ Reeve.PluginPackaging.SemVer.SemVer() -> void
 Reeve.PluginPackaging.SemVer.SemVer(int Major, int Minor, int Patch, string? Prerelease = null) -> void
 Reeve.PluginPackaging.Versioning.PluginBuildRefusal
 Reeve.PluginPackaging.Versioning.PluginBuildRefusal.NoBuilds = 0 -> Reeve.PluginPackaging.Versioning.PluginBuildRefusal
+Reeve.PluginPackaging.Versioning.PluginBuildRefusal.RuntimeIdentifierUnsupported = 3 -> Reeve.PluginPackaging.Versioning.PluginBuildRefusal
 Reeve.PluginPackaging.Versioning.PluginBuildRefusal.SdkIncompatible = 2 -> Reeve.PluginPackaging.Versioning.PluginBuildRefusal
 Reeve.PluginPackaging.Versioning.PluginBuildRefusal.TargetFrameworkUnsupported = 1 -> Reeve.PluginPackaging.Versioning.PluginBuildRefusal
 Reeve.PluginPackaging.Versioning.PluginBuildSelection
@@ -426,6 +451,9 @@ const Reeve.PluginPackaging.Loading.PluginLoadCodes.AssemblyNotLoadable = "assem
 const Reeve.PluginPackaging.Loading.PluginLoadCodes.FactoryFailed = "factory_failed" -> string!
 const Reeve.PluginPackaging.Loading.PluginLoadCodes.HostTypeMissing = "preflight_host_type_missing" -> string!
 const Reeve.PluginPackaging.Loading.PluginLoadCodes.TypeNotFound = "type_not_found" -> string!
+const Reeve.PluginPackaging.NativeBuildCheck.HostGlibc = "2.43" -> string!
+const Reeve.PluginPackaging.NativeBuildCheck.HostLibrary = "libreeve.so.1" -> string!
+const Reeve.PluginPackaging.NativePluginFile.FileName = "reeve-native.json" -> string!
 const Reeve.PluginPackaging.PluginBuildDigest.PayloadPrefix = "reeve-build-v2:" -> string!
 const Reeve.PluginPackaging.PluginManifestLimits.MaxManifestBytes = 1048576 -> long
 const Reeve.PluginPackaging.PluginManifestReasons.DeclarationMissing = "declaration_missing" -> string!
@@ -435,6 +463,8 @@ const Reeve.PluginPackaging.PluginManifestReasons.InvalidDeclaration = "invalid_
 const Reeve.PluginPackaging.PluginManifestReasons.InvalidManifest = "invalid_manifest" -> string!
 const Reeve.PluginPackaging.PluginManifestReasons.InvalidSha256 = "invalid_sha256" -> string!
 const Reeve.PluginPackaging.PluginManifestReasons.ManifestTooLarge = "manifest_too_large" -> string!
+const Reeve.PluginPackaging.PluginRuntimeIdentifiers.LinuxArm64 = "linux-arm64" -> string!
+const Reeve.PluginPackaging.PluginRuntimeIdentifiers.LinuxX64 = "linux-x64" -> string!
 const Reeve.PluginPackaging.SdkCompatibility.FloorBelowBuildCode = "sdk_floor_below_build" -> string!
 const Reeve.PluginPackaging.SdkCompatibility.FloorMissingCode = "sdk_floor_missing" -> string!
 const Reeve.PluginPackaging.SdkCompatibility.MajorMismatchCode = "sdk_major_mismatch" -> string!
@@ -488,6 +518,9 @@ override Reeve.PluginPackaging.Hosts.PluginConfigHostToken.ToString() -> string!
 override Reeve.PluginPackaging.Hosts.SsrfHostPattern.Equals(object? obj) -> bool
 override Reeve.PluginPackaging.Hosts.SsrfHostPattern.GetHashCode() -> int
 override Reeve.PluginPackaging.Hosts.SsrfHostPattern.ToString() -> string!
+override Reeve.PluginPackaging.NativePluginFile.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.NativePluginFile.GetHashCode() -> int
+override Reeve.PluginPackaging.NativePluginFile.ToString() -> string!
 override Reeve.PluginPackaging.PluginBuildDeclaration.Equals(object? obj) -> bool
 override Reeve.PluginPackaging.PluginBuildDeclaration.GetHashCode() -> int
 override Reeve.PluginPackaging.PluginBuildDeclaration.ToString() -> string!
@@ -589,6 +622,12 @@ static Reeve.PluginPackaging.Loading.PluginFactoryScan.TypeIds(System.Reflection
 static Reeve.PluginPackaging.Loading.PluginFactoryScan.TypesAssignableTo(System.Reflection.Assembly! assembly, System.Type! contract) -> System.Type![]!
 static Reeve.PluginPackaging.Loading.PluginLoadContext.Open(string! assemblyPath, string! name) -> Reeve.PluginPackaging.Loading.PluginLoadContext!
 static Reeve.PluginPackaging.Loading.PluginReadFailure.Is(System.Exception! ex) -> bool
+static Reeve.PluginPackaging.NativeBuildCheck.Refusal(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildFile!>! files, string! executable, string! runtimeIdentifier) -> string?
+static Reeve.PluginPackaging.NativePluginFile.IsIn(string! buildDirectory) -> bool
+static Reeve.PluginPackaging.NativePluginFile.Parse(string! json) -> Reeve.PluginPackaging.NativePluginFile!
+static Reeve.PluginPackaging.NativePluginFile.ReadFrom(string! buildDirectory) -> Reeve.PluginPackaging.NativePluginFile!
+static Reeve.PluginPackaging.NativePluginFile.operator !=(Reeve.PluginPackaging.NativePluginFile? left, Reeve.PluginPackaging.NativePluginFile? right) -> bool
+static Reeve.PluginPackaging.NativePluginFile.operator ==(Reeve.PluginPackaging.NativePluginFile? left, Reeve.PluginPackaging.NativePluginFile? right) -> bool
 static Reeve.PluginPackaging.PluginBuildDeclaration.operator !=(Reeve.PluginPackaging.PluginBuildDeclaration? left, Reeve.PluginPackaging.PluginBuildDeclaration? right) -> bool
 static Reeve.PluginPackaging.PluginBuildDeclaration.operator ==(Reeve.PluginPackaging.PluginBuildDeclaration? left, Reeve.PluginPackaging.PluginBuildDeclaration? right) -> bool
 static Reeve.PluginPackaging.PluginBuildDigest.Compute(string! buildDirectory, string! entryFileName) -> Reeve.PluginPackaging.PluginBuildListing!
@@ -610,6 +649,8 @@ static Reeve.PluginPackaging.PluginManifestReader.RefuseDeclarationProblem(Reeve
 static Reeve.PluginPackaging.PluginManifestReasons.DeclarationMissingProblem(string! pluginTypeId, string? version) -> string!
 static Reeve.PluginPackaging.PluginManifestSignatureRules.ValidateSignatureFields(string? signature, string? signedBy) -> System.Collections.Generic.IReadOnlyList<string!>!
 static Reeve.PluginPackaging.PluginReleaseFiles.IsDebugSymbols(string! path) -> bool
+static Reeve.PluginPackaging.PluginRuntimeIdentifiers.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.PluginPackaging.PluginRuntimeIdentifiers.Current.get -> string?
 static Reeve.PluginPackaging.PluginTargetFrameworkReader.Read(string! assemblyPath) -> System.Version?
 static Reeve.PluginPackaging.PluginTypeIdRule.ClaimsReservedStorageNamespace(string? pluginTypeId) -> bool
 static Reeve.PluginPackaging.PluginTypeIdRule.IsPadded(string? pluginTypeId) -> bool
@@ -634,6 +675,7 @@ static Reeve.PluginPackaging.Versioning.PluginBuildSelection.Selected.operator =
 static Reeve.PluginPackaging.Versioning.PluginBuildSelection.operator !=(Reeve.PluginPackaging.Versioning.PluginBuildSelection? left, Reeve.PluginPackaging.Versioning.PluginBuildSelection? right) -> bool
 static Reeve.PluginPackaging.Versioning.PluginBuildSelection.operator ==(Reeve.PluginPackaging.Versioning.PluginBuildSelection? left, Reeve.PluginPackaging.Versioning.PluginBuildSelection? right) -> bool
 static Reeve.PluginPackaging.Versioning.PluginBuildSelector.Select(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>! builds, int runtimeMajor, Reeve.PluginPackaging.SemVer sdkVersion, bool warnOnFloor) -> Reeve.PluginPackaging.Versioning.PluginBuildSelection!
+static Reeve.PluginPackaging.Versioning.PluginBuildSelector.Select(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>! builds, int runtimeMajor, string? runtimeIdentifier, Reeve.PluginPackaging.SemVer sdkVersion, bool warnOnFloor) -> Reeve.PluginPackaging.Versioning.PluginBuildSelection!
 static readonly Reeve.PluginPackaging.Declarations.DiscoveryPatternRules.DefaultTimeout -> System.TimeSpan
 virtual Reeve.PluginPackaging.Versioning.PluginBuildSelection.EqualityContract.get -> System.Type!
 virtual Reeve.PluginPackaging.Versioning.PluginBuildSelection.Equals(Reeve.PluginPackaging.Versioning.PluginBuildSelection? other) -> bool

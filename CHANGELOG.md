@@ -7,6 +7,8 @@ change.
 
 ## Unreleased
 
+## 1.14.0 - 2026-12-23
+
 ### Added
 
 - The contract for native plugins, written in Rust, C or another language with a C interface: the header
