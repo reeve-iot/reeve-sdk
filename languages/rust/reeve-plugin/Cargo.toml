@@ -24,7 +24,7 @@ http = ["dep:aws-lc-rs", "dep:rustls", "dep:rustls-native-certs", "dep:ureq", "d
 serde.workspace = true
 serde_json.workspace = true
 serde_path_to_error = "0.1"
-base64 = "0.22"
+base64 = "0.23"
 jiff = { version = "1", default-features = false, features = ["std", "serde"] }
 uuid = { version = "1", features = ["serde"] }
 aws-lc-rs = { version = "1", optional = true }
