@@ -1,0 +1,4 @@
+{
+  "permission": "devices.control",
+  "detail": "light.isOn"
+}

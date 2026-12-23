@@ -79,10 +79,10 @@ public static class NativeOperations
         Plugin<ActionFlowEndedRequest, Empty>("action_flow.ended", Instance, "Tells that an action ended without a result.");
 
     public static NativeOperation<NotificationRequest, Empty> NotificationSend { get; } =
-        Plugin<NotificationRequest, Empty>("notification.send", Instance, "Sends a notification to people.");
+        Plugin<NotificationRequest, Empty>("notification.send", Instance, "Sends a notification to people. Fails when a channel did not take it or none applied; the host then sends it again, for up to 24 hours.");
 
     public static NativeOperation<NotificationRequest, NotificationTestResponse> NotificationTest { get; } =
-        Plugin<NotificationRequest, NotificationTestResponse>("notification.test", Instance, "Sends a notification and says how each channel did.");
+        Plugin<NotificationRequest, NotificationTestResponse>("notification.test", Instance, "Sends a test notification and says how each channel did; a channel that failed is no failure of the operation.");
 
     public static NativeOperation<ViewBuildRequest, ViewBuildResponse> ViewBuild { get; } =
         Plugin<ViewBuildRequest, ViewBuildResponse>("view.build", Instance, "Builds the content of a view in the panel.");
@@ -112,13 +112,13 @@ public static class NativeOperations
         Plugin<CameraSourceRequest, CameraPlaneIngestResponse>("camera.plane_ingest", Instance, "Says how the media plane takes a camera's stream in.");
 
     public static NativeOperation<CameraSourceRequest, CameraCanNegotiateResponse> CameraCanNegotiate { get; } =
-        Plugin<CameraSourceRequest, CameraCanNegotiateResponse>("camera.can_negotiate", Instance, "Says whether a camera takes WebRTC sessions now.");
+        Plugin<CameraSourceRequest, CameraCanNegotiateResponse>("camera.can_negotiate", Instance, "Says whether a camera takes WebRTC sessions now; a plugin that does not answer it says yes.");
 
     public static NativeOperation<CameraSessionOpenRequest, CameraSessionOpenResponse> CameraSessionOpen { get; } =
         Plugin<CameraSessionOpenRequest, CameraSessionOpenResponse>("camera.session_open", Instance, "Opens a WebRTC session with a camera.");
 
     public static NativeOperation<CameraSignalRequest, Empty> CameraSessionSignal { get; } =
-        Plugin<CameraSignalRequest, Empty>("camera.session_signal", Instance, "Hands a signal of the viewer to a session.");
+        Plugin<CameraSignalRequest, Empty>("camera.session_signal", Instance, "Hands a signal of the viewer to a session; a failure ends the session.");
 
     public static NativeOperation<CameraSessionCloseRequest, Empty> CameraSessionClose { get; } =
         Plugin<CameraSessionCloseRequest, Empty>("camera.session_close", Instance, "Closes a WebRTC session.");
@@ -139,7 +139,7 @@ public static class NativeOperations
         Plugin<Empty, OAuthRefreshContextResponse>("oauth.refresh_context", Instance, "Gives what the host needs to refresh the instance's OAuth tokens.");
 
     public static NativeOperation<ConnectionResourceRequest, Empty> ConnectionLost { get; } =
-        Plugin<ConnectionResourceRequest, Empty>("connection.lost", Instance, "Tells that another replica holds the connection from now on.");
+        Plugin<ConnectionResourceRequest, Empty>("connection.lost", Instance, "Tells that the instance no longer holds a connection, so that it closes it. Neither its own connection.release nor its stop causes this.");
 
     public static NativeOperation<Empty, HostInfo> HostInfo { get; } =
         Host<Empty, HostInfo>("host.info", Any, "Says who the caller is and what it may use.");
@@ -187,22 +187,22 @@ public static class NativeOperations
         Host<DeviceRawPropertiesRequest, DeviceCommandResult>("devices.raw_properties", Any, "Writes vendor properties of a device.");
 
     public static NativeOperation<DeviceContributeEventRequest, DeviceContributeEventResponse> DevicesContributeEvent { get; } =
-        Host<DeviceContributeEventRequest, DeviceContributeEventResponse>("devices.contribute_event", Any, "Adds an event to a device of another plugin.");
+        Host<DeviceContributeEventRequest, DeviceContributeEventResponse>("devices.contribute_event", Instance, "Adds an event to a device of another plugin.");
 
     public static NativeOperation<DeviceIdRequest, DeviceMetadataResponse> DevicesMetadataGet { get; } =
-        Host<DeviceIdRequest, DeviceMetadataResponse>("devices.metadata.get", Any, "Reads what the plugin stored with a device.");
+        Host<DeviceIdRequest, DeviceMetadataResponse>("devices.metadata.get", Any, "Reads the metadata of a device.");
 
     public static NativeOperation<DeviceMetadataSetRequest, Empty> DevicesMetadataSet { get; } =
-        Host<DeviceMetadataSetRequest, Empty>("devices.metadata.set", Any, "Stores a JSON document with a device.");
+        Host<DeviceMetadataSetRequest, Empty>("devices.metadata.set", Instance | NativeScopes.Type, "Replaces the metadata of a device of this instance; of the type only a repair flow can.");
 
     public static NativeOperation<DeviceIdRequest, Empty> DevicesMetadataDelete { get; } =
-        Host<DeviceIdRequest, Empty>("devices.metadata.delete", Any, "Deletes what the plugin stored with a device.");
+        Host<DeviceIdRequest, Empty>("devices.metadata.delete", Instance | NativeScopes.Type, "Clears the metadata of a device of this instance; of the type only a repair flow can.");
 
     public static NativeOperation<Empty, DeviceMetadataAllResponse> DevicesMetadataAll { get; } =
-        Host<Empty, DeviceMetadataAllResponse>("devices.metadata.all", Any, "Reads what the plugin stored with all devices.");
+        Host<Empty, DeviceMetadataAllResponse>("devices.metadata.all", Any, "Reads the metadata of all devices the plugin may see.");
 
     public static NativeOperation<FeedRequest, Empty> DevicesFeedSubscribe { get; } =
-        Host<FeedRequest, Empty>("devices.feed.subscribe", Instance, "Starts feed.event for every state change the plugin may see.");
+        Host<FeedRequest, Empty>("devices.feed.subscribe", Instance, "Starts feed.event for the state changes the plugin may see, one at a time. A plugin that is slow gets only the newest state of a device.");
 
     public static NativeOperation<FeedRequest, Empty> DevicesFeedUnsubscribe { get; } =
         Host<FeedRequest, Empty>("devices.feed.unsubscribe", Instance, "Stops feed.event.");
@@ -277,10 +277,10 @@ public static class NativeOperations
         Host<StorageHandleRequest, Empty>("storage.close", Any, "Gives up reading, writing or listing before its end.");
 
     public static NativeOperation<DataRequest, DataResponse> DataProtect { get; } =
-        Host<DataRequest, DataResponse>("data.protect", Any, "Encrypts bytes with a key of this plugin.");
+        Host<DataRequest, DataResponse>("data.protect", Any, "Encrypts bytes with a key of the instance; blocks and other operations of the type share one of their own.");
 
     public static NativeOperation<DataRequest, DataResponse> DataUnprotect { get; } =
-        Host<DataRequest, DataResponse>("data.unprotect", Any, "Decrypts bytes that data.protect encrypted.");
+        Host<DataRequest, DataResponse>("data.unprotect", Any, "Decrypts bytes that data.protect encrypted for the same instance.");
 
     public static NativeOperation<Empty, SceneListResponse> ScenesList { get; } =
         Host<Empty, SceneListResponse>("scenes.list", Any, "Lists the scenes.");
@@ -310,10 +310,10 @@ public static class NativeOperations
         Host<NotifySendRequest, Empty>("notify.send", Any, "Sends a notification through an output instance of this plugin.");
 
     public static NativeOperation<IssueReport, Empty> IssueRaise { get; } =
-        Host<IssueReport, Empty>("issue.raise", Any, "Shows a problem to the people of the home.");
+        Host<IssueReport, Empty>("issue.raise", Instance | NativeScopes.Type, "Shows a problem to the people of the home; of the type only a repair flow can.");
 
     public static NativeOperation<IssueClearRequest, Empty> IssueClear { get; } =
-        Host<IssueClearRequest, Empty>("issue.clear", Any, "Takes a problem back once it is solved.");
+        Host<IssueClearRequest, Empty>("issue.clear", Instance | NativeScopes.Type, "Takes a problem back once it is solved; of the type only a repair flow can.");
 
     public static NativeOperation<AuditWriteRequest, Empty> AuditWrite { get; } =
         Host<AuditWriteRequest, Empty>("audit.write", Any, "Writes an entry into the audit log.");

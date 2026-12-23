@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    {
+      "type": "mdns",
+      "identifier": "100137b2",
+      "suggestedPluginTypeId": "sonoff",
+      "metadata": {
+        "host": "192.0.2.10",
+        "port": 8081
+      }
+    }
+  ]
+}

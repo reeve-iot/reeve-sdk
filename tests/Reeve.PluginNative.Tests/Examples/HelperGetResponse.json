@@ -1,0 +1,9 @@
+{
+  "helper": {
+    "id": "7d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+    "name": "Guests",
+    "type": "Counter",
+    "valueJson": "3",
+    "attachedToLogicalDeviceId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
+  }
+}

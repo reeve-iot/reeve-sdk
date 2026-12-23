@@ -1,0 +1,9 @@
+{
+  "deviceId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "filter": {
+    "metricName": "temperature",
+    "fromUtc": "2026-01-02T03:04:05+00:00",
+    "toUtc": "2026-01-02T03:05:00+00:00",
+    "limit": 50
+  }
+}

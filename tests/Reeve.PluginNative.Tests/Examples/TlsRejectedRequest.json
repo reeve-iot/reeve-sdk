@@ -1,0 +1,16 @@
+{
+  "host": "gateway.example",
+  "port": 443,
+  "problems": [
+    "NameMismatch",
+    "ChainErrors"
+  ],
+  "issuer": "CN=Gateway",
+  "chainStatus": [
+    "UntrustedRoot"
+  ],
+  "subject": "CN=Gateway",
+  "notBefore": "2026-01-02T03:04:05+00:00",
+  "notAfter": "2026-01-02T03:05:00+00:00",
+  "thumbprintSha256": "00FF"
+}

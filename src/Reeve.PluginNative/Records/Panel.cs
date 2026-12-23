@@ -47,7 +47,8 @@ public sealed record DiagnosticsViewResponse(DiagnosticsViewDescriptor? View = n
 /// <param name="Title">Its title.</param>
 /// <param name="Message">Its text.</param>
 /// <param name="Level">How urgent it is.</param>
-/// <param name="UserId">Whom it is for; for everybody when left out.</param>
+/// <param name="UserId">Whom it is for. When left out no user is named: a channel that needs one, such as a push to a phone,
+/// does not apply, and <c>script.notify</c> takes the owner of the workflow.</param>
 public sealed record NotificationRequest(string Title, string Message, string? Level = null, Guid? UserId = null);
 
 /// <summary>How each channel did.</summary>

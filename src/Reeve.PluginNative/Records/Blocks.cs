@@ -8,7 +8,8 @@ namespace Reeve.PluginNative;
 /// <param name="Inputs">The values of its inputs by port name.</param>
 /// <param name="ExecutionId">The run of the workflow.</param>
 /// <param name="UserId">The owner of the workflow; everything the block does is done with their rights.</param>
-/// <param name="DeclaredOutputs">The outputs the block may give.</param>
+/// <param name="DeclaredOutputs">The outputs the author of the workflow added to this node, in order; empty for most nodes. The
+/// outputs of the block type itself are not among them.</param>
 /// <param name="HostTime">The host's time; a block uses it in the place of its own clock.</param>
 public sealed record BlockExecuteRequest(
     string BlockTypeId,
@@ -21,7 +22,7 @@ public sealed record BlockExecuteRequest(
     /// <summary>The node of the workflow.</summary>
     public string? NodeId { get; init; }
 
-    /// <summary>The type each input has in this workflow, for inputs that take several.</summary>
+    /// <summary>The type each input with a value has in this workflow.</summary>
     public IReadOnlyDictionary<string, string>? InputTypes { get; init; }
 }
 

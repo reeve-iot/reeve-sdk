@@ -58,16 +58,17 @@ public sealed record DeviceContributeEventRequest(
 /// <param name="Accepted">Whether it did.</param>
 public sealed record DeviceContributeEventResponse(bool Accepted);
 
-/// <summary>What the plugin stored with a device.</summary>
+/// <summary>The metadata of a device.</summary>
 /// <param name="Metadata">The JSON document; left out when there is none.</param>
 public sealed record DeviceMetadataResponse(JsonElement? Metadata = null);
 
-/// <summary>Stores a JSON document with a device.</summary>
+/// <summary>Replaces the metadata of a device.</summary>
 /// <param name="DeviceId">The device.</param>
-/// <param name="Metadata">The document; stores an empty entry when left out.</param>
+/// <param name="Metadata">The document; clears what plugins stored when left out. The keys of the owner, <c>isExposed</c> and those
+/// that begin with <c>matterBridge</c>, stay and cannot be written.</param>
 public sealed record DeviceMetadataSetRequest(Guid DeviceId, JsonElement? Metadata = null);
 
-/// <summary>What the plugin stored with all devices.</summary>
+/// <summary>The metadata of all devices the plugin may see.</summary>
 /// <param name="Metadata">The JSON documents by device; <c>null</c> for an empty entry.</param>
 public sealed record DeviceMetadataAllResponse(IReadOnlyDictionary<Guid, JsonElement?> Metadata);
 

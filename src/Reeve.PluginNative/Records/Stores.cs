@@ -19,7 +19,8 @@ public sealed record SettingsConfigSaveRequest(
     DateTimeOffset? UpdatedAtUtc = null);
 
 /// <summary>Names a setting.</summary>
-/// <param name="IntegrationKey">The group of settings.</param>
+/// <param name="IntegrationKey">Whose settings: the id of the plugin type, or the id of one of its instances as 32 digits without
+/// hyphens.</param>
 /// <param name="SettingKey">The setting in the group.</param>
 public sealed record SettingsValueGetRequest(string IntegrationKey, string SettingKey);
 
@@ -28,7 +29,8 @@ public sealed record SettingsValueGetRequest(string IntegrationKey, string Setti
 public sealed record SettingsValueGetResponse(JsonElement? Value = null);
 
 /// <summary>Saves a setting.</summary>
-/// <param name="IntegrationKey">The group of settings.</param>
+/// <param name="IntegrationKey">Whose settings: the id of the plugin type, or the id of one of its instances as 32 digits without
+/// hyphens.</param>
 /// <param name="SettingKey">The setting in the group.</param>
 /// <param name="Value">The value.</param>
 /// <param name="UpdatedAtUtc">When it changed; now when left out.</param>
@@ -46,7 +48,7 @@ public sealed record CacheValueResponse(string? Value = null);
 /// <summary>Caches a value.</summary>
 /// <param name="Key">The key.</param>
 /// <param name="Value">The value.</param>
-/// <param name="TtlMs">How long to keep it, in milliseconds; the host decides when left out.</param>
+/// <param name="TtlMs">How long to keep it, in milliseconds: 30 days when left out, and never longer.</param>
 public sealed record CacheSetRequest(string Key, string Value, long? TtlMs = null);
 
 /// <summary>Whether the value was cached.</summary>

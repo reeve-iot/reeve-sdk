@@ -1,0 +1,20 @@
+{
+  "id": "grant",
+  "title": "Allow access",
+  "mode": "OAuth2",
+  "oAuthAuthorizationUrl": "https://example.com/login",
+  "allowBack": false,
+  "oAuth2Definition": {
+    "authorizationEndpoint": "https://example.com/authorize",
+    "tokenEndpoint": "https://example.com/token",
+    "clientId": "reeve",
+    "clientSecret": "example",
+    "scopes": [
+      "devices"
+    ],
+    "pkce": true,
+    "additionalAuthParams": {
+      "prompt": "consent"
+    }
+  }
+}
