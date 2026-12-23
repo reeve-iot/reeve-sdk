@@ -20,13 +20,14 @@ and it takes the SDK as NuGet packages like any plugin does.
 | [`Reeve.PluginDev`](src/Reeve.PluginDev) | The `reeve-plugindev` dotnet tool: `pack`, `declare`, `validate`, `test`, `watch`, `deploy`, `observe replay` |
 | [`Reeve.PluginTemplate`](templates/Reeve.PluginTemplate) | The `dotnet new reeve-plugin` template of a plugin project |
 
-Three more packages are for the host and the tool, not for plugins:
+Four more packages are for the host and the tool, not for plugins:
 
 | Package | Used by |
 |---|---|
 | [`Reeve.PluginPackaging`](src/Reeve.PluginPackaging) | The host and the tool: the files of a build, the build digest, signature payload and manifest checks |
 | [`Reeve.PluginDeployment`](src/Reeve.PluginDeployment) | The host and the tool: parsing, validation and rendering of a plugin's sidecar deployment (depends on `Reeve.Workloads`) |
 | [`Reeve.PluginObservation`](src/Reeve.PluginObservation) | The host and the tool: observation capture and replay |
+| [`Reeve.PluginNative`](src/Reeve.PluginNative) | The host and the tool: the operations of a native plugin and their JSON records |
 
 `@reeve-iot/workload-client` on npm is the Node.js client in [`node/`](node). The packages, the tool, the template and the
 npm client share one version, set in [`Directory.Build.props`](Directory.Build.props).

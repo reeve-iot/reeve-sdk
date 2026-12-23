@@ -1,0 +1,14 @@
+{
+  "sourceId": "100137b2",
+  "event": {
+    "deviceId": "6f1c2a34-0b5d-4e6f-8a7b-9c0d1e2f3a4b",
+    "eventType": "button.singleClick",
+    "payload": {
+      "buttonIndex": 1,
+      "clickCount": 1
+    },
+    "occurredAtUtc": "2026-01-02T03:04:05+00:00"
+  },
+  "rawPayload": "{\"key\":0}",
+  "observedAtUtc": "2026-01-02T03:04:05+00:00"
+}

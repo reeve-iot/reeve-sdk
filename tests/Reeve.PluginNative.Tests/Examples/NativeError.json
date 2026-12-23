@@ -1,0 +1,7 @@
+{
+  "code": "PERMISSION_DENIED",
+  "message": "Plugin permission 'devices.control' denied.",
+  "details": {
+    "permission": "devices.control"
+  }
+}

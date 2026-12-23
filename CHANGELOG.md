@@ -7,6 +7,12 @@ change.
 
 ## Unreleased
 
+### Added
+
+- The contract for native plugins, written in Rust, C or another language with a C interface: the header
+  `native/include/reeve.h` with the functions of `libreeve.so.1`, and the package `Reeve.PluginNative` with every operation
+  that the host and a plugin ask of each other and the records they carry as JSON. A plugin in .NET is not affected.
+
 ## 1.13.0 - 2026-12-22
 
 ### Added

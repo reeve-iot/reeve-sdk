@@ -1,0 +1,23 @@
+{
+  "scope": "Instance",
+  "replicaId": "reeve-0",
+  "isMultiReplica": true,
+  "grantedPermissions": [
+    "devices.read",
+    "settings"
+  ],
+  "allDeviceTypes": false,
+  "deviceTypes": [
+    "Switch",
+    "Light"
+  ],
+  "services": [
+    "devices.read",
+    "settings"
+  ],
+  "instanceId": "6f1c2a34-0b5d-4e6f-8a7b-9c0d1e2f3a4b",
+  "run": {
+    "executionId": "6f1c2a34-0b5d-4e6f-8a7b-9c0d1e2f3a4b",
+    "ownerUserId": "11111111-2222-3333-4444-555555555555"
+  }
+}

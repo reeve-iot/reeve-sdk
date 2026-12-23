@@ -1,0 +1,7 @@
+{
+  "discoveryProviderType": "mdns",
+  "onboardingKind": "matter",
+  "onboardingDisplayName": "Matter",
+  "isOutput": true,
+  "exposesPeerCalls": false
+}

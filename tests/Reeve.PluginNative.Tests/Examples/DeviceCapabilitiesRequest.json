@@ -1,0 +1,19 @@
+{
+  "sourceId": "100137b2",
+  "descriptor": {
+    "deviceType": "Light",
+    "capabilities": [
+      {
+        "key": "light.brightness",
+        "kind": "Number",
+        "controllable": true,
+        "label": "Brightness",
+        "unit": "%",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "isCritical": false
+      }
+    ]
+  }
+}
