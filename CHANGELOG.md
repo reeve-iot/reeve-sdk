@@ -37,6 +37,10 @@ change.
 - A `declared` section that lacks a member is refused with the path of that member.
 - `reeve-plugindev pack` refuses a .NET plugin whose build contains a `reeve-native.json`.
 
+### Security
+
+- `Reeve.PluginDeployment` requires YamlDotNet 18.1.2, which fixes GHSA-r5w3-c3gf-w53h. The Kubernetes client brings 18.1.0.
+
 ## 1.13.0 - 2026-12-22
 
 ### Added

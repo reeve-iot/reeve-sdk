@@ -28,6 +28,7 @@
     <PackageReference Include="Reeve.Workloads.Providers.Docker" />
     <PackageReference Include="Reeve.Workloads.Providers.Kubernetes" />
     <PackageReference Include="Reeve.Workloads.Providers.Manual" />
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
   <ItemGroup>
