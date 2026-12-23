@@ -187,7 +187,7 @@ A person can set up a plugin several times, for example once per gateway. Each o
    gone and `destroy` is not called.
 2. `start` connects to the device. Its reply can say what went wrong.
 3. `call` answers operations.
-4. `stop` ends the work of the instance.
+4. `stop` ends the work of the instance, with its camera sessions and its connections.
 5. `destroy` frees it. No other callback runs for it any more.
 
 After a `start` that failed, `destroy` may come without `stop`.
@@ -253,7 +253,7 @@ from another thread. A second answer is ignored. An answer that never comes ends
 **Exceptions.** No exception and no panic may leave a callback. Catch it and answer with `reeve_reply_fail`.
 
 **Cancellation.** `reeve_cancelled(host, wait_ms)` returns 1 when the work that `host` stands for is given up: the run or
-the call was cancelled, or the instance is being stopped. It waits up to `wait_ms` milliseconds for that. Use it in the
+the call was cancelled, or the instance is being stopped. A single call to an instance cannot be given up. It waits up to `wait_ms` milliseconds for that. Use it in the
 place of a sleep, and ask with 0 between the steps of long work.
 
 **The life of `reeve_host`.** Do not use a `reeve_host` after its end, see the table above. A function that gets one then
@@ -273,7 +273,7 @@ of them:
 | `discoveryProviderType` | a plugin that answers `discovery.scan`: the type of the discovery provider |
 | `onboardingKind`, `onboardingDisplayName` | a plugin that answers `onboarding.context`: the kind of onboarding and the name that people see |
 | `isOutput` | an output that does not answer `notification.send`; a plugin that answers it always is one |
-| `exposesPeerCalls` | a plugin that answers `peer.call` and does not want `peers.list` to name it: `false` |
+| `exposesPeerCalls` | a plugin that answers `peer.call` and does not want other plugins to call it: `false` |
 
 ## Errors
 
@@ -300,9 +300,10 @@ in `operations.json` has its schema:
 
 | Code | When |
 | --- | --- |
-| `INVALID_ARGUMENT` | A pointer is NULL, a text is not UTF-8 or a number is out of range. |
+| `INVALID_ARGUMENT` | A pointer is NULL, a text is not UTF-8, a number is out of range, or the host refuses a value of the request. |
 | `INVALID_JSON` | A text is not JSON or lacks a required member. |
 | `INVALID_STATE` | The `reeve_host` is no longer alive, or the plugin already runs. |
+| `INVALID_OPERATION` | The host cannot do it as things are, for example because the device, scene or workflow does not exist or the device is offline. |
 | `INTERNAL` | The library itself failed. |
 | `OPERATION_UNKNOWN` | The library does not know the operation. |
 | `WRONG_SCOPE` | The operation does not go with this kind of `reeve_host`. |
@@ -313,8 +314,9 @@ in `operations.json` has its schema:
 | `PERMISSION_DENIED` | The plugin was not given the permission; `PermissionDeniedDetails`. |
 | `SERVICE_UNAVAILABLE` | The service does not exist for the caller; `host.info` lists those that do. |
 | `LIMIT_REACHED` | A limit of the host was reached; `LimitReachedDetails`. |
-| `CRYPTOGRAPHY_FAILED` | `data.unprotect` got bytes that `data.protect` of this plugin did not make. |
+| `CRYPTOGRAPHY_FAILED` | `data.unprotect` got bytes that `data.protect` of the same instance did not make. |
 | `STORAGE_MIGRATING` | The object storage is being moved; try again later. |
+| `STORAGE_HANDLE_CLOSED` | The host closed the handle of a read, write or list, for example because it was unused for two minutes; do the transfer again. |
 | `STORAGE_UNAVAILABLE` | The object storage does not answer. |
 | `PEER_NOT_AVAILABLE` | No running instance of the other plugin takes calls. |
 | `PEER_AMBIGUOUS` | Several instances of the other plugin take calls and the request names none; `PeerAmbiguousDetails`. |
@@ -334,8 +336,10 @@ The details of a failed `block.execute` or `block.secret` are a `BlockFailureDet
 
 Your plugin brings its own HTTP client. Three things make it fit into the home:
 
-- **The proxy.** `egress.proxy` gives the host, the port, the user name and the password of the proxy that requests to the
-  outside go through, the time to wait for a connection and the largest answer to read into memory.
+- **The proxy.** `egress.proxy` gives the SOCKS5 proxy that connections to the outside go through, with its user name and
+  password, the time to wait for a connection and the largest answer to read into memory. Let the proxy resolve the names
+  (`socks5h` in curl), because the permission is by name. Its answer 2 means that the plugin was not given the host. Ask
+  again when a connection to the proxy fails, since its address can change.
 - **Certificates.** `tls.trust` gives the certificate authorities that the home trusts besides the public ones, as PEM. Add
   them to those of your TLS library. When you refuse the certificate of a server, report it with `tls.rejected`, so that the
   operator can trust it. When you accept one, report it with `tls.accepted`.
@@ -380,8 +384,8 @@ The host asks, the plugin answers in `call`. The records are in `$defs` of `oper
 | `action_flow.start` | instance | `ActionFlowStartRequest` | `ConfigFlowStep` | 1.14.0 | Gives the first step of an action of the instance. |
 | `action_flow.submit` | instance | `ActionFlowSubmitRequest` | `FlowSubmitResponse` | 1.14.0 | Takes the answers to a step of an action. |
 | `action_flow.ended` | instance | `ActionFlowEndedRequest` | `{}` | 1.14.0 | Tells that an action ended without a result. |
-| `notification.send` | instance | `NotificationRequest` | `{}` | 1.14.0 | Sends a notification to people. |
-| `notification.test` | instance | `NotificationRequest` | `NotificationTestResponse` | 1.14.0 | Sends a notification and says how each channel did. |
+| `notification.send` | instance | `NotificationRequest` | `{}` | 1.14.0 | Sends a notification to people. Fails when a channel did not take it or none applied; the host then sends it again, for up to 24 hours. |
+| `notification.test` | instance | `NotificationRequest` | `NotificationTestResponse` | 1.14.0 | Sends a test notification and says how each channel did; a channel that failed is no failure of the operation. |
 | `view.build` | instance | `ViewBuildRequest` | `ViewBuildResponse` | 1.14.0 | Builds the content of a view in the panel. |
 | `diagnostics.collect` | instance | `{}` | `DiagnosticsCollectResponse` | 1.14.0 | Collects values for a diagnostics download. |
 | `diagnostics.view` | instance | `{}` | `DiagnosticsViewResponse` | 1.14.0 | Builds the diagnostics view in the panel. |
@@ -391,16 +395,16 @@ The host asks, the plugin answers in `call`. The records are in `$defs` of `oper
 | `http.request` | instance | `HttpEndpointRequest` | `HttpEndpointResponse` | 1.14.0 | Answers an HTTP request to the plugin's endpoint. |
 | `camera.media_origin` | instance | `CameraSourceRequest` | `CameraMediaOriginResponse` | 1.14.0 | Says where the host reads a camera's pictures and streams. |
 | `camera.plane_ingest` | instance | `CameraSourceRequest` | `CameraPlaneIngestResponse` | 1.14.0 | Says how the media plane takes a camera's stream in. |
-| `camera.can_negotiate` | instance | `CameraSourceRequest` | `CameraCanNegotiateResponse` | 1.14.0 | Says whether a camera takes WebRTC sessions now. |
+| `camera.can_negotiate` | instance | `CameraSourceRequest` | `CameraCanNegotiateResponse` | 1.14.0 | Says whether a camera takes WebRTC sessions now; a plugin that does not answer it says yes. |
 | `camera.session_open` | instance | `CameraSessionOpenRequest` | `CameraSessionOpenResponse` | 1.14.0 | Opens a WebRTC session with a camera. |
-| `camera.session_signal` | instance | `CameraSignalRequest` | `{}` | 1.14.0 | Hands a signal of the viewer to a session. |
+| `camera.session_signal` | instance | `CameraSignalRequest` | `{}` | 1.14.0 | Hands a signal of the viewer to a session; a failure ends the session. |
 | `camera.session_close` | instance | `CameraSessionCloseRequest` | `{}` | 1.14.0 | Closes a WebRTC session. |
 | `peer.call` | instance | `PeerCallRequest` | `PeerResponse` | 1.14.0 | Answers a call of another plugin. |
 | `drain.capture` | instance | `{}` | `DrainCaptureResponse` | 1.14.0 | Gives the state that the next process of the instance takes over. |
 | `drain.restore` | instance | `DrainRestoreRequest` | `{}` | 1.14.0 | Takes over the state of the previous process of the instance. |
 | `feed.event` | instance | `FeedEventRequest` | `{}` | 1.14.0 | Hands over a device state of a feed the instance subscribed to. |
 | `oauth.refresh_context` | instance | `{}` | `OAuthRefreshContextResponse` | 1.14.0 | Gives what the host needs to refresh the instance's OAuth tokens. |
-| `connection.lost` | instance | `ConnectionResourceRequest` | `{}` | 1.14.0 | Tells that another replica holds the connection from now on. |
+| `connection.lost` | instance | `ConnectionResourceRequest` | `{}` | 1.14.0 | Tells that the instance no longer holds a connection, so that it closes it. Neither its own connection.release nor its stop causes this. |
 
 <!-- </plugin-operations> -->
 
@@ -427,12 +431,12 @@ The plugin asks with `reeve_call` or `reeve_call_async`, the host answers.
 | `devices.command` | any | `DeviceCommandRequest` | `DeviceCommandResult` | 1.14.0 | Sends a command to a device. |
 | `devices.command_for_user` | any | `DeviceCommandForUserRequest` | `DeviceCommandResult` | 1.14.0 | Sends a command to a device with the rights of a user. |
 | `devices.raw_properties` | any | `DeviceRawPropertiesRequest` | `DeviceCommandResult` | 1.14.0 | Writes vendor properties of a device. |
-| `devices.contribute_event` | any | `DeviceContributeEventRequest` | `DeviceContributeEventResponse` | 1.14.0 | Adds an event to a device of another plugin. |
-| `devices.metadata.get` | any | `DeviceIdRequest` | `DeviceMetadataResponse` | 1.14.0 | Reads what the plugin stored with a device. |
-| `devices.metadata.set` | any | `DeviceMetadataSetRequest` | `{}` | 1.14.0 | Stores a JSON document with a device. |
-| `devices.metadata.delete` | any | `DeviceIdRequest` | `{}` | 1.14.0 | Deletes what the plugin stored with a device. |
-| `devices.metadata.all` | any | `{}` | `DeviceMetadataAllResponse` | 1.14.0 | Reads what the plugin stored with all devices. |
-| `devices.feed.subscribe` | instance | `FeedRequest` | `{}` | 1.14.0 | Starts feed.event for every state change the plugin may see. |
+| `devices.contribute_event` | instance | `DeviceContributeEventRequest` | `DeviceContributeEventResponse` | 1.14.0 | Adds an event to a device of another plugin. |
+| `devices.metadata.get` | any | `DeviceIdRequest` | `DeviceMetadataResponse` | 1.14.0 | Reads the metadata of a device. |
+| `devices.metadata.set` | instance, type | `DeviceMetadataSetRequest` | `{}` | 1.14.0 | Replaces the metadata of a device of this instance; of the type only a repair flow can. |
+| `devices.metadata.delete` | instance, type | `DeviceIdRequest` | `{}` | 1.14.0 | Clears the metadata of a device of this instance; of the type only a repair flow can. |
+| `devices.metadata.all` | any | `{}` | `DeviceMetadataAllResponse` | 1.14.0 | Reads the metadata of all devices the plugin may see. |
+| `devices.feed.subscribe` | instance | `FeedRequest` | `{}` | 1.14.0 | Starts feed.event for the state changes the plugin may see, one at a time. A plugin that is slow gets only the newest state of a device. |
 | `devices.feed.unsubscribe` | instance | `FeedRequest` | `{}` | 1.14.0 | Stops feed.event. |
 | `settings.config.get` | any | `InstanceIdRequest` | `SettingsConfigGetResponse` | 1.14.0 | Reads the configuration of an instance. |
 | `settings.config.save` | any | `SettingsConfigSaveRequest` | `{}` | 1.14.0 | Saves the configuration of an instance. |
@@ -457,8 +461,8 @@ The plugin asks with `reeve_call` or `reeve_call_async`, the host answers.
 | `storage.list.open` | any | `StorageListOpenRequest` | `StorageListResponse` | 1.14.0 | Starts listing keys and gives the first page. |
 | `storage.list.next` | any | `StorageHandleRequest` | `StorageListResponse` | 1.14.0 | Gives the next page of keys. |
 | `storage.close` | any | `StorageHandleRequest` | `{}` | 1.14.0 | Gives up reading, writing or listing before its end. |
-| `data.protect` | any | `DataRequest` | `DataResponse` | 1.14.0 | Encrypts bytes with a key of this plugin. |
-| `data.unprotect` | any | `DataRequest` | `DataResponse` | 1.14.0 | Decrypts bytes that data.protect encrypted. |
+| `data.protect` | any | `DataRequest` | `DataResponse` | 1.14.0 | Encrypts bytes with a key of the instance; blocks and other operations of the type share one of their own. |
+| `data.unprotect` | any | `DataRequest` | `DataResponse` | 1.14.0 | Decrypts bytes that data.protect encrypted for the same instance. |
 | `scenes.list` | any | `{}` | `SceneListResponse` | 1.14.0 | Lists the scenes. |
 | `scenes.activate` | any | `SceneIdRequest` | `{}` | 1.14.0 | Activates a scene. |
 | `push.list` | any | `UserIdRequest` | `PushListResponse` | 1.14.0 | Lists the push devices of a user. |
@@ -468,8 +472,8 @@ The plugin asks with `reeve_call` or `reeve_call_async`, the host answers.
 | `peers.invoke` | any | `PeerInvokeRequest` | `PeerResponse` | 1.14.0 | Calls another plugin. |
 | `notify.outputs` | any | `{}` | `NotifyOutputsResponse` | 1.14.0 | Lists the running output instances of this plugin. |
 | `notify.send` | any | `NotifySendRequest` | `{}` | 1.14.0 | Sends a notification through an output instance of this plugin. |
-| `issue.raise` | any | `IssueReport` | `{}` | 1.14.0 | Shows a problem to the people of the home. |
-| `issue.clear` | any | `IssueClearRequest` | `{}` | 1.14.0 | Takes a problem back once it is solved. |
+| `issue.raise` | instance, type | `IssueReport` | `{}` | 1.14.0 | Shows a problem to the people of the home; of the type only a repair flow can. |
+| `issue.clear` | instance, type | `IssueClearRequest` | `{}` | 1.14.0 | Takes a problem back once it is solved; of the type only a repair flow can. |
 | `audit.write` | any | `AuditWriteRequest` | `{}` | 1.14.0 | Writes an entry into the audit log. |
 | `connection.acquire` | instance | `ConnectionResourceRequest` | `ConnectionHeldResponse` | 1.14.0 | Tries to become the only replica that holds a connection. |
 | `connection.is_owned` | instance | `ConnectionResourceRequest` | `ConnectionHeldResponse` | 1.14.0 | Says whether this replica still holds a connection. |

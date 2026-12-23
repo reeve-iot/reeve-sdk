@@ -314,7 +314,7 @@
         "instance"
       ],
       "since": "1.14.0",
-      "summary": "Sends a notification to people.",
+      "summary": "Sends a notification to people. Fails when a channel did not take it or none applied; the host then sends it again, for up to 24 hours.",
       "request": {
         "$ref": "#/$defs/NotificationRequest"
       },
@@ -329,7 +329,7 @@
         "instance"
       ],
       "since": "1.14.0",
-      "summary": "Sends a notification and says how each channel did.",
+      "summary": "Sends a test notification and says how each channel did; a channel that failed is no failure of the operation.",
       "request": {
         "$ref": "#/$defs/NotificationRequest"
       },
@@ -479,7 +479,7 @@
         "instance"
       ],
       "since": "1.14.0",
-      "summary": "Says whether a camera takes WebRTC sessions now.",
+      "summary": "Says whether a camera takes WebRTC sessions now; a plugin that does not answer it says yes.",
       "request": {
         "$ref": "#/$defs/CameraSourceRequest"
       },
@@ -509,7 +509,7 @@
         "instance"
       ],
       "since": "1.14.0",
-      "summary": "Hands a signal of the viewer to a session.",
+      "summary": "Hands a signal of the viewer to a session; a failure ends the session.",
       "request": {
         "$ref": "#/$defs/CameraSignalRequest"
       },
@@ -614,7 +614,7 @@
         "instance"
       ],
       "since": "1.14.0",
-      "summary": "Tells that another replica holds the connection from now on.",
+      "summary": "Tells that the instance no longer holds a connection, so that it closes it. Neither its own connection.release nor its stop causes this.",
       "request": {
         "$ref": "#/$defs/ConnectionResourceRequest"
       },
@@ -867,9 +867,7 @@
       "name": "devices.contribute_event",
       "direction": "host",
       "scopes": [
-        "instance",
-        "type",
-        "run"
+        "instance"
       ],
       "since": "1.14.0",
       "summary": "Adds an event to a device of another plugin.",
@@ -889,7 +887,7 @@
         "run"
       ],
       "since": "1.14.0",
-      "summary": "Reads what the plugin stored with a device.",
+      "summary": "Reads the metadata of a device.",
       "request": {
         "$ref": "#/$defs/DeviceIdRequest"
       },
@@ -902,11 +900,10 @@
       "direction": "host",
       "scopes": [
         "instance",
-        "type",
-        "run"
+        "type"
       ],
       "since": "1.14.0",
-      "summary": "Stores a JSON document with a device.",
+      "summary": "Replaces the metadata of a device of this instance; of the type only a repair flow can.",
       "request": {
         "$ref": "#/$defs/DeviceMetadataSetRequest"
       },
@@ -919,11 +916,10 @@
       "direction": "host",
       "scopes": [
         "instance",
-        "type",
-        "run"
+        "type"
       ],
       "since": "1.14.0",
-      "summary": "Deletes what the plugin stored with a device.",
+      "summary": "Clears the metadata of a device of this instance; of the type only a repair flow can.",
       "request": {
         "$ref": "#/$defs/DeviceIdRequest"
       },
@@ -940,7 +936,7 @@
         "run"
       ],
       "since": "1.14.0",
-      "summary": "Reads what the plugin stored with all devices.",
+      "summary": "Reads the metadata of all devices the plugin may see.",
       "request": {
         "$ref": "#/$defs/Empty"
       },
@@ -955,7 +951,7 @@
         "instance"
       ],
       "since": "1.14.0",
-      "summary": "Starts feed.event for every state change the plugin may see.",
+      "summary": "Starts feed.event for the state changes the plugin may see, one at a time. A plugin that is slow gets only the newest state of a device.",
       "request": {
         "$ref": "#/$defs/FeedRequest"
       },
@@ -1378,7 +1374,7 @@
         "run"
       ],
       "since": "1.14.0",
-      "summary": "Encrypts bytes with a key of this plugin.",
+      "summary": "Encrypts bytes with a key of the instance; blocks and other operations of the type share one of their own.",
       "request": {
         "$ref": "#/$defs/DataRequest"
       },
@@ -1395,7 +1391,7 @@
         "run"
       ],
       "since": "1.14.0",
-      "summary": "Decrypts bytes that data.protect encrypted.",
+      "summary": "Decrypts bytes that data.protect encrypted for the same instance.",
       "request": {
         "$ref": "#/$defs/DataRequest"
       },
@@ -1561,11 +1557,10 @@
       "direction": "host",
       "scopes": [
         "instance",
-        "type",
-        "run"
+        "type"
       ],
       "since": "1.14.0",
-      "summary": "Shows a problem to the people of the home.",
+      "summary": "Shows a problem to the people of the home; of the type only a repair flow can.",
       "request": {
         "$ref": "#/$defs/IssueReport"
       },
@@ -1578,11 +1573,10 @@
       "direction": "host",
       "scopes": [
         "instance",
-        "type",
-        "run"
+        "type"
       ],
       "since": "1.14.0",
-      "summary": "Takes a problem back once it is solved.",
+      "summary": "Takes a problem back once it is solved; of the type only a repair flow can.",
       "request": {
         "$ref": "#/$defs/IssueClearRequest"
       },
@@ -2125,7 +2119,7 @@
   "errorCodes": [
     {
       "code": "INVALID_ARGUMENT",
-      "description": "A pointer is NULL, a text is not UTF-8 or a number is out of range."
+      "description": "A pointer is NULL, a text is not UTF-8, a number is out of range, or the host refuses a value of the request."
     },
     {
       "code": "INVALID_JSON",
@@ -2134,6 +2128,10 @@
     {
       "code": "INVALID_STATE",
       "description": "The `reeve_host` is no longer alive, or the plugin already runs."
+    },
+    {
+      "code": "INVALID_OPERATION",
+      "description": "The host cannot do it as things are, for example because the device, scene or workflow does not exist or the device is offline."
     },
     {
       "code": "INTERNAL",
@@ -2177,11 +2175,15 @@
     },
     {
       "code": "CRYPTOGRAPHY_FAILED",
-      "description": "`data.unprotect` got bytes that `data.protect` of this plugin did not make."
+      "description": "`data.unprotect` got bytes that `data.protect` of the same instance did not make."
     },
     {
       "code": "STORAGE_MIGRATING",
       "description": "The object storage is being moved; try again later."
+    },
+    {
+      "code": "STORAGE_HANDLE_CLOSED",
+      "description": "The host closed the handle of a read, write or list, for example because it was unused for two minutes; do the transfer again."
     },
     {
       "code": "STORAGE_UNAVAILABLE",
@@ -2751,7 +2753,7 @@
           "items": {
             "type": "string"
           },
-          "description": "The outputs the block may give."
+          "description": "The outputs the author of the workflow added to this node, in order; empty for most nodes. The outputs of the block type itself are not among them."
         },
         "hostTime": {
           "type": "string",
@@ -2767,7 +2769,7 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "The type each input has in this workflow, for inputs that take several."
+          "description": "The type each input with a value has in this workflow."
         }
       },
       "required": [
@@ -2900,7 +2902,7 @@
         "ttlMs": {
           "type": "integer",
           "format": "int64",
-          "description": "How long to keep it, in milliseconds; the host decides when left out."
+          "description": "How long to keep it, in milliseconds: 30 days when left out, and never longer."
         }
       },
       "required": [
@@ -3199,7 +3201,7 @@
     },
     "CameraSessionCloseRequest": {
       "type": "object",
-      "description": "Closes a WebRTC session.",
+      "description": "Closes a WebRTC session. Sessions that are open when the instance stops are not closed one by one: end them in `stop`.",
       "properties": {
         "sessionId": {
           "type": "string",
@@ -3222,7 +3224,7 @@
         "sessionId": {
           "type": "string",
           "format": "uuid",
-          "description": "The id of the session; signals in both directions carry it."
+          "description": "The id of the session; signals in both directions carry it. `camera.signal` may use it before this operation is answered."
         }
       },
       "required": [
@@ -3949,7 +3951,7 @@
     },
     "ColorModel": {
       "type": "string",
-      "description": "Which colour representation a plugin treated as authoritative. Deliberately carries NO `JsonStringEnumConverter` — unlike its string-enum siblings, it serialises as its numeric ordinal.",
+      "description": "Which colour representation a plugin treated as authoritative. Unlike the other enums here it has no converter of its own: it is written as a number, unless the options of the serializer write enums by name.",
       "enum": [
         "Rgb",
         "HueSaturation",
@@ -4195,7 +4197,7 @@
             "type": "object",
             "additionalProperties": true
           },
-          "description": "The answers to the steps before, by step and field name."
+          "description": "The answers to the steps before, by step and field name. When an existing instance is configured again, its configuration is there under the step `__options_flow_prior__`, with `***REDACTED***` for each secret; a field that the flow finishes with that text keeps its value."
         },
         "oAuth": {
           "$ref": "#/$defs/OAuthCallbackResult",
@@ -4265,11 +4267,11 @@
     },
     "ConnectionHeldResponse": {
       "type": "object",
-      "description": "Whether this replica holds the connection.",
+      "description": "Whether this instance holds the connection.",
       "properties": {
         "held": {
           "type": "boolean",
-          "description": "Whether it does."
+          "description": "Whether it does. `connection.acquire` also says no when the instance held it before the call; no means \"not now\", so try again after a while."
         }
       },
       "required": [
@@ -5272,7 +5274,7 @@
     },
     "DeviceMetadataAllResponse": {
       "type": "object",
-      "description": "What the plugin stored with all devices.",
+      "description": "The metadata of all devices the plugin may see.",
       "properties": {
         "metadata": {
           "type": "object",
@@ -5290,7 +5292,7 @@
     },
     "DeviceMetadataResponse": {
       "type": "object",
-      "description": "What the plugin stored with a device.",
+      "description": "The metadata of a device.",
       "properties": {
         "metadata": {
           "description": "The JSON document; left out when there is none."
@@ -5299,7 +5301,7 @@
     },
     "DeviceMetadataSetRequest": {
       "type": "object",
-      "description": "Stores a JSON document with a device.",
+      "description": "Replaces the metadata of a device.",
       "properties": {
         "deviceId": {
           "type": "string",
@@ -5307,7 +5309,7 @@
           "description": "The device."
         },
         "metadata": {
-          "description": "The document; stores an empty entry when left out."
+          "description": "The document; clears what plugins stored when left out. The keys of the owner, `isExposed` and those that begin with `matterBridge`, stay and cannot be written."
         }
       },
       "required": [
@@ -5395,18 +5397,18 @@
         },
         "state": {
           "$ref": "#/$defs/CanonicalDevice",
-          "description": "The canonical state; its `type` says which record it is."
+          "description": "The canonical state; its `type` says which record it is. It is always the whole state: what it leaves out is unknown from now on."
         },
         "reportedKeys": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "The state keys that this report carries. The others keep the value they had. Without the list, the report carries all that are not null."
+          "description": "The capability keys, such as `light.brightness`, that the device itself just sent, in contrast to values the plugin repeats from memory. Left out when that is not known."
         },
         "rawPayload": {
           "type": "string",
-          "description": "What the vendor sent, as text."
+          "description": "What the vendor sent: the text of a JSON document. Any other text is dropped, and with it a report without `state`."
         }
       },
       "required": [
@@ -8003,7 +8005,7 @@
     },
     "EgressProxyResponse": {
       "type": "object",
-      "description": "The proxy that requests to the outside go through.",
+      "description": "The SOCKS5 proxy with user name and password that connections to the outside go through. Give it the name of the target and not its address, since the permission is by name; its answer 2 means that the plugin was not given the host. The address can change: ask again after a connection to the proxy failed.",
       "properties": {
         "host": {
           "type": "string",
@@ -8541,7 +8543,7 @@
         },
         "isMultiReplica": {
           "type": "boolean",
-          "description": "Whether several replicas of the backend run, so that connections need an owner."
+          "description": "Whether connections need an owner, see `connection.acquire`. The host says yes for any number of replicas."
         },
         "grantedPermissions": {
           "type": "array",
@@ -9467,7 +9469,7 @@
         },
         "exposesPeerCalls": {
           "type": "boolean",
-          "description": "Whether `peers.list` of other plugins names this one, for a plugin that answers `peer.call`.",
+          "description": "Whether other plugins can call this one, for a plugin that answers `peer.call`. With `false` `peers.list` does not name it and calls to it fail.",
           "default": true
         }
       }
@@ -9526,7 +9528,7 @@
         "userId": {
           "type": "string",
           "format": "uuid",
-          "description": "Whom it is for; for everybody when left out."
+          "description": "Whom it is for. When left out no user is named: a channel that needs one, such as a push to a phone, does not apply, and `script.notify` takes the owner of the workflow."
         }
       },
       "required": [
@@ -9614,7 +9616,7 @@
         "userId": {
           "type": "string",
           "format": "uuid",
-          "description": "Whom it is for; for everybody when left out."
+          "description": "Whom it is for; when left out, channels that need a user do not apply."
         }
       },
       "required": [
@@ -10016,7 +10018,7 @@
     },
     "PeersListResponse": {
       "type": "object",
-      "description": "The plugin instances that take calls.",
+      "description": "The plugin instances that take calls, without the caller.",
       "properties": {
         "peers": {
           "type": "array",
@@ -11077,7 +11079,7 @@
       "properties": {
         "integrationKey": {
           "type": "string",
-          "description": "The group of settings."
+          "description": "Whose settings: the id of the plugin type, or the id of one of its instances as 32 digits without hyphens."
         },
         "settingKey": {
           "type": "string",
@@ -11104,7 +11106,7 @@
       "properties": {
         "integrationKey": {
           "type": "string",
-          "description": "The group of settings."
+          "description": "Whose settings: the id of the plugin type, or the id of one of its instances as 32 digits without hyphens."
         },
         "settingKey": {
           "type": "string",
