@@ -8,7 +8,7 @@ use rcgen::{BasicConstraints, CertificateParams, CertifiedIssuer, IsCa, KeyPair}
 use reeve_plugin::harness::{Harness, Instance};
 use reeve_plugin::records::*;
 use reeve_plugin::ureq::Agent;
-use reeve_plugin::{Host, HttpOptions, Plugin, Result, plugin};
+use reeve_plugin::{Error, Host, HttpOptions, Plugin, Result, plugin};
 use rustls::crypto::aws_lc_rs::default_provider;
 use rustls::pki_types::PrivatePkcs8KeyDer;
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
@@ -98,6 +98,23 @@ fn a_request_goes_through_the_proxy() {
     let refusing = EgressProxyResponse::new("127.0.0.1", 1, "a", "b", 1000, 1000);
     harness.answer("egress.proxy", move |()| Ok(refusing.clone()));
     get(&harness.create(json!({})), &url).unwrap_err();
+}
+
+#[test]
+fn a_client_follows_the_proxy_to_its_new_address() {
+    let harness = harness();
+    harness.open_network("");
+    let gone = EgressProxyResponse::new("127.0.0.1", 1, "a", "b", 1000, 1000);
+    harness.answer("egress.proxy", move |()| Ok(gone.clone()));
+    let client = harness.create(json!({}));
+    let url = format!("http://localhost:{}/", serve(None));
+    get(&client, &url).unwrap_err();
+    harness.open_network("");
+    assert_eq!(get(&client, &url).unwrap(), "hello");
+    harness.answer("egress.proxy", |()| -> Result<()> {
+        Err(Error::new("no proxy can be reached"))
+    });
+    assert_eq!(get(&client, &url).unwrap(), "hello");
 }
 
 #[test]
