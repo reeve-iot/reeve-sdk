@@ -145,22 +145,22 @@ public static class NativeOperations
         Host<Empty, HostInfo>("host.info", Any, "Says who the caller is and what it may use.");
 
     public static NativeOperation<DeviceDiscoveredRequest, Empty> DeviceDiscovered { get; } =
-        Host<DeviceDiscoveredRequest, Empty>("device.discovered", Instance, "Reports a device with everything it can do.");
+        Host<DeviceDiscoveredRequest, Empty>("device.discovered", Instance | NativeScopes.Type, "Reports a device with everything it can do; of the type only a repair flow can.");
 
     public static NativeOperation<DeviceRemovedRequest, Empty> DeviceRemoved { get; } =
-        Host<DeviceRemovedRequest, Empty>("device.removed", Instance, "Reports that a device is gone for good.");
+        Host<DeviceRemovedRequest, Empty>("device.removed", Instance | NativeScopes.Type, "Reports that a device is gone for good; of the type only a repair flow can.");
 
     public static NativeOperation<DeviceStateRequest, Empty> DeviceState { get; } =
-        Host<DeviceStateRequest, Empty>("device.state", Instance, "Reports the state of a device.");
+        Host<DeviceStateRequest, Empty>("device.state", Instance | NativeScopes.Type, "Reports the state of a device; of the type only a repair flow can.");
 
     public static NativeOperation<DeviceCapabilitiesRequest, Empty> DeviceCapabilities { get; } =
-        Host<DeviceCapabilitiesRequest, Empty>("device.capabilities", Instance, "Reports what a device can do now, when that changed.");
+        Host<DeviceCapabilitiesRequest, Empty>("device.capabilities", Instance | NativeScopes.Type, "Reports what a device can do now, when that changed; of the type only a repair flow can.");
 
     public static NativeOperation<DeviceAvailabilityRequest, Empty> DeviceAvailability { get; } =
-        Host<DeviceAvailabilityRequest, Empty>("device.availability", Instance, "Reports whether a device is reachable.");
+        Host<DeviceAvailabilityRequest, Empty>("device.availability", Instance | NativeScopes.Type, "Reports whether a device is reachable; of the type only a repair flow can.");
 
     public static NativeOperation<DeviceEventRequest, Empty> DeviceEvent { get; } =
-        Host<DeviceEventRequest, Empty>("device.event", Instance, "Reports a momentary event, such as a pressed button.");
+        Host<DeviceEventRequest, Empty>("device.event", Instance | NativeScopes.Type, "Reports a momentary event, such as a pressed button; of the type only a repair flow can.");
 
     public static NativeOperation<HealthReport, Empty> HealthReport { get; } =
         Host<HealthReport, Empty>("health.report", Instance, "Reports how the instance is doing, as soon as that changes.");
