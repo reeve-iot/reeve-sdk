@@ -184,8 +184,8 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
   the stubs and the guide for native plugins into `reeve-native-<version>.tar.gz`. Nothing is published before all three
   succeed.
 - `publish-nuget` runs in the `nuget` environment, which requires a reviewer, and logs in to nuget.org with trusted
-  publishing as the `NUGET_USER` repository variable. It pushes every package without `--skip-duplicate`, so a version
-  that is already on nuget.org fails the job.
+  publishing as the `NUGET_USER` repository variable. It skips a package that is already on nuget.org, so a run that
+  stopped halfway can be continued. `verify` has checked that none was there when the run started.
 - `publish-npm` runs after `publish-nuget`. It publishes `@reeve-iot/workload-client` with npm trusted publishing and
   provenance; a prerelease version goes to the `next` tag.
 - `publish-crate` runs after `publish-nuget`. It publishes `reeve-plugin` with crates.io trusted publishing. With
@@ -194,8 +194,8 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
   `build-native`, once all three publish jobs have succeeded.
 
 Each job holds only the permissions it needs. The jobs that run repository code have a read-only token and no OIDC
-permission; the publish jobs run no repository code. No job retries or continues on error. A run that fails after
-`publish-nuget` is continued with "Re-run failed jobs", never "Re-run all jobs": a second `publish-nuget` fails on the
-packages that are already on nuget.org.
+permission; the publish jobs run no repository code. No job retries or continues on error. A run that fails in or after
+`publish-nuget` is continued with "Re-run failed jobs", never "Re-run all jobs": `verify` refuses a version that is
+already on nuget.org.
 
 A stable version is published once; to correct a bad release, publish the next version.
