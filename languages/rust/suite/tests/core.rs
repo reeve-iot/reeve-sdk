@@ -59,10 +59,10 @@ impl Plugin for Lamp {
 
 fn lamp() -> PluginType<Lamp> {
     plugin("lamp")
-        .on_instance("test.running", |lamp: &Lamp, (): ()| {
+        .on_instance("test.running", |lamp: &Lamp, _, (): ()| {
             Ok(lamp.running.load(Ordering::SeqCst))
         })
-        .on_instance("test.panic", |_: &Lamp, name: String| -> Result<()> {
+        .on_instance("test.panic", |_: &Lamp, _, name: String| -> Result<()> {
             panic!("no {name}")
         })
         .on_type("test.sum", |_, numbers: Vec<i64>| Ok(numbers.iter().sum::<i64>()))
@@ -72,8 +72,9 @@ fn lamp() -> PluginType<Lamp> {
         .on_type("test.ask", |host, question: Value| {
             host.call::<_, Value>("test.question", &question)
         })
-        .on_type("test.wait", |host, (): ()| {
-            Ok(host.wait_cancelled(Duration::from_secs(60)))
+        .on_instance("test.wait", |lamp: &Lamp, host, (): ()| {
+            let given_up = host.wait_cancelled(Duration::from_secs(60));
+            Ok((given_up, lamp.host.is_cancelled()))
         })
 }
 
@@ -150,11 +151,15 @@ fn answers_and_failures_of_the_host_arrive_in_the_plugin() {
 }
 
 #[test]
-fn a_cancelled_call_stops_waiting() {
+fn a_call_is_given_up_alone_and_with_its_instance() {
     let harness = Harness::new(lamp());
-    let running = harness.begin::<_, bool>("test.wait", &());
+    let instance = harness.create(config());
+    let running = instance.begin::<_, (bool, bool)>("test.wait", &());
     running.cancel();
-    assert!(running.wait().unwrap());
+    assert_eq!(running.wait().unwrap(), (true, false));
+    let running = instance.begin::<_, (bool, bool)>("test.wait", &());
+    let _ = instance.stop();
+    assert_eq!(running.wait().unwrap(), (true, true));
 }
 
 #[test]
@@ -176,12 +181,16 @@ fn an_unreadable_request_is_refused_without_its_values() {
 #[test]
 fn a_host_that_has_ended_answers_with_an_error() {
     let (keep, kept) = std::sync::mpsc::channel();
-    let harness = Harness::new(plugin::<Lamp>("lamp").on_type("test.keep", move |host, (): ()| {
-        keep.send(host.clone())?;
+    let harness = Harness::new(plugin::<Lamp>("lamp").on_instance("test.keep", move |lamp, _, (): ()| {
+        keep.send(lamp.host.clone())?;
         Ok(())
     }));
-    harness.call::<_, ()>("test.keep", &()).unwrap();
+    let instance = harness.create(config());
+    instance.call::<_, ()>("test.keep", &()).unwrap();
     let host = kept.recv().unwrap();
-    assert!(host.call::<_, ()>("test.question", &()).is_err());
+    host.call::<_, ()>("test.question", &()).unwrap();
+    drop(instance);
+    let error = host.call::<_, ()>("test.question", &()).unwrap_err();
+    assert_eq!(error.code(), Some(reeve_plugin::codes::INVALID_STATE));
     assert!(host.is_cancelled());
 }

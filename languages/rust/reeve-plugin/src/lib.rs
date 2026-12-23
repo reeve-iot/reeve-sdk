@@ -52,24 +52,45 @@
 //! # Features
 //!
 //! - `async`: futures over the calls to the host. They need no particular executor.
+//! - `http`: an HTTP client that uses the egress proxy and the certificates of the home.
 //! - `harness`: the host's side for tests, in the module `harness`.
 
 #[cfg(panic = "abort")]
 compile_error!("a Reeve plugin needs panic = \"unwind\": a panic fails one call, not the whole plugin");
 
+mod block;
+mod bytes;
+pub mod codes;
 mod config;
 mod error;
+mod flow;
 #[cfg(feature = "async")]
 mod future;
 #[cfg(feature = "harness")]
 pub mod harness;
 mod host;
+#[cfg(feature = "http")]
+mod http;
 mod json;
+mod operations;
+mod parts;
 mod plugin;
+pub mod records;
 mod reply;
 pub mod sys;
 mod text;
 
+pub use block::BlockRun;
+pub use bytes::Bytes;
 pub use error::{Error, Result};
-pub use host::{Host, Level, sdk_version};
+pub use host::{CallHost, Host, Level, sdk_version};
+#[cfg(feature = "http")]
+pub use http::HttpOptions;
 pub use plugin::{Plugin, PluginType, plugin};
+#[cfg(feature = "http")]
+pub use ureq;
+pub use {jiff, serde_json, uuid};
+
+#[cfg(all(doctest, feature = "http"))]
+#[doc = include_str!("../README.md")]
+struct Readme;

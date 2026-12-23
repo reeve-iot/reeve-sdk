@@ -1,4 +1,5 @@
 use std::fmt;
+use std::marker::PhantomData;
 use std::time::Duration;
 
 use serde::Serialize;
@@ -36,22 +37,38 @@ impl Level {
     }
 }
 
-/// The way to the host: for an instance, for the plugin type, or for one run of a block.
+/// The way to the host during one call: a run of a block, a step of a flow, a command to a device.
 ///
-/// It can be cloned and used from any thread. The host of an instance works until the instance is dropped, the one of
-/// a block or another call of the type until that call returns. A later use fails with an error.
+/// It stands for that call: [`is_cancelled`](Self::is_cancelled) says whether the caller gave up. The lifetime keeps it
+/// from being used after the call. What goes on longer uses the [`Host`] of the instance.
+///
+/// ```compile_fail
+/// # use reeve_plugin::{PluginType};
+/// fn keep_too_long(plugin: PluginType<()>) -> PluginType<()> {
+///     plugin.config_flow_ended(|host, _request| {
+///         let host = host.clone();
+///         std::thread::spawn(move || host.info("the call is over"));
+///         Ok(())
+///     })
+/// }
+/// ```
 #[derive(Clone, PartialEq, Eq)]
-pub struct Host(*mut sys::reeve_host);
+pub struct CallHost<'a>(*mut sys::reeve_host, PhantomData<&'a ()>);
 
-unsafe impl Send for Host {}
-unsafe impl Sync for Host {}
+/// The way to the host for an instance, which [`Plugin::create`](crate::Plugin::create) gets.
+///
+/// It can be cloned, kept and used from any thread until the instance is dropped. A later use fails with an error.
+pub type Host = CallHost<'static>;
 
-impl Host {
+unsafe impl Send for CallHost<'_> {}
+unsafe impl Sync for CallHost<'_> {}
+
+impl CallHost<'_> {
     pub(crate) fn new(raw: *mut sys::reeve_host) -> Self {
-        Self(raw)
+        Self(raw, PhantomData)
     }
 
-    #[cfg(feature = "async")]
+    #[cfg(any(feature = "async", feature = "http"))]
     pub(crate) fn raw(&self) -> *mut sys::reeve_host {
         self.0
     }
@@ -79,7 +96,7 @@ impl Host {
         }
     }
 
-    /// Whether the work is given up: the run was cancelled, or the instance is being stopped or has ended.
+    /// Whether the work is given up: the caller of this call gave up, or the instance is being stopped or has ended.
     pub fn is_cancelled(&self) -> bool {
         self.wait_cancelled(Duration::ZERO)
     }
@@ -128,7 +145,7 @@ impl Host {
     }
 }
 
-impl fmt::Debug for Host {
+impl fmt::Debug for CallHost<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("Host")
     }

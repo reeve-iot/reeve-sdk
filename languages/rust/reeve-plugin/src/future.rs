@@ -8,7 +8,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 use crate::text::{borrowed, c_text};
-use crate::{Host, Result, json, sys};
+use crate::{CallHost, Result, json, sys};
 
 #[derive(Default)]
 struct Slot {
@@ -50,10 +50,14 @@ unsafe extern "C" fn done(state: *mut c_void, status: i32, response_json: *const
     }
 }
 
-impl Host {
+impl<'a> CallHost<'a> {
     /// Asks the host like [`call`](Self::call) without blocking the thread. The call begins at once, and any executor
     /// can wait for it. Dropping the future does not take the call back.
-    pub fn call_async<Q, R>(&self, operation: &str, request: &Q) -> impl Future<Output = Result<R>> + Send + use<Q, R>
+    pub fn call_async<Q, R>(
+        &self,
+        operation: &str,
+        request: &Q,
+    ) -> impl Future<Output = Result<R>> + Send + use<'a, Q, R>
     where
         Q: Serialize + ?Sized,
         R: DeserializeOwned,

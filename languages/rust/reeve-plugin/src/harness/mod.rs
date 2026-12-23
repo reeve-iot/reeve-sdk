@@ -12,6 +12,7 @@
 
 mod exports;
 mod handles;
+mod network;
 
 use std::collections::HashMap;
 use std::ffi::{c_char, c_void};
@@ -115,6 +116,12 @@ impl Harness {
         unsafe { borrowed(self.table.0.plugin_type_id) }.into_owned()
     }
 
+    /// What the plugin says about itself besides its operations.
+    pub fn facts(&self) -> Value {
+        let facts = unsafe { borrowed(self.table.0.facts_json) };
+        serde_json::from_str(if facts.is_empty() { "{}" } else { &facts }).expect("the facts are not JSON")
+    }
+
     /// The operations the plugin registered.
     pub fn operations(&self) -> Vec<String> {
         let mut names = Vec::new();
@@ -183,7 +190,7 @@ impl Harness {
     pub fn begin<Q: Serialize + ?Sized, R: DeserializeOwned>(&self, operation: &str, request: &Q) -> Running<R> {
         self.begin_on(
             Pointer(std::ptr::null_mut()),
-            Arc::new(HostHandle::open(&self.state)),
+            HostHandle::open(&self.state, None),
             operation,
             request,
         )
@@ -192,7 +199,7 @@ impl Harness {
     fn begin_on<Q: Serialize + ?Sized, R: DeserializeOwned>(
         &self,
         instance: Pointer,
-        host: Arc<HostHandle>,
+        host: HostHandle,
         operation: &str,
         request: &Q,
     ) -> Running<R> {
@@ -200,6 +207,7 @@ impl Harness {
         let (operation, request) = (c_text(operation), json::write(request).map(|request| c_text(&request)));
         let request = request.expect("the request cannot be written as JSON");
         let name = operation.to_string_lossy().into_owned();
+        let host = Arc::new(host);
         let called = Pointer(host.raw().cast());
         let answer = on_thread(Some(host.clone()), move |reply| {
             let (table, instance, called) = (table, instance, called);
@@ -258,7 +266,7 @@ impl Harness {
     ///
     /// When a plugin in another language returns a failure.
     pub fn create(&self, configuration: Value) -> Instance<'_> {
-        let host = HostHandle::open(&self.state);
+        let host = HostHandle::open(&self.state, None);
         let configuration = c_text(&as_text_fields(configuration).to_string());
         let create = self.table.0.create.expect("the plugin has no create");
         let mut instance = std::ptr::null_mut();
@@ -266,7 +274,7 @@ impl Harness {
         assert_eq!(status, sys::REEVE_OK, "create failed");
         Instance {
             harness: self,
-            host: Arc::new(host),
+            host,
             instance: Pointer(instance),
         }
     }
@@ -305,7 +313,7 @@ impl Drop for Harness {
 /// An instance of the plugin under test. Dropping it destroys the instance.
 pub struct Instance<'a> {
     harness: &'a Harness,
-    host: Arc<HostHandle>,
+    host: HostHandle,
     instance: Pointer,
 }
 
@@ -315,7 +323,7 @@ impl Instance<'_> {
         self.lifecycle("start", self.harness.table.0.start)
     }
 
-    /// Stops the instance. Its [`Host::wait_cancelled`](crate::Host::wait_cancelled) returns first.
+    /// Stops the instance. First [`wait_cancelled`](crate::CallHost::wait_cancelled) returns for the instance and its calls.
     pub fn stop(&self) -> Result<()> {
         self.host.cancel();
         self.lifecycle("stop", self.harness.table.0.stop)
@@ -332,8 +340,12 @@ impl Instance<'_> {
 
     /// Calls an operation of the instance without waiting.
     pub fn begin<Q: Serialize + ?Sized, R: DeserializeOwned>(&self, operation: &str, request: &Q) -> Running<R> {
-        self.harness
-            .begin_on(self.instance, self.host.clone(), operation, request)
+        self.harness.begin_on(
+            self.instance,
+            HostHandle::open(&self.harness.state, Some(&self.host)),
+            operation,
+            request,
+        )
     }
 
     fn lifecycle(
@@ -374,7 +386,7 @@ pub struct Running<R> {
 }
 
 impl<R: DeserializeOwned> Running<R> {
-    /// Cancels what the host of the call stands for: the run of a block, or the whole instance.
+    /// Gives the call up, as the caller would do it.
     pub fn cancel(&self) {
         self.host.cancel();
     }

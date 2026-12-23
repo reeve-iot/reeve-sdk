@@ -1,5 +1,5 @@
 [workspace]
-members = ["reeve-plugin", "suite"]
+members = ["codegen", "example", "reeve-plugin", "suite"]
 resolver = "3"
 
 [workspace.package]

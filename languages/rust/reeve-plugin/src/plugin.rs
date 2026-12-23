@@ -8,9 +8,12 @@ use std::sync::Arc;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+use crate::block::RunBlock;
+use crate::flow::Repair;
+use crate::parts::TakeAlert;
 use crate::reply::{answer, guarded};
 use crate::text::{borrowed, c_text};
-use crate::{Error, Host, Result, config, json, sys};
+use crate::{CallHost, Error, Host, Result, codes, config, json, sys};
 
 /// An instance of the plugin: one entry the household set up, with its own configuration.
 ///
@@ -45,13 +48,21 @@ impl Plugin for () {
     }
 }
 
-type InstanceCall<P> = Box<dyn Fn(&P, &str) -> Result<String> + Send + Sync>;
-type TypeCall = Box<dyn Fn(&Host, &str) -> Result<String> + Send + Sync>;
-
-enum Handler<P> {
-    Instance(InstanceCall<P>),
-    Type(TypeCall),
+pub(crate) struct Call<'a, P> {
+    pub(crate) plugin: &'a PluginType<P>,
+    pub(crate) instance: Option<&'a P>,
+    pub(crate) host: &'a CallHost<'a>,
+    operation: &'a str,
+    request: &'a str,
 }
+
+impl<P> Call<'_, P> {
+    pub(crate) fn read<Q: DeserializeOwned>(&self) -> Result<Q> {
+        json::request(self.operation, self.request)
+    }
+}
+
+type Handler<P> = Box<dyn Fn(&Call<'_, P>) -> Result<String> + Send + Sync>;
 
 /// A plugin type and everything it can do. [`plugin`] makes one.
 ///
@@ -60,6 +71,9 @@ pub struct PluginType<P> {
     type_id: CString,
     handlers: BTreeMap<CString, Handler<P>>,
     facts: serde_json::Map<String, serde_json::Value>,
+    pub(crate) blocks: BTreeMap<String, RunBlock>,
+    pub(crate) alerts: BTreeMap<String, TakeAlert>,
+    pub(crate) repairs: BTreeMap<String, Repair<P>>,
     instance: PhantomData<fn() -> P>,
 }
 
@@ -69,6 +83,9 @@ pub fn plugin<P: Plugin>(type_id: &str) -> PluginType<P> {
         type_id: c_text(type_id),
         handlers: BTreeMap::new(),
         facts: serde_json::Map::new(),
+        blocks: BTreeMap::new(),
+        alerts: BTreeMap::new(),
+        repairs: BTreeMap::new(),
         instance: PhantomData,
     }
 }
@@ -78,35 +95,46 @@ impl<P: Plugin> PluginType<P> {
     /// that are newer than the crate.
     #[must_use]
     pub fn on_instance<Q, R>(
-        mut self,
+        self,
         operation: &str,
-        handler: impl Fn(&P, Q) -> Result<R> + Send + Sync + 'static,
+        handler: impl Fn(&P, &CallHost<'_>, Q) -> Result<R> + Send + Sync + 'static,
     ) -> Self
     where
         Q: DeserializeOwned,
         R: Serialize,
     {
-        let name = operation.to_owned();
-        let call = move |instance: &P, request: &str| json::write(&handler(instance, json::request(&name, request)?)?);
-        self.handlers
-            .insert(c_text(operation), Handler::Instance(Box::new(call)));
-        self
+        self.on(operation, move |call| {
+            let missing = || Error::coded(codes::INVALID_STATE, format!("'{}' needs an instance", call.operation));
+            handler(call.instance.ok_or_else(missing)?, call.host, call.read()?)
+        })
     }
 
     /// Answers an operation of the plugin type by its name.
     #[must_use]
     pub fn on_type<Q, R>(
-        mut self,
+        self,
         operation: &str,
-        handler: impl Fn(&Host, Q) -> Result<R> + Send + Sync + 'static,
+        handler: impl Fn(&CallHost<'_>, Q) -> Result<R> + Send + Sync + 'static,
     ) -> Self
     where
         Q: DeserializeOwned,
         R: Serialize,
     {
-        let name = operation.to_owned();
-        let call = move |host: &Host, request: &str| json::write(&handler(host, json::request(&name, request)?)?);
-        self.handlers.insert(c_text(operation), Handler::Type(Box::new(call)));
+        self.on(operation, move |call| handler(call.host, call.read()?))
+    }
+
+    pub(crate) fn on<R: Serialize>(
+        mut self,
+        operation: &str,
+        handler: impl Fn(&Call<'_, P>) -> Result<R> + Send + Sync + 'static,
+    ) -> Self {
+        let handler = move |call: &Call<'_, P>| json::write(&handler(call)?);
+        self.handlers.insert(c_text(operation), Box::new(handler));
+        self
+    }
+
+    pub(crate) fn fact(mut self, name: &str, value: serde_json::Value) -> Self {
+        self.facts.insert(name.to_owned(), value);
         self
     }
 
@@ -149,15 +177,19 @@ impl<P: Plugin> PluginType<P> {
         })
     }
 
-    fn answer(&self, instance: Option<&P>, host: &Host, operation: &CStr, request: &str) -> Result<String> {
-        match (self.handlers.get(operation), instance) {
-            (Some(Handler::Instance(handler)), Some(instance)) => handler(instance, request),
-            (Some(Handler::Type(handler)), _) => handler(host, request),
-            _ => Err(Error::coded(
-                "OPERATION_UNKNOWN",
-                format!("the plugin does not answer '{}'", operation.to_string_lossy()),
-            )),
-        }
+    fn answer(&self, instance: Option<&P>, host: &CallHost<'_>, operation: &CStr, request: &str) -> Result<String> {
+        let name = operation.to_string_lossy();
+        let handler = self
+            .handlers
+            .get(operation)
+            .ok_or_else(|| Error::coded(codes::OPERATION_UNKNOWN, format!("the plugin does not answer '{name}'")))?;
+        handler(&Call {
+            plugin: self,
+            instance,
+            host,
+            operation: &name,
+            request,
+        })
     }
 }
 
@@ -213,7 +245,7 @@ unsafe extern "C" fn call<P: Plugin>(
             let operation = CStr::from_ptr(operation);
             plugin.answer(
                 instance.as_deref(),
-                &Host::new(host),
+                &CallHost::new(host),
                 operation,
                 &borrowed(request_json),
             )

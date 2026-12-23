@@ -16,6 +16,10 @@ pub(crate) fn read<T: DeserializeOwned>(what: &str, json: &str) -> Result<T> {
     })
 }
 
+pub(crate) fn convert<T: DeserializeOwned>(what: &str, value: &impl Serialize) -> Result<T> {
+    read_message(what, &serde_json::to_string(value)?)
+}
+
 pub(crate) fn unreadable(what: &str, path: &str, reason: &str) -> Error {
     let place = if path == "." {
         String::new()

@@ -1,10 +1,10 @@
 //! Calls to the host that do not block.
 
 use reeve_plugin::harness::Harness;
-use reeve_plugin::{Error, Host, Result, plugin};
+use reeve_plugin::{CallHost, Error, Result, plugin};
 
 fn asking() -> Harness {
-    let ask = |host: &Host, numbers: Vec<i64>| -> Result<Vec<i64>> {
+    let ask = |host: &CallHost<'_>, numbers: Vec<i64>| -> Result<Vec<i64>> {
         let halves: Vec<_> = numbers
             .iter()
             .map(|number| host.call_async("test.half", number))

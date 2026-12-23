@@ -18,12 +18,13 @@ struct Reply {
 
 pub(super) struct Scope {
     pub(super) state: Arc<State>,
+    instance: Option<usize>,
     cancelled: Mutex<bool>,
     changed: Condvar,
 }
 
 impl Scope {
-    pub(super) fn cancel(&self) {
+    fn cancel(&self) {
         *locked(&self.cancelled) = true;
         self.changed.notify_all();
     }
@@ -39,14 +40,20 @@ impl Scope {
 pub(super) struct HostHandle(usize);
 
 impl HostHandle {
-    pub(super) fn open(state: &Arc<State>) -> Self {
+    pub(super) fn open(state: &Arc<State>, instance: Option<&HostHandle>) -> Self {
         let id = NEXT.fetch_add(1, Ordering::Relaxed);
+        let instance = instance.map(|instance| instance.0);
+        let mut hosts = locked(&HOSTS);
+        let stopped = instance
+            .and_then(|id| hosts.get(&id))
+            .is_some_and(|instance| *locked(&instance.cancelled));
         let scope = Scope {
             state: state.clone(),
-            cancelled: Mutex::new(false),
+            instance,
+            cancelled: Mutex::new(stopped),
             changed: Condvar::new(),
         };
-        locked(&HOSTS).insert(id, Arc::new(scope));
+        hosts.insert(id, Arc::new(scope));
         Self(id)
     }
 
@@ -60,8 +67,10 @@ impl HostHandle {
     }
 
     pub(super) fn cancel(&self) {
-        if let Ok(scope) = Self::find(self.raw()) {
-            scope.cancel();
+        for (id, scope) in locked(&HOSTS).iter() {
+            if *id == self.0 || scope.instance == Some(self.0) {
+                scope.cancel();
+            }
         }
     }
 }
