@@ -25,7 +25,8 @@ public sealed record NativePluginFacts
     /// <summary>Whether the plugin is an output. A plugin that answers <c>notification.send</c> always is.</summary>
     public bool IsOutput { get; init; }
 
-    /// <summary>Whether <c>peers.list</c> of other plugins names this one, for a plugin that answers <c>peer.call</c>.</summary>
+    /// <summary>Whether other plugins can call this one, for a plugin that answers <c>peer.call</c>. With <c>false</c>
+    /// <c>peers.list</c> does not name it and calls to it fail.</summary>
     public bool ExposesPeerCalls { get; init; } = true;
 }
 
@@ -51,7 +52,8 @@ public enum HostScope
 /// <summary>Who the caller is and what it may use.</summary>
 /// <param name="Scope">Whom the <c>reeve_host</c> stands for.</param>
 /// <param name="ReplicaId">The replica of the backend that the plugin runs for.</param>
-/// <param name="IsMultiReplica">Whether several replicas of the backend run, so that connections need an owner.</param>
+/// <param name="IsMultiReplica">Whether connections need an owner, see <c>connection.acquire</c>. The host says yes for any number
+/// of replicas.</param>
 /// <param name="GrantedPermissions">The permissions the plugin was given.</param>
 /// <param name="AllDeviceTypes">Whether the device permissions cover every type of device.</param>
 /// <param name="DeviceTypes">The types of devices they cover when not all.</param>

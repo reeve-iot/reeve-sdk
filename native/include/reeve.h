@@ -5,7 +5,7 @@
  * `libreeve.so.1`; the program runs next to the real library on the host, the SDK has a stub to link against.
  *
  * Everything beyond the life of an instance is an operation: a name, a request and an answer, both JSON. The host asks the
- * plugin through `call`, the plugin asks the host with `reeve_call`. The README beside this file lists the operations,
+ * plugin through `call`, the plugin asks the host with `reeve_call`. The README in the folder above lists the operations,
  * `operations.json` has a JSON schema for each.
  *
  * Rules that hold everywhere:
@@ -84,7 +84,8 @@ typedef struct reeve_plugin {
    * `start`, whose reply can say what went wrong. After a failure `host` is gone and `destroy` is not called. */
   int32_t (*create)(void *user, reeve_host *host, const char *config_json, void **instance);
 
-  /* Start and stop the instance; the answer is `{}` or NULL. After a `start` that failed `destroy` may come without `stop`. */
+  /* Start and stop the instance; the answer is `{}` or NULL. `stop` also ends the camera sessions and the connections of the
+   * instance. After a `start` that failed `destroy` may come without `stop`. */
   void (*start)(void *instance, reeve_reply *reply);
   void (*stop)(void *instance, reeve_reply *reply);
 
@@ -92,7 +93,8 @@ typedef struct reeve_plugin {
   void (*destroy)(void *instance);
 
   /* Answers the operation `operation`. `instance` is NULL for an operation of the type: a block, a config flow, an alert
-   * subscriber. `host` is the one to use for calls that belong to this operation. */
+   * subscriber. `host` is the one to use for calls that belong to this operation: the one that `create` got for an operation of
+   * an instance, otherwise one of its own. */
   void (*call)(void *user, void *instance, reeve_host *host, const char *operation, const char *request_json,
                reeve_reply *reply);
 } reeve_plugin;

@@ -17,14 +17,16 @@ public sealed record DeviceRemovedRequest(string SourceId);
 /// <param name="SourceId">The id the plugin gave the device.</param>
 public sealed record DeviceStateRequest(string SourceId)
 {
-    /// <summary>The canonical state; its <c>type</c> says which record it is.</summary>
+    /// <summary>The canonical state; its <c>type</c> says which record it is. It is always the whole state: what it leaves out
+    /// is unknown from now on.</summary>
     public CanonicalDevice? State { get; init; }
 
-    /// <summary>The state keys that this report carries. The others keep the value they had. Without the list, the report
-    /// carries all that are not null.</summary>
+    /// <summary>The capability keys, such as <c>light.brightness</c>, that the device itself just sent, in contrast to values
+    /// the plugin repeats from memory. Left out when that is not known.</summary>
     public IReadOnlyList<string>? ReportedKeys { get; init; }
 
-    /// <summary>What the vendor sent, as text.</summary>
+    /// <summary>What the vendor sent: the text of a JSON document. Any other text is dropped, and with it a report without
+    /// <see cref="State"/>.</summary>
     public string? RawPayload { get; init; }
 }
 
