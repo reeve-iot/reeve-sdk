@@ -12,6 +12,22 @@ change.
 - The contract for native plugins, written in Rust, C or another language with a C interface: the header
   `native/include/reeve.h` with the functions of `libreeve.so.1`, and the package `Reeve.PluginNative` with every operation
   that the host and a plugin ask of each other and the records they carry as JSON. A plugin in .NET is not affected.
+- Plugins that are native programs for Linux can be packed. Their manifest names an `executable` instead of a
+  `dllAssetName` and has one build per `runtimeIdentifier` (`linux-x64`, `linux-arm64`) instead of one per
+  `targetFramework`; signature, digest and layer are those of a .NET plugin. The author writes the `declared` section. A
+  Reeve release that does not support native plugins refuses such a manifest as invalid.
+- `reeve-plugindev pack` and `validate` take `--build <runtime identifier>=<directory>`, once per platform, for a native
+  plugin. They check that the executable is a glibc program for that platform that needs `libreeve.so.1`. `test` runs
+  `cargo test` for a native plugin in Rust; `deploy` and `declare` refuse a native plugin with the reason.
+- `Reeve.PluginPackaging`: `PluginManifestDocument.Executable` and `EntryFileName`,
+  `PluginBuildDeclaration.RuntimeIdentifier` and `Target`, `PluginRuntimeIdentifiers`, an overload of
+  `PluginBuildSelector.Select` that takes the host's runtime identifier, `NativeBuildCheck` for the files of a native
+  build, and `NativePluginFile` for `reeve-native.json`, the file by which a host recognises one.
+
+### Changed
+
+- A `declared` section that lacks a member is refused with the path of that member.
+- `reeve-plugindev pack` refuses a .NET plugin whose build contains a `reeve-native.json`.
 
 ## 1.13.0 - 2026-12-22
 

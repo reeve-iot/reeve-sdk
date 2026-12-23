@@ -11,17 +11,18 @@ namespace Reeve.PluginPackaging;
 /// <remarks>
 /// The digest is the lowercase hex SHA-256 of the RFC 8785 (JCS) canonical JSON, UTF-8 encoded, of the manifest
 /// <c>reeve-plugin.json</c> reduced to what one signature covers. For a native build, named by its
-/// <c>targetFramework</c>, the manifest keeps every top-level member except <see cref="SignatureMember"/> and
-/// <see cref="DeclaredDigestMember"/>, and <see cref="BuildsMember"/> is replaced by an array that holds only that
-/// build's entry, without its own <see cref="SignatureMember"/> and <see cref="DeclaredDigestMember"/>. The signature
-/// therefore covers the top-level fields (permissions, sidecar images, version), the build's own floor,
-/// <c>targetFramework</c> and <c>sha256</c>, and nothing of the other builds, so adding a build never invalidates
-/// another one. For a single-file artefact, whose manifest has no <c>builds</c>, the manifest keeps every member except
-/// <see cref="SignatureMember"/> and <see cref="DeclaredDigestMember"/>. Member names are ordered by UTF-16 code units.
-/// The whole text is checked, the removed members included: a duplicate member name anywhere is refused, and so is a
-/// number that is not an integer within ±2^53 written without a fraction or an exponent (the ECMAScript number
-/// formatting JCS requires for other numbers is not implemented). The text must be decoded, without a byte order
-/// mark: a leading U+FEFF is refused as invalid JSON.
+/// <c>targetFramework</c> or, when it is a native program, by its <c>runtimeIdentifier</c>, the manifest keeps every
+/// top-level member except <see cref="SignatureMember"/> and <see cref="DeclaredDigestMember"/>, and <see
+/// cref="BuildsMember"/> is replaced by an array that holds only that build's entry, without its own <see
+/// cref="SignatureMember"/> and <see cref="DeclaredDigestMember"/>. The signature therefore covers the top-level fields
+/// (permissions, sidecar images, version), the build's own floor, <c>targetFramework</c> or <c>runtimeIdentifier</c>
+/// and <c>sha256</c>, and nothing of the other builds, so adding a build never invalidates another one. For a
+/// single-file artefact, whose manifest has no <c>builds</c>, the manifest keeps every member except <see
+/// cref="SignatureMember"/> and <see cref="DeclaredDigestMember"/>. Member names are ordered by UTF-16 code units. The
+/// whole text is checked, the removed members included: a duplicate member name anywhere is refused, and so is a number
+/// that is not an integer within ±2^53 written without a fraction or an exponent (the ECMAScript number formatting JCS
+/// requires for other numbers is not implemented). The text must be decoded, without a byte order mark: a leading
+/// U+FEFF is refused as invalid JSON.
 /// </remarks>
 public static partial class PluginManifestDigest
 {
@@ -43,14 +44,14 @@ public static partial class PluginManifestDigest
 
     /// <summary>Computes the manifest digest one signature covers.</summary>
     /// <param name="manifestJson">The decoded text of <c>reeve-plugin.json</c>, without a byte order mark.</param>
-    /// <param name="targetFramework">The <c>targetFramework</c> of the native build the signature belongs to, or null for a single-file artefact.</param>
+    /// <param name="targetFramework">The <c>targetFramework</c> or <c>runtimeIdentifier</c> of the build the signature belongs to, or null for a single-file artefact.</param>
     /// <exception cref="PluginManifestDigestException">The text is not a JSON object, holds a duplicate member name or a number that is not an integer within ±2^53, or names no build, or two builds, with this <paramref name="targetFramework"/>.</exception>
     public static string Compute(string manifestJson, string? targetFramework = null) =>
         Convert.ToHexString(SHA256.HashData(Canonicalize(manifestJson, targetFramework))).ToLowerInvariant();
 
     /// <summary>The canonical UTF-8 bytes <see cref="Compute"/> hashes.</summary>
     /// <param name="manifestJson">The decoded text of <c>reeve-plugin.json</c>, without a byte order mark.</param>
-    /// <param name="targetFramework">The <c>targetFramework</c> of the native build the signature belongs to, or null for a single-file artefact.</param>
+    /// <param name="targetFramework">The <c>targetFramework</c> or <c>runtimeIdentifier</c> of the build the signature belongs to, or null for a single-file artefact.</param>
     /// <exception cref="PluginManifestDigestException">See <see cref="Compute"/>.</exception>
     public static byte[] Canonicalize(string manifestJson, string? targetFramework = null)
     {
@@ -148,15 +149,12 @@ public static partial class PluginManifestDigest
         var matches = builds.ValueKind == JsonValueKind.Array
             ? builds.EnumerateArray()
                 .Select((entry, index) => (entry, index))
-                .Where(pair => pair.entry.ValueKind == JsonValueKind.Object
-                    && pair.entry.TryGetProperty("targetFramework", out var framework)
-                    && framework.ValueKind == JsonValueKind.String
-                    && string.Equals(framework.GetString(), targetFramework, StringComparison.Ordinal))
+                .Where(pair => PluginBuildsReader.IsTarget(pair.entry, targetFramework))
                 .ToList()
             : [];
         if (matches.Count != 1)
             throw new PluginManifestDigestException(
-                $"The manifest must hold exactly one build with targetFramework '{targetFramework}' to take its digest, and holds {matches.Count}.");
+                $"The manifest must hold exactly one build for '{targetFramework}' to take its digest, and holds {matches.Count}.");
 
         text.Append('[');
         WriteObject(text, matches[0].entry, $"{path}[{matches[0].index}]", Scope.BuildEntry, null);

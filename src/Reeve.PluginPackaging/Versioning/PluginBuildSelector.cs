@@ -5,6 +5,7 @@ public enum PluginBuildRefusal
     NoBuilds,
     TargetFrameworkUnsupported,
     SdkIncompatible,
+    RuntimeIdentifierUnsupported,
 }
 
 public abstract record PluginBuildSelection
@@ -19,7 +20,17 @@ public abstract record PluginBuildSelection
 public static class PluginBuildSelector
 {
     public static PluginBuildSelection Select(
-        IReadOnlyList<PluginBuildDeclaration> builds, int runtimeMajor, SemVer sdkVersion, bool warnOnFloor)
+        IReadOnlyList<PluginBuildDeclaration> builds, int runtimeMajor, SemVer sdkVersion, bool warnOnFloor) =>
+        Select(builds, runtimeMajor, PluginRuntimeIdentifiers.Current, sdkVersion, warnOnFloor);
+
+    /// <summary>Selects the build of a plugin that a host runs.</summary>
+    /// <param name="builds">The builds of the manifest.</param>
+    /// <param name="runtimeMajor">The major version of the .NET runtime of the host.</param>
+    /// <param name="runtimeIdentifier">The runtime identifier of the host, or <see langword="null"/> when it runs no native plugin.</param>
+    /// <param name="sdkVersion">The SDK version the host provides.</param>
+    /// <param name="warnOnFloor">Whether a build whose floor is above <paramref name="sdkVersion"/> may be selected.</param>
+    public static PluginBuildSelection Select(
+        IReadOnlyList<PluginBuildDeclaration> builds, int runtimeMajor, string? runtimeIdentifier, SemVer sdkVersion, bool warnOnFloor)
     {
         SdkCompatibility.RequireProvided(sdkVersion);
         if (builds.Count == 0)
@@ -29,7 +40,11 @@ public static class PluginBuildSelector
             return new PluginBuildSelection.Refused(
                 PluginBuildRefusal.SdkIncompatible, null, null, SdkCompatibility.Judge(sdkVersion, (SemVer?)null));
 
-        var candidates = builds.Where(build => build.FrameworkMajor is not { } major || major <= runtimeMajor).ToList();
+        var candidates = builds.Where(build => build.RuntimeIdentifier is { } runtime
+            ? runtime == runtimeIdentifier
+            : build.FrameworkMajor is not { } major || major <= runtimeMajor).ToList();
+        if (candidates.Count == 0 && builds.Any(build => build.RuntimeIdentifier is not null))
+            return new PluginBuildSelection.Refused(PluginBuildRefusal.RuntimeIdentifierUnsupported, null, null);
         if (candidates.Count == 0)
             return new PluginBuildSelection.Refused(
                 PluginBuildRefusal.TargetFrameworkUnsupported, builds.Min(build => build.FrameworkMajor), null);

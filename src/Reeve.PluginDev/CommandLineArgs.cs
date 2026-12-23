@@ -5,6 +5,15 @@ internal static class CommandLineArgs
     public static IReadOnlyDictionary<string, string> Parse(string[] args)
     {
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, value) in Options(args)) result[key] = value;
+        return result;
+    }
+
+    public static IReadOnlyList<string> All(string[] args, string key) =>
+        [.. Options(args).Where(option => option.Key.Equals(key, StringComparison.OrdinalIgnoreCase)).Select(option => option.Value)];
+
+    private static IEnumerable<(string Key, string Value)> Options(string[] args)
+    {
         var i = 0;
         while (i < args.Length)
         {
@@ -14,19 +23,18 @@ internal static class CommandLineArgs
             if (key.Contains('='))
             {
                 var idx = key.IndexOf('=');
-                result[key[..idx]] = key[(idx + 1)..];
+                yield return (key[..idx], key[(idx + 1)..]);
             }
             else if (i < args.Length && !args[i].StartsWith("--", StringComparison.Ordinal))
             {
-                result[key] = args[i];
+                yield return (key, args[i]);
                 i++;
             }
             else
             {
-                result[key] = "true";
+                yield return (key, "true");
             }
         }
-        return result;
     }
 
     public static bool IsHelp(string[] args) => args is ["--help"] or ["-h"] or ["help"];

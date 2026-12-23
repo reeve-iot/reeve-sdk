@@ -1,0 +1,103 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using AwesomeAssertions;
+using Reeve.PluginDev.TestSupport;
+using Reeve.Tests.Shared;
+
+namespace Reeve.PluginDev.Tests;
+
+[Collection("Console")]
+public sealed class NativeValidateTests
+{
+    private readonly NativePluginSource plugin = new();
+
+    private async Task RejectsAsync(string code, string detail, params string[] arguments)
+    {
+        var result = await NativePluginSource.ValidateAsync(plugin.ManifestPath, arguments.Length == 0 ? plugin.BothBuilds : arguments);
+
+        result.ExitCode.Should().Be(3);
+        var failure = JsonElement.Parse(result.Output);
+        failure.GetProperty("Code").GetString().Should().Be(code);
+        failure.GetProperty("Details")[0].GetString().Should().Contain(detail);
+    }
+
+    [Fact]
+    public async Task A_source_manifest_with_its_builds_is_valid() =>
+        (await NativePluginSource.ValidateAsync(plugin.ManifestPath, plugin.BothBuilds)).ExitCode.Should().Be(0);
+
+    [Fact]
+    public Task A_build_that_the_host_cannot_start_is_rejected()
+    {
+        File.WriteAllBytes(Path.Combine(plugin.BuildOf("linux-x64"), NativePluginSource.Executable), NativePrograms.ForPlugin("linux-arm64"));
+
+        return RejectsAsync("preflight_native_build_invalid", "another architecture");
+    }
+
+    [Fact]
+    public Task A_missing_executable_is_rejected()
+    {
+        File.Delete(Path.Combine(plugin.BuildOf("linux-x64"), NativePluginSource.Executable));
+
+        return RejectsAsync("preflight_native_build_invalid", "has no file 'acme-lamp'");
+    }
+
+    [Fact]
+    public Task A_manifest_without_a_declaration_is_rejected()
+    {
+        plugin.Edit(manifest => manifest.Remove("declared"));
+
+        return RejectsAsync("declaration_missing", "requires a 'declared' section");
+    }
+
+    [Fact]
+    public Task A_declaration_the_install_refuses_is_rejected()
+    {
+        plugin.Edit(manifest => manifest["declared"]!["factory"]!["requestedPermissions"] = new JsonArray("nonsense"));
+
+        return RejectsAsync("invalid_declaration", "nonsense");
+    }
+
+    [Theory]
+    [InlineData("2.0.0", "sdk_major_mismatch")]
+    [InlineData("1.99.0", "sdk_too_old")]
+    [InlineData(null, "sdk_floor_missing")]
+    public Task A_floor_the_provided_sdk_does_not_meet_is_rejected(string? floor, string code)
+    {
+        plugin.Edit(manifest =>
+        {
+            manifest.Remove("minSdkVersion");
+            if (floor is not null) manifest["minSdkVersion"] = floor;
+        });
+
+        return RejectsAsync(code, "SDK");
+    }
+
+    [Fact]
+    public Task A_plugin_type_id_the_host_refuses_is_rejected()
+    {
+        plugin.Edit(manifest => manifest["pluginTypeId"] = "acme/lamp");
+
+        return RejectsAsync("preflight_unroutable_plugin_type_id", "acme/lamp");
+    }
+
+    [Fact]
+    public async Task A_packed_manifest_is_judged_against_the_builds_it_declares()
+    {
+        (await plugin.PackWithAsync("--build", $"linux-x64={plugin.BuildOf("linux-x64")}", "--unsigned")).ExitCode.Should().Be(0);
+        File.Copy(Path.Combine(plugin.Output, "reeve-plugin.json"), plugin.ManifestPath, overwrite: true);
+        var program = Path.Combine(plugin.PackedBuildOf("linux-x64"), NativePluginSource.Executable);
+        await File.WriteAllBytesAsync(program, NativePrograms.AtFixedAddress("linux-x64"));
+
+        await RejectsAsync("preflight_native_build_invalid", "SHA-256 differs", "--build", $"linux-x64={plugin.PackedBuildOf("linux-x64")}");
+        await RejectsAsync("preflight_native_build_invalid", "declares no linux-arm64 build", "--build", $"linux-arm64={plugin.BuildOf("linux-arm64")}");
+    }
+
+    [Fact]
+    public async Task Builds_for_a_net_manifest_and_an_unknown_platform_are_usage_errors()
+    {
+        (await NativePluginSource.ValidateAsync(plugin.ManifestPath, "--build", "win-x64=.")).ExitCode.Should().Be(2);
+
+        plugin.Edit(manifest => manifest.Remove("executable"));
+        (await NativePluginSource.ValidateAsync(plugin.ManifestPath, plugin.BothBuilds)).ExitCode.Should().Be(2);
+    }
+}

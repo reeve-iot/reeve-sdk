@@ -27,7 +27,7 @@ public enum PluginSignatureStatus
     /// <summary>The manifest differs from the one the signer signed: it hashes to another <see cref="PluginManifestDigest"/> than the digest its signer declared.</summary>
     ManifestMismatch,
 
-    /// <summary>The manifest cannot be verified: it is not valid JSON, holds a duplicate member name or a number that is not an integer within ±2^53, or has no build with that target framework.</summary>
+    /// <summary>The manifest cannot be verified: it is not valid JSON, holds a duplicate member name or a number that is not an integer within ±2^53, or has no build with that target framework or runtime identifier.</summary>
     InvalidManifest
 }
 
@@ -63,7 +63,7 @@ public static class PluginSignatureVerifier
     /// <param name="publicKeyBase64">The base64 of the 1952 raw bytes of the ML-DSA-65 public key.</param>
     /// <param name="buildDigest">The digest <see cref="PluginBuildDigest.Compute"/> returns.</param>
     /// <param name="manifestJson">The decoded text of <c>reeve-plugin.json</c>, without a byte order mark.</param>
-    /// <param name="targetFramework">The <c>targetFramework</c> of the build in <c>builds</c> the signature belongs to.</param>
+    /// <param name="targetFramework">The <c>targetFramework</c> or <c>runtimeIdentifier</c> of the build in <c>builds</c> the signature belongs to.</param>
     /// <param name="signatureBase64">The base64 signature of the manifest's build.</param>
     public static PluginSignatureResult VerifyBuild(string publicKeyBase64, string buildDigest, string manifestJson, string targetFramework, string signatureBase64) =>
         IsLowercaseSha256Hex(buildDigest)
@@ -146,11 +146,7 @@ public static class PluginSignatureVerifier
         {
             if (!holder.TryGetProperty(PluginManifestDigest.BuildsMember, out var builds))
                 return null;
-            var match = builds.EnumerateArray().FirstOrDefault(build =>
-                build.ValueKind == JsonValueKind.Object
-                && build.TryGetProperty("targetFramework", out var framework)
-                && framework.ValueKind == JsonValueKind.String
-                && string.Equals(framework.GetString(), targetFramework, StringComparison.Ordinal));
+            var match = builds.EnumerateArray().FirstOrDefault(build => PluginBuildsReader.IsTarget(build, targetFramework));
             if (match.ValueKind != JsonValueKind.Object)
                 return null;
             holder = match;

@@ -58,6 +58,11 @@ public static class DeclareCommand
 
     internal static PluginDeclaration DescribeBeside(JsonObject manifest, string root, HostClosure host)
     {
+        if (manifest.ContainsKey("executable"))
+        {
+            throw new DeclareException(NativeBuilds.DeclarationRequired);
+        }
+
         var pluginTypeId = Required(manifest, "pluginTypeId");
         var entryName = Required(manifest, "dllAssetName");
         if (entryName != Path.GetFileName(entryName))

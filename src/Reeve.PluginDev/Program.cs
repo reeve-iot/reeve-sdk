@@ -68,12 +68,17 @@ Usage:
   reeve-plugindev watch    --project <path> --backend <url> --instance <id> [--debounce-ms 250]
                                Rebuild on change; POST to <backend>/api/plugins/instances/{instance}/reload.
   reeve-plugindev test     --project <path>
-                               Run `dotnet test` against the project's tests/ subfolder using the TestKit harness.
+                               Run `dotnet test` against the project's tests/ subfolder using the TestKit harness, or
+                               `cargo test` in the folder of a native plugin in Rust.
   reeve-plugindev validate --manifest <path> --dll <path> [--sdk-version <semver>] [--metadata-only]
                                Run the host's pre-flight validator (MetadataLoadContext only — no code execution),
                                then load the plugin's code in this process, describe it and compare it with the
                                manifest's `declared` section. --metadata-only skips the second step and runs no
                                plugin code. Prints the structured result without uploading anything.
+  reeve-plugindev validate --manifest <path> --build <linux-x64|linux-arm64>=<dir> [--build ...] [--sdk-version <semver>]
+                               The same for a native plugin, whose manifest names an `executable`: judge the manifest
+                               and its `declared` section and check the program in each build directory. Runs no
+                               plugin code.
   reeve-plugindev deploy validate <manifest> [--schema <path>]
                                Validate the manifest's `deployment` section OFFLINE against the published
                                deployment.schema.json (embedded; --schema overrides), the strict parser of the reeve-workloads
@@ -88,6 +93,8 @@ Usage:
                                encode line breaks as literal \n).
   reeve-plugindev pack --project <path> [--manifest <path>] [--out <dir>] (--key <pem> [--signed-by <label>] | --unsigned) [--version <version>]
                                Publish every evaluated target framework into an OCI layer.
+  reeve-plugindev pack --build <linux-x64|linux-arm64>=<dir> [--build ...] [--manifest <path>] ...
+                               Pack the builds of a native plugin into an OCI layer.
   reeve-plugindev declare --manifest <path>
                                Describe the plugin build beside the manifest (or every build under builds) the way the
                                plugin host would and write the result into the manifest's declared section.

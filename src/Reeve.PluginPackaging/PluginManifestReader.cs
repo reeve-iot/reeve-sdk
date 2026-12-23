@@ -13,6 +13,11 @@ public static partial class PluginManifestReader
     [GeneratedRegex(@"^[A-Za-z0-9._-]+\.dll$")]
     private static partial Regex DllAssetNameRegex { get; }
 
+    [GeneratedRegex(@"^[A-Za-z0-9_-][A-Za-z0-9._-]*\z")]
+    private static partial Regex ExecutableRegex { get; }
+
+    internal static bool IsExecutableName(string name) => ExecutableRegex.IsMatch(name);
+
     [GeneratedRegex("^[a-f0-9]{64}$")]
     private static partial Regex Sha256Regex { get; }
 
@@ -72,7 +77,12 @@ public static partial class PluginManifestReader
         var sha256 = declaresBuilds ? string.Empty : PluginBuildsReader.NormalizeSha256(fields.Required("sha256"));
 
         var dllAssetName = fields.Optional("dllAssetName");
-        RefuseMissingDllAsset(dllAssetName);
+        var executable = ReadExecutable(root);
+        if (executable is null)
+            RefuseMissingDllAsset(dllAssetName);
+        else
+            RefuseContradictingExecutable(root);
+        RefuseBuildsOfTheOtherKind(executable is not null, buildsReading);
 
         if (!declaresBuilds && !Sha256Regex.IsMatch(sha256))
             throw new PluginManifestException(PluginManifestReasons.InvalidSha256, $"sha256 '{sha256}' is not 64 lowercase hex characters.");
@@ -106,7 +116,43 @@ public static partial class PluginManifestReader
             pluginTypeIdWasPadded,
             declaresBuilds ? buildsReading.Builds : null,
             declaration.Declaration,
-            declaration.Problem);
+            declaration.Problem)
+        {
+            Executable = executable,
+        };
+    }
+
+    private static string? ReadExecutable(JsonElement root)
+    {
+        if (!root.TryGetProperty("executable", out var value))
+            return null;
+        if (value.ValueKind != JsonValueKind.String)
+            throw Invalid("Manifest field 'executable' must be a string.");
+        var executable = value.GetString()!;
+        return IsExecutableName(executable)
+            ? executable
+            : throw new PluginManifestException(PluginManifestReasons.InvalidAssetName,
+                $"executable '{executable}' is not a file name of letters, digits, '.', '_' and '-' that does not start with '.'.");
+    }
+
+    private static void RefuseContradictingExecutable(JsonElement root)
+    {
+        if (root.TryGetProperty("dllAssetName", out _))
+            throw Invalid("Manifest fields 'executable' and 'dllAssetName' exclude each other: a plugin is either a native program or a .NET assembly.");
+        if (root.TryGetProperty("deployment", out _))
+            throw Invalid("Manifest field 'deployment' is not supported beside 'executable': a native plugin cannot deploy workloads.");
+    }
+
+    private static void RefuseBuildsOfTheOtherKind(bool isNative, PluginBuildsReading builds)
+    {
+        if (isNative && !builds.IsList)
+            throw Invalid("A manifest with an 'executable' requires 'builds'.");
+        if (isNative && builds.Builds.Any(build => build.RuntimeIdentifier is null))
+            throw new PluginManifestException(PluginManifestReasons.InvalidBuild,
+                "A manifest with an 'executable' requires builds with a 'runtimeIdentifier', not a 'targetFramework'.");
+        if (!isNative && builds.Builds.Any(build => build.RuntimeIdentifier is not null))
+            throw new PluginManifestException(PluginManifestReasons.InvalidBuild,
+                "A manifest with a 'dllAssetName' requires builds with a 'targetFramework', not a 'runtimeIdentifier'.");
     }
 
     private static void RefuseMissingDllAsset(string? dllAssetName)
