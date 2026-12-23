@@ -16,7 +16,7 @@ public enum NativeOperationDirection
 [Flags]
 public enum NativeScopes
 {
-    /// <summary>A running instance of the plugin.</summary>
+    /// <summary>A running instance of the plugin: the <c>reeve_host</c> of <c>create</c>, and the one of each call to the instance.</summary>
     Instance = 1,
 
     /// <summary>The plugin type without an instance: a config flow, a repair flow, an alert subscriber.</summary>

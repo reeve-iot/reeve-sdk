@@ -309,6 +309,9 @@ public static class NativeOperations
     public static NativeOperation<NotifySendRequest, Empty> NotifySend { get; } =
         Host<NotifySendRequest, Empty>("notify.send", Any, "Sends a notification through an output instance of this plugin.");
 
+    public static NativeOperation<NotifySendRequest, NotificationTestResponse> NotifyTest { get; } =
+        Host<NotifySendRequest, NotificationTestResponse>("notify.test", Any, "Sends a test notification through an output instance of this plugin and says how each channel did.");
+
     public static NativeOperation<IssueReport, Empty> IssueRaise { get; } =
         Host<IssueReport, Empty>("issue.raise", Instance | NativeScopes.Type, "Shows a problem to the people of the home; of the type only a repair flow can.");
 

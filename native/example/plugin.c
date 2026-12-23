@@ -64,8 +64,8 @@ static int32_t report(reeve_host *host) {
   return reeve_call(host, REEVE_OP_DEVICE_STATE, state, NULL);
 }
 
-static void report_and_reply(void *instance, reeve_reply *reply) {
-  if (report(((thermometer *)instance)->host) == REEVE_OK) {
+static void report_and_reply(reeve_host *host, reeve_reply *reply) {
+  if (report(host) == REEVE_OK) {
     reeve_reply_ok(reply, NULL);
     return;
   }
@@ -76,6 +76,10 @@ static void report_and_reply(void *instance, reeve_reply *reply) {
   reeve_free(error);
 }
 
+static void start(void *instance, reeve_reply *reply) {
+  report_and_reply(((thermometer *)instance)->host, reply);
+}
+
 static void stop(void *instance, reeve_reply *reply) {
   (void)instance;
   reeve_reply_ok(reply, NULL);
@@ -84,12 +88,12 @@ static void stop(void *instance, reeve_reply *reply) {
 static void call(void *user, void *instance, reeve_host *host, const char *operation, const char *request_json,
                  reeve_reply *reply) {
   (void)user;
-  (void)host;
+  (void)instance;
   (void)request_json;
   if (strcmp(operation, REEVE_OP_HEALTH_GET) == 0) {
     reeve_reply_ok(reply, "{\"status\":\"Healthy\"}");
   } else if (strcmp(operation, REEVE_OP_INPUT_RESYNC) == 0) {
-    report_and_reply(instance, reply);
+    report_and_reply(host, reply);
   } else {
     reeve_reply_fail(reply, "NOT_SUPPORTED", operation, NULL);
   }
@@ -103,7 +107,7 @@ int main(int argc, char **argv) {
   plugin.plugin_type_id = "acme-thermometer";
   plugin.operations = operations;
   plugin.create = create;
-  plugin.start = report_and_reply;
+  plugin.start = start;
   plugin.stop = stop;
   plugin.destroy = destroy;
   plugin.call = call;

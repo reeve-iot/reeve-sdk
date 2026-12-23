@@ -53,11 +53,11 @@ public sealed record NotifyOutputsResponse(IReadOnlyList<NotifyOutput> Outputs);
 
 /// <summary>An output instance.</summary>
 /// <param name="InstanceId">The instance.</param>
-/// <param name="TakesNotifications">Whether <c>notify.send</c> can use it.</param>
+/// <param name="TakesNotifications">Whether <c>notify.send</c> and <c>notify.test</c> can use it.</param>
 /// <param name="Health">How it is doing.</param>
 public sealed record NotifyOutput(Guid InstanceId, bool TakesNotifications, HealthReport Health);
 
-/// <summary>Sends a notification through an output instance of this plugin.</summary>
+/// <summary>A notification for an output instance of this plugin.</summary>
 /// <param name="InstanceId">The instance.</param>
 /// <param name="Title">Its title.</param>
 /// <param name="Message">Its text.</param>

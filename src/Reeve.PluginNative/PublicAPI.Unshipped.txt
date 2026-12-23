@@ -2219,6 +2219,7 @@ static Reeve.PluginNative.NativeOperations.NotificationSend.get -> Reeve.PluginN
 static Reeve.PluginNative.NativeOperations.NotificationTest.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.NotificationRequest!, Reeve.PluginNative.NotificationTestResponse!>!
 static Reeve.PluginNative.NativeOperations.NotifyOutputs.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.Empty!, Reeve.PluginNative.NotifyOutputsResponse!>!
 static Reeve.PluginNative.NativeOperations.NotifySend.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.NotifySendRequest!, Reeve.PluginNative.Empty!>!
+static Reeve.PluginNative.NativeOperations.NotifyTest.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.NotifySendRequest!, Reeve.PluginNative.NotificationTestResponse!>!
 static Reeve.PluginNative.NativeOperations.OAuthRefreshContext.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.Empty!, Reeve.PluginNative.OAuthRefreshContextResponse!>!
 static Reeve.PluginNative.NativeOperations.OAuthTokens.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.InstanceIdRequest!, Reeve.PluginNative.OAuthTokensResponse!>!
 static Reeve.PluginNative.NativeOperations.OnboardingComplete.get -> Reeve.PluginNative.NativeOperation<Reeve.PluginNative.OnboardingCompleteRequest!, Reeve.PluginAbstractions.Onboarding.CommissionResult!>!
