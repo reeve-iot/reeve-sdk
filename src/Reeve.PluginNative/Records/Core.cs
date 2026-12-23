@@ -27,6 +27,10 @@ public sealed record NativePluginFacts
 
     /// <summary>Whether <c>peers.list</c> of other plugins names this one, for a plugin that answers <c>peer.call</c>.</summary>
     public bool ExposesPeerCalls { get; init; } = true;
+
+    /// <summary>The ids of the repair flows, for a plugin that answers <c>repair_flow.start</c>. The host answers for any other
+    /// id itself.</summary>
+    public IReadOnlyList<string>? RepairFlowIds { get; init; }
 }
 
 /// <summary>How an instance is doing.</summary>
