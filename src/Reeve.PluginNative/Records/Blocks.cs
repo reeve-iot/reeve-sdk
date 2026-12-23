@@ -40,14 +40,17 @@ public sealed record BlockSecretRequest(string Input, IReadOnlyDictionary<string
 public sealed record BlockSecretResponse(IReadOnlyDictionary<string, string> Values);
 
 /// <summary>Starts an alert subscriber.</summary>
+/// <param name="SubscriptionId">The subscription. Several of one subscriber can be there at the same time.</param>
 /// <param name="Subscriber">Its name in the declaration of the plugin.</param>
-public sealed record AlertSubscribeRequest(string Subscriber);
+public sealed record AlertSubscribeRequest(Guid SubscriptionId, string Subscriber);
 
 /// <summary>An alert for a subscriber.</summary>
+/// <param name="SubscriptionId">The subscription. Several of one subscriber can be there at the same time.</param>
 /// <param name="Subscriber">Its name in the declaration of the plugin.</param>
 /// <param name="Alert">The alert.</param>
-public sealed record AlertDeliverRequest(string Subscriber, RepairsIssueRaisedEvent Alert);
+public sealed record AlertDeliverRequest(Guid SubscriptionId, string Subscriber, RepairsIssueRaisedEvent Alert);
 
 /// <summary>Ends an alert subscriber.</summary>
+/// <param name="SubscriptionId">The subscription. Several of one subscriber can be there at the same time.</param>
 /// <param name="Subscriber">Its name in the declaration of the plugin.</param>
-public sealed record AlertUnsubscribeRequest(string Subscriber);
+public sealed record AlertUnsubscribeRequest(Guid SubscriptionId, string Subscriber);

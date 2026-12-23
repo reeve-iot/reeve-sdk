@@ -38,25 +38,31 @@ Reeve.PluginNative.AlertDeliverRequest
 Reeve.PluginNative.AlertDeliverRequest.<Clone>$() -> Reeve.PluginNative.AlertDeliverRequest!
 Reeve.PluginNative.AlertDeliverRequest.Alert.get -> Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent!
 Reeve.PluginNative.AlertDeliverRequest.Alert.init -> void
-Reeve.PluginNative.AlertDeliverRequest.AlertDeliverRequest(string! Subscriber, Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent! Alert) -> void
-Reeve.PluginNative.AlertDeliverRequest.Deconstruct(out string! Subscriber, out Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent! Alert) -> void
+Reeve.PluginNative.AlertDeliverRequest.AlertDeliverRequest(System.Guid SubscriptionId, string! Subscriber, Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent! Alert) -> void
+Reeve.PluginNative.AlertDeliverRequest.Deconstruct(out System.Guid SubscriptionId, out string! Subscriber, out Reeve.PluginAbstractions.Alerts.RepairsIssueRaisedEvent! Alert) -> void
 Reeve.PluginNative.AlertDeliverRequest.Equals(Reeve.PluginNative.AlertDeliverRequest? other) -> bool
 Reeve.PluginNative.AlertDeliverRequest.Subscriber.get -> string!
 Reeve.PluginNative.AlertDeliverRequest.Subscriber.init -> void
+Reeve.PluginNative.AlertDeliverRequest.SubscriptionId.get -> System.Guid
+Reeve.PluginNative.AlertDeliverRequest.SubscriptionId.init -> void
 Reeve.PluginNative.AlertSubscribeRequest
 Reeve.PluginNative.AlertSubscribeRequest.<Clone>$() -> Reeve.PluginNative.AlertSubscribeRequest!
-Reeve.PluginNative.AlertSubscribeRequest.AlertSubscribeRequest(string! Subscriber) -> void
-Reeve.PluginNative.AlertSubscribeRequest.Deconstruct(out string! Subscriber) -> void
+Reeve.PluginNative.AlertSubscribeRequest.AlertSubscribeRequest(System.Guid SubscriptionId, string! Subscriber) -> void
+Reeve.PluginNative.AlertSubscribeRequest.Deconstruct(out System.Guid SubscriptionId, out string! Subscriber) -> void
 Reeve.PluginNative.AlertSubscribeRequest.Equals(Reeve.PluginNative.AlertSubscribeRequest? other) -> bool
 Reeve.PluginNative.AlertSubscribeRequest.Subscriber.get -> string!
 Reeve.PluginNative.AlertSubscribeRequest.Subscriber.init -> void
+Reeve.PluginNative.AlertSubscribeRequest.SubscriptionId.get -> System.Guid
+Reeve.PluginNative.AlertSubscribeRequest.SubscriptionId.init -> void
 Reeve.PluginNative.AlertUnsubscribeRequest
 Reeve.PluginNative.AlertUnsubscribeRequest.<Clone>$() -> Reeve.PluginNative.AlertUnsubscribeRequest!
-Reeve.PluginNative.AlertUnsubscribeRequest.AlertUnsubscribeRequest(string! Subscriber) -> void
-Reeve.PluginNative.AlertUnsubscribeRequest.Deconstruct(out string! Subscriber) -> void
+Reeve.PluginNative.AlertUnsubscribeRequest.AlertUnsubscribeRequest(System.Guid SubscriptionId, string! Subscriber) -> void
+Reeve.PluginNative.AlertUnsubscribeRequest.Deconstruct(out System.Guid SubscriptionId, out string! Subscriber) -> void
 Reeve.PluginNative.AlertUnsubscribeRequest.Equals(Reeve.PluginNative.AlertUnsubscribeRequest? other) -> bool
 Reeve.PluginNative.AlertUnsubscribeRequest.Subscriber.get -> string!
 Reeve.PluginNative.AlertUnsubscribeRequest.Subscriber.init -> void
+Reeve.PluginNative.AlertUnsubscribeRequest.SubscriptionId.get -> System.Guid
+Reeve.PluginNative.AlertUnsubscribeRequest.SubscriptionId.init -> void
 Reeve.PluginNative.AuditWriteRequest
 Reeve.PluginNative.AuditWriteRequest.<Clone>$() -> Reeve.PluginNative.AuditWriteRequest!
 Reeve.PluginNative.AuditWriteRequest.Action.get -> string!

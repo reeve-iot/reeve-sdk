@@ -4,6 +4,7 @@ use std::time::Duration;
 
 use reeve_plugin::harness::Harness;
 use reeve_plugin::records::*;
+use reeve_plugin::uuid::Uuid;
 use reeve_plugin::{Error, Result, codes, plugin};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -157,18 +158,25 @@ fn an_alert_reaches_its_subscriber() {
         "message": "Water!",
         "raisedAtUtc": "2026-01-01T00:00:00Z",
     });
+    let subscription = Uuid::from_u128(3);
     harness
-        .call::<_, ()>("alert.subscribe", &AlertSubscribeRequest::new("siren"))
+        .call::<_, ()>("alert.subscribe", &AlertSubscribeRequest::new(subscription, "siren"))
         .unwrap();
     harness
-        .call::<_, ()>("alert.deliver", &json!({ "subscriber": "siren", "alert": alert }))
+        .call::<_, ()>(
+            "alert.deliver",
+            &json!({ "subscriptionId": subscription, "subscriber": "siren", "alert": alert }),
+        )
         .unwrap();
     harness
-        .call::<_, ()>("alert.unsubscribe", &AlertUnsubscribeRequest::new("siren"))
+        .call::<_, ()>(
+            "alert.unsubscribe",
+            &AlertUnsubscribeRequest::new(subscription, "siren"),
+        )
         .unwrap();
     assert_eq!(harness.log()[0].1, "Water!");
     let error = harness
-        .call::<_, ()>("alert.subscribe", &AlertSubscribeRequest::new("bell"))
+        .call::<_, ()>("alert.subscribe", &AlertSubscribeRequest::new(subscription, "bell"))
         .unwrap_err();
     assert_eq!(error.code(), Some(codes::NOT_SUPPORTED));
 }

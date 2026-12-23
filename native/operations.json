@@ -2566,6 +2566,11 @@
       "type": "object",
       "description": "An alert for a subscriber.",
       "properties": {
+        "subscriptionId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The subscription. Several of one subscriber can be there at the same time."
+        },
         "subscriber": {
           "type": "string",
           "description": "Its name in the declaration of the plugin."
@@ -2576,6 +2581,7 @@
         }
       },
       "required": [
+        "subscriptionId",
         "subscriber",
         "alert"
       ]
@@ -2584,12 +2590,18 @@
       "type": "object",
       "description": "Starts an alert subscriber.",
       "properties": {
+        "subscriptionId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The subscription. Several of one subscriber can be there at the same time."
+        },
         "subscriber": {
           "type": "string",
           "description": "Its name in the declaration of the plugin."
         }
       },
       "required": [
+        "subscriptionId",
         "subscriber"
       ]
     },
@@ -2597,12 +2609,18 @@
       "type": "object",
       "description": "Ends an alert subscriber.",
       "properties": {
+        "subscriptionId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The subscription. Several of one subscriber can be there at the same time."
+        },
         "subscriber": {
           "type": "string",
           "description": "Its name in the declaration of the plugin."
         }
       },
       "required": [
+        "subscriptionId",
         "subscriber"
       ]
     },
