@@ -9488,6 +9488,13 @@
           "type": "boolean",
           "description": "Whether other plugins can call this one, for a plugin that answers `peer.call`. With `false` `peers.list` does not name it and calls to it fail.",
           "default": true
+        },
+        "repairFlowIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The ids of the repair flows, for a plugin that answers `repair_flow.start`. The host answers for any other id itself."
         }
       }
     },

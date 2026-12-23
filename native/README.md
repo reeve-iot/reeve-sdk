@@ -290,6 +290,7 @@ of them:
 | `onboardingKind`, `onboardingDisplayName` | a plugin that answers `onboarding.context`: the kind of onboarding and the name that people see |
 | `isOutput` | an output that does not answer `notification.send`; a plugin that answers it always is one |
 | `exposesPeerCalls` | a plugin that answers `peer.call` and does not want other plugins to call it: `false` |
+| `repairFlowIds` | a plugin that answers `repair_flow.start`: the ids of its repair flows, so that the host refuses any other id |
 
 ## Errors
 

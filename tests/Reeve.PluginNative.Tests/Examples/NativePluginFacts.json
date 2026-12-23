@@ -3,5 +3,6 @@
   "onboardingKind": "matter",
   "onboardingDisplayName": "Matter",
   "isOutput": true,
-  "exposesPeerCalls": false
+  "exposesPeerCalls": false,
+  "repairFlowIds": ["reconnect"]
 }
