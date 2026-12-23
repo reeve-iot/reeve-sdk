@@ -1,6 +1,9 @@
 //! The sample in C, driven by the same harness as a plugin in Rust.
 
 use std::ffi::{c_char, c_int};
+use std::sync::mpsc::channel;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use reeve_plugin::harness::Harness;
 use reeve_plugin::{Error, Level};
@@ -58,6 +61,48 @@ fn a_command_it_does_not_know_is_refused() {
 }
 
 #[test]
+fn a_command_it_knows_only_in_part_changes_nothing() {
+    let harness = sample();
+    let instance = harness.create(json!({}));
+    let mut command = switch(json!(true));
+    let dimmed = json!({ "key": "light.brightness", "kind": "Number", "numberValue": 40 });
+    command["command"]["values"].as_array_mut().unwrap().push(dimmed);
+    let error = instance.call::<_, ()>("input.command", &command).unwrap_err();
+    assert_eq!(error.code(), Some("NOT_SUPPORTED"));
+    instance.call::<_, ()>("input.resync", &()).unwrap();
+    let states: Vec<bool> = harness.asked("device.state").iter().map(is_on).collect();
+    assert_eq!(states, [false]);
+}
+
+#[test]
+fn the_host_ends_with_the_state_of_the_last_command() {
+    let harness = sample();
+    let instance = harness.create(json!({}));
+    let (on_arrived, on_arrival) = channel();
+    let (off_taken, off_was_taken) = channel();
+    let off_was_taken = Mutex::new(off_was_taken);
+    let taken = Arc::new(Mutex::new(Vec::new()));
+    let host = Arc::clone(&taken);
+    harness.answer("device.state", move |state: Value| {
+        if is_on(&state) {
+            on_arrived.send(()).unwrap();
+            let _ = off_was_taken.lock().unwrap().recv_timeout(Duration::from_millis(200));
+            host.lock().unwrap().push(true);
+        } else {
+            host.lock().unwrap().push(false);
+            off_taken.send(()).unwrap();
+        }
+        Ok(())
+    });
+    let on = instance.begin::<_, ()>("input.command", &switch(json!(true)));
+    on_arrival.recv_timeout(Duration::from_secs(10)).unwrap();
+    let off = instance.begin::<_, ()>("input.command", &switch(json!(false)));
+    on.wait().unwrap();
+    off.wait().unwrap();
+    assert_eq!(*taken.lock().unwrap(), [true, false]);
+}
+
+#[test]
 fn a_failure_of_the_host_is_passed_on() {
     let harness = sample();
     harness.answer("device.discovered", |_: Value| -> reeve_plugin::Result<()> {
@@ -76,5 +121,8 @@ fn the_block_converts_and_refuses() {
     };
     assert_eq!(run(250).unwrap(), json!({ "outputs": { "Kelvin": 4000 } }));
     let details = run(0).unwrap_err().details().cloned().unwrap();
-    assert_eq!(details["workflowCode"], "NOT_A_COLOR_TEMPERATURE");
+    assert_eq!(
+        details,
+        json!({ "kind": "Coded", "workflowCode": "NOT_A_COLOR_TEMPERATURE" })
+    );
 }

@@ -246,16 +246,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/native"
           cp target/package/reeve-plugin-*.crate "$RUNNER_TEMP/native/"
       - name: Pack the header and the stub for both architectures
-        working-directory: native
         env:
           VERSION: ${{ needs.verify.outputs.version }}
-        run: |
-          set -euo pipefail
-          root="$RUNNER_TEMP/reeve-native-$VERSION"
-          mkdir "$root"
-          cp -r include example operations.json README.md ../LICENSE "$root/"
-          ./build-stub.sh "$root"
-          tar -czf "$RUNNER_TEMP/native/reeve-native-$VERSION.tar.gz" -C "$RUNNER_TEMP" "reeve-native-$VERSION"
+        run: ../../native/pack.sh "$VERSION" "$RUNNER_TEMP/native"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native

@@ -145,7 +145,8 @@ public sealed record BlockFailureDetails
     /// <summary>The type of the error in the plugin's language.</summary>
     public string? ExceptionType { get; init; }
 
-    /// <summary>The output it concerns.</summary>
+    /// <summary>The output whose value cannot be written as JSON. Set it for that failure only: the workflow then gets the code
+    /// <c>block-output-type-mismatch</c>, and <see cref="WorkflowCode"/> is not used.</summary>
     public string? Output { get; init; }
 }
 

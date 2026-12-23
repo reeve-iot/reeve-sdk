@@ -92,4 +92,14 @@ public sealed class NativeJsonTests
 
     public static TheoryData<DeviceType> StateTypes() =>
         new(Enum.GetValues<DeviceType>().Where(type => type is not DeviceType.Unknown));
+
+    [Theory]
+    [InlineData("""{ "device": { "sourceId": "lamp", "friendlyName": "Lamp" } }""")]
+    [InlineData("""{ "device": { "deviceKind": "teleporter", "sourceId": "lamp", "friendlyName": "Lamp" } }""")]
+    public void A_device_without_a_known_kind_is_refused_as_json(string json)
+    {
+        var read = () => NativeJson.Read<DeviceDiscoveredRequest>(json);
+
+        read.Should().Throw<JsonException>();
+    }
 }

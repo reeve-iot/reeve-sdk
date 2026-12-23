@@ -58,13 +58,10 @@ static cJSON *describe(const lamp *self) {
   return request;
 }
 
-static cJSON *state(lamp *self) {
-  pthread_mutex_lock(&self->lock);
-  bool on = self->on;
-  pthread_mutex_unlock(&self->lock);
+static cJSON *state(const lamp *self) {
   cJSON *channel = cJSON_CreateObject();
   cJSON_AddNumberToObject(channel, "index", 0);
-  cJSON_AddBoolToObject(channel, "isOn", on);
+  cJSON_AddBoolToObject(channel, "isOn", self->on);
   cJSON *device = cJSON_CreateObject();
   cJSON_AddStringToObject(device, "type", "Switch");
   cJSON_AddStringToObject(device, "sourceId", SOURCE_ID);
@@ -78,22 +75,38 @@ static cJSON *state(lamp *self) {
 }
 
 static bool report_all(lamp *self, reeve_host *host) {
-  return ask(host, REEVE_OP_DEVICE_DISCOVERED, describe(self)) && ask(host, REEVE_OP_DEVICE_STATE, state(self));
+  if (!ask(host, REEVE_OP_DEVICE_DISCOVERED, describe(self))) {
+    return false;
+  }
+  pthread_mutex_lock(&self->lock);
+  bool reported = ask(host, REEVE_OP_DEVICE_STATE, state(self));
+  pthread_mutex_unlock(&self->lock);
+  return reported;
+}
+
+static bool switch_and_report(lamp *self, reeve_host *host, bool on) {
+  pthread_mutex_lock(&self->lock);
+  self->on = on;
+  bool reported = ask(host, REEVE_OP_DEVICE_STATE, state(self));
+  pthread_mutex_unlock(&self->lock);
+  return reported;
 }
 
 static int32_t create(void *user, reeve_host *host, const char *config_json, void **instance) {
   (void)user;
   cJSON *config = cJSON_Parse(config_json);
   const char *name = cJSON_GetStringValue(cJSON_GetObjectItem(config, "name"));
+  char *own_name = strdup(name == NULL ? "Lamp" : name);
+  cJSON_Delete(config);
   lamp *self = calloc(1, sizeof *self);
-  if (self == NULL) {
-    cJSON_Delete(config);
+  if (own_name == NULL || self == NULL) {
+    free(own_name);
+    free(self);
     return REEVE_FAILED;
   }
   self->host = host;
-  self->name = strdup(name == NULL ? "Lamp" : name);
+  self->name = own_name;
   pthread_mutex_init(&self->lock, NULL);
-  cJSON_Delete(config);
   *instance = self;
   return REEVE_OK;
 }
@@ -121,6 +134,7 @@ static void destroy(void *instance) {
 }
 
 static void take_command(lamp *self, reeve_host *host, const cJSON *request, reeve_reply *reply) {
+  const cJSON *wanted = NULL;
   const cJSON *value = NULL;
   cJSON_ArrayForEach(value, cJSON_GetObjectItem(cJSON_GetObjectItem(request, "command"), "values")) {
     const char *key = cJSON_GetStringValue(cJSON_GetObjectItem(value, "key"));
@@ -129,11 +143,11 @@ static void take_command(lamp *self, reeve_host *host, const cJSON *request, ree
       reeve_reply_fail(reply, "NOT_SUPPORTED", "The lamp can only be switched on and off.", NULL);
       return;
     }
-    pthread_mutex_lock(&self->lock);
-    self->on = cJSON_IsTrue(on);
-    pthread_mutex_unlock(&self->lock);
+    wanted = on;
   }
-  if (ask(host, REEVE_OP_DEVICE_STATE, state(self))) {
+  if (wanted == NULL) {
+    reeve_reply_fail(reply, "INVALID_ARGUMENT", "The command has no values.", NULL);
+  } else if (switch_and_report(self, host, cJSON_IsTrue(wanted))) {
     reeve_reply_ok(reply, NULL);
   } else {
     pass_on_failure(reply);
@@ -144,7 +158,7 @@ static void run_kelvin_block(const cJSON *request, reeve_reply *reply) {
   const cJSON *mired = cJSON_GetObjectItem(cJSON_GetObjectItem(request, "inputs"), "Mired");
   if (!cJSON_IsNumber(mired) || mired->valuedouble <= 0) {
     reeve_reply_fail(reply, "FAILED", "The input Mired is not a positive number.",
-                     "{\"kind\":\"Coded\",\"workflowCode\":\"NOT_A_COLOR_TEMPERATURE\",\"output\":\"Kelvin\"}");
+                     "{\"kind\":\"Coded\",\"workflowCode\":\"NOT_A_COLOR_TEMPERATURE\"}");
     return;
   }
   cJSON *response = cJSON_CreateObject();

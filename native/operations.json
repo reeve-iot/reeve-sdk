@@ -2849,7 +2849,7 @@
         },
         "output": {
           "type": "string",
-          "description": "The output it concerns."
+          "description": "The output whose value cannot be written as JSON. Set it for that failure only: the workflow then gets the code `block-output-type-mismatch`, and `workflowCode` is not used."
         }
       }
     },

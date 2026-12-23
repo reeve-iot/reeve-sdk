@@ -955,7 +955,8 @@ pub struct BlockFailureDetails {
     /// The kind of failure.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kind: Option<BlockFailureKind>,
-    /// The output it concerns.
+    /// The output whose value cannot be written as JSON. Set it for that failure only: the workflow then gets the code
+    /// `block-output-type-mismatch`, and `workflowCode` is not used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output: Option<String>,
     /// The code a workflow matches in its error handling.

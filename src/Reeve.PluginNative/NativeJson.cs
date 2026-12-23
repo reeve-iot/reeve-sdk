@@ -35,12 +35,13 @@ public static class NativeJson
     public static T Read<T>(string? json)
         where T : class
     {
+        var info = Info<T>();
         try
         {
-            return JsonSerializer.Deserialize(json ?? "{}", Info<T>())
+            return JsonSerializer.Deserialize(json ?? "{}", info)
                 ?? throw new JsonException($"A {typeof(T).Name} is an object, not null.");
         }
-        catch (ArgumentException refused)
+        catch (Exception refused) when (refused is ArgumentException or NotSupportedException)
         {
             throw new JsonException(refused.Message, refused);
         }

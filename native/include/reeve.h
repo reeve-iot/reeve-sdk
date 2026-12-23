@@ -12,6 +12,8 @@
  *
  * - Text is UTF-8 and ends with a zero byte. JSON is camel case, enums are written by name, members that are null may be left
  *   out, and members a reader does not know are ignored. Bytes inside JSON are base64.
+ * - Enums get new values and records that are told apart by a member, such as the states of devices by `type`, get new kinds.
+ *   Take one you do not know without failing on the whole text.
  * - A function returns REEVE_OK or a negative status. After a negative status `reeve_last_error` says more, on the same thread.
  * - A pointer you pass in is read before the function returns. A pointer you are handed in a callback is valid until the
  *   callback returns. Text the library gives you is yours and is freed with `reeve_free`.

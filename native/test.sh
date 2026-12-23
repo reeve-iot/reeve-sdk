@@ -51,3 +51,16 @@ clang --target=aarch64-linux-gnu -std=c11 -Wall -Werror -ffreestanding -nostdlib
   -L "$work/stub/linux-arm64" -l:libreeve.so.1
 needs_the_library "$work/every-function"
 echo "PASS: a program that uses every function links against the stub for linux-arm64"
+
+"$native/pack.sh" 0.0.0 "$work/archive" > "$work/log"
+mkdir "$work/unpacked"
+tar -xzf "$work/archive/reeve-native-0.0.0.tar.gz" -C "$work/unpacked"
+(
+  cd "$work/unpacked/reeve-native-0.0.0"
+  grep -oP '\]\(\K(?!https:|#)[^)#]+' README.md | while read -r file; do
+    [[ -e "$file" ]] || fail "the README in the archive names $file, which is not in it"
+  done
+  cc -std=c11 -Wall -Wextra -Werror -I include -o build/acme-thermometer example/plugin.c -L build/linux-x64 -l:libreeve.so.1
+  needs_the_library build/acme-thermometer
+)
+echo "PASS: the example compiles and links with the archive alone"

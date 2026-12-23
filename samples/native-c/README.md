@@ -53,6 +53,10 @@ cd languages/rust && cargo test --test sample_c
 
 - A call gets its own `reeve_host`. Use it for what the call asks of the host, and only until the reply. The one from
   `create` is for everything else.
-- Every callback runs on threads of the host, and calls can overlap: the lamp keeps its state behind a mutex.
+- Every callback runs on threads of the host, and calls can overlap. The lamp holds its mutex from the change until the host
+  has taken the report, so that the reports arrive in the order of the changes. That cannot deadlock: the host answers a
+  report of a state without calling the plugin, and gives up a call that takes too long. Never hold a lock like this while you ask
+  something that comes back to the plugin, such as `peers.invoke` or `connection.command`.
+- Check a whole command before you act on it. The lamp refuses a command it knows only in part and stays as it is.
 - Reply exactly once. When the host refuses something, `pass_on_failure` hands its code and message on.
 - Free what the library returned with `reeve_free`, and nothing else with it.

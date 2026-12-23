@@ -8,8 +8,7 @@ or any other language that can call C functions. This folder has all it needs:
 | [`include/reeve.h`](include/reeve.h) | The interface: the functions of the library, the callbacks of a plugin and the names of the operations |
 | [`operations.json`](operations.json) | Every operation with a JSON schema of its request and its answer, for people and for code generators |
 | [`example/plugin.c`](example/plugin.c) | A complete plugin in C |
-| [`stub/reeve.c`](stub/reeve.c), [`build-stub.sh`](build-stub.sh) | The library to link against |
-| [`test.sh`](test.sh) | Compiles the example and checks the stub |
+| [`stub/reeve.c`](stub/reeve.c), [`build-stub.sh`](build-stub.sh) | The library to link against, as source |
 
 `reeve.h` is binding. This page explains it.
 
@@ -31,26 +30,27 @@ The tables [at the end](#operations-of-the-plugin) list all operations.
 
 ## Compile and link
 
-Build the stub once. It needs `clang` and `lld`:
+A program links against a stub of the library, `build/linux-x64/libreeve.so.1` or `build/linux-arm64/libreeve.so.1`. The
+stub has the names of the functions and no code: the program runs with the library of the host.
+
+The archive `reeve-native-<version>.tar.gz` of a
+[release](https://github.com/reeve-iot/reeve-sdk/releases) is this folder with both stubs ready in `build`. In the
+repository build them once. This needs `clang` and `lld`:
 
 ```bash
-native/build-stub.sh build/reeve
+./build-stub.sh build
 ```
 
-This writes `build/reeve/linux-x64/libreeve.so.1` and `build/reeve/linux-arm64/libreeve.so.1`. The stub has the names of
-the functions and no code. A program that is linked against it runs with the library of the host, not with the stub.
-
-Then compile your program and link the stub for your platform:
+Then compile the program and link the stub for your platform. In this folder, for the example:
 
 ```bash
-cc -std=c11 -Wall -Wextra -I native/include -o acme-thermometer plugin.c \
-    -L build/reeve/linux-x64 -l:libreeve.so.1
+cc -std=c11 -Wall -Wextra -I include -o build/acme-thermometer example/plugin.c -L build/linux-x64 -l:libreeve.so.1
 ```
 
 Write `-l:libreeve.so.1`, with the colon: the file has no `libreeve.so` beside it. The program must be linked dynamically
 against glibc. The host runs plugins on `linux-x64` and `linux-arm64`.
 
-[docs/plugin-dev-cli.md](../docs/plugin-dev-cli.md#pack-for-a-native-plugin) describes the manifest and how to pack the
+[The guide of `reeve-plugindev`](https://github.com/reeve-iot/reeve-sdk/blob/main/docs/plugin-dev-cli.md#pack-for-a-native-plugin) describes the manifest and how to pack the
 program.
 
 ## A complete example
@@ -347,7 +347,8 @@ in `operations.json` has its schema:
 <!-- </error-codes> -->
 
 The details of a failed `block.execute` or `block.secret` are a `BlockFailureDetails`, whatever the code. A block sets
-`kind` to `Coded` and gives a `workflowCode` to let the workflow handle the failure.
+`kind` to `Coded` and gives a `workflowCode` to let the workflow handle the failure. Leave `output` out then: it says that the
+value of this output cannot be written as JSON, and the workflow gets the code for that and not yours.
 
 ## Requests to the outside
 
@@ -366,6 +367,10 @@ Your plugin brings its own HTTP client. Three things make it fit into the home:
 
 - New operations, and new members that may be left out, are added at any time. The column *Since* names the SDK version that
   brought an operation. Set `minSdkVersion` in the manifest to the newest one you need.
+- Enums such as `DeviceType` and `CapabilityKind` get new values at any time, and records that are told apart by a member get
+  new kinds: the state of a device by `type`, a discovered device by `deviceKind`. Your plugin must take a value it does not
+  know without failing on the whole text, for example by leaving that device out. The other way round the host refuses a
+  value it does not know with `INVALID_JSON`, so `minSdkVersion` counts for the values you send too.
 - An operation never changes its meaning. A changed meaning is a new operation with a new name.
 - The C interface grows by members at the end of `reeve_plugin` and by new functions. Set `struct_size` to
   `sizeof(reeve_plugin)`, so that the library knows which members you have.
