@@ -1,0 +1,22 @@
+{
+  "views": [
+    {
+      "viewId": "map",
+      "label": "Map"
+    }
+  ],
+  "navigation": [
+    {
+      "label": "Map",
+      "viewId": "map",
+      "icon": "map"
+    }
+  ],
+  "actions": [
+    {
+      "actionId": "pair",
+      "label": "Pair a device",
+      "requiredClientCapability": "bluetooth"
+    }
+  ]
+}

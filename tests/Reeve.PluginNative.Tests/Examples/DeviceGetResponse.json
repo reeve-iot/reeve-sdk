@@ -1,0 +1,119 @@
+{
+  "device": {
+    "id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "sourceId": "100137b2",
+    "friendlyName": "Hall light",
+    "deviceType": "Light",
+    "availability": "Online",
+    "roomId": "7d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+    "roomName": "Hall",
+    "categoryId": "7d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+    "categoryKey": "lighting",
+    "categoryName": "Lighting",
+    "capturedAtUtc": "2026-01-02T03:04:05+00:00",
+    "lastSeenAtUtc": "2026-01-02T03:05:00+00:00",
+    "freshness": "Fresh",
+    "isControllable": true,
+    "effectiveAccess": {
+      "deviceId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "canView": true,
+      "canControl": true,
+      "resolutionSource": "Room",
+      "overrideMode": "Allow",
+      "isTimeRestricted": false,
+      "isWithinAllowedWindow": true
+    },
+    "unmappedProperties": [
+      {
+        "key": "rssi",
+        "displayName": "Signal",
+        "valueType": "Number",
+        "currentValue": -61,
+        "minValue": -100,
+        "maxValue": 0,
+        "isReadOnly": true,
+        "unit": "dBm",
+        "description": "How well the device hears the router."
+      },
+      {
+        "key": "led",
+        "displayName": "LED",
+        "valueType": "Enum",
+        "currentValue": "on",
+        "allowedValues": [
+          "on",
+          "off"
+        ],
+        "isReadOnly": false
+      }
+    ],
+    "capabilities": [
+      {
+        "capabilityKey": "light.brightness",
+        "displayName": "Brightness",
+        "friendlyName": "Glow",
+        "isControllable": true,
+        "unit": "%",
+        "allowedValues": [
+          "0",
+          "100"
+        ]
+      }
+    ],
+    "availabilityDescriptor": {
+      "deviceType": "Light",
+      "capabilities": [
+        {
+          "key": "light.brightness",
+          "kind": "Number",
+          "controllable": true,
+          "label": "Brightness",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "isCritical": false
+        }
+      ]
+    },
+    "canonicalState": {
+      "light.isOn": {
+        "kind": "Toggle",
+        "toggle": true
+      },
+      "light.brightness": {
+        "kind": "Number",
+        "number": 40.5
+      },
+      "light.effect": null
+    },
+    "pluginTypeId": "sonoff",
+    "pluginDisplayName": "Sonoff",
+    "locationSubject": {
+      "userId": "11111111-2222-3333-4444-555555555555",
+      "deviceKind": "Phone",
+      "reporterLabel": "Phone"
+    },
+    "retiredAtUtc": "2026-01-02T03:04:05+00:00",
+    "replacedByDeviceId": "7d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+    "replacedByFriendlyName": "New light",
+    "replacementRemoved": false,
+    "excludeFromAverageTemperature": false,
+    "state": {
+      "switch": "on"
+    },
+    "recentCommands": [
+      {
+        "id": "7d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+        "commandName": "light.isOn",
+        "status": "Completed",
+        "payloadJson": "true",
+        "failureReason": "none",
+        "createdAtUtc": "2026-01-02T03:04:05+00:00",
+        "completedAtUtc": "2026-01-02T03:05:00+00:00"
+      }
+    ],
+    "freshnessTtlSecondsOverride": 60,
+    "freshnessTtlSecondsEffective": 60
+  }
+}

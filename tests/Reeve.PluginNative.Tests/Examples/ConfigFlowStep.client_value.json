@@ -1,0 +1,11 @@
+{
+  "id": "pick",
+  "title": "Pick the network",
+  "mode": "ClientValue",
+  "pollIntervalMs": 2000,
+  "allowBack": false,
+  "clientValueKind": "thread-dataset",
+  "clientValueHints": {
+    "channel": "15"
+  }
+}

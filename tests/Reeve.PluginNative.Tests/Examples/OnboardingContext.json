@@ -1,0 +1,6 @@
+{
+  "thread": {
+    "operationalDatasetTlv": "0e080000000000010000",
+    "borderAgentId": "00112233445566778899aabbccddeeff"
+  }
+}

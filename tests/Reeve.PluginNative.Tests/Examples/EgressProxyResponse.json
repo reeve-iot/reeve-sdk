@@ -1,0 +1,8 @@
+{
+  "host": "egress",
+  "port": 3128,
+  "username": "plugin",
+  "password": "example",
+  "connectTimeoutMs": 10000,
+  "maxResponseBytes": 10485760
+}

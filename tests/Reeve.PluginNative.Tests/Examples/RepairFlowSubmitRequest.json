@@ -1,0 +1,12 @@
+{
+  "repairFlowId": "reconnect",
+  "flowId": "f-2",
+  "userId": "11111111-2222-3333-4444-555555555555",
+  "pluginInstanceId": "6f1c2a34-0b5d-4e6f-8a7b-9c0d1e2f3a4b",
+  "issueId": "7d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+  "stepId": "confirm",
+  "answers": {
+    "again": true
+  },
+  "priorStepAnswers": {}
+}

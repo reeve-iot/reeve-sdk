@@ -1,0 +1,10 @@
+{
+  "sessionId": "7d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+  "signal": {
+    "kind": "Candidate",
+    "candidate": "candidate:1 1 udp 2130706431 192.0.2.30 50000 typ host",
+    "sdpMid": "0",
+    "sdpMLineIndex": 0,
+    "endReason": "Unknown"
+  }
+}
