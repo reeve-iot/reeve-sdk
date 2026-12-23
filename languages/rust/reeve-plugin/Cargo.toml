@@ -1,0 +1,27 @@
+[package]
+name = "reeve-plugin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Write Reeve plugins in Rust"
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["reeve", "smart-home", "plugin"]
+categories = ["api-bindings"]
+links = "reeve"
+
+[features]
+async = []
+harness = []
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+serde_path_to_error = "0.1"
+
+[build-dependencies]
+cc = "1"
+
+[lints]
+workspace = true
