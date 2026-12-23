@@ -11,7 +11,7 @@
 
   <PropertyGroup Condition="'$(ReevePublishedLibrary)' == 'true'">
     <EnablePackageValidation>true</EnablePackageValidation>
-    <PackageValidationBaselineVersion Condition="'$(ReeveNewPackage)' != 'true'">1.13.0</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion Condition="'$(ReeveNewPackage)' != 'true'">1.14.1</PackageValidationBaselineVersion>
     <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017;RS0022;RS0024;RS0025;RS0026;RS0027;RS0036;RS0037;RS0041</WarningsAsErrors>
   </PropertyGroup>
 

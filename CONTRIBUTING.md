@@ -162,7 +162,9 @@ crate. It is `<Version>` in `Directory.Build.props`; `node/package.json`, the ro
    `ReeveWorkflow.Abstractions` pin in the Block `MyPlugin.csproj` equals the lower bound of its range in
    `Directory.Packages.props`, the version the `reeve-plugindev` tool ships, and the template job fails when it
    differs. Renovate does not update these pins; third-party pins under `templates/` stay with Renovate.
-3. Merge to `main`, then push the tag `v<version>`.
+3. Merge to `main`, then push the tag `v<version>`. Before the first release of a new NuGet package, add its id to the
+   trusted publishing policy of this repository on nuget.org: the policy lists every package by name, and a push of any
+   other package is refused.
 4. Approve the `nuget` environment when the `publish-nuget` job waits for it. Only a `v*` tag can deploy to that
    environment.
 5. After the release is on nuget.org, set `PackageValidationBaselineVersion` in `Directory.Build.targets` for the
