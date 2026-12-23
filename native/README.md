@@ -434,12 +434,12 @@ The plugin asks with `reeve_call` or `reeve_call_async`, the host answers.
 | Operation | `reeve_host` | Request | Answer | Since | What it does |
 | --- | --- | --- | --- | --- | --- |
 | `host.info` | any | `{}` | `HostInfo` | 1.14.0 | Says who the caller is and what it may use. |
-| `device.discovered` | instance | `DeviceDiscoveredRequest` | `{}` | 1.14.0 | Reports a device with everything it can do. |
-| `device.removed` | instance | `DeviceRemovedRequest` | `{}` | 1.14.0 | Reports that a device is gone for good. |
-| `device.state` | instance | `DeviceStateRequest` | `{}` | 1.14.0 | Reports the state of a device. |
-| `device.capabilities` | instance | `DeviceCapabilitiesRequest` | `{}` | 1.14.0 | Reports what a device can do now, when that changed. |
-| `device.availability` | instance | `DeviceAvailabilityRequest` | `{}` | 1.14.0 | Reports whether a device is reachable. |
-| `device.event` | instance | `DeviceEventRequest` | `{}` | 1.14.0 | Reports a momentary event, such as a pressed button. |
+| `device.discovered` | instance, type | `DeviceDiscoveredRequest` | `{}` | 1.14.0 | Reports a device with everything it can do; of the type only a repair flow can. |
+| `device.removed` | instance, type | `DeviceRemovedRequest` | `{}` | 1.14.0 | Reports that a device is gone for good; of the type only a repair flow can. |
+| `device.state` | instance, type | `DeviceStateRequest` | `{}` | 1.14.0 | Reports the state of a device; of the type only a repair flow can. |
+| `device.capabilities` | instance, type | `DeviceCapabilitiesRequest` | `{}` | 1.14.0 | Reports what a device can do now, when that changed; of the type only a repair flow can. |
+| `device.availability` | instance, type | `DeviceAvailabilityRequest` | `{}` | 1.14.0 | Reports whether a device is reachable; of the type only a repair flow can. |
+| `device.event` | instance, type | `DeviceEventRequest` | `{}` | 1.14.0 | Reports a momentary event, such as a pressed button; of the type only a repair flow can. |
 | `health.report` | instance | `HealthReport` | `{}` | 1.14.0 | Reports how the instance is doing, as soon as that changes. |
 | `devices.list` | any | `{}` | `DeviceListResponse` | 1.14.0 | Lists the devices the plugin may see. |
 | `devices.get` | any | `DeviceIdRequest` | `DeviceGetResponse` | 1.14.0 | Gives one device in detail. |

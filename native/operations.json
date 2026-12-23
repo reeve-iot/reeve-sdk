@@ -643,10 +643,11 @@
       "name": "device.discovered",
       "direction": "host",
       "scopes": [
-        "instance"
+        "instance",
+        "type"
       ],
       "since": "1.14.0",
-      "summary": "Reports a device with everything it can do.",
+      "summary": "Reports a device with everything it can do; of the type only a repair flow can.",
       "request": {
         "$ref": "#/$defs/DeviceDiscoveredRequest"
       },
@@ -658,10 +659,11 @@
       "name": "device.removed",
       "direction": "host",
       "scopes": [
-        "instance"
+        "instance",
+        "type"
       ],
       "since": "1.14.0",
-      "summary": "Reports that a device is gone for good.",
+      "summary": "Reports that a device is gone for good; of the type only a repair flow can.",
       "request": {
         "$ref": "#/$defs/DeviceRemovedRequest"
       },
@@ -673,10 +675,11 @@
       "name": "device.state",
       "direction": "host",
       "scopes": [
-        "instance"
+        "instance",
+        "type"
       ],
       "since": "1.14.0",
-      "summary": "Reports the state of a device.",
+      "summary": "Reports the state of a device; of the type only a repair flow can.",
       "request": {
         "$ref": "#/$defs/DeviceStateRequest"
       },
@@ -688,10 +691,11 @@
       "name": "device.capabilities",
       "direction": "host",
       "scopes": [
-        "instance"
+        "instance",
+        "type"
       ],
       "since": "1.14.0",
-      "summary": "Reports what a device can do now, when that changed.",
+      "summary": "Reports what a device can do now, when that changed; of the type only a repair flow can.",
       "request": {
         "$ref": "#/$defs/DeviceCapabilitiesRequest"
       },
@@ -703,10 +707,11 @@
       "name": "device.availability",
       "direction": "host",
       "scopes": [
-        "instance"
+        "instance",
+        "type"
       ],
       "since": "1.14.0",
-      "summary": "Reports whether a device is reachable.",
+      "summary": "Reports whether a device is reachable; of the type only a repair flow can.",
       "request": {
         "$ref": "#/$defs/DeviceAvailabilityRequest"
       },
@@ -718,10 +723,11 @@
       "name": "device.event",
       "direction": "host",
       "scopes": [
-        "instance"
+        "instance",
+        "type"
       ],
       "since": "1.14.0",
-      "summary": "Reports a momentary event, such as a pressed button.",
+      "summary": "Reports a momentary event, such as a pressed button; of the type only a repair flow can.",
       "request": {
         "$ref": "#/$defs/DeviceEventRequest"
       },
