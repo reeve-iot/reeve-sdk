@@ -31,6 +31,8 @@ internal static class OperationsJson
                 .Where(code => code.Details is not null)
                 .Select(code => KeyValuePair.Create(code.Value, (JsonNode?)exporter.Reference(code.Details!)))),
             ["services"] = List(Constant.Services(documentation), "name"),
+            ["tokens"] = new JsonObject(Constant.Tokens(documentation)
+                .Select(tokens => KeyValuePair.Create(tokens.Key, (JsonNode?)List(tokens.Value, "value")))),
         };
         document["$defs"] = exporter.Definitions;
         return document.ToJsonString(Format) + "\n";

@@ -20,7 +20,7 @@ needs_the_library() {
 diff -r "$work/stub" "$work/again" || fail "two builds of the stub differ"
 echo "PASS: two builds of the stub are the same"
 
-grep -oP '^[a-z][\w *]*\b\Kreeve_\w+(?=\()' "$native/include/reeve.h" | sort > "$work/declared"
+clang -E -P "$native/include/reeve.h" | grep -oP '\breeve_\w+(?=\()' | sort -u > "$work/declared"
 [[ -s "$work/declared" ]] || fail "no function was found in reeve.h"
 
 for platform in linux-x64 linux-arm64; do

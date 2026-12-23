@@ -17,7 +17,7 @@ public sealed class NativeOperationsTests
         NativeOperations.Find("device.teleport").Should().BeNull();
 
     [Fact]
-    public void Every_record_of_an_operation_can_be_written_and_read() =>
+    public void Every_record_of_an_operation_has_a_contract() =>
         NativeOperations.All.Should().AllSatisfy(operation =>
         {
             operation.RequestInfo.Properties.Should().NotBeNull();

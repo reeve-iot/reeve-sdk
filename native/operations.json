@@ -192,7 +192,7 @@
         "type"
       ],
       "since": "1.14.0",
-      "summary": "Gives the first step of the config flow.",
+      "summary": "Gives the first step of the config flow. Its host can only write to the log; ask it while a step is answered.",
       "request": {
         "$ref": "#/$defs/Empty"
       },
@@ -222,7 +222,7 @@
         "type"
       ],
       "since": "1.14.0",
-      "summary": "Tells that a config flow ended without a result.",
+      "summary": "Tells that a config flow ended without a result. Its host can only write to the log.",
       "request": {
         "$ref": "#/$defs/ConfigFlowEndedRequest"
       },
@@ -238,7 +238,7 @@
         "type"
       ],
       "since": "1.14.0",
-      "summary": "Gives the first step of a repair flow.",
+      "summary": "Gives the first step of a repair flow. Without a running instance its host can only write to the log.",
       "request": {
         "$ref": "#/$defs/RepairFlowStartRequest"
       },
@@ -554,7 +554,7 @@
         "instance"
       ],
       "since": "1.14.0",
-      "summary": "Gives the state that the next process of the instance takes over.",
+      "summary": "Gives the state that the next process of the instance takes over. Comes just before stop and has 5 seconds.",
       "request": {
         "$ref": "#/$defs/Empty"
       },
@@ -569,7 +569,7 @@
         "instance"
       ],
       "since": "1.14.0",
-      "summary": "Takes over the state of the previous process of the instance.",
+      "summary": "Takes over the state of the previous process of the instance, after start has succeeded. An older version of the plugin may have written it.",
       "request": {
         "$ref": "#/$defs/DrainRestoreRequest"
       },
@@ -1040,7 +1040,7 @@
         "run"
       ],
       "since": "1.14.0",
-      "summary": "Reads a setting.",
+      "summary": "Reads a setting. A saved null reads like a setting that does not exist.",
       "request": {
         "$ref": "#/$defs/SettingsValueGetRequest"
       },
@@ -1631,7 +1631,7 @@
         "instance"
       ],
       "since": "1.14.0",
-      "summary": "Tries to become the only replica that holds a connection.",
+      "summary": "Tries to become the only replica that holds a connection. Answer connection.lost, or look with connection.is_owned: another replica can take it over.",
       "request": {
         "$ref": "#/$defs/ConnectionResourceRequest"
       },
@@ -2326,6 +2326,860 @@
       "description": "`script.*`."
     }
   ],
+  "tokens": {
+    "AirPurifierCommandTokens": [
+      {
+        "value": "reset_hepa_filter",
+        "description": "Tell the device its HEPA filter was replaced."
+      },
+      {
+        "value": "reset_carbon_filter",
+        "description": "Tell the device its activated-carbon filter was replaced."
+      }
+    ],
+    "AirQualityTokens": [
+      {
+        "value": "good",
+        "description": "The air is good."
+      },
+      {
+        "value": "fair",
+        "description": "The air is fair."
+      },
+      {
+        "value": "moderate",
+        "description": "The air is moderately polluted."
+      },
+      {
+        "value": "poor",
+        "description": "The air is poor."
+      },
+      {
+        "value": "very_poor",
+        "description": "The air is very poor."
+      },
+      {
+        "value": "extremely_poor",
+        "description": "The air is extremely poor."
+      }
+    ],
+    "AlarmControlPanelStateTokens": [
+      {
+        "value": "disarmed",
+        "description": "The alarm is disarmed (target — user-issuable)."
+      },
+      {
+        "value": "armed_home",
+        "description": "Armed in \"home\"/\"stay\" mode — perimeter armed, interior motion ignored (target — user-issuable)."
+      },
+      {
+        "value": "armed_away",
+        "description": "Armed in \"away\" mode — full protection (target — user-issuable)."
+      },
+      {
+        "value": "armed_night",
+        "description": "Armed in \"night\" mode (target — user-issuable)."
+      },
+      {
+        "value": "armed_vacation",
+        "description": "Armed in \"vacation\" mode (target — user-issuable)."
+      },
+      {
+        "value": "armed_custom_bypass",
+        "description": "Armed with a custom set of bypassed zones (target — user-issuable)."
+      },
+      {
+        "value": "pending",
+        "description": "Transitional/read-back: an alarm is pending an entry delay before triggering."
+      },
+      {
+        "value": "arming",
+        "description": "Transitional/read-back: the panel is in its exit delay, arming."
+      },
+      {
+        "value": "disarming",
+        "description": "Transitional/read-back: the panel is disarming."
+      },
+      {
+        "value": "triggered",
+        "description": "Read-back: the alarm has been triggered (sounding)."
+      }
+    ],
+    "AlarmStateTokens": [
+      {
+        "value": "normal",
+        "description": "No alarm active; detector is in a normal / standby state."
+      },
+      {
+        "value": "warning",
+        "description": "Low-level or precautionary alarm condition."
+      },
+      {
+        "value": "critical",
+        "description": "High-level / emergency alarm condition."
+      }
+    ],
+    "ApplianceCommandTokens": [
+      {
+        "value": "start",
+        "description": "Start the selected programme."
+      },
+      {
+        "value": "pause",
+        "description": "Pause the running programme."
+      },
+      {
+        "value": "resume",
+        "description": "Resume the paused programme."
+      },
+      {
+        "value": "stop",
+        "description": "Stop the programme."
+      }
+    ],
+    "ApplianceDeviceClassTokens": [
+      {
+        "value": "microwave_oven",
+        "description": "A microwave oven."
+      },
+      {
+        "value": "oven",
+        "description": "An oven, or one cavity of it."
+      },
+      {
+        "value": "cooktop",
+        "description": "A cooktop / hob."
+      },
+      {
+        "value": "dishwasher",
+        "description": "A dishwasher."
+      },
+      {
+        "value": "laundry_washer",
+        "description": "A washing machine."
+      },
+      {
+        "value": "laundry_dryer",
+        "description": "A tumble dryer."
+      },
+      {
+        "value": "refrigerator",
+        "description": "A refrigerator or freezer."
+      }
+    ],
+    "ApplianceOperationalStateTokens": [
+      {
+        "value": "stopped",
+        "description": "No programme is running, or the last one has finished."
+      },
+      {
+        "value": "running",
+        "description": "A programme is running."
+      },
+      {
+        "value": "paused",
+        "description": "The running programme is paused and can be resumed."
+      },
+      {
+        "value": "error",
+        "description": "The appliance cannot go on until the error it reports in `appliance.error` is cleared."
+      }
+    ],
+    "CameraStreamStateTokens": [
+      {
+        "value": "idle",
+        "description": "The source is reachable; no consumer is attached."
+      },
+      {
+        "value": "streaming",
+        "description": "At least one consumer is attached to the stream."
+      },
+      {
+        "value": "unavailable",
+        "description": "The upstream source cannot be reached."
+      }
+    ],
+    "ChildLockTokens": [
+      {
+        "value": "locked",
+        "description": "Child lock engaged (physical controls disabled)."
+      },
+      {
+        "value": "unlocked",
+        "description": "Child lock disengaged."
+      }
+    ],
+    "ChimeCommandTokens": [
+      {
+        "value": "play",
+        "description": "Play the selected sound once."
+      }
+    ],
+    "ClimateFanModeTokens": [
+      {
+        "value": "auto",
+        "description": "Automatic speed selection."
+      },
+      {
+        "value": "low",
+        "description": "Low speed."
+      },
+      {
+        "value": "medium",
+        "description": "Medium speed."
+      },
+      {
+        "value": "high",
+        "description": "High speed."
+      },
+      {
+        "value": "turbo",
+        "description": "Maximum (turbo) speed."
+      }
+    ],
+    "ClimateModeTokens": [
+      {
+        "value": "system_off",
+        "description": "Climate control is disabled (system off)."
+      },
+      {
+        "value": "heat",
+        "description": "Actively heating to setpoint."
+      },
+      {
+        "value": "cool",
+        "description": "Actively cooling to setpoint."
+      },
+      {
+        "value": "auto",
+        "description": "Automatically heats or cools to maintain setpoint."
+      },
+      {
+        "value": "dry",
+        "description": "Dehumidify mode."
+      },
+      {
+        "value": "fan_only",
+        "description": "Circulation only (fan, no heating/cooling)."
+      }
+    ],
+    "ClimatePresetTokens": [
+      {
+        "value": "comfort",
+        "description": "Standard comfort preset."
+      },
+      {
+        "value": "eco",
+        "description": "Energy-saving / eco preset."
+      },
+      {
+        "value": "away",
+        "description": "Away / reduced preset."
+      },
+      {
+        "value": "boost",
+        "description": "Temporary maximum-output boost preset."
+      },
+      {
+        "value": "manual",
+        "description": "Manual preset (no scheduled program active)."
+      },
+      {
+        "value": "home",
+        "description": "Home (occupied, normal) preset."
+      },
+      {
+        "value": "sleep",
+        "description": "Sleep / night-setback preset."
+      },
+      {
+        "value": "activity",
+        "description": "Activity / active-occupancy preset."
+      }
+    ],
+    "ClimateRunningStateTokens": [
+      {
+        "value": "idle",
+        "description": "Not actively heating or cooling."
+      },
+      {
+        "value": "heat",
+        "description": "Currently heating."
+      },
+      {
+        "value": "cool",
+        "description": "Currently cooling."
+      },
+      {
+        "value": "drying",
+        "description": "Actively dehumidifying."
+      },
+      {
+        "value": "fan",
+        "description": "Fan-only circulation (no heating/cooling)."
+      },
+      {
+        "value": "defrosting",
+        "description": "Running a defrost cycle."
+      },
+      {
+        "value": "preheating",
+        "description": "Pre-heating before reaching the scheduled setpoint."
+      }
+    ],
+    "ClimateSwingModeTokens": [
+      {
+        "value": "off",
+        "description": "Swing disabled (louvre fixed in last position)."
+      },
+      {
+        "value": "on",
+        "description": "Full sweep swing."
+      },
+      {
+        "value": "auto",
+        "description": "Automatic sweep."
+      },
+      {
+        "value": "low",
+        "description": "Louvre at low position."
+      },
+      {
+        "value": "mid",
+        "description": "Louvre at middle position."
+      },
+      {
+        "value": "high",
+        "description": "Louvre at high position."
+      },
+      {
+        "value": "top",
+        "description": "Louvre at top position."
+      }
+    ],
+    "CoverDeviceClassTokens": [
+      {
+        "value": "garage",
+        "description": "A motorised garage door."
+      },
+      {
+        "value": "blind",
+        "description": "A horizontal or vertical venetian/roller blind."
+      },
+      {
+        "value": "curtain",
+        "description": "A sliding curtain / drape."
+      },
+      {
+        "value": "shade",
+        "description": "A roller shade (no slats — position only, no tilt)."
+      }
+    ],
+    "CoverStateTokens": [
+      {
+        "value": "open",
+        "description": "The cover is opening / commanded open."
+      },
+      {
+        "value": "close",
+        "description": "The cover is closing / commanded closed."
+      },
+      {
+        "value": "stop",
+        "description": "The cover is/should be held at its current position."
+      },
+      {
+        "value": "opening",
+        "description": "The cover is currently moving in the opening direction (transitional, reported-only)."
+      },
+      {
+        "value": "closing",
+        "description": "The cover is currently moving in the closing direction (transitional, reported-only)."
+      }
+    ],
+    "DetectorSensitivityTokens": [
+      {
+        "value": "low",
+        "description": "Low sensitivity (fewer alerts, less prone to false positives)."
+      },
+      {
+        "value": "standard",
+        "description": "Standard (default) sensitivity."
+      },
+      {
+        "value": "high",
+        "description": "High sensitivity (more alerts, earlier warning)."
+      }
+    ],
+    "DeviceEventTypeTokens": [
+      {
+        "value": "button.singleClick",
+        "description": null
+      },
+      {
+        "value": "button.doubleClick",
+        "description": null
+      },
+      {
+        "value": "button.tripleClick",
+        "description": null
+      },
+      {
+        "value": "button.hold",
+        "description": null
+      },
+      {
+        "value": "button.release",
+        "description": null
+      },
+      {
+        "value": "sceneController.scene",
+        "description": null
+      },
+      {
+        "value": "camera.objectDetected",
+        "description": "A camera recognised something in frame. Carries `ObjectClass`, the `Zone` it was seen in and the detector's `Confidence`."
+      },
+      {
+        "value": "camera.zoneStopped",
+        "description": "Activity in a camera zone ENDED. Carries the `Zone` that went quiet. Not the end of camera motion, which is `camera.motionStopped`."
+      },
+      {
+        "value": "camera.doorbellPressed",
+        "description": "Somebody pressed the doorbell button on a camera doorbell. Carries no detail of its own beyond the emitting device (a multi-button doorbell may also set `ButtonIndex`)."
+      },
+      {
+        "value": "camera.chimePlayed",
+        "description": "The doorbell/camera played a chime. Carries `ChimeSound` — the device's name for the tune that played, so an automation can react to a specific chime rather than to any chime."
+      },
+      {
+        "value": "camera.plateRecognized",
+        "description": "A camera read a vehicle registration number in frame; resolves AFTER the detection that saw the vehicle, so it is its own event carrying Plate, PlateScore, Zone and EventId. Canonical-only — no Matter counterpart."
+      },
+      {
+        "value": "camera.soundDetected",
+        "description": "A camera HEARD something it can name — a dog, a smoke alarm, a baby. Carries `SoundClass` and `Confidence`. Not objectDetected: a bark behind the fence is not a dog in frame."
+      },
+      {
+        "value": "camera.motionDetected",
+        "description": "Motion is visible on this camera now: a heartbeat sent every `CameraMotionReporting.repeatEvery` while it lasts, handed to the motion gate and never published; silence ends it. Camera devices only."
+      },
+      {
+        "value": "camera.motionStarted",
+        "description": "A counted motion stretch began. Published only by the host; a plugin that sends it is refused. `EventId` is the stretch id and the event's observed-at is the onset."
+      },
+      {
+        "value": "camera.motionStopped",
+        "description": "A counted motion stretch ended. Published only by the host; a plugin that sends it is refused. `EventId` is the stretch id and pairs it with its `camera.motionStarted`."
+      },
+      {
+        "value": "camera.listening",
+        "description": "A sound source hears this camera: sent every `CameraListeningReporting.repeatEvery` while audio really arrives, once per sound going on now with its `SoundClass`, or once without it when none is. The host never publishes or stores it. The baby monitor shows a camera whose source does not send it as \"nobody hears\". Camera devices only."
+      },
+      {
+        "value": "raw",
+        "description": null
+      }
+    ],
+    "DoorStateTokens": [
+      {
+        "value": "open",
+        "description": "The door is fully open."
+      },
+      {
+        "value": "closed",
+        "description": "The door is fully closed."
+      },
+      {
+        "value": "opening",
+        "description": "The door is in motion, opening."
+      },
+      {
+        "value": "closing",
+        "description": "The door is in motion, closing."
+      },
+      {
+        "value": "ajar",
+        "description": "The door is ajar (partially open, not latched)."
+      }
+    ],
+    "EnabledDisabledTokens": [
+      {
+        "value": "enabled",
+        "description": "The feature is enabled / on."
+      },
+      {
+        "value": "disabled",
+        "description": "The feature is disabled / off."
+      }
+    ],
+    "EvChargerStateTokens": [
+      {
+        "value": "not_plugged_in",
+        "description": "No vehicle is plugged in."
+      },
+      {
+        "value": "plugged_in_no_demand",
+        "description": "A vehicle is plugged in and asks for no energy."
+      },
+      {
+        "value": "plugged_in_demand",
+        "description": "A vehicle is plugged in and asks for energy."
+      },
+      {
+        "value": "plugged_in_charging",
+        "description": "A vehicle is plugged in and charging."
+      },
+      {
+        "value": "plugged_in_discharging",
+        "description": "A vehicle is plugged in and discharging into the grid or the home."
+      },
+      {
+        "value": "session_ending",
+        "description": "The session is ending."
+      },
+      {
+        "value": "fault",
+        "description": "The charger has a fault."
+      }
+    ],
+    "FanDirectionTokens": [
+      {
+        "value": "forward",
+        "description": "Air is pushed forward (standard operating direction)."
+      },
+      {
+        "value": "reverse",
+        "description": "Air is reversed (e.g. pulling warm air down from ceiling in winter)."
+      }
+    ],
+    "FanModeTokens": [
+      {
+        "value": "stopped",
+        "description": "Fan is stopped."
+      },
+      {
+        "value": "low",
+        "description": "Low speed."
+      },
+      {
+        "value": "medium",
+        "description": "Medium speed."
+      },
+      {
+        "value": "high",
+        "description": "High speed."
+      },
+      {
+        "value": "auto",
+        "description": "Automatic speed selection."
+      }
+    ],
+    "FilterChangeIndicationTokens": [
+      {
+        "value": "ok",
+        "description": "The filter is fine."
+      },
+      {
+        "value": "warning",
+        "description": "The filter should be replaced soon."
+      },
+      {
+        "value": "critical",
+        "description": "The filter must be replaced now."
+      }
+    ],
+    "HumidifierDeviceClassTokens": [
+      {
+        "value": "humidifier",
+        "description": "Device adds moisture to the air (humidifier)."
+      },
+      {
+        "value": "dehumidifier",
+        "description": "Device removes moisture from the air (dehumidifier)."
+      }
+    ],
+    "LockStateTokens": [
+      {
+        "value": "locked",
+        "description": "The lock is engaged."
+      },
+      {
+        "value": "unlocked",
+        "description": "The lock is disengaged."
+      },
+      {
+        "value": "jammed",
+        "description": "The lock mechanism is obstructed and could not complete its last operation."
+      },
+      {
+        "value": "unknown",
+        "description": "The lock state is not currently known."
+      },
+      {
+        "value": "locking",
+        "description": "Transitional: the lock is in the process of engaging (reported-only, not commandable)."
+      },
+      {
+        "value": "unlocking",
+        "description": "Transitional: the lock is in the process of disengaging (reported-only, not commandable)."
+      },
+      {
+        "value": "unlatched",
+        "description": "The latch is momentarily released (unlatch/open action). Commandable — corresponds to HA's lock `open` service and Z2M's `OPEN` wire command."
+      }
+    ],
+    "MediaPlayerCommandTokens": [
+      {
+        "value": "play",
+        "description": "Start / resume playback."
+      },
+      {
+        "value": "pause",
+        "description": "Pause playback (media stays loaded)."
+      },
+      {
+        "value": "stop",
+        "description": "Stop playback (media unloaded)."
+      },
+      {
+        "value": "next",
+        "description": "Skip to the next track / item."
+      },
+      {
+        "value": "previous",
+        "description": "Return to the previous track / item."
+      }
+    ],
+    "MediaPlayerStateTokens": [
+      {
+        "value": "off",
+        "description": "The player is powered off."
+      },
+      {
+        "value": "idle",
+        "description": "The player is on but has no active media (no source selected / nothing queued)."
+      },
+      {
+        "value": "playing",
+        "description": "Media is currently playing."
+      },
+      {
+        "value": "paused",
+        "description": "Media is loaded but paused."
+      },
+      {
+        "value": "buffering",
+        "description": "The player is buffering the stream before playback."
+      },
+      {
+        "value": "standby",
+        "description": "The player is in a low-power standby state (powered but idle, awaiting a cast/cue)."
+      },
+      {
+        "value": "on",
+        "description": "The player is powered on but its detailed playback state is not known."
+      }
+    ],
+    "PowerOnBehaviorTokens": [
+      {
+        "value": "stay_off",
+        "description": "Switch stays de-energised after power is restored."
+      },
+      {
+        "value": "turn_on",
+        "description": "Switch energises after power is restored."
+      },
+      {
+        "value": "previous",
+        "description": "Switch restores the state it held before the power cut."
+      }
+    ],
+    "ScheduleWeekTokens": [
+      {
+        "value": "weekdays_weekend",
+        "description": "Five workdays share one program, the two weekend days share another (vendor \"5+2\")."
+      },
+      {
+        "value": "six_one",
+        "description": "Six days share one program, Sunday has its own (vendor \"6+1\")."
+      },
+      {
+        "value": "every_day",
+        "description": "All seven days share a single program (vendor \"7\")."
+      },
+      {
+        "value": "per_day",
+        "description": "Each day has its own independent program."
+      }
+    ],
+    "ThreeLevelAutoTokens": [
+      {
+        "value": "auto",
+        "description": "The device decides the level."
+      },
+      {
+        "value": "low",
+        "description": "The dimmest of the three levels."
+      },
+      {
+        "value": "medium",
+        "description": "The middle level."
+      },
+      {
+        "value": "high",
+        "description": "The brightest of the three levels."
+      }
+    ],
+    "TriStateAutoTokens": [
+      {
+        "value": "on",
+        "description": "Forced on."
+      },
+      {
+        "value": "off",
+        "description": "Forced off."
+      },
+      {
+        "value": "auto",
+        "description": "The device decides."
+      }
+    ],
+    "TwoWayTalkTokens": [
+      {
+        "value": "none",
+        "description": "No two-way audio."
+      },
+      {
+        "value": "half_duplex",
+        "description": "Push-to-talk: one direction at a time."
+      },
+      {
+        "value": "full_duplex",
+        "description": "Simultaneous both directions."
+      }
+    ],
+    "VacuumActivityTokens": [
+      {
+        "value": "cleaning",
+        "description": "The vacuum is actively cleaning."
+      },
+      {
+        "value": "docked",
+        "description": "The vacuum is parked on its dock / charging base."
+      },
+      {
+        "value": "idle",
+        "description": "The vacuum is idle (stopped mid-floor, neither cleaning nor returning)."
+      },
+      {
+        "value": "paused",
+        "description": "The current cleaning cycle is paused."
+      },
+      {
+        "value": "returning",
+        "description": "The vacuum is returning to its dock."
+      },
+      {
+        "value": "error",
+        "description": "The vacuum is in an error / fault state (stuck, bin full, etc.)."
+      }
+    ],
+    "VacuumCleanModeSemanticTokens": [
+      {
+        "value": "vacuum",
+        "description": "The mode vacuums."
+      },
+      {
+        "value": "mop",
+        "description": "The mode mops."
+      },
+      {
+        "value": "vacuum_then_mop",
+        "description": "The mode vacuums first, then mops."
+      },
+      {
+        "value": "deep_clean",
+        "description": "A deep-cleaning mode."
+      },
+      {
+        "value": "auto",
+        "description": "The device picks its own settings."
+      },
+      {
+        "value": "quick",
+        "description": "Finishes sooner at some cost to thoroughness."
+      },
+      {
+        "value": "quiet",
+        "description": "Quieter operation."
+      },
+      {
+        "value": "low_noise",
+        "description": "Lower noise, typically for when people are nearby."
+      },
+      {
+        "value": "low_energy",
+        "description": "Lower energy use."
+      },
+      {
+        "value": "vacation",
+        "description": "For when the home is empty for a long time."
+      },
+      {
+        "value": "min",
+        "description": "The lowest setting."
+      },
+      {
+        "value": "max",
+        "description": "The highest setting."
+      },
+      {
+        "value": "night",
+        "description": "For night-time use."
+      },
+      {
+        "value": "day",
+        "description": "For day-time use."
+      }
+    ],
+    "VacuumCommandTokens": [
+      {
+        "value": "start",
+        "description": "Start (or resume) cleaning."
+      },
+      {
+        "value": "pause",
+        "description": "Pause the current cleaning cycle."
+      },
+      {
+        "value": "stop",
+        "description": "Stop cleaning (halt in place)."
+      },
+      {
+        "value": "return_to_base",
+        "description": "Return to the dock/charging base (`return_to_base`). Matches the Zigbee2MQTT wire form, so the Z2M translator never special-cases this verb."
+      },
+      {
+        "value": "locate",
+        "description": "Momentary locate action (the vacuum chirps) — write-only, no read-back state."
+      }
+    ],
+    "ValveStateTokens": [
+      {
+        "value": "opening",
+        "description": "The valve is currently opening."
+      },
+      {
+        "value": "closing",
+        "description": "The valve is currently closing."
+      },
+      {
+        "value": "stopped",
+        "description": "The valve has been stopped mid-travel."
+      }
+    ]
+  },
   "$defs": {
     "ActionFlowEndedRequest": {
       "type": "object",
@@ -9438,7 +10292,7 @@
         "value": {
           "type": "number",
           "format": "double",
-          "description": "The value."
+          "description": "The value; whole numbers are exact up to 2^53."
         },
         "tags": {
           "type": "object",
@@ -11386,7 +12240,7 @@
         "handleId": {
           "type": "string",
           "format": "uuid",
-          "description": "The handle that opening it gave."
+          "description": "The handle that opening it gave. It closes after two minutes without use. One that a workflow block, a call without an instance or the submit of an action or a repair flow opened closes with the reply to that call, any other with the instance."
         }
       },
       "required": [

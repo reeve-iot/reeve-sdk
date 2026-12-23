@@ -54,6 +54,7 @@ public static class NativeJson
             TypeInfoResolver = NativeJsonContext.Default.WithAddedModifier(RequireOnlyWhatIsAlwaysWritten),
         };
         options.Converters.Add(new CanonicalDeviceConverter());
+        options.Converters.Add(new DateTimeOffsetConverter());
         options.MakeReadOnly();
         return options;
     }

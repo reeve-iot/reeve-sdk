@@ -13528,7 +13528,7 @@ impl MetricMeter {
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct MetricPoint {
-    /// The value.
+    /// The value; whole numbers are exact up to 2^53.
     pub value: f64,
     /// Its tags.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -16732,7 +16732,9 @@ impl StorageExistsResponse {
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct StorageHandleRequest {
-    /// The handle that opening it gave.
+    /// The handle that opening it gave. It closes after two minutes without use. One that a workflow block, a call
+    /// without an instance or the submit of an action or a repair flow opened closes with the reply to that call, any
+    /// other with the instance.
     pub handle_id: Uuid,
 }
 

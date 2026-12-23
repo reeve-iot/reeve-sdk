@@ -79,7 +79,9 @@ public sealed record StorageLimitsResponse(long MaxObjectSizeBytes, int ChunkSiz
 public sealed record StoragePutRequest(string Key, byte[] Data, bool Sensitive = false);
 
 /// <summary>Names an open read, write or list.</summary>
-/// <param name="HandleId">The handle that opening it gave.</param>
+/// <param name="HandleId">The handle that opening it gave. It closes after two minutes without use. One that a workflow block, a call
+/// without an instance or the submit of an action or a repair flow opened closes with the reply to that call, any other with the
+/// instance.</param>
 public sealed record StorageHandleRequest(Guid HandleId);
 
 /// <summary>The first chunk of an object.</summary>

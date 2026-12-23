@@ -196,7 +196,11 @@ A person can set up a plugin several times, for example once per gateway. Each o
 2. `start` connects to the device. Its reply can say what went wrong.
 3. `call` answers operations.
 4. `stop` ends the work of the instance, with its camera sessions and its connections.
-5. `destroy` frees it. No other callback runs for it any more.
+5. `destroy` frees it. No other callback runs for it any more. Only the `done` of a `reeve_call_async` can still come: free what
+   it needs in `done`, not in `destroy`.
+
+Calls are not limited to the time between `start` and `stop`. They can come as soon as `create` has returned, while `start` or
+`stop` runs, and after `stop` has replied. Free what they use in `destroy`, or make them check whether it is still there.
 
 After a `start` that failed, `destroy` may come without `stop`.
 
@@ -215,7 +219,7 @@ A `reeve_host` says for whom you ask the host. You get one in two places:
 | `call` | everything that belongs to this one operation | its reply is sent | that the host gave this call up |
 
 What you ask through the `host` of a call is part of that call and is cancelled with it. For what goes on after the reply, use
-the one of `create`. An alert subscriber has none, so the `host` of `alert.subscribe` stays usable until its
+the one of `create`. What you ask through that one is not cancelled, not even while the instance is being stopped. An alert subscriber has none, so the `host` of `alert.subscribe` stays usable until its
 `alert.unsubscribe` is answered. For it `reeve_cancelled` says that the subscription is being ended.
 
 There are three kinds of `reeve_host`:
@@ -255,7 +259,8 @@ The tables below say which kinds an operation goes with. With another kind it fa
 ## Rules
 
 **Text.** Text is UTF-8 and ends with a zero byte. JSON members are written in camel case and enums by name. You may leave
-out a member that is `null`. Ignore members you do not know. Bytes are base64.
+out a member that is `null`. Ignore members you do not know. Bytes are base64. A time is RFC 3339 and says its offset, such as
+`2026-01-31T12:00:00Z`; without one it is refused.
 
 **Memory.**
 
@@ -270,6 +275,10 @@ Protect what they share. You may call every function from any thread.
 
 **Replies.** Answer every `reeve_reply` exactly once, with `reeve_reply_ok` or `reeve_reply_fail`. You may do it later and
 from another thread. A second answer is ignored. An answer that never comes ends with the deadline of the call.
+
+**Deadlines.** An operation usually has 30 seconds, `drain.capture` has 5 and `health.get` has 2. `stop` has 25 seconds, and only a
+few when all of Reeve is shutting down. `health.get` and `menu.get` are asked again and again: answer them from memory and do not
+ask the device.
 
 **Exceptions.** No exception and no panic may leave a callback. Catch it and answer with `reeve_reply_fail`.
 
@@ -293,6 +302,18 @@ Some operations belong together. Answer all of a group or none, otherwise `reeve
 - `notification.send`, `notification.test`
 - `onboarding.context`, `onboarding.complete`
 
+Others need something beside them, or `reeve_run` ends with an error as well:
+
+| With | goes |
+|---|---|
+| `action_flow.start` | `action_flow.submit` and `menu.get` |
+| `repair_flow.start` | `repair_flow.submit` and the fact `repairFlowIds` |
+| `discovery.scan` | the fact `discoveryProviderType` |
+| `onboarding.context` | the facts `onboardingKind` and `onboardingDisplayName` |
+| workflow blocks in the manifest | `block.execute` |
+| alert subscribers in the manifest | `alert.subscribe`, `alert.deliver` and `alert.unsubscribe` |
+| a config flow in the manifest | `config_flow.start` and `config_flow.submit` |
+
 A plugin that calls `devices.feed.subscribe` answers `feed.event`.
 
 `facts_json` holds the few facts that are not operations. It is a `NativePluginFacts` object, and `NULL` when you need none
@@ -304,7 +325,7 @@ of them:
 | `onboardingKind`, `onboardingDisplayName` | a plugin that answers `onboarding.context`: the kind of onboarding and the name that people see |
 | `isOutput` | an output that does not answer `notification.send`; a plugin that answers it always is one |
 | `exposesPeerCalls` | a plugin that answers `peer.call` and does not want other plugins to call it: `false` |
-| `repairFlowIds` | a plugin that answers `repair_flow.start`: the ids of its repair flows, so that the host refuses any other id |
+| `repairFlowIds` | a plugin that answers `repair_flow.start`: the ids of its repair flows; the host refuses any other id |
 
 ## Errors
 
@@ -360,7 +381,8 @@ in `operations.json` has its schema:
 
 <!-- </error-codes> -->
 
-The details of a failed `block.execute` or `block.secret` are a `BlockFailureDetails`, whatever the code. A block sets
+The details of a failed `block.execute` are a `BlockFailureDetails`, whatever the code. Those of a failed `block.secret` are one when
+the workflow gave a code; the failure is `FAILED` then. A block sets
 `kind` to `Coded` and gives a `workflowCode` to let the workflow handle the failure. Leave `output` out then: it says that the
 value of this output cannot be written as JSON, and the workflow gets the code for that and not yours.
 
@@ -376,6 +398,16 @@ Your plugin brings its own HTTP client. Three things make it fit into the home:
   them to those of your TLS library. When you refuse the certificate of a server, report it with `tls.rejected`, so that the
   operator can trust it. When you accept one, report it with `tls.accepted`.
 - **Addresses in a block.** A workflow block asks `script.http_check` whether it may call an address before it does.
+
+## Values and schemas
+
+`operations.json` lists the values that an enum has in this version, and in `tokens` the words that states and events use, such as
+`button.singleClick` for an event. Both grow. When you generate code from the schemas, make it take a value and a kind that it does
+not know, and `null` for a member that is not required.
+
+## What a native plugin cannot do
+
+It cannot deploy containers beside it: the workloads of a .NET plugin have no operations here.
 
 ## Versions
 
@@ -412,10 +444,10 @@ The host asks, the plugin answers in `call`. The records are in `$defs` of `oper
 | `alert.subscribe` | type | `AlertSubscribeRequest` | `{}` | 1.14.0 | Starts an alert subscriber. |
 | `alert.deliver` | type | `AlertDeliverRequest` | `{}` | 1.14.0 | Hands an alert to a subscriber. |
 | `alert.unsubscribe` | type | `AlertUnsubscribeRequest` | `{}` | 1.14.0 | Ends an alert subscriber. |
-| `config_flow.start` | type | `{}` | `ConfigFlowStep` | 1.14.0 | Gives the first step of the config flow. |
+| `config_flow.start` | type | `{}` | `ConfigFlowStep` | 1.14.0 | Gives the first step of the config flow. Its host can only write to the log; ask it while a step is answered. |
 | `config_flow.submit` | type | `ConfigFlowSubmitRequest` | `FlowSubmitResponse` | 1.14.0 | Takes the answers to a step of the config flow. |
-| `config_flow.ended` | type | `ConfigFlowEndedRequest` | `{}` | 1.14.0 | Tells that a config flow ended without a result. |
-| `repair_flow.start` | instance, type | `RepairFlowStartRequest` | `ConfigFlowStep` | 1.14.0 | Gives the first step of a repair flow. |
+| `config_flow.ended` | type | `ConfigFlowEndedRequest` | `{}` | 1.14.0 | Tells that a config flow ended without a result. Its host can only write to the log. |
+| `repair_flow.start` | instance, type | `RepairFlowStartRequest` | `ConfigFlowStep` | 1.14.0 | Gives the first step of a repair flow. Without a running instance its host can only write to the log. |
 | `repair_flow.submit` | instance, type | `RepairFlowSubmitRequest` | `FlowSubmitResponse` | 1.14.0 | Takes the answers to a step of a repair flow. |
 | `action_flow.start` | instance | `ActionFlowStartRequest` | `ConfigFlowStep` | 1.14.0 | Gives the first step of an action of the instance. |
 | `action_flow.submit` | instance | `ActionFlowSubmitRequest` | `FlowSubmitResponse` | 1.14.0 | Takes the answers to a step of an action. Its host acts for the flow: connection.* and devices.feed.* need the host of create. |
@@ -436,8 +468,8 @@ The host asks, the plugin answers in `call`. The records are in `$defs` of `oper
 | `camera.session_signal` | instance | `CameraSignalRequest` | `{}` | 1.14.0 | Hands a signal of the viewer to a session; a failure ends the session. |
 | `camera.session_close` | instance | `CameraSessionCloseRequest` | `{}` | 1.14.0 | Closes a WebRTC session. |
 | `peer.call` | instance | `PeerCallRequest` | `PeerResponse` | 1.14.0 | Answers a call of another plugin. |
-| `drain.capture` | instance | `{}` | `DrainCaptureResponse` | 1.14.0 | Gives the state that the next process of the instance takes over. |
-| `drain.restore` | instance | `DrainRestoreRequest` | `{}` | 1.14.0 | Takes over the state of the previous process of the instance. |
+| `drain.capture` | instance | `{}` | `DrainCaptureResponse` | 1.14.0 | Gives the state that the next process of the instance takes over. Comes just before stop and has 5 seconds. |
+| `drain.restore` | instance | `DrainRestoreRequest` | `{}` | 1.14.0 | Takes over the state of the previous process of the instance, after start has succeeded. An older version of the plugin may have written it. |
 | `feed.event` | instance | `FeedEventRequest` | `{}` | 1.14.0 | Hands over a device state of a feed the instance subscribed to. |
 | `oauth.refresh_context` | instance | `{}` | `OAuthRefreshContextResponse` | 1.14.0 | Gives what the host needs to refresh the instance's OAuth tokens. |
 | `connection.lost` | instance | `ConnectionResourceRequest` | `{}` | 1.14.0 | Tells that the instance no longer holds a connection, so that it closes it. Neither its own connection.release nor its stop causes this. |
@@ -477,7 +509,7 @@ The plugin asks with `reeve_call` or `reeve_call_async`, the host answers.
 | `settings.config.get` | any | `InstanceIdRequest` | `SettingsConfigGetResponse` | 1.14.0 | Reads the configuration of an instance. |
 | `settings.config.save` | any | `SettingsConfigSaveRequest` | `{}` | 1.14.0 | Saves the configuration of an instance. |
 | `settings.config.delete` | any | `InstanceIdRequest` | `{}` | 1.14.0 | Deletes the configuration of an instance. |
-| `settings.value.get` | any | `SettingsValueGetRequest` | `SettingsValueGetResponse` | 1.14.0 | Reads a setting. |
+| `settings.value.get` | any | `SettingsValueGetRequest` | `SettingsValueGetResponse` | 1.14.0 | Reads a setting. A saved null reads like a setting that does not exist. |
 | `settings.value.save` | any | `SettingsValueSaveRequest` | `{}` | 1.14.0 | Saves a setting. |
 | `cache.get` | any | `KeyRequest` | `CacheValueResponse` | 1.14.0 | Reads a cached value. |
 | `cache.get_delete` | any | `KeyRequest` | `CacheValueResponse` | 1.14.0 | Reads a cached value and removes it in one step. |
@@ -512,7 +544,7 @@ The plugin asks with `reeve_call` or `reeve_call_async`, the host answers.
 | `issue.raise` | instance, type | `IssueReport` | `{}` | 1.14.0 | Shows a problem to the people of the home; of the type only a repair flow can. |
 | `issue.clear` | instance, type | `IssueClearRequest` | `{}` | 1.14.0 | Takes a problem back once it is solved; of the type only a repair flow can. |
 | `audit.write` | any | `AuditWriteRequest` | `{}` | 1.14.0 | Writes an entry into the audit log. |
-| `connection.acquire` | instance | `ConnectionResourceRequest` | `ConnectionHeldResponse` | 1.14.0 | Tries to become the only replica that holds a connection. |
+| `connection.acquire` | instance | `ConnectionResourceRequest` | `ConnectionHeldResponse` | 1.14.0 | Tries to become the only replica that holds a connection. Answer connection.lost, or look with connection.is_owned: another replica can take it over. |
 | `connection.is_owned` | instance | `ConnectionResourceRequest` | `ConnectionHeldResponse` | 1.14.0 | Says whether this replica still holds a connection. |
 | `connection.release` | instance | `ConnectionResourceRequest` | `{}` | 1.14.0 | Gives a connection up. |
 | `connection.command` | instance | `ConnectionCommandRequest` | `{}` | 1.14.0 | Sends a device command to the replica that holds the connection. |

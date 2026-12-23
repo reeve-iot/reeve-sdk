@@ -12,6 +12,7 @@
  *
  * - Text is UTF-8 and ends with a zero byte. JSON is camel case, enums are written by name, members that are null may be left
  *   out, and members a reader does not know are ignored. Bytes inside JSON are base64.
+ * - A time is RFC 3339 and says its offset, such as "2026-01-31T12:00:00Z".
  * - Enums get new values and records that are told apart by a member, such as the states of devices by `type`, get new kinds.
  *   Take one you do not know without failing on the whole text.
  * - A function returns REEVE_OK or a negative status. After a negative status `reeve_last_error` says more, on the same thread.
@@ -54,7 +55,8 @@ extern "C" {
  *
  * `create` gets one for the instance, which lives until `destroy` returns. It is for all that is not part of a call. Every
  * `call` gets one of its own, which lives until the reply is sent and carries that call: when the host gives the call up,
- * `reeve_cancelled` says so and the calls made through it are cancelled too. For an operation of an instance it acts for that
+ * `reeve_cancelled` says so and the calls made through it are cancelled too. Calls through the one of `create` are not: they end
+ * with their answer or their deadline. For an operation of an instance it acts for that
  * instance, except for REEVE_OP_ACTION_FLOW_SUBMIT: there it acts for the flow, and `connection.*` and `devices.feed.*` need the
  * one of `create`. The one of REEVE_OP_ALERT_SUBSCRIBE stands for the subscription: it lives on until REEVE_OP_ALERT_UNSUBSCRIBE of
  * it is answered or the subscribing failed. A later use returns REEVE_INVALID_STATE.
@@ -95,11 +97,13 @@ typedef struct reeve_plugin {
   void (*start)(void *instance, reeve_reply *reply);
   void (*stop)(void *instance, reeve_reply *reply);
 
-  /* Frees the instance. No other callback runs for it any more, and none will. */
+  /* Frees the instance. No other callback of this struct runs for it any more, and none will. The `done` of `reeve_call_async` is
+   * none of them: it can still come after this. */
   void (*destroy)(void *instance);
 
   /* Answers the operation `operation`. `instance` is NULL for an operation of the type: a block, a config flow, an alert
-   * subscriber. `host` is the one of this call; use it for all that belongs to the operation, and the one of `create` for what
+   * subscriber. Calls to an instance come from the return of `create` until `destroy`, also while `start` or `stop` runs and
+   * after `stop` has replied. `host` is the one of this call; use it for all that belongs to the operation, and the one of `create` for what
    * goes on after the reply. */
   void (*call)(void *user, void *instance, reeve_host *host, const char *operation, const char *request_json,
                reeve_reply *reply);
@@ -117,14 +121,17 @@ int32_t reeve_call(reeve_host *host, const char *operation, const char *request_
 typedef void (*reeve_done)(void *state, int32_t status, const char *response_json, const char *error_json);
 
 /* Asks the host without waiting. After REEVE_OK `done` is called exactly once, on a thread of the library and possibly before
- * this function returns. After a negative status it is never called. */
+ * this function returns. After a negative status it is never called. Through the `host` of `create` it can come after `destroy`:
+ * keep what `state` points to until then. */
 int32_t reeve_call_async(reeve_host *host, const char *operation, const char *request_json, reeve_done done, void *state);
 
 /* Answers with a result. `response_json` may be NULL for `{}`. A second answer is ignored and logged once. */
 void reeve_reply_ok(reeve_reply *reply, const char *response_json);
 
 /* Answers with a failure. `code` is for programs, in capitals such as "NOT_SUPPORTED"; `message` is for people. Both may be
- * NULL. `details_json` is an object with more about it, or NULL; for REEVE_OP_BLOCK_EXECUTE it is a `BlockFailureDetails`. */
+ * NULL. `details_json` is an object with more about it, or NULL; for REEVE_OP_BLOCK_EXECUTE it is a `BlockFailureDetails`.
+ * An answer that is no valid text or JSON, here or in `reeve_reply_ok`, reaches the host as the failure INVALID_ARGUMENT or
+ * INVALID_JSON. */
 void reeve_reply_fail(reeve_reply *reply, const char *code, const char *message, const char *details_json);
 
 /* Waits up to `wait_ms` milliseconds and returns 1 as soon as the work that `host` stands for is given up: for the one of a

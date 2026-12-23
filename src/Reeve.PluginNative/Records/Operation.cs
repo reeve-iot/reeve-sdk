@@ -80,7 +80,7 @@ public sealed record MetricInstrument(string Name, MetricInstrumentKind Kind, IR
 }
 
 /// <summary>A measurement.</summary>
-/// <param name="Value">The value.</param>
+/// <param name="Value">The value; whole numbers are exact up to 2^53.</param>
 /// <param name="Tags">Its tags.</param>
 public sealed record MetricPoint(double Value, IReadOnlyDictionary<string, JsonElement>? Tags = null);
 

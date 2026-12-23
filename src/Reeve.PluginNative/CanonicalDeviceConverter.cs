@@ -35,6 +35,9 @@ internal sealed class CanonicalDeviceConverter : JsonConverter<CanonicalDevice>
         [DeviceType.EvCharger] = typeof(EvChargerDevice),
     }.ToFrozenDictionary();
 
+    private static readonly FrozenDictionary<string, Type> RecordsByName =
+        Records.ToFrozenDictionary(entry => entry.Key.ToString(), entry => entry.Value, StringComparer.Ordinal);
+
     public override bool CanConvert(Type typeToConvert) => typeToConvert == typeof(CanonicalDevice);
 
     public override CanonicalDevice Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
@@ -44,8 +47,7 @@ internal sealed class CanonicalDeviceConverter : JsonConverter<CanonicalDevice>
         if (root.ValueKind != JsonValueKind.Object
             || !root.TryGetProperty("type", out var name)
             || name.ValueKind != JsonValueKind.String
-            || !Enum.TryParse<DeviceType>(name.GetString(), out var type)
-            || !Records.TryGetValue(type, out var record))
+            || !RecordsByName.TryGetValue(name.GetString()!, out var record))
         {
             throw new JsonException(
                 $"A device state names its record in the member type, one of: {string.Join(", ", Records.Keys.Order())}.");

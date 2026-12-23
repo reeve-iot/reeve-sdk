@@ -73,6 +73,8 @@ public sealed class NativeJsonTests
     [InlineData("""{"type":"Toaster"}""")]
     [InlineData("""{"type":"Unknown"}""")]
     [InlineData("""{"type":3}""")]
+    [InlineData("""{"type":"3"}""")]
+    [InlineData("""{"type":"Light,Switch"}""")]
     [InlineData("""[]""")]
     public void A_state_without_a_known_type_is_refused(string state)
     {
@@ -80,6 +82,27 @@ public sealed class NativeJsonTests
 
         read.Should().Throw<JsonException>().WithMessage("*one of: *Switch*");
     }
+
+    [Theory]
+    [InlineData("2026-01-31T12:00:00Z")]
+    [InlineData("2026-01-31T13:00:00+01:00")]
+    [InlineData("2026-01-31T07:00:00.000-05:00")]
+    public void A_time_with_its_offset_is_read(string time) =>
+        NativeJson.Read<SettingsConfigSaveRequest>(ConfigSavedAt(time)).UpdatedAtUtc
+            .Should().Be(new DateTimeOffset(2026, 1, 31, 12, 0, 0, TimeSpan.Zero));
+
+    [Theory]
+    [InlineData("2026-01-31T12:00:00")]
+    [InlineData("2026-01-31")]
+    public void A_time_without_its_offset_is_refused(string time)
+    {
+        var read = () => NativeJson.Read<SettingsConfigSaveRequest>(ConfigSavedAt(time));
+
+        read.Should().Throw<JsonException>().WithMessage("*offset*");
+    }
+
+    private static string ConfigSavedAt(string time) =>
+        $$"""{"instanceId":"6e1ca1f8-6d0c-4ddc-9f6d-5d7a4d1f8a11","config":{},"updatedAtUtc":"{{time}}"}""";
 
     [Theory]
     [MemberData(nameof(StateTypes))]

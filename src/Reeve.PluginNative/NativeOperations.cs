@@ -55,16 +55,16 @@ public static class NativeOperations
         Plugin<AlertUnsubscribeRequest, Empty>("alert.unsubscribe", NativeScopes.Type, "Ends an alert subscriber.");
 
     public static NativeOperation<Empty, ConfigFlowStep> ConfigFlowStart { get; } =
-        Plugin<Empty, ConfigFlowStep>("config_flow.start", NativeScopes.Type, "Gives the first step of the config flow.");
+        Plugin<Empty, ConfigFlowStep>("config_flow.start", NativeScopes.Type, "Gives the first step of the config flow. Its host can only write to the log; ask it while a step is answered.");
 
     public static NativeOperation<ConfigFlowSubmitRequest, FlowSubmitResponse> ConfigFlowSubmit { get; } =
         Plugin<ConfigFlowSubmitRequest, FlowSubmitResponse>("config_flow.submit", NativeScopes.Type, "Takes the answers to a step of the config flow.");
 
     public static NativeOperation<ConfigFlowEndedRequest, Empty> ConfigFlowEnded { get; } =
-        Plugin<ConfigFlowEndedRequest, Empty>("config_flow.ended", NativeScopes.Type, "Tells that a config flow ended without a result.");
+        Plugin<ConfigFlowEndedRequest, Empty>("config_flow.ended", NativeScopes.Type, "Tells that a config flow ended without a result. Its host can only write to the log.");
 
     public static NativeOperation<RepairFlowStartRequest, ConfigFlowStep> RepairFlowStart { get; } =
-        Plugin<RepairFlowStartRequest, ConfigFlowStep>("repair_flow.start", Instance | NativeScopes.Type, "Gives the first step of a repair flow.");
+        Plugin<RepairFlowStartRequest, ConfigFlowStep>("repair_flow.start", Instance | NativeScopes.Type, "Gives the first step of a repair flow. Without a running instance its host can only write to the log.");
 
     public static NativeOperation<RepairFlowSubmitRequest, FlowSubmitResponse> RepairFlowSubmit { get; } =
         Plugin<RepairFlowSubmitRequest, FlowSubmitResponse>("repair_flow.submit", Instance | NativeScopes.Type, "Takes the answers to a step of a repair flow.");
@@ -127,10 +127,10 @@ public static class NativeOperations
         Plugin<PeerCallRequest, PeerResponse>("peer.call", Instance, "Answers a call of another plugin.");
 
     public static NativeOperation<Empty, DrainCaptureResponse> DrainCapture { get; } =
-        Plugin<Empty, DrainCaptureResponse>("drain.capture", Instance, "Gives the state that the next process of the instance takes over.");
+        Plugin<Empty, DrainCaptureResponse>("drain.capture", Instance, "Gives the state that the next process of the instance takes over. Comes just before stop and has 5 seconds.");
 
     public static NativeOperation<DrainRestoreRequest, Empty> DrainRestore { get; } =
-        Plugin<DrainRestoreRequest, Empty>("drain.restore", Instance, "Takes over the state of the previous process of the instance.");
+        Plugin<DrainRestoreRequest, Empty>("drain.restore", Instance, "Takes over the state of the previous process of the instance, after start has succeeded. An older version of the plugin may have written it.");
 
     public static NativeOperation<FeedEventRequest, Empty> FeedEvent { get; } =
         Plugin<FeedEventRequest, Empty>("feed.event", Instance, "Hands over a device state of a feed the instance subscribed to.");
@@ -217,7 +217,7 @@ public static class NativeOperations
         Host<InstanceIdRequest, Empty>("settings.config.delete", Any, "Deletes the configuration of an instance.");
 
     public static NativeOperation<SettingsValueGetRequest, SettingsValueGetResponse> SettingsValueGet { get; } =
-        Host<SettingsValueGetRequest, SettingsValueGetResponse>("settings.value.get", Any, "Reads a setting.");
+        Host<SettingsValueGetRequest, SettingsValueGetResponse>("settings.value.get", Any, "Reads a setting. A saved null reads like a setting that does not exist.");
 
     public static NativeOperation<SettingsValueSaveRequest, Empty> SettingsValueSave { get; } =
         Host<SettingsValueSaveRequest, Empty>("settings.value.save", Any, "Saves a setting.");
@@ -322,7 +322,7 @@ public static class NativeOperations
         Host<AuditWriteRequest, Empty>("audit.write", Any, "Writes an entry into the audit log.");
 
     public static NativeOperation<ConnectionResourceRequest, ConnectionHeldResponse> ConnectionAcquire { get; } =
-        Host<ConnectionResourceRequest, ConnectionHeldResponse>("connection.acquire", Instance, "Tries to become the only replica that holds a connection.");
+        Host<ConnectionResourceRequest, ConnectionHeldResponse>("connection.acquire", Instance, "Tries to become the only replica that holds a connection. Answer connection.lost, or look with connection.is_owned: another replica can take it over.");
 
     public static NativeOperation<ConnectionResourceRequest, ConnectionHeldResponse> ConnectionIsOwned { get; } =
         Host<ConnectionResourceRequest, ConnectionHeldResponse>("connection.is_owned", Instance, "Says whether this replica still holds a connection.");

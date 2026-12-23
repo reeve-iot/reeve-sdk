@@ -358,7 +358,8 @@ impl<'a> CallHost<'a> {
         self.call_async("settings.config.delete", request)
     }
 
-    /// Reads a setting. This is `settings.value.get`, since SDK 1.14.0.
+    /// Reads a setting. A saved null reads like a setting that does not exist. This is `settings.value.get`, since SDK
+    /// 1.14.0.
     pub fn settings_value_get(&self, request: &SettingsValueGetRequest) -> Result<SettingsValueGetResponse> {
         self.call("settings.value.get", request)
     }
@@ -813,8 +814,9 @@ impl<'a> CallHost<'a> {
         self.call_async("audit.write", request)
     }
 
-    /// Tries to become the only replica that holds a connection. This is `connection.acquire`, since SDK 1.14.0. It
-    /// needs the host of an instance.
+    /// Tries to become the only replica that holds a connection. Answer connection.lost, or look with
+    /// connection.is_owned: another replica can take it over. This is `connection.acquire`, since SDK 1.14.0. It needs
+    /// the host of an instance.
     pub fn connection_acquire(&self, request: &ConnectionResourceRequest) -> Result<ConnectionHeldResponse> {
         self.call("connection.acquire", request)
     }
@@ -1351,7 +1353,8 @@ impl<P: Plugin> PluginType<P> {
         self.on_instance("input.sources_removed", handler)
     }
 
-    /// Gives the first step of the config flow. This is `config_flow.start`, since SDK 1.14.0.
+    /// Gives the first step of the config flow. Its host can only write to the log; ask it while a step is answered.
+    /// This is `config_flow.start`, since SDK 1.14.0.
     #[must_use]
     pub fn config_flow_start(
         self,
@@ -1369,7 +1372,8 @@ impl<P: Plugin> PluginType<P> {
         self.on_type("config_flow.submit", handler)
     }
 
-    /// Tells that a config flow ended without a result. This is `config_flow.ended`, since SDK 1.14.0.
+    /// Tells that a config flow ended without a result. Its host can only write to the log. This is
+    /// `config_flow.ended`, since SDK 1.14.0.
     #[must_use]
     pub fn config_flow_ended(
         self,
@@ -1539,7 +1543,8 @@ impl<P: Plugin> PluginType<P> {
         self.on_instance("peer.call", handler)
     }
 
-    /// Gives the state that the next process of the instance takes over. This is `drain.capture`, since SDK 1.14.0.
+    /// Gives the state that the next process of the instance takes over. Comes just before stop and has 5 seconds. This
+    /// is `drain.capture`, since SDK 1.14.0.
     #[must_use]
     pub fn drain_capture(
         self,
@@ -1548,7 +1553,8 @@ impl<P: Plugin> PluginType<P> {
         self.on_instance("drain.capture", move |plugin, host, (): ()| handler(plugin, host))
     }
 
-    /// Takes over the state of the previous process of the instance. This is `drain.restore`, since SDK 1.14.0.
+    /// Takes over the state of the previous process of the instance, after start has succeeded. An older version of the
+    /// plugin may have written it. This is `drain.restore`, since SDK 1.14.0.
     #[must_use]
     pub fn drain_restore(
         self,
