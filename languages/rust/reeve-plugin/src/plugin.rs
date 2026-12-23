@@ -128,7 +128,7 @@ impl<P: Plugin> PluginType<P> {
         operation: &str,
         handler: impl Fn(&Call<'_, P>) -> Result<R> + Send + Sync + 'static,
     ) -> Self {
-        let handler = move |call: &Call<'_, P>| json::write(&handler(call)?);
+        let handler = move |call: &Call<'_, P>| json::write_response(call.operation, &handler(call)?);
         self.handlers.insert(c_text(operation), Box::new(handler));
         self
     }
@@ -139,15 +139,19 @@ impl<P: Plugin> PluginType<P> {
     }
 
     /// Runs the plugin until the host stops it. This is the whole `main` of a plugin.
+    ///
+    /// What the plugin registered stays in memory until the process ends, because a call that does not give up in time
+    /// still uses it.
     #[must_use]
     pub fn run(self) -> ExitCode {
+        let plugin: &'static Self = Box::leak(Box::new(self));
         let arguments: Vec<CString> = std::env::args_os()
             .filter_map(|argument| CString::new(argument.into_vec()).ok())
             .collect();
         let mut argv: Vec<*mut c_char> = arguments.iter().map(|argument| argument.as_ptr().cast_mut()).collect();
         let argc = argv.len() as c_int;
         argv.push(std::ptr::null_mut());
-        let status = self.with_table(|table| unsafe { sys::reeve_run(table, argc, argv.as_mut_ptr()) });
+        let status = plugin.with_table(|table| unsafe { sys::reeve_run(table, argc, argv.as_mut_ptr()) });
         if status == sys::REEVE_OK {
             return ExitCode::SUCCESS;
         }
@@ -212,11 +216,19 @@ unsafe fn instance_of<P: Plugin>(instance: *mut c_void) -> Created<P> {
 }
 
 unsafe extern "C" fn start<P: Plugin>(instance: *mut c_void, reply: *mut sys::reeve_reply) {
-    unsafe { answer(reply, || json::write(&instance_of::<P>(instance)?.start()?)) }
+    unsafe {
+        answer(reply, || {
+            instance_of::<P>(instance)?.start().map(|()| String::from("{}"))
+        })
+    }
 }
 
 unsafe extern "C" fn stop<P: Plugin>(instance: *mut c_void, reply: *mut sys::reeve_reply) {
-    unsafe { answer(reply, || json::write(&instance_of::<P>(instance)?.stop()?)) }
+    unsafe {
+        answer(reply, || {
+            instance_of::<P>(instance)?.stop().map(|()| String::from("{}"))
+        })
+    }
 }
 
 unsafe extern "C" fn destroy<P: Plugin>(instance: *mut c_void) {

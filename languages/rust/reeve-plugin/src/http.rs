@@ -17,13 +17,13 @@ use rustls::{
 use ureq::config::Config;
 use ureq::unversioned::resolver::DefaultResolver;
 use ureq::unversioned::transport::{
-    Buffers, ConnectionDetails, Connector, Either, LazyBuffers, NextTimeout, SocksConnector, TcpConnector, Transport,
+    Buffers, ConnectionDetails, Connector, Either, LazyBuffers, NextTimeout, SocksConnector, Transport,
     TransportAdapter,
 };
 use ureq::{Agent, Proxy, ProxyProtocol};
 use x509_parser::time::ASN1Time;
 
-use crate::records::{TlsAcceptedRequest, TlsProblem, TlsRejectedRequest};
+use crate::records::{EgressProxyResponse, TlsAcceptedRequest, TlsProblem, TlsRejectedRequest};
 use crate::{CallHost, Host, Result};
 
 /// How an HTTP client of [`CallHost::http`] behaves.
@@ -60,7 +60,11 @@ impl HttpOptions {
 impl CallHost<'_> {
     /// An HTTP client that goes the way the household allows: through the egress proxy, with the certificate
     /// authorities that the home trusts. Certificates that are refused appear in the panel, where people can accept
-    /// them. An instance makes the client once and keeps it: that is quicker, and clones share their connections.
+    /// them.
+    ///
+    /// An instance makes the client once and keeps it: that is quicker, and clones share their connections. The client
+    /// asks for the proxy again whenever it opens a connection, so it follows the proxy to a new address. When the host
+    /// cannot say where the proxy is, the client tries the address it had last.
     ///
     /// ```no_run
     /// # fn read(host: &reeve_plugin::Host) -> reeve_plugin::Result<()> {
@@ -74,14 +78,7 @@ impl CallHost<'_> {
     pub fn http(&self, options: &HttpOptions) -> Result<Agent> {
         let proxy = self.egress_proxy()?;
         let config = Config::builder()
-            .proxy(Some(
-                Proxy::builder(ProxyProtocol::Socks5h)
-                    .host(&proxy.host)
-                    .port(proxy.port.try_into()?)
-                    .username(&proxy.username)
-                    .password(&proxy.password)
-                    .build()?,
-            ))
+            .proxy(Some(socks(&proxy)?))
             .timeout_connect(Some(Duration::from_millis(proxy.connect_timeout_ms.try_into()?)))
             .timeout_global(Some(options.timeout.unwrap_or(Duration::from_secs(100))))
             .build();
@@ -91,13 +88,78 @@ impl CallHost<'_> {
             pins: options.pins.clone(),
             accepted: Mutex::default(),
         };
-        let connector = ().chain(SocksConnector::default()).chain(TcpConnector::default()).chain(tls);
+        let proxy = ProxyConnector {
+            host: Host::new(self.raw()),
+            last: Mutex::new(proxy),
+        };
+        let connector = ().chain(proxy).chain(tls);
         Ok(Agent::with_parts(config, connector, DefaultResolver::default()))
     }
 }
 
 fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn socks(proxy: &EgressProxyResponse) -> Result<Proxy> {
+    let socks = Proxy::builder(ProxyProtocol::Socks5h)
+        .host(&proxy.host)
+        .port(proxy.port.try_into()?)
+        .username(&proxy.username)
+        .password(&proxy.password);
+    Ok(socks.build()?)
+}
+
+struct ProxyConnector {
+    host: Host,
+    last: Mutex<EgressProxyResponse>,
+}
+
+impl ProxyConnector {
+    fn current(&self) -> Result<Proxy> {
+        let current = self.host.egress_proxy();
+        let mut last = locked(&self.last);
+        if let Ok(proxy) = current {
+            *last = proxy;
+        }
+        socks(&last)
+    }
+}
+
+impl fmt::Debug for ProxyConnector {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("ProxyConnector")
+    }
+}
+
+impl Connector<()> for ProxyConnector {
+    type Out = <SocksConnector as Connector>::Out;
+
+    fn connect(&self, details: &ConnectionDetails, chained: Option<()>) -> Result<Option<Self::Out>, ureq::Error> {
+        let proxy = self
+            .current()
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        let config = Config::builder()
+            .proxy(Some(proxy))
+            .ip_family(details.config.ip_family())
+            .input_buffer_size(details.config.input_buffer_size())
+            .output_buffer_size(details.config.output_buffer_size())
+            .no_delay(details.config.no_delay())
+            .build();
+        let details = ConnectionDetails {
+            uri: details.uri,
+            addrs: details.addrs.clone(),
+            config: &config,
+            request_level: details.request_level,
+            resolver: details.resolver,
+            now: details.now,
+            timeout: details.timeout,
+            current_time: details.current_time.clone(),
+            run_connector: details.run_connector.clone(),
+            register_shutdown: details.register_shutdown.clone(),
+        };
+        SocksConnector::default().connect(&details, chained)
+    }
 }
 
 fn thumbprint(certificate: &[u8]) -> String {

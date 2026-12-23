@@ -1669,6 +1669,10 @@ pub enum CameraEndReason {
     Timeout,
     /// `Unsupported`.
     Unsupported,
+    /// A value that this version of the crate does not know, from a newer host. It is only received: a request or an
+    /// answer that contains it fails before it is sent.
+    #[serde(other, skip_serializing)]
+    Unrecognized,
 }
 
 /// A way to take a camera's stream in.
@@ -2079,6 +2083,10 @@ pub enum CameraSignalKind {
     Candidate,
     /// `End`.
     End,
+    /// A value that this version of the crate does not know, from a newer host. It is only received: a request or an
+    /// answer that contains it fails before it is sent.
+    #[serde(other, skip_serializing)]
+    Unrecognized,
 }
 
 /// A signal of a WebRTC session.
@@ -2692,6 +2700,10 @@ pub enum CapabilityKind {
     /// A SET of driver-supplied tokens, offered per instance via `CapabilityAvailability.allowedTokens` exactly as for
     /// `OpenEnum`. The value is a list, and an EMPTY list is a value, not an absent one.
     TokenSet,
+    /// A value that this version of the crate does not know, from a newer host. It is only received: a request or an
+    /// answer that contains it fails before it is sent.
+    #[serde(other, skip_serializing)]
+    Unrecognized,
 }
 
 /// One option's metadata. `sourceId` is the source's own stable identity for the option, opaque to core;
@@ -3409,6 +3421,10 @@ pub enum ColorModel {
     HueSaturation,
     /// CIE 1931 xy chromaticity was authoritative.
     Xy,
+    /// A value that this version of the crate does not know, from a newer host. It is only received: a request or an
+    /// answer that contains it fails before it is sent.
+    #[serde(other, skip_serializing)]
+    Unrecognized,
 }
 
 /// sRGB (`red`/`green`/`blue`) is always populated and is what every consumer should read; HS/XY are optional
@@ -3579,6 +3595,10 @@ pub enum ConfigFlowEndReason {
     /// The host dropped the flow after a failure the plugin did not report as a result: its step threw, or the host
     /// could not read the flow's answers.
     Failed,
+    /// A value that this version of the crate does not know, from a newer host. It is only received: a request or an
+    /// answer that contains it fails before it is sent.
+    #[serde(other, skip_serializing)]
+    Unrecognized,
 }
 
 /// A config flow ended without a result.
@@ -5288,6 +5308,10 @@ pub enum DeviceKind {
     GpsTracker,
     /// `External`.
     External,
+    /// A value that this version of the crate does not know, from a newer host. It is only received: a request or an
+    /// answer that contains it fails before it is sent.
+    #[serde(other, skip_serializing)]
+    Unrecognized,
 }
 
 /// When a button or scene device was last pressed and which button, when the producer named one.
@@ -5902,6 +5926,10 @@ pub enum DeviceType {
     /// An electric vehicle charger (EVSE) that supplies a plugged-in vehicle and reports the session and the power it
     /// delivers, modelled by `EvChargerDevice`.
     EvCharger,
+    /// A value that this version of the crate does not know, from a newer host. It is only received: a request or an
+    /// answer that contains it fails before it is sent.
+    #[serde(other, skip_serializing)]
+    Unrecognized,
 }
 
 /// A vendor property of a device that has no canonical key.
@@ -12099,6 +12127,10 @@ pub enum HostScope {
     Type,
     /// One run of a block.
     Run,
+    /// A value that this version of the crate does not know, from a newer host. It is only received: a request or an
+    /// answer that contains it fails before it is sent.
+    #[serde(other, skip_serializing)]
+    Unrecognized,
 }
 
 /// Asks whether a block may call an address.
@@ -14767,6 +14799,10 @@ pub enum PluginHealthStatus {
     Faulted,
     /// `NotConfigured`.
     NotConfigured,
+    /// A value that this version of the crate does not know, from a newer host. It is only received: a request or an
+    /// answer that contains it fails before it is sent.
+    #[serde(other, skip_serializing)]
+    Unrecognized,
 }
 
 /// Why a call to the connection holder did not run. A later SDK may add values; treat one you do not know as "did
@@ -14783,6 +14819,10 @@ pub enum PluginHolderUnavailableReason {
     HolderMoved,
     /// The call was made while a forwarded call ran on the same async flow on this replica.
     AlreadyForwarded,
+    /// A value that this version of the crate does not know, from a newer host. It is only received: a request or an
+    /// answer that contains it fails before it is sent.
+    #[serde(other, skip_serializing)]
+    Unrecognized,
 }
 
 /// A single sidebar navigation entry contributed by a plugin, targeting one of its own views. `icon` is an optional
@@ -15350,6 +15390,10 @@ pub enum SceneActionSkipReason {
     DeviceOffline,
     /// The target device's plugin reported that the command failed and was not carried out.
     CommandFailed,
+    /// A value that this version of the crate does not know, from a newer host. It is only received: a request or an
+    /// answer that contains it fails before it is sent.
+    #[serde(other, skip_serializing)]
+    Unrecognized,
 }
 
 /// The result of activating a scene: how many device actions were delivered and which were skipped. A single
@@ -18493,6 +18537,10 @@ pub enum WorkflowStartRefusalReason {
     /// Admission did not start the run: safe mode, a `Single` run already in flight, or no room in the budget or the
     /// queue under a `Drop` or `Log` overflow. The message names the outcome and its reason.
     NotAdmitted,
+    /// A value that this version of the crate does not know, from a newer host. It is only received: a request or an
+    /// answer that contains it fails before it is sent.
+    #[serde(other, skip_serializing)]
+    Unrecognized,
 }
 
 /// `WorkflowSummaryResponse` of the contract.

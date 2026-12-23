@@ -10,6 +10,7 @@ use crate::{Error, Result, json, sys};
 
 /// How important a log line is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 #[repr(i32)]
 pub enum Level {
     /// Every detail.
@@ -80,7 +81,7 @@ impl CallHost<'_> {
         Q: Serialize + ?Sized,
         R: DeserializeOwned,
     {
-        let response = self.call_json(operation, &json::write(request)?)?;
+        let response = self.call_json(operation, &json::write_request(operation, request)?)?;
         json::response(operation, &response)
     }
 

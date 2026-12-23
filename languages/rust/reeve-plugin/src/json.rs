@@ -3,8 +3,9 @@ use serde::de::DeserializeOwned;
 
 use crate::{Error, Result};
 
-pub(crate) fn write<T: Serialize + ?Sized>(value: &T) -> Result<String> {
-    let json = serde_json::to_string(value)?;
+pub(crate) fn write<T: Serialize + ?Sized>(what: &str, value: &T) -> Result<String> {
+    let json =
+        serde_json::to_string(value).map_err(|error| Error::new(format!("{what} cannot be written: {error}")))?;
     Ok(if json == "null" { String::from("{}") } else { json })
 }
 
@@ -37,6 +38,14 @@ fn without_values(reason: &str) -> &str {
         Some(at) => &reason[at + 2..],
         None => "it has the wrong form",
     }
+}
+
+pub(crate) fn write_request<T: Serialize + ?Sized>(operation: &str, value: &T) -> Result<String> {
+    write(&format!("the request of '{operation}'"), value)
+}
+
+pub(crate) fn write_response<T: Serialize + ?Sized>(operation: &str, value: &T) -> Result<String> {
+    write(&format!("the response of '{operation}'"), value)
 }
 
 pub(crate) fn request<T: DeserializeOwned>(operation: &str, json: &str) -> Result<T> {
