@@ -17,6 +17,7 @@ releasing a package or raising a minimum version.
 ```bash
 dotnet build Reeve.Sdk.slnx -c Release
 dotnet run --project tools/contracts-codegen -c Release --no-build -- check
+dotnet run --project tools/native-codegen -c Release --no-build -- check
 dotnet pack Reeve.Sdk.slnx -c Release -o artifacts/nupkg --no-build
 dotnet test tests/Reeve.PluginPackaging.Tests -c Release --no-build
 ```
@@ -24,6 +25,8 @@ dotnet test tests/Reeve.PluginPackaging.Tests -c Release --no-build
 The projects target `net11.0`, so you need the .NET 11 SDK. Run the test projects your change can reach rather than all
 of them. Restore uses nuget.org only. After a change to the canonical device records in `Reeve.Contracts`, run the
 codegen with `generate` instead of `check` and commit the regenerated `CanonicalCapabilityCatalog.g.cs`.
+After a change to the operations or records in `Reeve.PluginNative`, or to `reeve.h`, run `tools/native-codegen` with
+`generate` and commit what changed under `native/`.
 
 ## Rules to read before changing code
 

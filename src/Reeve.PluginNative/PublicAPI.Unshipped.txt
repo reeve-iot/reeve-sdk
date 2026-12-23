@@ -2133,6 +2133,7 @@ static Reeve.PluginNative.MetricsReportRequest.operator !=(Reeve.PluginNative.Me
 static Reeve.PluginNative.MetricsReportRequest.operator ==(Reeve.PluginNative.MetricsReportRequest? left, Reeve.PluginNative.MetricsReportRequest? right) -> bool
 static Reeve.PluginNative.NativeError.operator !=(Reeve.PluginNative.NativeError? left, Reeve.PluginNative.NativeError? right) -> bool
 static Reeve.PluginNative.NativeError.operator ==(Reeve.PluginNative.NativeError? left, Reeve.PluginNative.NativeError? right) -> bool
+static Reeve.PluginNative.NativeJson.DeviceRecords.get -> System.Collections.Generic.IReadOnlyDictionary<Reeve.Contracts.Devices.Canonical.DeviceType, System.Type!>!
 static Reeve.PluginNative.NativeJson.Info<T>() -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>!
 static Reeve.PluginNative.NativeJson.Options.get -> System.Text.Json.JsonSerializerOptions!
 static Reeve.PluginNative.NativeJson.Read<T>(string? json) -> T!

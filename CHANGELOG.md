@@ -12,6 +12,9 @@ change.
 - The contract for native plugins, written in Rust, C or another language with a C interface: the header
   `native/include/reeve.h` with the functions of `libreeve.so.1`, and the package `Reeve.PluginNative` with every operation
   that the host and a plugin ask of each other and the records they carry as JSON. A plugin in .NET is not affected.
+- `native/README.md`, the guide for authors of native plugins with a complete example in C; `native/operations.json`, every
+  operation with JSON schemas for code generators; and `native/build-stub.sh`, which builds the library that a native
+  plugin links against for `linux-x64` and `linux-arm64`.
 - Plugins that are native programs for Linux can be packed. Their manifest names an `executable` instead of a
   `dllAssetName` and has one build per `runtimeIdentifier` (`linux-x64`, `linux-arm64`) instead of one per
   `targetFramework`; signature, digest and layer are those of a .NET plugin. The author writes the `declared` section. A
