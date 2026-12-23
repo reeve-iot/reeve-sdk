@@ -78,6 +78,7 @@ public static partial class PackCommand
         string[] args, IReadOnlyDictionary<string, string> parsed, Microsoft.Extensions.Logging.ILogger log, ProcessRunner? processRunner, Workspace workspace)
     {
         var options = ReadOptions(args, parsed);
+        NativeBuilds.RefuseOverlap(options.NativeBuilds, options.Output, options.KeyPath);
         workspace.Output = options.Output;
         var committed = await ReadCommittedManifestAsync(parsed, options);
         if (options.KeyPath is not null && !File.Exists(options.KeyPath)) throw new PackException($"Signing key file not found: {options.KeyPath}");

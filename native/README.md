@@ -50,6 +50,10 @@ cc -std=c11 -Wall -Wextra -I native/include -o acme-thermometer plugin.c \
 Write `-l:libreeve.so.1`, with the colon: the file has no `libreeve.so` beside it. The program must be linked dynamically
 against glibc. The host runs plugins on `linux-x64` and `linux-arm64`.
 
+The host has glibc 2.43, the version of Ubuntu 26.04. A program runs on the glibc version it was built against and on newer
+ones, so build on a system with glibc 2.43 or older. `reeve-plugindev` and the host refuse a program, or a library beside
+it, that needs a newer one. `readelf -V <program>` lists the versions it needs as `GLIBC_<version>`.
+
 [docs/plugin-dev-cli.md](../docs/plugin-dev-cli.md#pack-for-a-native-plugin) describes the manifest and how to pack the
 program.
 
