@@ -7,6 +7,13 @@ change.
 
 ## Unreleased
 
+### Changed
+
+- The SDK packages accept `ReeveWorkflow.Abstractions` 2.x as well as 1.x. They still build against 1.3.1, the version the
+  Block template pins and the `reeve-plugindev` tool ships, so a plugin changes nothing. A plugin that uses a type
+  ReeveWorkflow 2.0 removed, such as `ISubCanvasExecutor`, still builds, but a host that brings 2.x refuses to load it and
+  names the type.
+
 ## 1.13.0 - 2026-12-22
 
 ### Added
