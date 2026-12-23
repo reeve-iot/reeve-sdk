@@ -125,8 +125,9 @@ void reeve_reply_ok(reeve_reply *reply, const char *response_json);
 void reeve_reply_fail(reeve_reply *reply, const char *code, const char *message, const char *details_json);
 
 /* Waits up to `wait_ms` milliseconds and returns 1 as soon as the work that `host` stands for is given up: for the one of a
- * `call` that this call was given up, for the one of `create` that the instance is being stopped. Returns 0 when the time is
- * over, a negative status on failure. With 0 it only looks. */
+ * `call` that this call was given up, for the one of `create` that the instance is being stopped, for the one of
+ * REEVE_OP_ALERT_SUBSCRIBE that the subscription is being ended. Returns 0 when the time is over, a negative status on failure.
+ * With 0 it only looks. */
 int32_t reeve_cancelled(reeve_host *host, int32_t wait_ms);
 
 /* Writes to the log of the host. `level` is one of the REEVE_LOG values. */
