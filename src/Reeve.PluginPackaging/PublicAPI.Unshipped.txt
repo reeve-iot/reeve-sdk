@@ -1,1 +1,41 @@
 #nullable enable
+Reeve.PluginPackaging.NativeBuildCheck
+Reeve.PluginPackaging.NativePluginFile
+Reeve.PluginPackaging.NativePluginFile.<Clone>$() -> Reeve.PluginPackaging.NativePluginFile!
+Reeve.PluginPackaging.NativePluginFile.Declared.get -> Reeve.PluginPackaging.Declarations.PluginDeclaration!
+Reeve.PluginPackaging.NativePluginFile.Declared.init -> void
+Reeve.PluginPackaging.NativePluginFile.Deconstruct(out string! PluginTypeId, out string! Version, out string! Executable, out Reeve.PluginPackaging.Declarations.PluginDeclaration! Declared) -> void
+Reeve.PluginPackaging.NativePluginFile.Equals(Reeve.PluginPackaging.NativePluginFile? other) -> bool
+Reeve.PluginPackaging.NativePluginFile.Executable.get -> string!
+Reeve.PluginPackaging.NativePluginFile.Executable.init -> void
+Reeve.PluginPackaging.NativePluginFile.NativePluginFile(string! PluginTypeId, string! Version, string! Executable, Reeve.PluginPackaging.Declarations.PluginDeclaration! Declared) -> void
+Reeve.PluginPackaging.NativePluginFile.PluginTypeId.get -> string!
+Reeve.PluginPackaging.NativePluginFile.PluginTypeId.init -> void
+Reeve.PluginPackaging.NativePluginFile.ToJson() -> string!
+Reeve.PluginPackaging.NativePluginFile.Version.get -> string!
+Reeve.PluginPackaging.NativePluginFile.Version.init -> void
+Reeve.PluginPackaging.NativePluginFile.WriteTo(string! buildDirectory) -> void
+Reeve.PluginPackaging.PluginBuildDeclaration.RuntimeIdentifier.get -> string?
+Reeve.PluginPackaging.PluginBuildDeclaration.RuntimeIdentifier.init -> void
+Reeve.PluginPackaging.PluginBuildDeclaration.Target.get -> string?
+Reeve.PluginPackaging.PluginManifestDocument.EntryFileName.get -> string?
+Reeve.PluginPackaging.PluginManifestDocument.Executable.get -> string?
+Reeve.PluginPackaging.PluginManifestDocument.Executable.init -> void
+Reeve.PluginPackaging.PluginRuntimeIdentifiers
+Reeve.PluginPackaging.Versioning.PluginBuildRefusal.RuntimeIdentifierUnsupported = 3 -> Reeve.PluginPackaging.Versioning.PluginBuildRefusal
+const Reeve.PluginPackaging.NativeBuildCheck.HostLibrary = "libreeve.so.1" -> string!
+const Reeve.PluginPackaging.NativePluginFile.FileName = "reeve-native.json" -> string!
+const Reeve.PluginPackaging.PluginRuntimeIdentifiers.LinuxArm64 = "linux-arm64" -> string!
+const Reeve.PluginPackaging.PluginRuntimeIdentifiers.LinuxX64 = "linux-x64" -> string!
+override Reeve.PluginPackaging.NativePluginFile.Equals(object? obj) -> bool
+override Reeve.PluginPackaging.NativePluginFile.GetHashCode() -> int
+override Reeve.PluginPackaging.NativePluginFile.ToString() -> string!
+static Reeve.PluginPackaging.NativeBuildCheck.Refusal(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildFile!>! files, string! executable, string! runtimeIdentifier) -> string?
+static Reeve.PluginPackaging.NativePluginFile.IsIn(string! buildDirectory) -> bool
+static Reeve.PluginPackaging.NativePluginFile.Parse(string! json) -> Reeve.PluginPackaging.NativePluginFile!
+static Reeve.PluginPackaging.NativePluginFile.ReadFrom(string! buildDirectory) -> Reeve.PluginPackaging.NativePluginFile!
+static Reeve.PluginPackaging.NativePluginFile.operator !=(Reeve.PluginPackaging.NativePluginFile? left, Reeve.PluginPackaging.NativePluginFile? right) -> bool
+static Reeve.PluginPackaging.NativePluginFile.operator ==(Reeve.PluginPackaging.NativePluginFile? left, Reeve.PluginPackaging.NativePluginFile? right) -> bool
+static Reeve.PluginPackaging.PluginRuntimeIdentifiers.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Reeve.PluginPackaging.PluginRuntimeIdentifiers.Current.get -> string?
+static Reeve.PluginPackaging.Versioning.PluginBuildSelector.Select(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildDeclaration!>! builds, int runtimeMajor, string? runtimeIdentifier, Reeve.PluginPackaging.SemVer sdkVersion, bool warnOnFloor) -> Reeve.PluginPackaging.Versioning.PluginBuildSelection!

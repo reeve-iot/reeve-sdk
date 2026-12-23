@@ -19,4 +19,11 @@ public sealed record PluginManifestDocument(
     bool PluginTypeIdWasPadded,
     IReadOnlyList<PluginBuildDeclaration>? Builds,
     PluginDeclaration? Declared,
-    string? DeclaredProblem);
+    string? DeclaredProblem)
+{
+    /// <summary>The program of a plugin that is a native program; <see langword="null"/> for a .NET plugin, which has a <see cref="DllAssetName"/>.</summary>
+    public string? Executable { get; init; }
+
+    /// <summary>The file at the top of every build that the host starts or loads, and that a build's <c>sha256</c> is of.</summary>
+    public string? EntryFileName => DllAssetName ?? Executable;
+}

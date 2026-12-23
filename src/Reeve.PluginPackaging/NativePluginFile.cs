@@ -1,0 +1,84 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Reeve.PluginPackaging.Declarations;
+
+namespace Reeve.PluginPackaging;
+
+/// <summary>
+/// The file <see cref="FileName"/> at the top of every build of a plugin that is a native program. It says what a host
+/// reads from the assembly of a .NET plugin: the type, the version, the program to start and the declaration.
+/// </summary>
+/// <param name="PluginTypeId">The plugin type id of the manifest.</param>
+/// <param name="Version">The version of the plugin.</param>
+/// <param name="Executable">The file name of the program, at the top of the build directory.</param>
+/// <param name="Declared">The declaration of the manifest.</param>
+public sealed record NativePluginFile(string PluginTypeId, string Version, string Executable, PluginDeclaration Declared)
+{
+    /// <summary>The name of the file. A build is a native program when it has this file.</summary>
+    public const string FileName = "reeve-native.json";
+
+    private const int CurrentSchemaVersion = 1;
+
+    /// <summary>Whether a build directory holds a native program.</summary>
+    /// <param name="buildDirectory">The build directory.</param>
+    public static bool IsIn(string buildDirectory) => File.Exists(Path.Combine(buildDirectory, FileName));
+
+    /// <summary>Reads the file of a build directory.</summary>
+    /// <param name="buildDirectory">The build directory.</param>
+    /// <exception cref="PluginManifestException">The content is not a valid file of this kind.</exception>
+    public static NativePluginFile ReadFrom(string buildDirectory) =>
+        Parse(File.ReadAllText(Path.Combine(buildDirectory, FileName)));
+
+    /// <summary>Reads the text of the file.</summary>
+    /// <param name="json">The decoded text.</param>
+    /// <exception cref="PluginManifestException">The text is not a valid file of this kind.</exception>
+    public static NativePluginFile Parse(string json)
+    {
+        JsonDocument document;
+        try { document = JsonDocument.Parse(json); }
+        catch (JsonException ex) { throw Invalid("it is not valid JSON", ex); }
+
+        using (document)
+        {
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+                throw Invalid("it is not an object");
+            if (!root.TryGetProperty("schemaVersion", out var schema) || schema.ValueKind != JsonValueKind.Number
+                || !schema.TryGetInt32(out var schemaVersion) || schemaVersion < CurrentSchemaVersion)
+                throw Invalid($"'schemaVersion' is not a number of at least {CurrentSchemaVersion}");
+
+            var pluginTypeId = Text(root, "pluginTypeId");
+            var version = Text(root, "version");
+            var executable = Text(root, "executable");
+            if (!PluginManifestReader.IsExecutableName(executable))
+                throw Invalid($"'executable' is not a file name: '{executable}'");
+            var declared = ManifestDeclarationReader.Read(root, pluginTypeId);
+            return new NativePluginFile(pluginTypeId, version, executable,
+                declared.Declaration ?? throw new PluginManifestException(
+                    PluginManifestReasons.InvalidDeclaration, declared.Problem ?? $"{FileName} has no '{PluginDeclarationSchema.Member}' section."));
+        }
+    }
+
+    /// <summary>The text of the file.</summary>
+    public string ToJson() => new JsonObject
+    {
+        ["schemaVersion"] = CurrentSchemaVersion,
+        ["pluginTypeId"] = PluginTypeId,
+        ["version"] = Version,
+        ["executable"] = Executable,
+        [PluginDeclarationSchema.Member] = PluginDeclarations.ToNode(Declared),
+    }.ToJsonString();
+
+    /// <summary>Writes the file into a build directory.</summary>
+    /// <param name="buildDirectory">The build directory.</param>
+    public void WriteTo(string buildDirectory) => File.WriteAllText(Path.Combine(buildDirectory, FileName), ToJson());
+
+    private static string Text(JsonElement root, string name) =>
+        root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String && value.GetString() is { } text
+            && !string.IsNullOrWhiteSpace(text)
+            ? text
+            : throw Invalid($"it requires a non-empty '{name}'");
+
+    private static PluginManifestException Invalid(string problem, Exception? cause = null) =>
+        new(PluginManifestReasons.InvalidManifest, $"{FileName} cannot be read: {problem}.", cause);
+}
