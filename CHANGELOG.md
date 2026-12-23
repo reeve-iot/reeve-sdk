@@ -7,7 +7,9 @@ change.
 
 ## Unreleased
 
-## 1.14.0 - 2026-12-23
+## 1.14.1 - 2026-12-23
+
+1.14.0 was not published completely; use 1.14.1.
 
 ### Added
 

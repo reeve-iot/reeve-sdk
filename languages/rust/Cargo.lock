@@ -144,7 +144,7 @@ dependencies = [
 
 [[package]]
 name = "codegen"
-version = "1.14.0"
+version = "1.14.1"
 dependencies = [
  "serde_json",
 ]
@@ -597,7 +597,7 @@ dependencies = [
 
 [[package]]
 name = "lamp"
-version = "1.14.0"
+version = "1.14.1"
 dependencies = [
  "reeve-plugin",
  "serde",
@@ -819,7 +819,7 @@ dependencies = [
 
 [[package]]
 name = "reeve-plugin"
-version = "1.14.0"
+version = "1.14.1"
 dependencies = [
  "aws-lc-rs",
  "base64 0.22.1",
@@ -1032,7 +1032,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "suite"
-version = "1.14.0"
+version = "1.14.1"
 dependencies = [
  "cc",
  "futures",
