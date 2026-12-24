@@ -145,7 +145,7 @@ impl<P: Plugin> PluginType<P> {
     ///
     /// What the plugin registered stays in memory until the process ends, because a call that does not give up in time
     /// still uses it.
-    #[must_use]
+    #[must_use = "`main` returns it, so that the host learns how the plugin ended"]
     pub fn run(self) -> ExitCode {
         let plugin: &'static Self = Box::leak(Box::new(self));
         let arguments: Vec<CString> = std::env::args_os()
