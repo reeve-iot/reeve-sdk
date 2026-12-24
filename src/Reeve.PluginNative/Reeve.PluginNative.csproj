@@ -8,7 +8,6 @@
     <NoWarn>$(NoWarn);1591</NoWarn>
     <IsPackable>true</IsPackable>
     <ReevePublishedLibrary>true</ReevePublishedLibrary>
-    <ReeveNewPackage>true</ReeveNewPackage>
     <ReeveSdkProject>true</ReeveSdkProject>
     <ReevePluginFacing>true</ReevePluginFacing>
     <PackageId>Reeve.PluginNative</PackageId>
