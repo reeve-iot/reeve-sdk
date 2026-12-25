@@ -19,6 +19,9 @@ public sealed record NativePluginFile(string PluginTypeId, string Version, strin
 
     private const int CurrentSchemaVersion = 1;
 
+    /// <summary>The Python the plugin needs, as in the manifest; <see langword="null"/> for a plugin that is not written in Python.</summary>
+    public PythonRequirement? Python { get; init; }
+
     /// <summary>Whether a build directory holds a native program.</summary>
     /// <param name="buildDirectory">The build directory.</param>
     public static bool IsIn(string buildDirectory) => File.Exists(Path.Combine(buildDirectory, FileName));
@@ -59,6 +62,7 @@ public sealed record NativePluginFile(string PluginTypeId, string Version, strin
         if (!string.Equals(PluginTypeId, manifest.PluginTypeId, StringComparison.OrdinalIgnoreCase)) return "pluginTypeId";
         if (Version != manifest.Version) return "version";
         if (Executable != manifest.Executable) return "executable";
+        if (Python != manifest.Python) return PythonRequirement.Member;
         if (manifest.Declared is null) return PluginDeclarationSchema.Member;
         return PluginDeclarations.FirstDifference(manifest.Declared, Declared) is { } difference
             ? $"{PluginDeclarationSchema.Member}.{difference}"
@@ -66,14 +70,19 @@ public sealed record NativePluginFile(string PluginTypeId, string Version, strin
     }
 
     /// <summary>The text of the file.</summary>
-    public string ToJson() => new JsonObject
+    public string ToJson()
     {
-        ["schemaVersion"] = CurrentSchemaVersion,
-        ["pluginTypeId"] = PluginTypeId,
-        ["version"] = Version,
-        ["executable"] = Executable,
-        [PluginDeclarationSchema.Member] = PluginDeclarations.ToNode(Declared),
-    }.ToJsonString();
+        var file = new JsonObject
+        {
+            ["schemaVersion"] = CurrentSchemaVersion,
+            ["pluginTypeId"] = PluginTypeId,
+            ["version"] = Version,
+            ["executable"] = Executable,
+            [PluginDeclarationSchema.Member] = PluginDeclarations.ToNode(Declared),
+        };
+        if (Python is not null) file[PythonRequirement.Member] = Python.ToNode();
+        return file.ToJsonString();
+    }
 
     /// <summary>Writes the file into a build directory.</summary>
     /// <param name="buildDirectory">The build directory.</param>
@@ -92,10 +101,14 @@ public sealed record NativePluginFile(string PluginTypeId, string Version, strin
         var executable = Text(root, "executable");
         if (!PluginManifestReader.IsExecutableName(executable))
             throw Invalid($"'executable' is not a file name: '{executable}'");
+        var python = PythonRequirement.Read(root);
         var declared = ManifestDeclarationReader.Read(root, pluginTypeId);
         return new NativePluginFile(pluginTypeId, version, executable,
             declared.Declaration ?? throw new PluginManifestException(
-                PluginManifestReasons.InvalidDeclaration, declared.Problem ?? $"{FileName} has no '{PluginDeclarationSchema.Member}' section."));
+                PluginManifestReasons.InvalidDeclaration, declared.Problem ?? $"{FileName} has no '{PluginDeclarationSchema.Member}' section."))
+        {
+            Python = python,
+        };
     }
 
     private static string Text(JsonElement root, string name) =>

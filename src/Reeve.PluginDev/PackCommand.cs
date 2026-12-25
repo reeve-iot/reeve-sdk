@@ -117,7 +117,10 @@ public static partial class PackCommand
         IReadOnlyList<NativeBuildDirectory> builds, string staging, CommittedManifest committed, bool signed)
     {
         var declaration = NativeBuilds.Declaration(committed.Manifest, committed.PluginTypeId);
-        var description = new NativePluginFile(committed.PluginTypeId.Trim(), committed.Version, committed.EntryName, declaration);
+        var description = new NativePluginFile(committed.PluginTypeId.Trim(), committed.Version, committed.EntryName, declaration)
+        {
+            Python = NativeBuilds.Python(committed.Manifest, committed.Floor),
+        };
         return [.. builds.Select(build =>
         {
             var directory = Path.Combine(staging, build.RuntimeIdentifier);

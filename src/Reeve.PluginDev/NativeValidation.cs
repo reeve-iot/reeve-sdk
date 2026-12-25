@@ -33,15 +33,13 @@ internal static class NativeValidation
             && PluginConfigHostToken.DeclaredFaults(document.Declared!.Factory, document.PluginTypeId, document.Permissions.Hosts) is { Count: > 0 } faults)
             return new PreflightValidationFailure(PluginManifestReasons.InvalidManifest, [.. faults.Select(fault => $"{fault.Code}: {fault.Message}")]);
 
-        foreach (var build in document.Builds!)
-            if (SdkCompatibility.JudgeBuild(providedSdk, build) is { IsCompatible: false } verdict)
-                return new PreflightValidationFailure(verdict.ReasonCode!, [verdict.Message!]);
+        if (SdkRefusal(document, providedSdk) is { } sdkRefusal) return sdkRefusal;
 
         try
         {
             foreach (var build in builds)
             {
-                if (isSource) NativeBuilds.SourceFiles(build, document.Executable!);
+                if (isSource) NativeBuilds.SourceFiles(build, document.Executable!, document.Python);
                 else CheckPackedBuild(document, build);
             }
             return null;
@@ -52,11 +50,24 @@ internal static class NativeValidation
         }
     }
 
+    private static PreflightValidationFailure? SdkRefusal(PluginManifestDocument document, SemVer providedSdk)
+    {
+        var builds = document.Builds!;
+        foreach (var build in builds)
+            if (SdkCompatibility.JudgeBuild(providedSdk, build) is { IsCompatible: false } verdict)
+                return new PreflightValidationFailure(verdict.ReasonCode!, [verdict.Message!]);
+
+        if (document.Python is not null
+            && builds.Select(build => PythonBuildCheck.FloorRefusal(build.SdkFloor!.Value)).FirstOrDefault(text => text is not null) is { } floorRefusal)
+            return new PreflightValidationFailure(PluginManifestReasons.InvalidManifest, [floorRefusal]);
+        return null;
+    }
+
     private static void CheckPackedBuild(PluginManifestDocument document, NativeBuildDirectory build)
     {
         var declared = document.Builds!.FirstOrDefault(candidate => candidate.RuntimeIdentifier == build.RuntimeIdentifier)
             ?? throw new NativeBuildException($"The manifest declares no {build.RuntimeIdentifier} build.");
-        NativeBuilds.CheckedFiles(build, document.Executable!);
+        NativeBuilds.CheckedFiles(build, document.Executable!, document.Python);
         if (declared.Sha256 != Sha256(Path.Combine(build.Path, document.Executable!)))
             throw new NativeBuildException(
                 $"The executable '{document.Executable}' is not the one the manifest declares for {build.RuntimeIdentifier}: its SHA-256 differs.");

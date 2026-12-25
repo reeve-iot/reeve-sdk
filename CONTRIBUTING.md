@@ -25,6 +25,19 @@ a change to the operations or records in `Reeve.PluginNative`, to the documentat
 `native/example/plugin.c`. `native/test.sh` checks the library that native plugins link against and compiles the example,
 also with nothing but the archive that `native/pack.sh` makes for a release; it needs `clang`, `lld` and `readelf`.
 
+The generated files of the Python package come from `native/operations.json`. After it changed, run `python codegen generate`
+in `languages/python` and commit `reeve/records.py`, `reeve/_operations.py` and `reeve/_contract.json`.
+
+`languages/python` and `languages/python/dev` each have a `uv.lock` with the versions of `ruff`, `pyright`, `pytest` and `coverage`. With
+[`uv`](https://docs.astral.sh/uv/) 0.14 and a C compiler, run in both:
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run pyright
+uv run pytest
+```
+
 The unit test projects run without a database or a container; `Reeve.PluginDev.IntegrationTests` needs network access
 to nuget.org:
 
@@ -60,7 +73,7 @@ The CI workflow (`.github/workflows/ci.yml`) runs on every pull request, on ever
 on demand. On a pull request and on a push each job runs only when a path it depends on changed: a change to the
 documentation alone runs none of them, and a change to `node/` alone runs `node-client` and `sonar`. The `changes` job
 at the top of `ci.yml` lists the paths behind each job with `dorny/paths-filter`, one list per area (`dotnet`, `node`,
-`native`, `sonar`), and every other job needs it and checks its output. Each list names everything its
+`native`, `python`, `sonar`), and every other job needs it and checks its output. Each list names everything its
 job reads, including files outside the job's own folder: the `node` list holds `src/**` and `analyzers/**` because the
 Node.js client builds the protocol project, and the `dotnet` list holds `node/tools/**` because `Reeve.Sdk.slnx`
 compiles it. When a job starts reading a file from a new place, add that place to its list; when unsure, add it, since an
@@ -85,10 +98,19 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   and links the stub on both architectures, and checks the Rust crate in `languages/rust`: its version equals `<Version>`,
   its generated files are up to date, and `cargo fmt --check`, `cargo clippy`, `cargo doc` and `cargo test` pass. It builds
   the example and the sample in C, `samples/native-c`, for `linux-x64` and `linux-arm64`, the package that goes to crates.io, and the crate with the oldest Rust version it names.
-- `sonar`: runs when a path in the `dotnet` or the `node` list, in `.github/sonarqube/` or `release.yml` changed, builds
+- `python-plugins`: with a pinned `uv`, checks the two packages in `languages/python` and `languages/python/dev`: their version
+  equals `<Version>`, the files generated from `native/operations.json` are up to date, `ruff` and `pyright` pass, and so does
+  `pytest` on each Python from 3.12 to 3.15. It builds the launcher for `linux-x64` and `linux-arm64`, runs
+  `launcher/test.sh` with a real Python, and builds both wheels. With them it checks, builds and packs the example in
+  `languages/python/example` and a plugin that `reeve-python new` makes. It runs on `ubuntu-24.04`, so that the launcher needs no
+  newer glibc than that.
+- `sonar`: runs when a path in the `dotnet`, the `node` or the `python` list, in `.github/sonarqube/` or `release.yml` changed, builds
   `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
   `dotnet-sonarscanner`. It also runs the Node.js client tests (Vitest, LCOV report at `node/coverage/lcov.info`, written
-  with paths relative to the repository root) with coverage and reads the report through the settings file. The job needs
+  with paths relative to the repository root) with coverage and reads the report through the settings file. The tests of both
+  Python packages run under `coverage`, also what a plugin does in a process of its own, and `coverage xml` runs in the
+  repository root, so that the paths in `languages/python/coverage.xml` and `languages/python/dev/coverage.xml` are relative
+  to it too. The job needs
   the repository or organisation secret `SONAR_TOKEN`; every step is skipped while it is missing. No other job depends
   on it. The project uses the built-in **Sonar way comprehensive** quality profile for every language, and everything else lives in
   `.github/sonarqube/SonarQube.Analysis.xml`, which the scanner reads through `/s:`. The settings exclude the throwaway
@@ -129,6 +151,12 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   | `S4790` | `DeploySpecBuilder.cs` | SHA-1 derives a name-based (version 5) UUID, not a security digest. |
   | `S4036` (C#) | `src/Reeve.PluginDev` | `reeve-plugindev` runs the author's `dotnet` from `PATH`, as the `dotnet` CLI does. |
   | `S4036` (TypeScript) | `node/tests` | The wire-conformance tests run `dotnet` from `PATH`. |
+  | `S5754` (Python) | `languages/python/reeve/_dispatch.py` | A `sys.exit` in a plugin would end every instance of its process, so it becomes the failure of that one call. |
+  | `S108` (Python) | `languages/python/reeve/testing.py` | `pyright` asks a `match` that leaves cases out for `case _: pass`. |
+  | `S7503` (Python) | `languages/python/tests` | The handlers of a plugin are coroutines by contract, also those that wait for nothing. |
+  | `S1186` (Python) | `languages/python/tests` | A handler that does nothing is what the test needs, and the rule asks for a comment. |
+  | `S5778` (Python) | `languages/python/tests` | The expected text or code says what failed, and a failure at the end of `async with Harness` needs the whole block inside `pytest.raises`. |
+  | `S8541` (GitHub Actions) | `ci.yml` | `uv run --no-build` refuses the example, which builds `reeve-plugin` from this repository. The `uv sync --no-build` before it installs everything else; every other `uv run` has `--no-build`. |
   | `CA1068` | `IDeviceService.cs` | The shipped signatures are frozen; reordering the parameters breaks every plugin. |
   | `CA1873` | `src/Reeve.PluginDev` | The CLI logs at `Information` to the console, where those messages are always on. |
   | `CA2101`, `SYSLIB1054` | `tests/Shared/TestTempRoot.cs` | The test-only `setenv` import marshals UTF-8 explicitly. |
@@ -140,20 +168,23 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
 CI builds with `ContinuousIntegrationBuild`, so every warning fails the build, except the NuGet vulnerability audit warnings (NU1901 to NU1904). The comment analyzer references
 Microsoft.CodeAnalysis 4.8 on purpose and Renovate does not update it.
 
-Renovate keeps NuGet, npm and Cargo dependencies, the Rust version of the workflows and GitHub Actions versions up to date. Actions are pinned
+Renovate keeps NuGet, npm, Cargo and Python dependencies, the Rust and `uv` versions of the workflows and GitHub Actions versions up to date. Actions are pinned
 to full commit SHAs with the version in a trailing comment; Renovate updates both. .NET major versions are bumped by
 hand together with the target framework.
 
 ## Releasing
 
-One version covers every package, the `reeve-plugindev` tool, the template package, the npm client and the Rust
-crate. It is `<Version>` in `Directory.Build.props`; `node/package.json`, the root of `node/package-lock.json` and
-`languages/rust/Cargo.toml` carry the same value.
+One version covers every package, the `reeve-plugindev` tool, the template package, the npm client, the Rust crate and
+the two Python packages. It is `<Version>` in `Directory.Build.props`; `node/package.json`, the root of
+`node/package-lock.json`, `languages/rust/Cargo.toml`, `languages/python/pyproject.toml` and
+`languages/python/dev/pyproject.toml` carry the same value.
 
 1. Move the changes under a new `## <version>` heading in `CHANGELOG.md` and add an empty `## Unreleased` above it. Set
    `<Version>` in `Directory.Build.props`, `version` in `node/package.json` and the version of the root package in
    `node/package-lock.json` to the same version. Set `version` in `languages/rust/Cargo.toml` too and run
-   `cargo update --workspace` in that folder.
+   `cargo update --workspace` in that folder. Set `version` in `languages/python/pyproject.toml` and
+   `languages/python/dev/pyproject.toml` and run `uv lock` in both folders and in
+   `languages/python/example`.
    Move the lines of every `PublicAPI.Unshipped.txt` under `src/` into the `PublicAPI.Shipped.txt` beside it, leaving
    `#nullable enable` as the only line of the Unshipped file.
 2. Set every SDK package pin under `templates/` to the same version: `Reeve.PluginAbstractions` and
@@ -175,16 +206,19 @@ crate. It is `<Version>` in `Directory.Build.props`; `node/package.json`, the ro
 The tag starts `.github/workflows/release.yml`, which publishes in this order:
 
 - `verify` refuses the run unless the tag is `v` followed by a SemVer version, equals `v<Version>`, equals the version
-  of `node/package.json`, `node/package-lock.json` and `languages/rust/Cargo.toml`, points at a commit on `main`, `CHANGELOG.md` has notes under
+  of `node/package.json`, `node/package-lock.json`, `languages/rust/Cargo.toml` and both `pyproject.toml` files under
+  `languages/python`, points at a commit on `main`, `CHANGELOG.md` has notes under
   `## <version>`, and a `ci.yml` run for the tagged commit concluded `success`. It also checks, before anything is
   published, that no NuGet package of the SDK at that version is on nuget.org, that the npm version is not on npm and
-  that crates.io has the crate `reeve-plugin`, but not that version.
+  that crates.io has the crate `reeve-plugin`, but not that version. When PyPI is switched on, neither Python package may be there
+  at that version.
   A heading in the changelog may carry a date after the version.
 - `build` builds `Reeve.Sdk.slnx`, checks the capability catalog, runs the .NET test projects that CI runs, and packs
   every NuGet package, with its symbol package, and the `Reeve.PluginTemplate` template package. `build-npm` lints,
   builds and tests the Node.js client and packs it. `build-native` tests and packs the Rust crate, and packs the header,
-  the stubs and the guide for native plugins into `reeve-native-<version>.tar.gz`. Nothing is published before all three
-  succeed.
+  the stubs and the guide for native plugins into `reeve-native-<version>.tar.gz`. `build-python` tests both Python packages,
+  builds their wheels, and packs the launcher for both platforms into `reeve-python-<version>.tar.gz`. Nothing is published
+  before all four succeed.
 - `publish-nuget` runs in the `nuget` environment, which requires a reviewer, and logs in to nuget.org with trusted
   publishing as the `NUGET_USER` repository variable. It skips a package that is already on nuget.org, so a run that
   stopped halfway can be continued. `verify` has checked that none was there when the run started.
@@ -192,8 +226,15 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
   provenance; a prerelease version goes to the `next` tag.
 - `publish-crate` runs after `publish-nuget`. It publishes `reeve-plugin` with crates.io trusted publishing. With
   `--no-verify` Cargo does not build the crate beside the token; `build-native` has built and tested it.
-- `github-release` creates the GitHub release with the notes of the version from `CHANGELOG.md` and the archive of
-  `build-native`, once all three publish jobs have succeeded.
+- `publish-pypi` runs after `publish-nuget`, and only while the repository variable `PUBLISH_TO_PYPI` is `true`; otherwise it is
+  skipped. It publishes the wheels of `reeve-plugin` and `reeve-plugin-dev` with PyPI trusted publishing, each from an
+  environment of its own, `pypi-reeve-plugin` and `pypi-reeve-plugin-dev`: PyPI accepts only one pending publisher per
+  workflow and environment. Until the project owns both names on PyPI, anybody can register them. Before that no document, no
+  template and no command may take the packages from there: `reeve-python new` writes the addresses of the GitHub release
+  into a plugin.
+- `github-release` creates the GitHub release with the notes of the version from `CHANGELOG.md`, the archives of
+  `build-native` and `build-python` and the two wheels, once the publish jobs have succeeded. A skipped `publish-pypi` does
+  not hold it up.
 
 Each job holds only the permissions it needs. The jobs that run repository code have a read-only token and no OIDC
 permission; the publish jobs run no repository code. No job retries or continues on error. A run that fails in or after

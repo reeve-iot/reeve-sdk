@@ -32,6 +32,9 @@ Four more packages are for the host and the tool, not for plugins:
 `@reeve-iot/workload-client` on npm is the Node.js client in [`node/`](node). The packages, the tool, the template and the
 npm client share one version, set in [`Directory.Build.props`](Directory.Build.props).
 
+Plugins can also be written in Python: [`languages/python`](languages/python/README.md) has the packages and the guide.
+[`native/`](native/README.md) is the interface below them, for C, Rust and other compiled languages.
+
 ## Install
 
 ```bash
@@ -51,6 +54,7 @@ npm install @reeve-iot/workload-client@<version>
 | `samples/` | `HelloWorldPlugin`, the plugin in C `native-c` and the sample plugins the TestKit tests load |
 | `templates/` | The `dotnet new` plugin template |
 | `native/` | The C header, the operations and the link library of native plugins, with a guide for their authors |
+| `languages/` | The packages for native plugins in Rust and in Python, each with an example |
 | `node/` | `@reeve-iot/workload-client`, a TypeScript port of the adapter session client |
 | `analyzers/` | The analyzer configuration of the published libraries and the analyzer that refuses comments |
 | `schemas/` | JSON schemas of the sidecar deployment section and the Reeve extension |

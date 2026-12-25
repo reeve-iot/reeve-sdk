@@ -83,6 +83,9 @@ public static partial class PluginManifestReader
         else
             RefuseContradictingExecutable(root);
         RefuseBuildsOfTheOtherKind(executable is not null, buildsReading);
+        var python = PythonRequirement.Read(root);
+        if (python is not null && executable is null)
+            throw Invalid($"Manifest field '{PythonRequirement.Member}' requires an 'executable': a .NET assembly needs no Python.");
 
         if (!declaresBuilds && !Sha256Regex.IsMatch(sha256))
             throw new PluginManifestException(PluginManifestReasons.InvalidSha256, $"sha256 '{sha256}' is not 64 lowercase hex characters.");
@@ -119,6 +122,7 @@ public static partial class PluginManifestReader
             declaration.Problem)
         {
             Executable = executable,
+            Python = python,
         };
     }
 

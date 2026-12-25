@@ -1,0 +1,33 @@
+[project]
+name = "lamp"
+version = "0"
+requires-python = ">=3.12"
+dependencies = ["reeve-plugin"]
+
+[dependency-groups]
+dev = ["pyright", "pytest>=9", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.pytest]
+filterwarnings = ["error"]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+
+[tool.ruff]
+line-length = 120
+src = [".", "tests"]
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "E", "F", "I", "RUF", "SIM", "UP", "W"]
+
+[tool.reeve]
+build-from-source = ["reeve-plugin"]
+
+[tool.uv.sources]
+reeve-plugin = { path = ".." }

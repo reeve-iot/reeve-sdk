@@ -25,12 +25,7 @@ public sealed class NativePackTests
         Directory.Exists(plugin.Output).Should().BeFalse();
     }
 
-    private void AddToX64(string path, byte[] content)
-    {
-        var file = Path.Combine(plugin.BuildOf("linux-x64"), path);
-        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        File.WriteAllBytes(file, content);
-    }
+    private void AddToX64(string path, byte[] content) => plugin.Add("linux-x64", path, content);
 
     [Fact]
     public async Task A_signed_package_with_both_platforms_reads_validates_and_verifies()

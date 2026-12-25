@@ -74,4 +74,37 @@ public sealed class NativePluginFileTests
     [Fact]
     public void An_executable_outside_the_build_is_refused() =>
         Refusal((Sample() with { Executable = "../demo" }).ToJson()).Message.Should().Contain("executable");
+
+    [Fact]
+    public void A_file_with_an_invalid_Python_is_refused()
+    {
+        var file = JsonNode.Parse(Sample().ToJson())!.AsObject();
+        file["python"] = new JsonObject();
+
+        Refusal(file.ToJsonString()).Message.Should().Contain("python");
+    }
+
+    [Theory]
+    [InlineData("""{"versions":["3.14","3.15"]}""", """{"versions":["3.14","3.15"]}""", null)]
+    [InlineData("""{"minimum":"3.14"}""", """{"minimum":"3.14"}""", null)]
+    [InlineData(null, null, null)]
+    [InlineData("""{"versions":["3.14","3.15"]}""", """{"versions":["3.14"]}""", "python")]
+    [InlineData("""{"versions":["3.14"]}""", """{"minimum":"3.14"}""", "python")]
+    [InlineData("""{"minimum":"3.14"}""", """{"minimum":"3.15"}""", "python")]
+    [InlineData("""{"minimum":"3.14"}""", null, "python")]
+    [InlineData(null, """{"minimum":"3.14"}""", "python")]
+    public void A_file_that_needs_another_Python_than_its_manifest_differs_there(string? inManifest, string? inFile, string? difference)
+    {
+        var manifest = JsonNode.Parse(Sample().ToJson())!.AsObject();
+        manifest.Remove("schemaVersion");
+        manifest["displayName"] = "Demo";
+        manifest["builds"] = new JsonArray(new JsonObject { ["runtimeIdentifier"] = "linux-x64", ["sha256"] = new string('a', 64) });
+        if (inManifest is not null) manifest["python"] = JsonNode.Parse(inManifest);
+        var file = JsonNode.Parse(Sample().ToJson())!.AsObject();
+        if (inFile is not null) file["python"] = JsonNode.Parse(inFile);
+
+        NativePluginFile.Parse(file.ToJsonString())
+            .FirstDifference(PluginManifestReader.Read(manifest.ToJsonString(), new RecordingDeploymentRule().RefuseDeployment))
+            .Should().Be(difference);
+    }
 }

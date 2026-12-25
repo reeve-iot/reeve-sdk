@@ -1,0 +1,55 @@
+[project]
+name = "reeve-plugin-dev"
+version = "1.14.1"
+description = "Build Reeve plugins written in Python"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["reeve", "smart-home", "plugin", "build"]
+classifiers = [
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Home Automation",
+  "Typing :: Typed",
+]
+dependencies = ["packaging>=24"]
+
+[project.urls]
+Repository = "https://github.com/reeve-iot/reeve-sdk"
+
+[project.scripts]
+reeve-python = "reeve_plugin_dev.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["coverage", "pyright", "pytest>=9", "ruff"]
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.coverage.run]
+parallel = true
+source = ["reeve_plugin_dev"]
+
+[tool.pytest.ini_options]
+filterwarnings = ["error"]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.pyright]
+include = ["reeve_plugin_dev", "tests"]
+exclude = ["reeve_plugin_dev/template"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+
+[tool.ruff]
+extend-exclude = ["reeve_plugin_dev/template"]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "E", "F", "I", "RUF", "SIM", "UP", "W"]

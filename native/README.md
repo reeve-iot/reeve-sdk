@@ -1,7 +1,9 @@
 # Native plugins
 
 A native plugin is a Linux program that adds devices, workflow blocks or other parts to Reeve. You write it in C, C++, Rust
-or any other language that can call C functions. This folder has all it needs:
+or any other language that can call C functions. For Python there is
+[a package](https://github.com/reeve-iot/reeve-sdk/tree/main/languages/python) that does this for you. This folder has all it
+needs:
 
 | File | What it is |
 |---|---|

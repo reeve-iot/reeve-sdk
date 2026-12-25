@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <SonarQubeAnalysisProperties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.sonarsource.com/msbuild/integration/2015/1">
-  <Property Name="sonar.exclusions">**/Generated/**,**/*.g.cs,tests/Fixtures/**,tests/Shared/MlDsaVector/**,node/tests/fixtures/**,templates/**,samples/**,artifacts/**,**/node_modules/**,**/bin/**,**/obj/**</Property>
-  <Property Name="sonar.coverage.exclusions">tests/**,samples/**,templates/**,tools/**,node/tests/**,node/tools/**</Property>
+  <Property Name="sonar.exclusions">**/Generated/**,**/*.g.cs,tests/Fixtures/**,tests/Shared/MlDsaVector/**,node/tests/fixtures/**,templates/**,samples/**,artifacts/**,**/node_modules/**,**/.venv/**,**/bin/**,**/obj/**</Property>
+  <Property Name="sonar.coverage.exclusions">tests/**,samples/**,templates/**,tools/**,node/tests/**,node/tools/**,languages/python/codegen/**,languages/python/example/**,languages/python/tests/**,languages/python/dev/tests/**,languages/python/dev/reeve_plugin_dev/template/**</Property>
   <Property Name="sonar.cs.opencover.reportsPaths">**/TestResults/**/coverage.opencover.xml</Property>
   <Property Name="sonar.javascript.lcov.reportPaths">node/coverage/lcov.info</Property>
+  <Property Name="sonar.python.coverage.reportPaths">languages/python/coverage.xml,languages/python/dev/coverage.xml</Property>
+  <Property Name="sonar.python.version">3.12, 3.13, 3.14, 3.15</Property>
   <Property Name="sonar.scanner.socketTimeout">600</Property>
   <Property Name="sonar.scanner.responseTimeout">600</Property>
-  <Property Name="sonar.issue.ignore.multicriteria">ssdp,uuidv5,devpath,nodepath,emptyblock,linqloop,nestedternary,makestatic,flagsenum,forcounter,publicexception,hardcodedpath,emptyclass,testassertion,callerinfo,catchlogging,parameters,tsnestedternary</Property>
+  <Property Name="sonar.issue.ignore.multicriteria">ssdp,uuidv5,devpath,nodepath,emptyblock,linqloop,nestedternary,makestatic,flagsenum,forcounter,publicexception,hardcodedpath,emptyclass,testassertion,callerinfo,catchlogging,parameters,tsnestedternary,pyexit,pynote,pytesthandler,pytestempty,pytestraises,examplebuild</Property>
   <Property Name="sonar.issue.ignore.multicriteria.ssdp.ruleKey">csharpsquid:S1313</Property>
   <Property Name="sonar.issue.ignore.multicriteria.ssdp.resourceKey">src/Reeve.PluginAbstractions/Discovery/LanDiscoveryHelper.cs</Property>
   <Property Name="sonar.issue.ignore.multicriteria.uuidv5.ruleKey">csharpsquid:S4790</Property>
@@ -43,4 +45,16 @@
   <Property Name="sonar.issue.ignore.multicriteria.parameters.resourceKey">**/*</Property>
   <Property Name="sonar.issue.ignore.multicriteria.tsnestedternary.ruleKey">typescript:S3358</Property>
   <Property Name="sonar.issue.ignore.multicriteria.tsnestedternary.resourceKey">**/*</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pyexit.ruleKey">python:S5754</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pyexit.resourceKey">languages/python/reeve/_dispatch.py</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pynote.ruleKey">python:S108</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pynote.resourceKey">languages/python/reeve/testing.py</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pytesthandler.ruleKey">python:S7503</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pytesthandler.resourceKey">languages/python/tests/**/*</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pytestempty.ruleKey">python:S1186</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pytestempty.resourceKey">languages/python/tests/**/*</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pytestraises.ruleKey">python:S5778</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pytestraises.resourceKey">languages/python/tests/**/*</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.examplebuild.ruleKey">githubactions:S8541</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.examplebuild.resourceKey">.github/workflows/ci.yml</Property>
 </SonarQubeAnalysisProperties>

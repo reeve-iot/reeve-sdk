@@ -20,6 +20,7 @@ env:
   DOTNET_VERSION: 11.0.x
   NODE_VERSION: "26"
   RUST_VERSION: 1.100.1
+  UV_VERSION: 0.14.0
 
 jobs:
   changes:
@@ -36,6 +37,7 @@ jobs:
       dotnet: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.dotnet == 'true' }}
       node: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.node == 'true' }}
       native: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.native == 'true' }}
+      python: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.python == 'true' }}
       sonar: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.sonar == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -104,9 +106,19 @@ jobs:
               - 'languages/rust/**'
               - 'samples/native-c/**'
               - 'tests/Reeve.PluginNative.Tests/Examples/**'
+            python: &python
+              - *workflows
+              - *build
+              - 'analyzers/**'
+              - 'src/**'
+              - 'languages/python/**'
+              - 'native/operations.json'
+              - 'native/include/**'
+              - 'native/stub/**'
             sonar:
               - *dotnet
               - *node
+              - *python
               - '.github/sonarqube/**'
               - '.github/workflows/release.yml'
 
@@ -348,6 +360,104 @@ jobs:
           rustup toolchain install "$oldest" --profile minimal
           cargo "+$oldest" check --locked -p reeve-plugin --all-features
 
+  python-plugins:
+    name: Python plugins (package, build tool and launcher)
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: languages/python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Install the compiler for arm64
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: The packages carry the SDK version
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' ../../Directory.Build.props)
+          test -n "$version"
+          for project in pyproject.toml dev/pyproject.toml; do
+            test "$(sed -n 's/^version = "\(.*\)"$/\1/p' "$project")" = "$version"
+          done
+      - name: The generated part of the package is up to date
+        run: uv run --locked --no-build python codegen check
+      - name: Lint and check the types of both packages
+        run: |
+          set -euo pipefail
+          for project in . dev; do
+            (
+              cd "$project"
+              uv run --locked --no-build ruff check .
+              uv run --locked --no-build ruff format --check .
+              uv run --locked --no-build pyright
+            )
+          done
+      - name: Test both packages on every Python they support
+        run: |
+          set -euo pipefail
+          for project in . dev; do
+            for python in 3.12 3.13 3.14 3.15; do
+              echo "::group::$project on Python $python"
+              (cd "$project" && uv run --locked --no-build --isolated --python "$python" pytest)
+              echo "::endgroup::"
+            done
+          done
+      - name: The launcher starts plugins, and is built for both platforms
+        run: |
+          set -euo pipefail
+          uv python install 3.15
+          python="$(uv python find --no-project --managed-python 3.15)"
+          launcher/test.sh "${python%/bin/*}"
+      - name: Build the wheels
+        run: |
+          set -euo pipefail
+          ./build-launcher.sh dev/reeve_plugin_dev/launcher
+          uv build --wheel --out-dir "$RUNNER_TEMP/wheels" .
+          uv build --wheel --out-dir "$RUNNER_TEMP/wheels" dev
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Check the example, build it and pack it for both platforms
+        working-directory: languages/python/example
+        run: |
+          set -euo pipefail
+          uv sync --locked --no-build --no-install-package reeve-plugin
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+          uv run --locked pyright
+          for python in 3.12 3.13 3.14 3.15; do
+            uv run --locked --isolated --python "$python" pytest
+          done
+          uvx --no-build --from "$RUNNER_TEMP"/wheels/reeve_plugin_dev-*.whl reeve-python build --out "$RUNNER_TEMP/example"
+          dotnet run --project ../../../src/Reeve.PluginDev -c Release -- pack \
+            --build linux-x64="$RUNNER_TEMP/example/linux-x64" --build linux-arm64="$RUNNER_TEMP/example/linux-arm64" \
+            --out "$RUNNER_TEMP/example-package" --unsigned
+      - name: Make a new plugin, check it, build it and pack it
+        run: |
+          set -euo pipefail
+          uvx --no-build --from "$RUNNER_TEMP"/wheels/reeve_plugin_dev-*.whl reeve-python new "$RUNNER_TEMP/acme-lamp" \
+            --packages "$RUNNER_TEMP/wheels"
+          cd "$RUNNER_TEMP/acme-lamp"
+          uv run --locked --no-build ruff check .
+          uv run --locked --no-build ruff format --check .
+          uv run --locked --no-build pyright
+          uv run --locked --no-build pytest
+          uv run --locked --no-build reeve-python build
+          dotnet run --project "$GITHUB_WORKSPACE/src/Reeve.PluginDev" -c Release -- pack \
+            --build linux-x64=build/linux-x64 --build linux-arm64=build/linux-arm64 --unsigned
+
   sonar:
     name: SonarQube Cloud analysis
     needs: changes
@@ -416,6 +526,23 @@ jobs:
           set -euo pipefail
           npm ci --ignore-scripts
           npm test -- --coverage
+      - if: ${{ env.SONAR_TOKEN != '' }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - if: ${{ env.SONAR_TOKEN != '' }}
+        name: Test the Python packages with coverage
+        run: |
+          set -euo pipefail
+          for project in languages/python languages/python/dev; do
+            (
+              cd "$project"
+              uv run --locked --no-build coverage run -m pytest
+              uv run --locked --no-build coverage combine
+            )
+            uv run --project "$project" --locked --no-build coverage xml --rcfile "$project/pyproject.toml" \
+              --data-file "$project/.coverage" -o "$project/coverage.xml"
+          done
       - if: ${{ success() && env.SONAR_TOKEN != '' }}
         name: End the analysis
         run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
