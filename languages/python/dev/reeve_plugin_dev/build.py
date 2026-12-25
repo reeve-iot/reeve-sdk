@@ -79,7 +79,7 @@ def _sort(installed: dict[str, dict[str, Distribution]], target: Path) -> None:
     common = {
         name
         for name, package in first.items()
-        if all(name in other for other in others) and all(fits_later_versions(tag) for tag in package.tags)
+        if all(name in other for other in others) and any(fits_later_versions(tag) for tag in package.tags)
     }
     for name in common:
         first[name].copy_to(target / _PACKAGES)
