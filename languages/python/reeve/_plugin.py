@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from inspect import getattr_static
+from inspect import getattr_static, iscoroutinefunction
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from ._host import Host
@@ -36,6 +36,13 @@ class Plugin(PluginOperations):
         """Stops the instance."""
 
 
+_OF_THE_TYPE = {
+    name_of(getattr(PluginOperations, attribute))
+    for attribute, member in vars(PluginOperations).items()
+    if isinstance(member, classmethod)
+}
+
+
 def operations_of(plugin: type[Plugin]) -> dict[str, str]:
     methods = {
         name: attribute
@@ -43,8 +50,24 @@ def operations_of(plugin: type[Plugin]) -> dict[str, str]:
         for attribute, member in vars(owner).items()
         if (name := name_of(member)) is not None
     }
-    return {
+    answered = {
         name: attribute
         for name, attribute in methods.items()
         if getattr_static(plugin, attribute) is not getattr_static(Plugin, attribute, None)
     }
+    for name, attribute in answered.items():
+        _refuse_unfit(plugin, attribute, name)
+    return answered
+
+
+def _refuse_unfit(plugin: type[Plugin], attribute: str, name: str) -> None:
+    if not iscoroutinefunction(getattr(plugin, attribute)):
+        needed = "a coroutine, defined with 'async def'"
+    elif name in _OF_THE_TYPE and not isinstance(getattr_static(plugin, attribute), classmethod):
+        needed = "a class method, defined with '@classmethod'"
+    else:
+        return
+    raise TypeError(
+        f"{plugin.__name__}.{attribute} answers the operation '{name}', so it has to be {needed}. "
+        "Give a method that is not meant to answer it another name."
+    )

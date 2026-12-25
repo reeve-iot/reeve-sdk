@@ -90,7 +90,9 @@ The operations and their JSON are the ones of [`operations.json`](../../native/o
   that its class overrides. Each gets the `Host` of the call and the request, and returns the answer or `None` for an
   empty one. Operations that Reeve asks without an instance, such as `block_execute` or `config_flow_start`, are class
   methods. So are `repair_flow_start` and `repair_flow_submit`, which get the instance, or `None` when it does not run,
-  before the `Host`.
+  before the `Host`. The names of this form, such as `view_build`, belong to the package, and a new operation brings a new
+  one; a leading `_` keeps your own methods apart from them. A method that has the name of an operation and cannot answer
+  it, because it is no coroutine or no class method, is refused when the plugin runs.
 - **Operations of Reeve.** `Host` has a method for each, `await self.host.device_state({...})` for `device.state`.
 - **Records.** Requests and answers are dictionaries with the members of the JSON. `reeve.records` has their types, so a
   type checker finds a wrong name or a missing member. A newer Reeve can send members and values that the types do not
@@ -109,8 +111,9 @@ The operations and their JSON are the ones of [`operations.json`](../../native/o
 - **Configuration.** `self.configuration` has every field the manifest declares: an `int` for an `Integer`, a `bool` for a
   `Boolean`, text for the others, and `None` for a field that was left empty.
 - **Failures.** `reeve.PluginError(message, code, details)` is an answer for people and programs. Any other exception is
-  the code `FAILED` with the type and the text of the exception, and a traceback in the log. `reeve.HostError` has the
-  code, the message and the details of what Reeve refused; a method that lets it out fails with the same ones.
+  the code `FAILED` with the type and the text of the exception, and a traceback in the log. So is `sys.exit()` in a method
+  that Reeve asks: it does not end the plugin. `reeve.HostError` has the code, the message and the details of what Reeve
+  refused; a method that lets it out fails with the same ones.
 - **Log.** Use `logging`. A line has the level and the instance it was written for, whose log level applies. Tasks and
   `asyncio.to_thread` keep the instance; a thread that a library starts by itself does not. Such lines, and what the
   plugin prints, are in the log of the pool, which leaves lines out when there are many.

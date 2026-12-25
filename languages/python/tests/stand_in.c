@@ -144,6 +144,7 @@ int32_t reeve_run(const reeve_plugin *given, int argc, char **argv) {
   }
   for (const char *const *name = given->operations; *name != NULL; name++) {
     if (strcmp(*name, "unknown.operation") == 0) {
+      fputs("Reeve does not know it.\n", stderr);
       return refuse(REEVE_INVALID_STATE, "{\"code\":\"INVALID_STATE\",\"message\":\"Reeve does not know it.\"}");
     }
     emit("answers", *name, NULL, NULL, NULL);

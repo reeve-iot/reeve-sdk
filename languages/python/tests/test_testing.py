@@ -1,5 +1,6 @@
 import asyncio
 import json
+import sys
 from collections.abc import Awaitable, Callable, Mapping
 from pathlib import Path
 from typing import Any, ClassVar
@@ -249,6 +250,34 @@ class HarnessTests(IsolatedAsyncioTestCase):
             with pytest.raises(reeve.HostError, match=r"The plugin does not answer health.get.") as refused:
                 await harness.create().call("health.get")
             assert refused.value.code == "NOT_SUPPORTED"
+
+    async def test_a_method_that_cannot_answer_its_operation_is_refused(self) -> None:
+        async def answer(*_: Any) -> None: ...
+
+        def view_build(_: Any) -> None: ...
+
+        methods = {
+            "view_build answers the operation 'view.build', so it has to be a coroutine": {"view_build": view_build},
+            "block_execute answers the operation 'block.execute', so it has to be a class method": {
+                "block_execute": answer
+            },
+            "sum answers the operation 'block.execute', so it has to be a class method": {
+                "sum": staticmethod(reeve.operation("block.execute")(answer))
+            },
+        }
+        for message, method in methods.items():
+            with pytest.raises(TypeError, match=message):
+                self.harness(type("Made", (reeve.Plugin,), method))
+
+    async def test_an_exit_of_the_plugin_is_a_failure_of_its_call(self) -> None:
+        async def leave(_: Any) -> None:
+            sys.exit(3)
+
+        async with self.harness(plugin(start=leave, input_resync=leave)) as harness:
+            with pytest.raises(reeve.PluginError, match=r"The plugin called sys\.exit\(3\)"):
+                await harness.create().start()
+            with pytest.raises(reeve.PluginError, match=r"The plugin called sys\.exit\(3\)"):
+                await harness.create().call("input.resync")
 
     async def test_a_command_has_the_kind_of_its_values(self) -> None:
         commands: list[Any] = []

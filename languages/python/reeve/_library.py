@@ -64,9 +64,9 @@ class Library:
         self._keys = itertools.count(1)
         self._asked: dict[int, asyncio.Future[Any]] = {}
 
-    def run(self, table: Table, arguments: list[bytes]) -> HostError | None:
+    def run(self, table: Table, arguments: list[bytes]) -> bool:
         values = (c_char_p * (len(arguments) + 1))(*arguments, None)
-        return None if self._run(byref(table), len(arguments), values) == OK else self._failure()
+        return self._run(byref(table), len(arguments), values) == OK
 
     async def ask(self, host: int, operation: str, request: Mapping[str, object] | None) -> Any:
         content = None if request is None else json_of(request)

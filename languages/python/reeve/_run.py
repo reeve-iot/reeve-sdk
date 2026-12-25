@@ -14,7 +14,7 @@ from typing import Any, NamedTuple, NoReturn
 
 from ._configuration import declared_fields
 from ._dispatch import Dispatcher, Instance, answer_of
-from ._errors import HostError, PluginError
+from ._errors import PluginError
 from ._host import Host
 from ._json import json_of
 from ._library import OK, Call, Create, Destroy, Library, StartOrStop, Table, text_of
@@ -33,25 +33,23 @@ def run(plugin: type[Plugin]) -> NoReturn:
     """
     build = json.loads((Path(sys.argv[0]).resolve().parent / _BUILD_FILE).read_bytes())
     with asyncio.Runner() as runner:
-        failure = runner.run(_serve(plugin, build))
-        if failure is not None:
-            print(failure, file=sys.stderr)
+        has_run = runner.run(_serve(plugin, build))
         sys.stdout.flush()
         sys.stderr.flush()
-        os._exit(0 if failure is None else 1)
+        os._exit(0 if has_run else 1)
 
 
-async def _serve(plugin: type[Plugin], build: Mapping[str, Any]) -> HostError | None:
+async def _serve(plugin: type[Plugin], build: Mapping[str, Any]) -> bool:
     library = Library()
     log_to_host(library)
     loop = asyncio.get_running_loop()
     loop.set_exception_handler(lambda loop, context: loop.default_exception_handler(context))
     table = _Callbacks(library, loop, plugin, declared_fields(build)).table(build["pluginTypeId"])
-    ended: asyncio.Future[HostError | None] = loop.create_future()
+    ended: asyncio.Future[bool] = loop.create_future()
 
     def run_library() -> None:
-        failure = library.run(table, [os.fsencode(argument) for argument in sys.argv])
-        loop.call_soon_threadsafe(ended.set_result, failure)
+        has_run = library.run(table, [os.fsencode(argument) for argument in sys.argv])
+        loop.call_soon_threadsafe(ended.set_result, has_run)
 
     threading.Thread(target=run_library, name="libreeve", daemon=True).start()
     return await ended

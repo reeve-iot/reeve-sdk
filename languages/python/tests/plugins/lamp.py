@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import math
+import sys
 from collections.abc import Mapping
 from typing import Any, ClassVar, Self
 
@@ -39,6 +40,8 @@ class Lamp(Device):
         match self.configuration["address"]:
             case "locked":
                 raise reeve.PluginError("The lamp refused the password.")
+            case "quit":
+                sys.exit("no lamp")
             case "slow":
                 log.info("waiting for the lamp")
                 await asyncio.Event().wait()
@@ -92,9 +95,9 @@ class Lamp(Device):
 
         begin(asyncio.create_task(fail()))
 
-    @reeve.operation("alert.deliver")
-    async def deliver(self, host: reeve.Host, request: Request) -> None:
-        raise NotImplementedError
+    @reeve.operation("connection.lost")
+    async def quit(self, host: reeve.Host, request: Request) -> None:
+        sys.exit(3)
 
     @classmethod
     async def repair_flow_start(

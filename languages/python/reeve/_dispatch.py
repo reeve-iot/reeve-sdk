@@ -1,6 +1,7 @@
 import asyncio
 import json
-from collections.abc import Mapping
+from collections.abc import Generator, Mapping
+from contextlib import contextmanager
 from functools import cached_property
 from inspect import ismethod
 
@@ -25,10 +26,12 @@ class Instance:
         return self._type(self._host, typed(json.loads(self._configuration), self._fields))
 
     async def start(self) -> None:
-        await self.plugin.start()
+        with _exit_as_failure():
+            await self.plugin.start()
 
     async def stop(self) -> None:
-        await self.plugin.stop()
+        with _exit_as_failure():
+            await self.plugin.stop()
 
 
 class Dispatcher:
@@ -41,6 +44,10 @@ class Dispatcher:
         return Instance(host, self._plugin, configuration, self._fields)
 
     async def answer(self, instance: Instance | None, host: Host, operation: str, request: bytes | None) -> object:
+        with _exit_as_failure():
+            return await self._answer(instance, host, operation, request)
+
+    async def _answer(self, instance: Instance | None, host: Host, operation: str, request: bytes | None) -> object:
         plugin = None if instance is None else instance.plugin
         handler = getattr(self._plugin if plugin is None else plugin, self.operations[operation])
         if plugin is None and not ismethod(handler):
@@ -52,6 +59,14 @@ class Dispatcher:
         if operation in WITH_OR_WITHOUT_INSTANCE:
             return await handler(plugin, host, content)
         return await handler(host, content)
+
+
+@contextmanager
+def _exit_as_failure() -> Generator[None]:
+    try:
+        yield
+    except SystemExit as error:
+        raise RuntimeError(f"The plugin called sys.exit({error.code!r}), which would end all its instances.") from error
 
 
 def answer_of(name: str, work: asyncio.Task[object]) -> bytes | None:

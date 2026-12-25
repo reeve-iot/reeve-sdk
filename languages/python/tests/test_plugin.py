@@ -5,11 +5,11 @@ import pytest
 from conftest import Pool
 
 EVERY_OPERATION = {
-    "alert.deliver",
     "alert.subscribe",
     "block.execute",
     "config_flow.ended",
     "config_flow.start",
+    "connection.lost",
     "diagnostics.collect",
     "health.get",
     "input.command",
@@ -56,6 +56,12 @@ def test_the_plugin_says_what_it_is_and_answers(pool_of: Callable[[str], Pool]) 
 
 def test_a_run_that_is_refused_ends_with_the_reason(pool_of: Callable[[str], Pool]) -> None:
     assert pool_of("unknown.py").end() == (1, "Reeve does not know it.\n")
+
+
+def test_a_plugin_with_a_method_that_cannot_answer_does_not_run(pool_of: Callable[[str], Pool]) -> None:
+    status, errors = pool_of("blocking.py").end()
+    assert status == 1
+    assert "Blocking.view answers the operation 'health.stream', so it has to be a coroutine" in errors
 
 
 def test_the_configuration_has_the_types_of_the_declaration(pool: Pool) -> None:
@@ -109,8 +115,8 @@ def test_an_operation_of_the_type_is_answered(pool: Pool) -> None:
 
 
 def test_an_operation_that_needs_an_instance_says_so(pool: Pool) -> None:
-    pool.call("alert", "", "alert.deliver")
-    assert pool.wait("fail", "alert")[2:4] == ("INVALID_STATE", "'alert.deliver' needs an instance.")
+    pool.call("health", "", "health.get")
+    assert pool.wait("fail", "health")[2:4] == ("INVALID_STATE", "'health.get' needs an instance.")
 
 
 def test_a_repair_flow_gets_the_instance_that_runs(pool: Pool) -> None:
@@ -170,6 +176,21 @@ def test_another_exception_is_answered_with_its_type_and_logged(pool: Pool) -> N
     assert logged.second.startswith("reeve: input.command_raw failed\nTraceback")
     pool.call("bare", "1", "input.command_raw")
     assert pool.wait("fail", "bare").second == "TimeoutError"
+
+
+def test_an_exit_in_a_handler_fails_its_call_and_nothing_else(pool: Pool) -> None:
+    pool.create("1")
+    pool.create("2", address="quit")
+    pool.call("lost", "1", "connection.lost")
+    message = "RuntimeError: The plugin called sys.exit(3), which would end all its instances."
+    assert pool.wait("fail", "lost")[2:4] == ("FAILED", message)
+    logged = pool.wait("log", "1")
+    assert logged.first == "error"
+    assert logged.second.startswith("reeve: connection.lost failed\nTraceback")
+    pool.tell("start", "2")
+    assert "sys.exit('no lamp')" in pool.wait("fail", "start").second
+    pool.call("health", "1", "health.get")
+    pool.wait("ok", "health")
 
 
 def test_an_answer_that_is_no_json_fails_the_call(pool: Pool) -> None:
