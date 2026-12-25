@@ -142,13 +142,21 @@ class PollingPlugin(Plugin):
         return task
 
     async def update(self) -> None:
-        """Refreshes and reports now, not after the interval. The failure of a refresh is `trouble` and not raised."""
+        """Refreshes and reports now, not after the interval. The failure of a refresh is `trouble` and not raised.
+
+        Once the instance closes it does nothing.
+        """
         async with self._updating:
+            if self._is_closing:
+                return
             try:
                 await self.refresh()
                 records = self._records()
             except Exception as error:
-                await self._fail(error)
+                if not self._is_closing:
+                    await self._fail(error)
+                return
+            if self._is_closing:
                 return
             if self.trouble is not None:
                 self.trouble = None
@@ -158,9 +166,10 @@ class PollingPlugin(Plugin):
     async def report(self) -> None:
         """Reports what changed, without a refresh. Call it when a library says that it has new values.
 
-        While there is `trouble` it does nothing: only a refresh that succeeds brings the devices back.
+        While there is `trouble` it does nothing: only a refresh that succeeds brings the devices back. Nor does it do
+        anything once the instance closes.
         """
-        if self.trouble is None:
+        if self.trouble is None and not self._is_closing:
             await self._report(self._records())
 
     async def health_get(self, host: Host, request: Empty, /) -> HealthReport:

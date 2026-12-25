@@ -401,6 +401,39 @@ class PollingTests(IsolatedAsyncioTestCase):
             await asyncio.sleep(0)
             assert self.bridge.updates == 1
 
+    async def test_a_command_that_ends_after_the_stop_refreshes_and_reports_nothing(self) -> None:
+        async with self.harness() as harness:
+            lamps = harness.create()
+            await lamps.start()
+            [plugin] = self.plugins
+            self.bridge.may_answer.clear()
+            self.bridge.is_asked.clear()
+            commands = [asyncio.create_task(lamps.command(name, {"light.isOn": True})) for name in ("hall", "hall")]
+            await self.bridge.is_asked.wait()
+            await lamps.stop()
+            self.bridge.may_answer.set()
+            await asyncio.gather(*commands)
+            assert self.bridge.updates == 2
+            await plugin.report()
+            assert harness.states["hall"]["isOn"] is False
+            assert harness.online == {"hall": True, "attic": True}
+
+    async def test_a_refresh_that_fails_because_of_the_stop_is_no_trouble(self) -> None:
+        async with self.harness() as harness:
+            lamps = harness.create()
+            await lamps.start()
+            self.bridge.may_answer.clear()
+            self.bridge.is_asked.clear()
+            command = asyncio.create_task(lamps.command("hall", {"light.isOn": True}))
+            await self.bridge.is_asked.wait()
+            await lamps.stop()
+            self.bridge.failure = RuntimeError("Session is closed")
+            self.bridge.may_answer.set()
+            await command
+            assert harness.asked("device.availability") == []
+            assert await lamps.call("health.get") == {"status": "Unknown"}
+        assert not [record for record in self.log.records if record.levelno >= logging.WARNING]
+
     async def listen(self, ends: list[bool]) -> None:
         self.is_listening.set()
         try:
