@@ -1,44 +1,89 @@
+"""A lamp on the local network, a config flow that finds out whether it answers, and a workflow block."""
+
+from collections.abc import Mapping
+
 import reeve
-from reeve.records import DiscoveredLightDevice, Empty, HealthReport, InputCommandRequest, LightDevice
+from reeve import flows
+from reeve.devices import Device, Value, number, toggle
+from reeve.polling import PollingPlugin
+from reeve.records import (
+    BlockExecuteRequest,
+    BlockExecuteResponse,
+    ConfigFlowStep,
+    ConfigFlowSubmitRequest,
+    DiscoveredLightDevice,
+    Empty,
+    FlowSubmitResponse,
+    LightDevice,
+)
 
-SOURCE = "example-lamp"
+from lamp import Connection
 
 
-class Lamp(reeve.Plugin):
-    is_on = False
+class Lamp(Device):
+    def __init__(self, connection: Connection) -> None:
+        super().__init__(connection.state["id"], connection.state["name"])
+        self.connection = connection
 
-    async def start(self) -> None:
-        device: DiscoveredLightDevice = {
-            "deviceKind": "light",
-            "sourceId": SOURCE,
-            "friendlyName": self.configuration["name"],
-            "state": {"stateKey": "on", "displayName": "Power", "isControllable": True},
-        }
-        await self.host.device_discovered({"device": device})
-        await self.report()
+    def description(self) -> DiscoveredLightDevice:
+        power = toggle("on", "Power", controllable=True)
+        level = number("brightness", "Brightness", controllable=True, minimum=1, maximum=100, unit="percent")
+        return {"deviceKind": "light", **self.identity, "state": power, "brightness": level}
 
-    async def health_get(self, host: reeve.Host, request: Empty) -> HealthReport:
-        return {"status": "Healthy", "message": "The lamp is ready."}
-
-    async def input_command(self, host: reeve.Host, request: InputCommandRequest) -> None:
-        for value in request["command"]["values"]:
-            match value:
-                case {"key": "light.isOn", "boolValue": bool(is_on)}:
-                    self.is_on = is_on
-                case _:
-                    raise reeve.PluginError(f"{value['key']} cannot be set", "NOT_SUPPORTED")
-        await self.report()
-
-    async def report(self) -> None:
-        state: LightDevice = {
+    def state(self) -> LightDevice:
+        state = self.connection.state
+        return {
             "type": "Light",
-            "sourceId": SOURCE,
-            "friendlyName": self.configuration["name"],
+            **self.identity,
             "online": True,
-            "isOn": self.is_on,
+            "isOn": state["on"],
+            "brightness": state["brightness"],
         }
-        await self.host.device_state({"sourceId": SOURCE, "state": state})
+
+    async def command(self, values: Mapping[str, Value]) -> None:
+        for key, value in values.items():
+            match key, value:
+                case "light.isOn", bool(is_on):
+                    await self.connection.send(on=is_on)
+                case "light.brightness", int(level) | float(level):
+                    await self.connection.send(brightness=round(level))
+                case _:
+                    raise self.cannot_set(key)
+
+
+class LampPlugin(PollingPlugin):
+    interval = 10
+
+    async def connect(self) -> None:
+        self.connection = Connection(self.configuration["address"], self.configuration["port"])
+        await self.connection.send()
+        self.devices = [Lamp(self.connection)]
+
+    async def refresh(self) -> None:
+        await self.connection.send()
+
+    @classmethod
+    async def config_flow_start(cls, host: reeve.Host, request: Empty) -> ConfigFlowStep:
+        address = flows.field("address", "Address", description="The address of the lamp, such as 192.0.2.10.")
+        port = flows.field("port", "Port", "Integer", default="4196")
+        return flows.form("lamp", "Lamp", [address, port])
+
+    @classmethod
+    async def config_flow_submit(cls, host: reeve.Host, request: ConfigFlowSubmitRequest) -> FlowSubmitResponse:
+        answers = request["answers"]
+        try:
+            await Connection(answers["address"], answers["port"]).send()
+        except reeve.PluginError as error:
+            return flows.retry(error.message)
+        return flows.finish({"address": answers["address"], "port": answers["port"]})
+
+    @classmethod
+    async def block_execute(cls, host: reeve.Host, request: BlockExecuteRequest) -> BlockExecuteResponse:
+        mired: float = request["inputs"]["Mired"]
+        if mired <= 0:
+            raise reeve.PluginError("Mired must be more than 0.", "NO_COLOR_TEMPERATURE")
+        return {"outputs": {"Kelvin": 1_000_000 / mired}}
 
 
 if __name__ == "__main__":
-    reeve.run(Lamp)
+    reeve.run(LampPlugin)

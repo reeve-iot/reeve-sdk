@@ -24,6 +24,9 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = ["pyright", "pytest>=9", "ruff"]
 
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "reeve/*" }]
+
 [tool.uv.build-backend]
 module-name = "reeve"
 module-root = ""
@@ -34,7 +37,7 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.pyright]
-include = ["codegen", "reeve", "tests", "example"]
+include = ["codegen", "reeve", "tests"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 
