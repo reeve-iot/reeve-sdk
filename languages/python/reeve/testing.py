@@ -195,9 +195,9 @@ class _Reeve:
             await self._run("stop", instance.stop())
 
     async def end(self, error: BaseException | None) -> None:
-        for instance in list(self._started):
+        while self._started:
             try:
-                await self.stop(instance)
+                await self.stop(self._started[0])
             except (AssertionError, PluginError):
                 if error is None:
                     raise

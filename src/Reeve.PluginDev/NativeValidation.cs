@@ -33,13 +33,7 @@ internal static class NativeValidation
             && PluginConfigHostToken.DeclaredFaults(document.Declared!.Factory, document.PluginTypeId, document.Permissions.Hosts) is { Count: > 0 } faults)
             return new PreflightValidationFailure(PluginManifestReasons.InvalidManifest, [.. faults.Select(fault => $"{fault.Code}: {fault.Message}")]);
 
-        foreach (var build in document.Builds!)
-            if (SdkCompatibility.JudgeBuild(providedSdk, build) is { IsCompatible: false } verdict)
-                return new PreflightValidationFailure(verdict.ReasonCode!, [verdict.Message!]);
-
-        if (document.Python is not null
-            && document.Builds!.Select(build => PythonBuildCheck.FloorRefusal(build.SdkFloor!.Value)).FirstOrDefault(text => text is not null) is { } floorRefusal)
-            return new PreflightValidationFailure(PluginManifestReasons.InvalidManifest, [floorRefusal]);
+        if (SdkRefusal(document, providedSdk) is { } sdkRefusal) return sdkRefusal;
 
         try
         {
@@ -54,6 +48,19 @@ internal static class NativeValidation
         {
             return new PreflightValidationFailure(PreflightValidationFailure.Codes.NativeBuildInvalid, [ex.Message]);
         }
+    }
+
+    private static PreflightValidationFailure? SdkRefusal(PluginManifestDocument document, SemVer providedSdk)
+    {
+        var builds = document.Builds!;
+        foreach (var build in builds)
+            if (SdkCompatibility.JudgeBuild(providedSdk, build) is { IsCompatible: false } verdict)
+                return new PreflightValidationFailure(verdict.ReasonCode!, [verdict.Message!]);
+
+        if (document.Python is not null
+            && builds.Select(build => PythonBuildCheck.FloorRefusal(build.SdkFloor!.Value)).FirstOrDefault(text => text is not null) is { } floorRefusal)
+            return new PreflightValidationFailure(PluginManifestReasons.InvalidManifest, [floorRefusal]);
+        return null;
     }
 
     private static void CheckPackedBuild(PluginManifestDocument document, NativeBuildDirectory build)

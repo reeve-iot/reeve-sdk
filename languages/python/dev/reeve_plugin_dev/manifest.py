@@ -52,4 +52,4 @@ def read_requirement(project: Path) -> PythonRequirement:
 
 
 def _is_version(value: object) -> bool:
-    return isinstance(value, str) and re.fullmatch(r"3\.(0|[1-9][0-9]{0,2})", value) is not None
+    return isinstance(value, str) and re.fullmatch(r"3\.(0|[1-9]\d{0,2})", value, re.ASCII) is not None

@@ -35,9 +35,11 @@ class Bridge:
     @asynccontextmanager
     async def opened(self):
         self.is_open = True
-        yield self
-        self.is_open = False
-        self.closed()
+        try:
+            yield self
+        finally:
+            self.is_open = False
+            self.closed()
 
     async def update(self) -> None:
         self.updates += 1

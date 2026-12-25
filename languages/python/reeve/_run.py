@@ -62,20 +62,20 @@ class _Created(NamedTuple):
 
 class _Work:
     def __init__(
-        self, library: Library, name: str, log_host: int, reply: int, work: Coroutine[Any, Any, object]
+        self, library: Library, name: str, log_host: int, reply: int, coroutine: Coroutine[Any, Any, object]
     ) -> None:
         self.finished = False
         self._library = library
         self._name = name
         self._log_host = log_host
         self._reply = reply
-        self._work = work
+        self._coroutine = coroutine
         self._task: asyncio.Task[object] | None = None
 
     def begin(self) -> None:
         context = contextvars.copy_context()
         context.run(current_host.set, self._log_host)
-        self._task = asyncio.get_running_loop().create_task(self._work, name=self._name, context=context)
+        self._task = asyncio.get_running_loop().create_task(self._coroutine, name=self._name, context=context)
         self._task.add_done_callback(self._finish, context=context)
 
     def give_up(self) -> None:

@@ -184,7 +184,9 @@ class PollingPlugin(Plugin):
             raise PluginError(f"There is no device '{source_id}'.", "INVALID_OPERATION")
         try:
             await device.command(values_of(request["command"]))
-        except self.command_errors as error:
+        except Exception as error:
+            if not isinstance(error, self.command_errors):
+                raise
             reason = f": {error}" if str(error) else "."
             raise PluginError(f"{device.name} did not take the command{reason}") from error
         await self.__clock.sleep(self.settle_time)
@@ -192,7 +194,7 @@ class PollingPlugin(Plugin):
 
     async def input_resync(self, host: Host, request: Empty, /) -> None:
         async with self.__reporting:
-            for known in list(self.__known.values()):
+            for known in self.__known.values():
                 await self.__tell(await self.__describe(known.description), known.state)
 
     async def __close(self) -> None:

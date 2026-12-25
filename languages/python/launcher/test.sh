@@ -31,6 +31,7 @@ for platform in "$@"; do
   case "$platform" in
     linux-x64) machine="X86-64" ;;
     linux-arm64) machine="AArch64" ;;
+    *) fail "no plugin runs on the platform $platform" ;;
   esac
   readelf -h "$program" | grep -q "Machine:.*$machine" || fail "$program is not built for $machine"
   readelf -d "$program" | grep -q 'NEEDED.*\[libreeve\.so\.1\]' || fail "$program does not need libreeve.so.1"
@@ -50,8 +51,9 @@ mkdir "$work/host"
 cc -shared -nostdlib -fPIC -Wl,-soname,libreeve.so.1 -o "$work/host/libreeve.so.1" "$launcher/../../../native/stub/reeve.c"
 
 new_home() {
-  mkdir -p "$work/$1/lib"
-  echo "$work/$1"
+  local home="$work/$1"
+  mkdir -p "$home/lib"
+  echo "$home"
 }
 
 new_build() {

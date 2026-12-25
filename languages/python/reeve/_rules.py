@@ -4,6 +4,7 @@ from typing import Any
 from ._contract import OPERATIONS
 from ._errors import HostError
 
+_REPAIR_START = "repair_flow.start"
 _NAMED_FACTS = {
     "discovery.scan": ["discoveryProviderType"],
     "onboarding.context": ["onboardingKind", "onboardingDisplayName"],
@@ -16,7 +17,7 @@ _TOGETHER = [
 ]
 _CALLERS = {"instance": "an instance", "type": "the plugin type", "run": "a run of a block"}
 _FLOW_ANSWERS = {"Next": ["step"], "Retry": ["message"], "Error": ["message"], "Poll": ["stepId", "intervalMs"]}
-_WITHOUT_HOST = ["config_flow.start", "config_flow.ended", "repair_flow.start"]
+_WITHOUT_HOST = ["config_flow.start", "config_flow.ended", _REPAIR_START]
 _SERVICES = {
     "cache.": "cache",
     "devices.command": "devices.control",
@@ -47,12 +48,8 @@ def refuse_plugin(answered: Collection[str], facts: Mapping[str, Any], declared:
         missing = next((name for name in needed if name not in answered), None)
         if has and missing is not None:
             raise _invalid(f"The plugin declares {part}, but does not answer the operation '{missing}'.")
-    for group in _TOGETHER:
-        answers = next((name for name in group if name in answered), None)
-        missing = next((name for name in group if name not in answered), None)
-        if answers is not None and missing is not None:
-            raise _invalid(f"The plugin answers '{answers}', but not the operation '{missing}', which belongs to it.")
-    if "repair_flow.start" in answered and not facts.get("repairFlowIds"):
+    _refuse_half_a_group(answered)
+    if _REPAIR_START in answered and not facts.get("repairFlowIds"):
         raise _invalid("The plugin answers 'repair_flow.start', but its facts name no 'repairFlowIds'.")
 
 
@@ -90,6 +87,14 @@ def refuse_answer(operation: str, answer: Mapping[str, Any]) -> None:
                 raise _invalid(f"The plugin answered a flow step with {answer['kind']}, but without '{member}'.")
 
 
+def _refuse_half_a_group(answered: Collection[str]) -> None:
+    for group in _TOGETHER:
+        answers = next((name for name in group if name in answered), None)
+        missing = next((name for name in group if name not in answered), None)
+        if answers is not None and missing is not None:
+            raise _invalid(f"The plugin answers '{answers}', but not the operation '{missing}', which belongs to it.")
+
+
 def _parts(
     answered: Collection[str], facts: Mapping[str, Any], declared: Mapping[str, Any]
 ) -> list[tuple[bool, str, list[str]]]:
@@ -104,7 +109,7 @@ def _parts(
         ),
         (bool(factory.get("supportsConfigFlow")), "a config flow", ["config_flow.start", "config_flow.submit"]),
         ("action_flow.start" in answered, "actions", ["action_flow.submit", "menu.get"]),
-        (bool(facts.get("repairFlowIds")), "repair flows", ["repair_flow.start", "repair_flow.submit"]),
+        (bool(facts.get("repairFlowIds")), "repair flows", [_REPAIR_START, "repair_flow.submit"]),
     ]
 
 

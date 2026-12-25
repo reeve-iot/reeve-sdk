@@ -355,6 +355,7 @@ def test_versions_that_reeve_would_not_read_are_refused(plugin: PluginProject, v
         {"minimum": None, "versions": ["3.14"]},
         {"minimum": "4.0"},
         {"minimum": "3.1000"},
+        {"minimum": "3.1\u0663"},
         {"minimum": "3.14\n"},
         {"minimum": 3.13},
         {"minimum": ["3.13"]},

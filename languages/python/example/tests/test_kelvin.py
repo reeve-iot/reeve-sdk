@@ -16,8 +16,9 @@ class KelvinTests(IsolatedAsyncioTestCase):
     async def test_the_block_converts_a_color_temperature(self) -> None:
         async with Harness(LampPlugin, MANIFEST) as harness:
             assert await harness.call("block.execute", run(250)) == {"outputs": {"Kelvin": 4000}}
+            impossible = run(0)
             with pytest.raises(reeve.PluginError) as failure:
-                await harness.call("block.execute", run(0))
+                await harness.call("block.execute", impossible)
             assert failure.value.code == "NO_COLOR_TEMPERATURE"
 
 

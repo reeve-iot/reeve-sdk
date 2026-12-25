@@ -2,7 +2,7 @@ import asyncio
 import json
 import subprocess
 import sys
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, get_args, is_typeddict
 
 import pytest
@@ -39,6 +39,13 @@ def test_the_host_has_a_method_for_the_operation(operation: Schema) -> None:
     assert answer == (None if operation["response"] == EMPTY else {"answer": operation["name"]})
 
 
+def arguments_in(scope: str, scopes: Sequence[str]) -> list[str]:
+    is_of_the_instance = scope == "instance"
+    if len(scopes) == 2:
+        return ["type", "Every" if is_of_the_instance else "NoneType", "Host", "dict"]
+    return ["Every" if is_of_the_instance else "type", "Host", "dict"]
+
+
 def test_a_plugin_answers_every_operation_it_overrides(pool_of: Callable[[str], Pool]) -> None:
     pool = pool_of("every.py")
     pool.wait("runs")
@@ -49,11 +56,8 @@ def test_a_plugin_answers_every_operation_it_overrides(pool_of: Callable[[str], 
     for operation in OF_THE_PLUGIN:
         name, scopes = operation["name"], operation["scopes"]
         for scope in scopes:
-            is_of_the_instance = scope == "instance"
-            pool.call(f"{name} {scope}", "1" if is_of_the_instance else "", name)
-            arguments = ["Every" if is_of_the_instance else "type", "Host", "dict"]
-            if len(scopes) == 2:
-                arguments = ["type", "Every" if is_of_the_instance else "NoneType", "Host", "dict"]
+            pool.call(f"{name} {scope}", "1" if scope == "instance" else "", name)
+            arguments = arguments_in(scope, scopes)
             answer = json.loads(pool.wait("ok", f"{name} {scope}").first)
             assert answer == {"method": method_of(operation), "arguments": arguments}
 
