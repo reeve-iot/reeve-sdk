@@ -53,7 +53,8 @@ class Lamp(Device):
 
     @reeve.operation("input.command")
     async def command(self, host: reeve.Host, request: Request) -> None:
-        raise reeve.PluginError(f"{request['key']} cannot be set", "NOT_SUPPORTED", {"key": request["key"]})
+        key = {"scene"} if request["key"] == "scene" else request["key"]
+        raise reeve.PluginError(f"{request['key']} cannot be set", "NOT_SUPPORTED", {"key": key})
 
     @reeve.operation("input.command_raw")
     async def command_raw(self, host: reeve.Host, request: Request) -> None:

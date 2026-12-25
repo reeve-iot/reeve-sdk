@@ -1,6 +1,8 @@
 from collections.abc import Mapping
 from typing import Any
 
+from ._json import json_of
+
 FAILED = "FAILED"
 
 
@@ -8,11 +10,12 @@ class PluginError(Exception):
     """A failure the plugin answers with: a message for people and a code for programs.
 
     `code` is one of `errorCodes` in `native/operations.json` or one of the plugin's own, in capitals. `details` is an
-    object with more about the failure, such as the `BlockFailureDetails` of a failed block.
+    object with more about the failure, such as the `BlockFailureDetails` of a failed block; it has to fit into JSON.
     """
 
     def __init__(self, message: str, code: str = FAILED, details: Mapping[str, object] | None = None) -> None:
         super().__init__(message)
+        json_of(details)
         self.message = message
         self.code = code
         self.details = details

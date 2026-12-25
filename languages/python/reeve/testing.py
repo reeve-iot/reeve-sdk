@@ -32,7 +32,7 @@ from ._dispatch import Dispatcher, answer_of
 from ._dispatch import Instance as PluginInstance
 from ._errors import HostError, PluginError
 from ._host import Host
-from ._library import json_of
+from ._json import json_of
 from ._plugin import Plugin
 from ._rules import refuse_plugin, refuse_scope, refuse_use
 

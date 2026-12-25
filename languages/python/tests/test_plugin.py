@@ -152,6 +152,15 @@ def test_a_plugin_error_keeps_its_code_and_details(pool: Pool) -> None:
     assert pool.wait("fail", "command")[2:] == ("NOT_SUPPORTED", "colour cannot be set", '{"key": "colour"}')
 
 
+def test_a_plugin_error_with_details_that_are_no_json_fails_the_call(pool: Pool) -> None:
+    pool.create()
+    pool.call("command", "1", "input.command", '{"key": "scene"}')
+    failed = pool.wait("fail", "command")
+    assert failed.first == "FAILED"
+    assert failed.second.startswith("TypeError: ")
+    assert '{"key": key}' in pool.wait("log", "1").second
+
+
 def test_another_exception_is_answered_with_its_type_and_logged(pool: Pool) -> None:
     pool.create()
     pool.call("raw", "1", "input.command_raw", '{"a": 1}')

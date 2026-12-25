@@ -7,6 +7,7 @@ from ctypes import CFUNCTYPE, POINTER, byref, c_char_p, c_int, c_int32, c_uint32
 from typing import Any
 
 from ._errors import FAILED, HostError
+from ._json import json_of
 
 OK = 0
 
@@ -105,10 +106,6 @@ class Library:
 
 def text_of(text: str) -> bytes:
     return text.replace("\0", "").encode(errors="replace")
-
-
-def json_of(value: object) -> bytes:
-    return json.dumps(value, ensure_ascii=False, allow_nan=False).encode()
 
 
 def _settle(answer: asyncio.Future[Any], status: int, response: bytes | None, error: bytes | None) -> None:

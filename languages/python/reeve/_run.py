@@ -16,7 +16,8 @@ from ._configuration import declared_fields
 from ._dispatch import Dispatcher, Instance, answer_of
 from ._errors import HostError, PluginError
 from ._host import Host
-from ._library import OK, Call, Create, Destroy, Library, StartOrStop, Table, json_of, text_of
+from ._json import json_of
+from ._library import OK, Call, Create, Destroy, Library, StartOrStop, Table, text_of
 from ._logging import current_host, log_to_host
 from ._plugin import Plugin
 

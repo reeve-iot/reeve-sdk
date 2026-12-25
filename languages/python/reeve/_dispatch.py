@@ -7,7 +7,7 @@ from inspect import ismethod
 from ._configuration import typed
 from ._errors import HostError, PluginError
 from ._host import Host
-from ._library import json_of
+from ._json import json_of
 from ._logging import log
 from ._plugin import Plugin, operations_of
 from .operations import WITH_OR_WITHOUT_INSTANCE
