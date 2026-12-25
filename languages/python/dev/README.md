@@ -1,0 +1,56 @@
+# reeve-plugin-dev
+
+The command `reeve-python` builds [Reeve](https://github.com/reeve-iot/reeve) plugins written in Python. It needs
+[`uv`](https://docs.astral.sh/uv/) 0.14 or newer and no compiler. One computer
+builds for `linux-x64` and `linux-arm64`.
+
+```bash
+uv lock
+reeve-python build --out build
+reeve-plugindev pack --build linux-x64=build/linux-x64 --build linux-arm64=build/linux-arm64 ...
+```
+
+`build` reads the directory of a plugin, the current one or `--project`:
+
+| File | |
+|---|---|
+| `reeve-plugin.json` | The manifest, with `python-plugin` as `executable`. Its member `python` says which versions the packages are for |
+| `pyproject.toml`, `uv.lock` | The packages the plugin needs, `reeve-plugin` among them. Only what the lock names is installed. Every hash is checked, and a lock without one is refused. Dependency groups are left out |
+| `main.py` | The plugin. Every other `*.py` beside it, and every directory with an `__init__.py`, goes into the build too, except `tests` and `conftest.py` |
+
+## Compiled packages
+
+With `"python": { "minimum": "3.13" }` the plugin runs on every later version, so a package must be pure Python or built
+for the stable ABI. The packages are those the lock names for the minimum: one that only a later version needs is
+not among them. A plugin with such a package lists its versions.
+
+With `"python": { "versions": ["3.14", "3.15"] }` packages may be built for one version. A package whose
+wheel for the first version fits the later ones too lies once in `packages`, any other one in `packages-cp314` and
+`packages-cp315`.
+
+Every package needs a wheel for both platforms that runs with glibc 2.40 or older. One that has only its source is
+refused, unless it is pure Python and `pyproject.toml` names it:
+
+```toml
+[tool.reeve]
+build-from-source = ["some-package"]
+```
+
+`uv` then builds it with the tools the package asks for, which are not in the lock. A package from a directory or from
+Git has no wheel either and is named in the same way.
+
+## What a build holds
+
+The launcher `python-plugin`, the plugin, its packages without their `tests` directories, type stubs and command line
+programs, and `THIRD-PARTY-NOTICES.txt` with the licences the packages state. Both
+builds together must stay below 50 MiB.
+
+## The launcher
+
+The package holds the launcher of both platforms, which is not in the repository. Build it before the wheel, with
+`gcc` for both platforms installed:
+
+```bash
+languages/python/build-launcher.sh languages/python/dev/reeve_plugin_dev/launcher
+uv build --wheel languages/python/dev
+```
