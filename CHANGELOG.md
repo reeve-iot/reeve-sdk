@@ -7,6 +7,11 @@ change.
 
 ## Unreleased
 
+### Added
+
+- Plugins can be written in Python: `languages/python` has the package `reeve` for asyncio, the program that starts a plugin
+  with the Python of its pool, and an example.
+
 ## 1.14.1 - 2026-12-23
 
 1.14.0 was not published completely; use 1.14.1.
