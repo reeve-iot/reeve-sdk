@@ -52,6 +52,16 @@ public sealed class PluginManifestDigestTests
         PluginManifestDigest.Compute(Lowered, "net11.0").Should().NotBe(PluginManifestDigest.Compute(One, "net11.0"));
     }
 
+    [Fact]
+    public void The_digest_of_a_build_covers_the_Python_the_plugin_needs()
+    {
+        static string Digest(string python) => PluginManifestDigest.Compute(
+            $$"""{"python":{{python}},"builds":[{"runtimeIdentifier":"linux-x64","sha256":"y"}]}""", "linux-x64");
+
+        Digest("""{"versions":["3.14","3.15"]}""").Should().NotBe(Digest("""{"versions":["3.14"]}"""));
+        Digest("""{"minimum":"3.14"}""").Should().NotBe(Digest("""{"minimum":"3.15"}"""));
+    }
+
     [Theory]
     [InlineData("""{"v":1}""", "net11.0")]
     [InlineData("""{"builds":[{"targetFramework":"net10.0"}]}""", "net11.0")]

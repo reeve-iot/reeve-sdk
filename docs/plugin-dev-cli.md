@@ -126,7 +126,8 @@ the directories in the output of `pack` for the manifest that `pack` wrote, whic
 - the `declared` section, which a source manifest must have too (`declaration_missing`, `invalid_declaration`);
 - the program and the libraries in each directory, with the checks `pack` makes. For a manifest with `builds` the SHA-256
   of the program must be the declared one, and the `reeve-native.json` beside it must be there and name the same
-  `pluginTypeId`, `version`, `executable` and `declared` as the manifest. The code is `preflight_native_build_invalid`.
+  `pluginTypeId`, `version`, `executable`, `python` and `declared` as the manifest. The code is
+  `preflight_native_build_invalid`.
 
 ### `test`: run the plugin's test project
 
