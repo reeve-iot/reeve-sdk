@@ -237,7 +237,14 @@ def docstring(about: str, margin: str = "") -> str:
     lines = [
         line
         for paragraph in about.replace("\N{EN DASH}", "-").split("\n")
-        for line in wrap(paragraph, width, subsequent_indent="  " if paragraph.startswith("- ") else "") or [""]
+        for line in wrap(
+            paragraph,
+            width,
+            subsequent_indent="  " if paragraph.startswith("- ") else "",
+            break_long_words=False,
+            break_on_hyphens=False,
+        )
+        or [""]
     ]
     closing = QUOTES if len(lines) == 1 else f"\n{QUOTES}"
     return indent(f"{QUOTES}{'\n'.join(lines)}{closing}\n", margin)
@@ -250,7 +257,7 @@ def main() -> None:
     document = json.loads(SOURCE.read_text(encoding="utf-8"))
     files = {
         PYTHON / "reeve" / "records.py": records(document["$defs"]),
-        PYTHON / "reeve" / "operations.py": operations(document["operations"]),
+        PYTHON / "reeve" / "_operations.py": operations(document["operations"]),
         PYTHON / "reeve" / "_contract.json": contract(document),
     }
     if command == "generate":

@@ -26,7 +26,7 @@ a change to the operations or records in `Reeve.PluginNative`, to the documentat
 also with nothing but the archive that `native/pack.sh` makes for a release; it needs `clang`, `lld` and `readelf`.
 
 The generated files of the Python package come from `native/operations.json`. After it changed, run `python codegen generate`
-in `languages/python` and commit `reeve/records.py`, `reeve/operations.py` and `reeve/_contract.json`.
+in `languages/python` and commit `reeve/records.py`, `reeve/_operations.py` and `reeve/_contract.json`.
 
 `languages/python` and `languages/python/dev` each have a `uv.lock` with the versions of `ruff`, `pyright` and `pytest`. With
 [`uv`](https://docs.astral.sh/uv/) 0.14 and a C compiler, run in both:

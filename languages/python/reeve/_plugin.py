@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 from ._host import Host
 from ._operation import name_of
-from .operations import PluginOperations
+from ._operations import PluginOperations
 
 if TYPE_CHECKING:
     from .records import NativePluginFacts

@@ -287,7 +287,7 @@ of the library hides where the library behaves differently.
 start plugins against a small library that plays `libreeve.so.1`. The example is a project of its own: run its four checks
 in `example`, with `uv run --locked`.
 
-`reeve/records.py`, `reeve/operations.py` and `reeve/_contract.json` are generated from
+`reeve/records.py`, `reeve/_operations.py` and `reeve/_contract.json` are generated from
 [`operations.json`](../../native/operations.json). After a change to it run `python codegen generate` and commit the
 result; `python codegen check` says whether they are up to date.
 

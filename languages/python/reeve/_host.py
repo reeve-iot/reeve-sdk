@@ -1,7 +1,7 @@
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
 
-from .operations import HostOperations
+from ._operations import HostOperations
 
 type Ask = Callable[[str, Mapping[str, object] | None], Awaitable[Any]]
 

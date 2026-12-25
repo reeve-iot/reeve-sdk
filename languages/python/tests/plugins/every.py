@@ -2,7 +2,7 @@ from collections.abc import Awaitable, Callable
 from inspect import getattr_static
 
 import reeve
-from reeve.operations import PluginOperations
+from reeve._operations import PluginOperations
 
 
 def answer(name: str) -> Callable[..., Awaitable[object]]:

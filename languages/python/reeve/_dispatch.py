@@ -9,8 +9,8 @@ from ._errors import FAILED, HostError, PluginError, reason_of
 from ._host import Host
 from ._json import json_of
 from ._logging import log
+from ._operations import WITH_OR_WITHOUT_INSTANCE
 from ._plugin import Plugin, operations_of
-from .operations import WITH_OR_WITHOUT_INSTANCE
 
 
 class Instance:

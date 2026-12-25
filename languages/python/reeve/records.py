@@ -76,9 +76,8 @@ concern) — serialises as its member-name string over JSON, but DB storage over
   the plugin before crossing the driver boundary.
 - `Enum`: A capability whose value is one of a finite set of canonical string tokens. Per-instance allowed tokens
   live in `CapabilityAvailability.allowedTokens`; the full set is in the matching `*Tokens` class.
-- `Number`: A numeric capability. CLR type: `Double`. Per-instance constraints (unit, min, max, step) live in `Cap
-  abilityAvailability.unit`/`CapabilityAvailability.min`/`CapabilityAvailability.max`/`CapabilityAvailability.step
-  `.
+- `Number`: A numeric capability. CLR type: `Double`. Per-instance constraints (unit, min, max, step) live in
+  `CapabilityAvailability.unit`/`CapabilityAvailability.min`/`CapabilityAvailability.max`/`CapabilityAvailability.step`.
 - `Text`: An opaque string capability (e.g. a schedule payload, firmware version). No value constraints beyond
   type.
 - `Color`: A structured colour capability. Canonical type `ColorValue` (sRGB baseline; optional HS/XY — see its
@@ -295,8 +294,8 @@ type SceneActionSkipReason = Literal[
 ]
 """The reason a scene action could not be applied during an activation.
 
-- `UnparseableValue`: The stored canonical value JSON was missing, malformed, or carried no resolvable or kind-
-  consistent value.
+- `UnparseableValue`: The stored canonical value JSON was missing, malformed, or carried no resolvable or
+  kind-consistent value.
 - `ValidationRejected`: The canonical command was rejected by per-instance descriptor or catalog validation.
 - `TypedCommandsNotSupported`: The target device's plugin has not been migrated to the canonical (typed) command
   path.
@@ -2949,8 +2948,8 @@ class HttpCheckResponse(TypedDict):
 
 
 class HttpEndpointRequest(TypedDict):
-    """The marshaled inbound request. `path` is relative to the host prefix, and `headers` carries ONLY an allow-
-    list: the caller's credential headers are stripped and never reach the plugin.
+    """The marshaled inbound request. `path` is relative to the host prefix, and `headers` carries ONLY an
+    allow-list: the caller's credential headers are stripped and never reach the plugin.
     """
 
     method: str
@@ -4233,8 +4232,8 @@ class WorkflowCanvasPathSegment(TypedDict):
 
 
 class WorkflowCompilationDiagnostic(TypedDict):
-    """One reason a workflow version does not compile. `canvasPath` is empty on the root canvas and names each sub-
-    canvas below it as the node that owns it and the branch that names it there.
+    """One reason a workflow version does not compile. `canvasPath` is empty on the root canvas and names each
+    sub-canvas below it as the node that owns it and the branch that names it there.
     """
 
     ruleId: str
