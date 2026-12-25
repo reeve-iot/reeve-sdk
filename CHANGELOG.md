@@ -11,6 +11,8 @@ change.
 
 - Plugins can be written in Python: `languages/python` has the package `reeve` for asyncio, the program that starts a plugin
   with the Python of its pool, and an example.
+- The package `reeve-plugin-dev` with the command `reeve-python build` builds plugins in Python for `linux-x64` and
+  `linux-arm64` from their `uv.lock`.
 - The manifest of a native plugin and `reeve-native.json` can say which Python the plugin needs, in the member `python`:
   either `versions`, a list such as `["3.14", "3.15"]`, or `minimum`, a version such as `"3.13"` that includes every later
   one. `PythonRequirement` in `Reeve.PluginPackaging` reads it.

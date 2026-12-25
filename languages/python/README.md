@@ -16,6 +16,8 @@ The build of a plugin holds:
 
 The plugin runs in a pool whose setting Python gives it such a version.
 
+[`reeve-python build`](dev/README.md) builds a plugin and its packages for both platforms.
+
 ## How a plugin behaves
 
 - **Operations of the plugin.** `reeve.Plugin` has a method for each, `health_get` for `health.get`. A plugin answers those
