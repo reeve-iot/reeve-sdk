@@ -15,6 +15,7 @@ _TOGETHER = [
     ["notification.send", "notification.test"],
 ]
 _CALLERS = {"instance": "an instance", "type": "the plugin type", "run": "a run of a block"}
+_FLOW_ANSWERS = {"Next": ["step"], "Retry": ["message"], "Error": ["message"], "Poll": ["stepId", "intervalMs"]}
 _WITHOUT_HOST = ["config_flow.start", "config_flow.ended", "repair_flow.start"]
 _SERVICES = {
     "cache.": "cache",
@@ -80,6 +81,13 @@ def refuse_use(operation: str, scope: str, within: str | None, answered: Collect
                 "The start and the end of a flow have no access to the host. Ask it while a step is answered."
             )
         raise HostError(f"The service '{service}' does not exist for this plugin.", "SERVICE_UNAVAILABLE")
+
+
+def refuse_answer(operation: str, answer: Mapping[str, Any]) -> None:
+    if operation.endswith("_flow.submit"):
+        for member in _FLOW_ANSWERS.get(answer["kind"], []):
+            if answer.get(member) is None:
+                raise _invalid(f"The plugin answered a flow step with {answer['kind']}, but without '{member}'.")
 
 
 def _parts(

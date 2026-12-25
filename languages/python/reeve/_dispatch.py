@@ -5,7 +5,7 @@ from functools import cached_property
 from inspect import ismethod
 
 from ._configuration import typed
-from ._errors import HostError, PluginError
+from ._errors import FAILED, HostError, PluginError
 from ._host import Host
 from ._json import json_of
 from ._logging import log
@@ -62,8 +62,15 @@ def answer_of(name: str, work: asyncio.Task[object]) -> bytes | None:
         raise PluginError("The call was given up.", "CANCELLED") from error
     except (PluginError, HostError) as error:
         log.debug("%s failed", name, exc_info=error)
-        raise PluginError(error.message, error.code, error.details) from error
+        details = _details_of_block(error) if name == "block.execute" else error.details
+        raise PluginError(error.message, error.code, details) from error
     except Exception as error:
         log.error("%s failed", name, exc_info=error)
         kind, text = type(error).__name__, str(error)
         raise PluginError(f"{kind}: {text}" if text else kind) from error
+
+
+def _details_of_block(error: PluginError | HostError) -> Mapping[str, object] | None:
+    if error.details is not None and (isinstance(error, PluginError) or "kind" in error.details):
+        return error.details
+    return None if error.code == FAILED else {"kind": "Coded", "workflowCode": error.code}
