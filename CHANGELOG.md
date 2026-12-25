@@ -15,6 +15,8 @@ change.
   in a test without a pool.
 - The package `reeve-plugin-dev` with the command `reeve-python build` builds plugins in Python for `linux-x64` and
   `linux-arm64` from their `uv.lock`.
+- A release carries the wheels of `reeve-plugin` and `reeve-plugin-dev`, and `reeve-python-<version>.tar.gz` with the program
+  that starts a Python plugin for both platforms.
 - The manifest of a native plugin and `reeve-native.json` can say which Python the plugin needs, in the member `python`:
   either `versions`, a list such as `["3.14", "3.15"]`, or `minimum`, a version such as `"3.13"` that includes every later
   one. `PythonRequirement` in `Reeve.PluginPackaging` reads it.

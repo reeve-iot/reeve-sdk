@@ -108,7 +108,9 @@ jobs:
               - 'tests/Reeve.PluginNative.Tests/Examples/**'
             python:
               - *workflows
-              - 'Directory.Build.props'
+              - *build
+              - 'analyzers/**'
+              - 'src/**'
               - 'languages/python/**'
               - 'native/operations.json'
               - 'native/include/**'
@@ -421,6 +423,23 @@ jobs:
           ./build-launcher.sh dev/reeve_plugin_dev/launcher
           uv build --wheel --out-dir "$RUNNER_TEMP/wheels" .
           uv build --wheel --out-dir "$RUNNER_TEMP/wheels" dev
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Check the example, build it and pack it for both platforms
+        working-directory: languages/python/example
+        run: |
+          set -euo pipefail
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+          uv run --locked pyright
+          for python in 3.12 3.13 3.14 3.15; do
+            uv run --locked --isolated --python "$python" pytest
+          done
+          uvx --from "$RUNNER_TEMP"/wheels/reeve_plugin_dev-*.whl reeve-python build --out "$RUNNER_TEMP/example"
+          dotnet run --project ../../../src/Reeve.PluginDev -c Release -- pack \
+            --build linux-x64="$RUNNER_TEMP/example/linux-x64" --build linux-arm64="$RUNNER_TEMP/example/linux-arm64" \
+            --out "$RUNNER_TEMP/example-package" --unsigned
 
   sonar:
     name: SonarQube Cloud analysis

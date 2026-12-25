@@ -101,7 +101,8 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
 - `python-plugins`: with a pinned `uv`, checks the two packages in `languages/python` and `languages/python/dev`: their version
   equals `<Version>`, the files generated from `native/operations.json` are up to date, `ruff` and `pyright` pass, and so does
   `pytest` on each Python from 3.12 to 3.15. It builds the launcher for `linux-x64` and `linux-arm64`, runs
-  `launcher/test.sh` with a real Python, and builds both wheels. It runs on `ubuntu-24.04`, so that the launcher needs no
+  `launcher/test.sh` with a real Python, and builds both wheels. With them it checks, builds and packs the example in
+  `languages/python/example`. It runs on `ubuntu-24.04`, so that the launcher needs no
   newer glibc than that.
 - `sonar`: runs when a path in the `dotnet` or the `node` list, in `.github/sonarqube/` or `release.yml` changed, builds
   `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
@@ -173,7 +174,8 @@ the two Python packages. It is `<Version>` in `Directory.Build.props`; `node/pac
    `<Version>` in `Directory.Build.props`, `version` in `node/package.json` and the version of the root package in
    `node/package-lock.json` to the same version. Set `version` in `languages/rust/Cargo.toml` too and run
    `cargo update --workspace` in that folder. Set `version` in `languages/python/pyproject.toml` and
-   `languages/python/dev/pyproject.toml` and run `uv lock` in both folders.
+   `languages/python/dev/pyproject.toml` and run `uv lock` in both folders and in
+   `languages/python/example`.
    Move the lines of every `PublicAPI.Unshipped.txt` under `src/` into the `PublicAPI.Shipped.txt` beside it, leaving
    `#nullable enable` as the only line of the Unshipped file.
 2. Set every SDK package pin under `templates/` to the same version: `Reeve.PluginAbstractions` and
