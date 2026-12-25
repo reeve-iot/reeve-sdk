@@ -464,6 +464,44 @@ class PollingTests(IsolatedAsyncioTestCase):
             assert self.bridge.updates == 1
             assert await lamps.call("health.get") == {"status": "Unknown"}
 
+    async def test_a_plugin_can_use_the_names_that_the_class_has_for_itself(self) -> None:
+        bridge = self.bridge
+
+        class WithNamesOfItsOwn(Lamps):
+            def __init__(self, host: reeve.Host, configuration: Mapping[str, Any]) -> None:
+                super().__init__(host, configuration)
+                self.bridge = bridge
+                self._clock = "12:00"
+                self._known: list[str] = []
+
+            async def connect(self) -> None:
+                await super().connect()
+                self.resources.push_async_callback(self._close)
+
+            async def refresh(self) -> None:
+                await super().refresh()
+                self._poll()
+
+            def _poll(self) -> None:
+                self._known.append(self._clock)
+
+            async def _close(self) -> None:
+                bridge.real["hall"]["readings"] = self._known
+
+        async with Harness(WithNamesOfItsOwn, self.path) as harness:
+            lamps = harness.create()
+            await lamps.start()
+            bridge.real["hall"]["on"] = True
+            await harness.advance(10)
+            assert harness.states["hall"]["isOn"] is True
+            await lamps.call("input.resync")
+            assert len(harness.asked("device.discovered")) == 4
+            await lamps.stop()
+            assert bridge.real["hall"]["readings"] == ["12:00", "12:00"]
+            assert not bridge.is_open
+            await harness.advance(60)
+            assert bridge.updates == 2
+
     async def test_a_refresh_that_never_ends_fails_the_test_that_lets_time_pass(self) -> None:
         async with Harness(self.plugin, self.path, patience=0.05) as harness:
             await harness.create().start()

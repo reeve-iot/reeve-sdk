@@ -90,14 +90,14 @@ class PollingPlugin(Plugin):
         """What to close when the instance stops or its start fails. `connect` puts sessions and connections here, with
         `await self.resources.enter_async_context(...)` or `self.resources.push_async_callback(...)`.
         """
-        self._polling: asyncio.Task[None] | None = None
-        self._known: dict[str, _Known] = {}
-        self._clock = clock.get()
-        self._context = contextvars.copy_context()
-        self._background: set[asyncio.Task[Any]] = set()
-        self._is_closing = False
-        self._updating = asyncio.Lock()
-        self._reporting = asyncio.Lock()
+        self.__polling: asyncio.Task[None] | None = None
+        self.__known: dict[str, _Known] = {}
+        self.__clock = clock.get()
+        self.__context = contextvars.copy_context()
+        self.__background: set[asyncio.Task[Any]] = set()
+        self.__is_closing = False
+        self.__updating = asyncio.Lock()
+        self.__reporting = asyncio.Lock()
 
     async def connect(self) -> None:
         """Connects to the device or the service, as the first part of `start`."""
@@ -116,13 +116,13 @@ class PollingPlugin(Plugin):
             await self.refresh()
             await self.report()
         except BaseException:
-            await self._close()
+            await self.__close()
             raise
-        self._polling = self.run_in_background(self._poll())
+        self.__polling = self.run_in_background(self.__poll())
 
     async def stop(self) -> None:
-        self._polling = None
-        await self._close()
+        self.__polling = None
+        await self.__close()
 
     def run_in_background[T](self, work: Coroutine[Any, Any, T]) -> asyncio.Task[T]:
         """Starts work of the instance and returns at once, so a plain function that a library calls back can use it:
@@ -134,10 +134,10 @@ class PollingPlugin(Plugin):
         `resources`; from then on nothing is started any more. The work belongs to this instance, and so do its log
         lines, also when the callback comes from a socket that several instances share.
         """
-        task = asyncio.create_task(work, context=self._context.copy())
-        self._background.add(task)
-        task.add_done_callback(self._ended, context=self._context)
-        if self._is_closing:
+        task = asyncio.create_task(work, context=self.__context.copy())
+        self.__background.add(task)
+        task.add_done_callback(self.__ended, context=self.__context)
+        if self.__is_closing:
             task.cancel()
         return task
 
@@ -146,22 +146,22 @@ class PollingPlugin(Plugin):
 
         Once the instance closes it does nothing.
         """
-        async with self._updating:
-            if self._is_closing:
+        async with self.__updating:
+            if self.__is_closing:
                 return
             try:
                 await self.refresh()
-                records = self._records()
+                records = self.__records()
             except Exception as error:
-                if not self._is_closing:
-                    await self._fail(error)
+                if not self.__is_closing:
+                    await self.__fail(error)
                 return
-            if self._is_closing:
+            if self.__is_closing:
                 return
             if self.trouble is not None:
                 self.trouble = None
                 _log.info("The devices can be reached again")
-            await self._report(records)
+            await self.__report(records)
 
     async def report(self) -> None:
         """Reports what changed, without a refresh. Call it when a library says that it has new values.
@@ -169,13 +169,13 @@ class PollingPlugin(Plugin):
         While there is `trouble` it does nothing: only a refresh that succeeds brings the devices back. Nor does it do
         anything once the instance closes.
         """
-        if self.trouble is None and not self._is_closing:
-            await self._report(self._records())
+        if self.trouble is None and not self.__is_closing:
+            await self.__report(self.__records())
 
     async def health_get(self, host: Host, request: Empty, /) -> HealthReport:
         if self.trouble is not None:
             return {"status": "Degraded", "message": self.trouble}
-        return {"status": "Unknown" if self._polling is None else "Healthy"}
+        return {"status": "Unknown" if self.__polling is None else "Healthy"}
 
     async def input_command(self, host: Host, request: InputCommandRequest, /) -> None:
         source_id = request["sourceId"]
@@ -187,65 +187,65 @@ class PollingPlugin(Plugin):
         except self.command_errors as error:
             reason = f": {error}" if str(error) else "."
             raise PluginError(f"{device.name} did not take the command{reason}") from error
-        await self._clock.sleep(self.settle_time)
+        await self.__clock.sleep(self.settle_time)
         await self.update()
 
     async def input_resync(self, host: Host, request: Empty, /) -> None:
-        async with self._reporting:
-            for known in list(self._known.values()):
-                await self._tell(await self._describe(known.description), known.state)
+        async with self.__reporting:
+            for known in list(self.__known.values()):
+                await self.__tell(await self.__describe(known.description), known.state)
 
-    async def _close(self) -> None:
-        self._is_closing = True
-        for task in self._background:
+    async def __close(self) -> None:
+        self.__is_closing = True
+        for task in self.__background:
             task.cancel()
-        await asyncio.gather(*self._background, return_exceptions=True)
+        await asyncio.gather(*self.__background, return_exceptions=True)
         await self.resources.aclose()
 
-    def _ended(self, task: asyncio.Task[Any]) -> None:
-        self._background.discard(task)
+    def __ended(self, task: asyncio.Task[Any]) -> None:
+        self.__background.discard(task)
         if not task.cancelled() and (error := task.exception()) is not None:
             _log.error("Work in the background failed", exc_info=error)
 
-    async def _poll(self) -> None:
+    async def __poll(self) -> None:
         while True:
-            await self._clock.sleep(self.interval)
+            await self.__clock.sleep(self.interval)
             try:
                 await self.update()
             except Exception:
                 _log.exception("The devices could not be reported")
 
-    async def _fail(self, error: Exception) -> None:
+    async def __fail(self, error: Exception) -> None:
         is_new = self.trouble is None
         self.trouble = reason_of(error)
         if is_new:
             trace = None if isinstance(error, PluginError) else error
             _log.warning("The devices cannot be reached: %s", self.trouble, exc_info=trace)
-        async with self._reporting:
-            for known in self._known.values():
-                await self._tell(known, None)
+        async with self.__reporting:
+            for known in self.__known.values():
+                await self.__tell(known, None)
 
-    def _records(self) -> list[tuple[TypedDiscoveredDevice, CanonicalDevice]]:
+    def __records(self) -> list[tuple[TypedDiscoveredDevice, CanonicalDevice]]:
         return [(device.description(), device.state()) for device in self.devices]
 
-    async def _report(self, records: list[tuple[TypedDiscoveredDevice, CanonicalDevice]]) -> None:
-        async with self._reporting:
+    async def __report(self, records: list[tuple[TypedDiscoveredDevice, CanonicalDevice]]) -> None:
+        async with self.__reporting:
             for description, state in records:
-                known = self._known.get(description["sourceId"])
+                known = self.__known.get(description["sourceId"])
                 if known is None or known.description != description:
-                    known = await self._describe(description)
-                await self._tell(known, state if state["online"] else None)
-            for source_id in self._known.keys() - {description["sourceId"] for description, _ in records}:
-                await self._tell(self._known[source_id], None)
-                del self._known[source_id]
+                    known = await self.__describe(description)
+                await self.__tell(known, state if state["online"] else None)
+            for source_id in self.__known.keys() - {description["sourceId"] for description, _ in records}:
+                await self.__tell(self.__known[source_id], None)
+                del self.__known[source_id]
 
-    async def _describe(self, description: TypedDiscoveredDevice) -> _Known:
+    async def __describe(self, description: TypedDiscoveredDevice) -> _Known:
         await self.host.device_discovered({"device": description})
-        self._known[description["sourceId"]] = known = _Known(description)
+        self.__known[description["sourceId"]] = known = _Known(description)
         return known
 
-    async def _tell(self, known: _Known, state: CanonicalDevice | None) -> None:
-        now, source_id = self._clock.now(), known.description["sourceId"]
+    async def __tell(self, known: _Known, state: CanonicalDevice | None) -> None:
+        now, source_id = self.__clock.now(), known.description["sourceId"]
         is_due = known.at is None or (state is not None and now - known.at >= _REPEAT_SECONDS)
         if known.state == state and not is_due:
             return
