@@ -112,7 +112,7 @@ wheels = [
 
 [[package]]
 name = "reeve-plugin"
-version = "1.14.1"
+version = "1.15.0"
 source = { directory = "../" }
 
 [package.metadata]
