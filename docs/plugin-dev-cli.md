@@ -127,7 +127,8 @@ the directories in the output of `pack` for the manifest that `pack` wrote, whic
 - the program and the libraries in each directory, with the checks `pack` makes. For a manifest with `builds` the SHA-256
   of the program must be the declared one, and the `reeve-native.json` beside it must be there and name the same
   `pluginTypeId`, `version`, `executable`, `python` and `declared` as the manifest. The code is
-  `preflight_native_build_invalid`.
+  `preflight_native_build_invalid`;
+- for a [plugin in Python](#pack-for-a-plugin-in-python), that `minSdkVersion` is 1.15.0 or newer (`invalid_manifest`).
 
 ### `test`: run the plugin's test project
 
@@ -373,6 +374,39 @@ The manifest `pack` writes keeps these members, without `minSdkVersion`, and add
 ```
 
 An older Reeve that does not know native plugins refuses such a manifest as `invalid_build`.
+
+#### `pack` for a plugin in Python
+
+A plugin in Python is a native plugin whose manifest says in `python` which Python it needs. It has either `versions`, one
+to eight versions in ascending order on which the plugin runs and on no other, or `minimum`, the first version it runs on:
+
+```json
+"executable": "python-plugin",
+"python": { "versions": ["3.14", "3.15"] },
+"minSdkVersion": "1.15.0",
+```
+
+```json
+"python": { "minimum": "3.13" }
+```
+
+The directory of a platform holds the Python packages by the versions they fit:
+
+| Directory | Holds |
+| --- | --- |
+| `packages/` | Packages that fit every version: pure Python and extension modules for the stable ABI (`*.abi3.so`) |
+| `packages-cp314/`, `packages-cp315/` | Packages built for that one version, only with `versions` |
+
+`pack` writes `python` into the `reeve-native.json` of each build, and the signature covers it as a part of the manifest.
+In addition to the refusals for a native plugin, `pack` and `validate` refuse
+
+- a `minSdkVersion` below 1.15.0, the first SDK whose hosts know `python`;
+- a directory `packages-cp3N` for a version that `versions` does not list, and any such directory beside `minimum`;
+- a listed version without its directory when another version has one. A plugin whose packages all fit every version needs
+  none;
+- a file `*.cpython-3N-*.so` outside `packages-cp3N`, so with `minimum` every such file. Use a build of the package for the
+  stable ABI or in pure Python, or list the versions;
+- an ELF file for another architecture below `packages` or `packages-cp3N`.
 
 #### Signing is not optional
 

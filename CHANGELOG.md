@@ -14,6 +14,10 @@ change.
 - The manifest of a native plugin and `reeve-native.json` can say which Python the plugin needs, in the member `python`:
   either `versions`, a list such as `["3.14", "3.15"]`, or `minimum`, a version such as `"3.13"` that includes every later
   one. `PythonRequirement` in `Reeve.PluginPackaging` reads it.
+- `reeve-plugindev pack` writes `python` into `reeve-native.json`. For a manifest with that member `pack` and `validate`
+  require a `minSdkVersion` of at least 1.15.0 and check the Python packages of each build: `packages` for those that fit
+  every version, `packages-cp314` and its kind for those built for one. `PythonBuildCheck` in `Reeve.PluginPackaging` has
+  the rules.
 
 ## 1.14.1 - 2026-12-23
 

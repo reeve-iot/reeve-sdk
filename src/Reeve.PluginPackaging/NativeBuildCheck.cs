@@ -46,6 +46,12 @@ public static class NativeBuildCheck
             .FirstOrDefault(refusal => refusal is not null);
     }
 
+    internal static bool IsForAnotherArchitecture(string path, string runtimeIdentifier)
+    {
+        var start = ElfFile.StartOf(path);
+        return ElfFile.IsElf(start) && !ElfFile.IsFor(start, PlatformOf(runtimeIdentifier).Machine);
+    }
+
     private static Platform PlatformOf(string runtimeIdentifier) => runtimeIdentifier switch
     {
         PluginRuntimeIdentifiers.LinuxX64 => new Platform(62, "/lib64/ld-linux-x86-64.so.2"),
@@ -72,9 +78,7 @@ public static class NativeBuildCheck
 
     private static string? LibraryProblem(string path, Platform platform, IReadOnlyList<string> needed)
     {
-        Span<byte> start = stackalloc byte[64];
-        using (var stream = File.OpenRead(path))
-            start = start[..stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false)];
+        var start = ElfFile.StartOf(path);
         if (!ElfFile.IsElf(start))
             return null;
         if (!ElfFile.IsFor(start, platform.Machine))

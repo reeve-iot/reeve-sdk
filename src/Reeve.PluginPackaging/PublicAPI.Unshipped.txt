@@ -3,6 +3,7 @@ Reeve.PluginPackaging.NativePluginFile.Python.get -> Reeve.PluginPackaging.Pytho
 Reeve.PluginPackaging.NativePluginFile.Python.init -> void
 Reeve.PluginPackaging.PluginManifestDocument.Python.get -> Reeve.PluginPackaging.PythonRequirement?
 Reeve.PluginPackaging.PluginManifestDocument.Python.init -> void
+Reeve.PluginPackaging.PythonBuildCheck
 Reeve.PluginPackaging.PythonRequirement
 Reeve.PluginPackaging.PythonRequirement.<Clone>$() -> Reeve.PluginPackaging.PythonRequirement!
 Reeve.PluginPackaging.PythonRequirement.Equals(Reeve.PluginPackaging.PythonRequirement? other) -> bool
@@ -12,6 +13,9 @@ Reeve.PluginPackaging.PythonRequirement.Versions.get -> System.Collections.Gener
 override Reeve.PluginPackaging.PythonRequirement.Equals(object? obj) -> bool
 override Reeve.PluginPackaging.PythonRequirement.GetHashCode() -> int
 override Reeve.PluginPackaging.PythonRequirement.ToString() -> string!
+static Reeve.PluginPackaging.PythonBuildCheck.FirstSdkVersion.get -> Reeve.PluginPackaging.SemVer
+static Reeve.PluginPackaging.PythonBuildCheck.FloorRefusal(Reeve.PluginPackaging.SemVer floor) -> string?
+static Reeve.PluginPackaging.PythonBuildCheck.Refusal(System.Collections.Generic.IReadOnlyList<Reeve.PluginPackaging.PluginBuildFile!>! files, Reeve.PluginPackaging.PythonRequirement! python, string! runtimeIdentifier) -> string?
 static Reeve.PluginPackaging.PythonRequirement.Read(System.Text.Json.JsonElement root) -> Reeve.PluginPackaging.PythonRequirement?
 static Reeve.PluginPackaging.PythonRequirement.operator !=(Reeve.PluginPackaging.PythonRequirement? left, Reeve.PluginPackaging.PythonRequirement? right) -> bool
 static Reeve.PluginPackaging.PythonRequirement.operator ==(Reeve.PluginPackaging.PythonRequirement? left, Reeve.PluginPackaging.PythonRequirement? right) -> bool
