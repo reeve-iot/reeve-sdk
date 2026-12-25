@@ -22,9 +22,10 @@ refresh, and what its devices are:
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import logging
 from abc import abstractmethod
-from collections.abc import Mapping, Sequence
+from collections.abc import Coroutine, Mapping, Sequence
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -68,6 +69,18 @@ class PollingPlugin(Plugin):
     more goes offline; if it is gone for good, ask for `self.host.device_removed` as well.
     """
 
+    settle_time: float = 0
+    """The seconds between a command and the refresh that follows it, for devices that go on answering with their old
+    state for a moment.
+    """
+
+    command_errors: type[Exception] | tuple[type[Exception], ...] = ()
+    """The exceptions of the library that a command fails with when the device does not take it.
+
+    People read their text after the name of the device. Any other exception, except a `PluginError`, is logged as a
+    mistake of the plugin.
+    """
+
     trouble: str | None = None
     """Why the last refresh failed, or `None`."""
 
@@ -80,6 +93,9 @@ class PollingPlugin(Plugin):
         self._polling: asyncio.Task[None] | None = None
         self._known: dict[str, _Known] = {}
         self._clock = clock.get()
+        self._context = contextvars.copy_context()
+        self._background: set[asyncio.Task[Any]] = set()
+        self._is_closing = False
         self._updating = asyncio.Lock()
         self._reporting = asyncio.Lock()
 
@@ -100,16 +116,30 @@ class PollingPlugin(Plugin):
             await self.refresh()
             await self.report()
         except BaseException:
-            await self.resources.aclose()
+            await self._close()
             raise
-        self._polling = asyncio.create_task(self._poll())
+        self._polling = self.run_in_background(self._poll())
 
     async def stop(self) -> None:
-        if self._polling is not None:
-            self._polling.cancel()
-            await asyncio.wait([self._polling])
-            self._polling = None
-        await self.resources.aclose()
+        self._polling = None
+        await self._close()
+
+    def run_in_background[T](self, work: Coroutine[Any, Any, T]) -> asyncio.Task[T]:
+        """Starts work of the instance and returns at once, so a plain function that a library calls back can use it:
+
+            def pushed(self, state: State) -> None:
+                self.run_in_background(self.report())
+
+        A failure is logged. The stop, or a start that fails, cancels the work and waits for its end before it closes
+        `resources`; from then on nothing is started any more. The work belongs to this instance, and so do its log
+        lines, also when the callback comes from a socket that several instances share.
+        """
+        task = asyncio.create_task(work, context=self._context.copy())
+        self._background.add(task)
+        task.add_done_callback(self._ended, context=self._context)
+        if self._is_closing:
+            task.cancel()
+        return task
 
     async def update(self) -> None:
         """Refreshes and reports now, not after the interval. The failure of a refresh is `trouble` and not raised."""
@@ -143,13 +173,30 @@ class PollingPlugin(Plugin):
         device = next((device for device in self.devices if device.source_id == source_id), None)
         if device is None:
             raise PluginError(f"There is no device '{source_id}'.", "INVALID_OPERATION")
-        await device.command(values_of(request["command"]))
+        try:
+            await device.command(values_of(request["command"]))
+        except self.command_errors as error:
+            reason = f": {error}" if str(error) else "."
+            raise PluginError(f"{device.name} did not take the command{reason}") from error
+        await self._clock.sleep(self.settle_time)
         await self.update()
 
     async def input_resync(self, host: Host, request: Empty, /) -> None:
         async with self._reporting:
             for known in list(self._known.values()):
                 await self._tell(await self._describe(known.description), known.state)
+
+    async def _close(self) -> None:
+        self._is_closing = True
+        for task in self._background:
+            task.cancel()
+        await asyncio.gather(*self._background, return_exceptions=True)
+        await self.resources.aclose()
+
+    def _ended(self, task: asyncio.Task[Any]) -> None:
+        self._background.discard(task)
+        if not task.cancelled() and (error := task.exception()) is not None:
+            _log.error("Work in the background failed", exc_info=error)
 
     async def _poll(self) -> None:
         while True:

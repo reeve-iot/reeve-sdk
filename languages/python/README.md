@@ -136,11 +136,19 @@ class Lamps(PollingPlugin):
 - **Reports.** A state is reported when it changed, and otherwise every five minutes. A device whose state has `online`
   false goes offline by itself. `input.resync` describes and reports all of them again.
 - **Commands.** `Device.command` gets a Python value for each key. A refresh follows, so the result shows at once.
-  `channel_of("switch.channels[1].isOn")` is `("switch.channels[].isOn", 1)`.
+  `channel_of("switch.channels[1].isOn")` is `("switch.channels[].isOn", 1)`. For a device that goes on answering with its
+  old state for a moment, `settle_time = 0.5` puts half a second before that refresh.
+- **Errors of the library in a command.** With `command_errors = BridgeError`, or a tuple of classes, such a command fails with
+  a text for people, "Hall did not take the command: " and the text of the exception. Any other exception, except a
+  `reeve.PluginError`, is logged with its traceback as a mistake of the plugin.
 - **Devices that come and go.** Set `self.devices` in `refresh`. One that is missing goes offline.
 - **Closing.** What is in `self.resources`, an `AsyncExitStack`, is closed by the stop and by a start that fails.
-- **Libraries that push.** Call `await self.report()` when there are new values and `await self.update()` when the
-  connection changed. Let `refresh` raise while there is no connection.
+- **Libraries that push.** Call `self.report()` when there are new values and `self.update()` when the connection changed. Let
+  `refresh` raise while there is no connection. Both are awaited; a plain function that the library calls back starts them
+  with `self.run_in_background(self.report())`.
+- **Work in the background.** `run_in_background` also takes a loop that listens to the device. A failure is logged, and the
+  stop, or a start that fails, cancels the work and waits for its end before it closes `self.resources`. When instances share a
+  socket, a callback can run as the instance that opened it, and what `run_in_background` starts still belongs to its own.
 
 `reeve.devices` works without `reeve.polling` too: `values_of(request["command"])` gives the values of a command.
 
@@ -251,7 +259,7 @@ of the library hides where the library behaves differently.
 | See what it reported | `harness.devices`, `harness.states` and `harness.online` by source id, `harness.asked("device.event")` for the requests of any operation |
 | Answer what it asks | `harness.answer("cache.get", {"value": "on"})`, with a record, a `reeve.HostError`, or a function that gets the request and returns or raises one |
 | Wait for what it does by itself | `await harness.until(lambda: harness.states["lamp"]["isOn"])` |
-| Let time pass for `reeve.polling` | `await harness.advance(300)`. It returns when the refreshes of that time are done; without it none happens after the start |
+| Let time pass for `reeve.polling` | `await harness.advance(300)`. It returns when the refreshes of that time are done; without it none happens after the start, except the one that follows a command. A `settle_time` takes no real time |
 | Give a call up, as Reeve does | cancel the task that waits for it |
 
 - A failure of the plugin is a `reeve.PluginError` with the code, message and details that Reeve would get. The exception

@@ -37,6 +37,12 @@ class ManualClock(Clock):
         finally:
             self._sleeping.pop(task, None)
 
+    async def finish(self, task: asyncio.Task[object]) -> None:
+        while not task.done():
+            await self._rest(task)
+            if task in self._sleeping:
+                await self.advance(self._sleeping[task].until - self._now)
+
     async def advance(self, seconds: float) -> None:
         until = self._now + seconds
         while task := self._next(until):
@@ -44,7 +50,7 @@ class ManualClock(Clock):
             self._now = sleep.until
             sleep.end.set_result(None)
             await self._rest(task)
-        self._now = until
+        self._now = max(self._now, until)
 
     def _next(self, until: float) -> asyncio.Task[object] | None:
         due = [task for task, sleep in self._sleeping.items() if sleep.until <= until]

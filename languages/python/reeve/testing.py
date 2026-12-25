@@ -120,6 +120,8 @@ class Harness:
 
         They refresh as often as they would in that time, and are done with it when this returns. Nothing else goes by
         this clock, such as `asyncio.sleep` or the time limits of a library.
+
+        Only a command to a plugin with a `settle_time` moves it on by itself, by that time.
         """
         await self._reeve.advance(seconds)
 
@@ -296,10 +298,11 @@ class _Reeve:
         context.run(clock.set, self._clock)
         task = asyncio.create_task(work, name=name, context=context)
         try:
-            await asyncio.wait([task], timeout=self._patience)
-            if not task.done():
-                raise AssertionError(f"The plugin did not answer '{name}' within {self._patience:g} s.")
+            async with asyncio.timeout(self._patience):
+                await self._clock.finish(task)
             return answer_of(name, task)
+        except TimeoutError:
+            raise AssertionError(f"The plugin did not answer '{name}' within {self._patience:g} s.") from None
         finally:
             if not task.done():
                 task.cancel()
