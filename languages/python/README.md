@@ -18,9 +18,18 @@ The plugin runs in a pool whose setting Python gives it such a version.
 
 ## How a plugin behaves
 
-- **Operations.** A plugin answers the methods of its class that are marked with `reeve.operation("health.get")`. Each gets
-  the `Host` of the call and the request, a dictionary, and returns the answer or `None` for an empty one. Operations that
-  Reeve asks without an instance, such as `block.execute` or `config_flow.start`, are class methods.
+- **Operations of the plugin.** `reeve.Plugin` has a method for each, `health_get` for `health.get`. A plugin answers those
+  that its class overrides. Each gets the `Host` of the call and the request, and returns the answer or `None` for an
+  empty one. Operations that Reeve asks without an instance, such as `block_execute` or `config_flow_start`, are class
+  methods. So are `repair_flow_start` and `repair_flow_submit`, which get the instance, or `None` when it does not run,
+  before the `Host`.
+- **Operations of Reeve.** `Host` has a method for each, `await self.host.device_state({...})` for `device.state`.
+- **Records.** Requests and answers are dictionaries with the members of the JSON. `reeve.records` has their types, so a
+  type checker finds a wrong name or a missing member. A newer Reeve can send members and values that the types do not
+  list: pass over what the plugin does not know. A plugin that has `from __future__ import annotations` can import the
+  types below `if TYPE_CHECKING:`, which saves a little time and memory at the start.
+- **Newer operations.** `reeve.operation("name")` marks a method that answers an operation this package does not have yet,
+  and `host.call("name", request)` asks for one.
 - **One event loop.** All of it runs on one asyncio event loop, so a call that blocks holds up every instance of the
   plugin; use `asyncio.to_thread` for one. A call that Reeve gives up is cancelled as an asyncio task.
 - **Life.** The instance is made when it is started or first asked, so a failure in `__init__` fails the start with its
@@ -38,3 +47,6 @@ The plugin runs in a pool whose setting Python gives it such a version.
 
 `ruff check .`, `ruff format --check .`, `pyright` and `pytest` run in this directory. The tests need a C compiler: they
 start plugins against a small library that plays `libreeve.so.1`.
+
+`reeve/records.py` and `reeve/operations.py` are generated from `operations.json`. After a change to it run
+`python codegen generate` and commit the result; `python codegen check` says whether they are up to date.

@@ -11,7 +11,7 @@ from typing import NamedTuple
 import pytest
 
 PYTHON = Path(__file__).parents[1]
-INCLUDE = PYTHON.parents[1] / "native" / "include"
+NATIVE = PYTHON.parents[1] / "native"
 FIELD, RECORD = "\x1f", "\x1e"
 PATIENCE = 20
 
@@ -97,7 +97,7 @@ def library(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def compile_c(source: str, output: Path, *options: str) -> None:
-    flags = ["-std=gnu17", "-Wall", "-Wextra", "-Werror", f"-I{INCLUDE}"]
+    flags = ["-std=gnu17", "-Wall", "-Wextra", "-Werror", f"-I{NATIVE / 'include'}"]
     subprocess.run(["cc", *flags, *options, "-o", output, PYTHON / "tests" / source], check=True)
 
 

@@ -2,9 +2,10 @@ import asyncio
 import logging
 import math
 from collections.abc import Mapping
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Self
 
 import reeve
+from reeve.records import ConfigFlowStep, NativePluginFacts, RepairFlowStartRequest
 
 type Request = Mapping[str, Any]
 
@@ -25,7 +26,7 @@ class Device(reeve.Plugin):
 
 
 class Lamp(Device):
-    facts: ClassVar[Mapping[str, object]] = {"discoveryProviderType": "lamp"}
+    facts: ClassVar[NativePluginFacts] = {"discoveryProviderType": "lamp"}
     made = 0
 
     def __init__(self, host: reeve.Host, configuration: Mapping[str, Any]) -> None:
@@ -90,9 +91,16 @@ class Lamp(Device):
 
         begin(asyncio.create_task(fail()))
 
-    @reeve.operation("repair_flow.start")
-    async def repair(self, host: reeve.Host, request: Request) -> object:
-        return {"id": "repair"}
+    @reeve.operation("alert.deliver")
+    async def deliver(self, host: reeve.Host, request: Request) -> None:
+        raise NotImplementedError
+
+    @classmethod
+    async def repair_flow_start(
+        cls, instance: Self | None, host: reeve.Host, request: RepairFlowStartRequest
+    ) -> ConfigFlowStep:
+        address = "nowhere" if instance is None else instance.configuration["address"]
+        return {"id": request["repairFlowId"], "title": address, "mode": "Form"}
 
     @classmethod
     @reeve.operation("block.execute")

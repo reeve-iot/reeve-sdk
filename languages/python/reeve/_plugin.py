@@ -1,23 +1,29 @@
+from __future__ import annotations
+
 from collections.abc import Mapping
 from inspect import getattr_static
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from ._host import Host
 from ._operation import name_of
+from .operations import PluginOperations
+
+if TYPE_CHECKING:
+    from .records import NativePluginFacts
 
 
-class Plugin:
+class Plugin(PluginOperations):
     """One configured instance of the plugin.
 
     `host` is Reeve as this instance sees it. `configuration` has every field the manifest declares: an `int` for an
     `Integer`, a `bool` for a `Boolean` and text for the others, or `None` for a field that was left empty.
 
-    The operations the plugin answers are the methods marked with `operation`. Reeve can ask them as soon as the
-    instance is made, also before `start` is done and after `stop`.
+    The operations the plugin answers are the methods it overrides, `health_get` for `health.get`, and those it marks
+    with `operation`. Reeve can ask them as soon as the instance is made, also before `start` is done and after `stop`.
     """
 
-    facts: ClassVar[Mapping[str, object]] = {}
-    """What the plugin says about itself besides its operations, a `NativePluginFacts`."""
+    facts: ClassVar[NativePluginFacts] = {}
+    """What the plugin says about itself besides its operations."""
 
     def __init__(self, host: Host, configuration: Mapping[str, Any]) -> None:
         self.host = host

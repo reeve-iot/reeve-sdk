@@ -1,7 +1,5 @@
-from collections.abc import Mapping
-from typing import Any
-
 import reeve
+from reeve.records import DiscoveredLightDevice, Empty, HealthReport, InputCommandRequest, LightDevice
 
 SOURCE = "example-lamp"
 
@@ -10,36 +8,36 @@ class Lamp(reeve.Plugin):
     is_on = False
 
     async def start(self) -> None:
-        device = {
+        device: DiscoveredLightDevice = {
             "deviceKind": "light",
             "sourceId": SOURCE,
             "friendlyName": self.configuration["name"],
             "state": {"stateKey": "on", "displayName": "Power", "isControllable": True},
         }
-        await self.host.call("device.discovered", {"device": device})
+        await self.host.device_discovered({"device": device})
         await self.report()
 
-    @reeve.operation("health.get")
-    async def health(self, host: reeve.Host, request: Mapping[str, Any]) -> Mapping[str, Any]:
+    async def health_get(self, host: reeve.Host, request: Empty) -> HealthReport:
         return {"status": "Healthy", "message": "The lamp is ready."}
 
-    @reeve.operation("input.command")
-    async def command(self, host: reeve.Host, request: Mapping[str, Any]) -> None:
+    async def input_command(self, host: reeve.Host, request: InputCommandRequest) -> None:
         for value in request["command"]["values"]:
-            if value["key"] != "light.isOn":
-                raise reeve.PluginError(f"{value['key']} cannot be set", "NOT_SUPPORTED")
-            self.is_on = value["boolValue"]
+            match value:
+                case {"key": "light.isOn", "boolValue": bool(is_on)}:
+                    self.is_on = is_on
+                case _:
+                    raise reeve.PluginError(f"{value['key']} cannot be set", "NOT_SUPPORTED")
         await self.report()
 
     async def report(self) -> None:
-        state = {
+        state: LightDevice = {
             "type": "Light",
             "sourceId": SOURCE,
             "friendlyName": self.configuration["name"],
             "online": True,
             "isOn": self.is_on,
         }
-        await self.host.call("device.state", {"sourceId": SOURCE, "state": state})
+        await self.host.device_state({"sourceId": SOURCE, "state": state})
 
 
 if __name__ == "__main__":

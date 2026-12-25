@@ -19,6 +19,7 @@ from ._host import Host
 from ._library import OK, Call, Create, Destroy, Library, StartOrStop, Table, json_of, text_of
 from ._logging import current_host, log, log_to_host
 from ._plugin import Plugin, operations_of
+from .operations import WITH_OR_WITHOUT_INSTANCE
 
 _BUILD_FILE = "reeve-native.json"
 _WAIT_MS = 200
@@ -173,13 +174,16 @@ class _Callbacks:
         self._watch(self._begin(name, host if instance is None else instance.handle, reply, answer), host)
 
     async def _answer(self, instance: _Instance | None, host: Host, operation: str, request: bytes | None) -> object:
-        handler = getattr(self._plugin if instance is None else instance.plugin, self._operations[operation])
-        if instance is None and not ismethod(handler):
+        plugin = None if instance is None else instance.plugin
+        handler = getattr(self._plugin if plugin is None else plugin, self._operations[operation])
+        if plugin is None and not ismethod(handler):
             raise PluginError(f"'{operation}' needs an instance.", "INVALID_STATE")
         try:
             content = json.loads(request or b"{}")
         except ValueError as error:
             raise PluginError(f"The request of '{operation}' is not JSON: {error}", "INVALID_JSON") from error
+        if operation in WITH_OR_WITHOUT_INSTANCE:
+            return await handler(plugin, host, content)
         return await handler(host, content)
 
     def _host(self, handle: int) -> Host:

@@ -34,7 +34,7 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.pyright]
-include = ["reeve", "tests", "example"]
+include = ["codegen", "reeve", "tests", "example"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 

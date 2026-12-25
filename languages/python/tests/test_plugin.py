@@ -5,6 +5,7 @@ import pytest
 from conftest import Pool
 
 EVERY_OPERATION = {
+    "alert.deliver",
     "alert.subscribe",
     "block.execute",
     "config_flow.ended",
@@ -108,11 +109,16 @@ def test_an_operation_of_the_type_is_answered(pool: Pool) -> None:
 
 
 def test_an_operation_that_needs_an_instance_says_so(pool: Pool) -> None:
-    pool.call("repair", "", "repair_flow.start")
-    assert pool.wait("fail", "repair")[2:4] == ("INVALID_STATE", "'repair_flow.start' needs an instance.")
+    pool.call("alert", "", "alert.deliver")
+    assert pool.wait("fail", "alert")[2:4] == ("INVALID_STATE", "'alert.deliver' needs an instance.")
+
+
+def test_a_repair_flow_gets_the_instance_that_runs(pool: Pool) -> None:
+    pool.call("without", "", "repair_flow.start", '{"repairFlowId": "address"}')
+    assert json.loads(pool.wait("ok", "without").first)["title"] == "nowhere"
     pool.create()
-    pool.call("again", "1", "repair_flow.start")
-    assert json.loads(pool.wait("ok", "again").first) == {"id": "repair"}
+    pool.call("with", "1", "repair_flow.start", '{"repairFlowId": "address"}')
+    assert json.loads(pool.wait("ok", "with").first)["title"] == "192.0.2.1"
 
 
 def test_a_call_that_is_given_up_ends_its_task(pool: Pool) -> None:
