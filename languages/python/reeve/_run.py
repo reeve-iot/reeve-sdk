@@ -8,18 +8,17 @@ import sys
 import threading
 from collections.abc import Coroutine, Mapping
 from ctypes import c_char_p
-from functools import cached_property, partial
-from inspect import ismethod
+from functools import partial
 from pathlib import Path
-from typing import Any, NoReturn
+from typing import Any, NamedTuple, NoReturn
 
-from ._configuration import declared_fields, typed
-from ._errors import FAILED, HostError, PluginError
+from ._configuration import declared_fields
+from ._dispatch import Dispatcher, Instance, answer_of
+from ._errors import HostError, PluginError
 from ._host import Host
 from ._library import OK, Call, Create, Destroy, Library, StartOrStop, Table, json_of, text_of
-from ._logging import current_host, log, log_to_host
-from ._plugin import Plugin, operations_of
-from .operations import WITH_OR_WITHOUT_INSTANCE
+from ._logging import current_host, log_to_host
+from ._plugin import Plugin
 
 _BUILD_FILE = "reeve-native.json"
 _WAIT_MS = 200
@@ -57,25 +56,9 @@ async def _serve(plugin: type[Plugin], build: Mapping[str, Any]) -> HostError | 
     return await ended
 
 
-class _Instance:
-    def __init__(
-        self, handle: int, host: Host, plugin: type[Plugin], configuration: bytes, fields: Mapping[str, str]
-    ) -> None:
-        self.handle = handle
-        self._host = host
-        self._type = plugin
-        self._configuration = configuration
-        self._fields = fields
-
-    @cached_property
-    def plugin(self) -> Plugin:
-        return self._type(self._host, typed(json.loads(self._configuration), self._fields))
-
-    async def start(self) -> None:
-        await self.plugin.start()
-
-    async def stop(self) -> None:
-        await self.plugin.stop()
+class _Created(NamedTuple):
+    handle: int
+    instance: Instance
 
 
 class _Work:
@@ -102,23 +85,12 @@ class _Work:
 
     def _finish(self, task: asyncio.Task[object]) -> None:
         try:
-            result = task.result()
-            answer = None if result is None else json_of(result)
-        except asyncio.CancelledError:
-            self._fail("The call was given up.", "CANCELLED")
-        except (PluginError, HostError) as error:
-            log.debug("%s failed", self._name, exc_info=error)
-            self._fail(error.message, error.code, error.details)
-        except Exception as error:
-            log.error("%s failed", self._name, exc_info=error)
-            kind, text = type(error).__name__, str(error)
-            self._fail(f"{kind}: {text}" if text else kind)
+            answer = answer_of(self._name, task)
+        except PluginError as error:
+            self._library.reply_fail(self._reply, error.code, error.message, error.details)
         else:
             self._library.reply_ok(self._reply, answer)
         self.finished = True
-
-    def _fail(self, message: str, code: str = FAILED, details: Mapping[str, object] | None = None) -> None:
-        self._library.reply_fail(self._reply, code, message, details)
 
 
 class _Callbacks:
@@ -127,19 +99,18 @@ class _Callbacks:
     ) -> None:
         self._library = library
         self._loop = loop
-        self._plugin = plugin
-        self._fields = fields
-        self._operations = operations_of(plugin)
-        self._instances: dict[int, _Instance] = {}
+        self._facts = plugin.facts
+        self._dispatcher = Dispatcher(plugin, fields)
+        self._created: dict[int, _Created] = {}
         self._keys = itertools.count(1)
 
     def table(self, plugin_type_id: str) -> Table:
-        names = [text_of(name) for name in self._operations]
+        names = [text_of(name) for name in self._dispatcher.operations]
         return Table(
             struct_size=ctypes.sizeof(Table),
             plugin_type_id=text_of(plugin_type_id),
             operations=(c_char_p * (len(names) + 1))(*names, None),
-            facts_json=json_of(self._plugin.facts) if self._plugin.facts else None,
+            facts_json=json_of(self._facts) if self._facts else None,
             create=Create(self._create),
             start=StartOrStop(self._start),
             stop=StartOrStop(self._stop),
@@ -149,42 +120,28 @@ class _Callbacks:
 
     def _create(self, _user: int | None, host: int, configuration: bytes, instance: Any) -> int:
         key = next(self._keys)
-        self._instances[key] = _Instance(host, self._host(host), self._plugin, configuration, self._fields)
+        self._created[key] = _Created(host, self._dispatcher.create(self._host(host), configuration))
         instance[0] = key
         return OK
 
     def _start(self, key: int, reply: int) -> None:
-        instance = self._instances[key]
-        work = self._begin("start", instance.handle, reply, instance.start())
-        self._watch(work, instance.handle)
+        host, instance = self._created[key]
+        self._watch(self._begin("start", host, reply, instance.start()), host)
 
     def _stop(self, key: int, reply: int) -> None:
-        instance = self._instances[key]
-        self._begin("stop", instance.handle, reply, instance.stop())
+        host, instance = self._created[key]
+        self._begin("stop", host, reply, instance.stop())
 
     def _destroy(self, key: int) -> None:
-        self._loop.call_soon_threadsafe(self._instances.pop, key)
+        self._loop.call_soon_threadsafe(self._created.pop, key)
 
     def _call(
         self, _user: int | None, key: int | None, host: int, operation: bytes, request: bytes | None, reply: int
     ) -> None:
         name = operation.decode()
-        instance = None if key is None else self._instances[key]
-        answer = self._answer(instance, self._host(host), name, request)
-        self._watch(self._begin(name, host if instance is None else instance.handle, reply, answer), host)
-
-    async def _answer(self, instance: _Instance | None, host: Host, operation: str, request: bytes | None) -> object:
-        plugin = None if instance is None else instance.plugin
-        handler = getattr(self._plugin if plugin is None else plugin, self._operations[operation])
-        if plugin is None and not ismethod(handler):
-            raise PluginError(f"'{operation}' needs an instance.", "INVALID_STATE")
-        try:
-            content = json.loads(request or b"{}")
-        except ValueError as error:
-            raise PluginError(f"The request of '{operation}' is not JSON: {error}", "INVALID_JSON") from error
-        if operation in WITH_OR_WITHOUT_INSTANCE:
-            return await handler(plugin, host, content)
-        return await handler(host, content)
+        log_host, instance = (host, None) if key is None else self._created[key]
+        answer = self._dispatcher.answer(instance, self._host(host), name, request)
+        self._watch(self._begin(name, log_host, reply, answer), host)
 
     def _host(self, handle: int) -> Host:
         return Host(partial(self._library.ask, handle))
