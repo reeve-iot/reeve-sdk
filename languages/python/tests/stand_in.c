@@ -132,6 +132,10 @@ static void *obey(void *argument) {
   return NULL;
 }
 
+const char *reeve_sdk_version(void) {
+  return "0.0.0";
+}
+
 int32_t reeve_run(const reeve_plugin *given, int argc, char **argv) {
   plugin = given;
   events = fdopen(atoi(getenv("STAND_IN_EVENTS")), "w");

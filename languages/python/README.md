@@ -100,6 +100,10 @@ The operations and their JSON are the ones of [`operations.json`](../../native/o
   and `host.call("name", request)` asks for one.
 - **One event loop.** All of it runs on one asyncio event loop, so a call that blocks holds up every instance of the
   plugin; use `asyncio.to_thread` for one. A call that Reeve gives up is cancelled as an asyncio task.
+- **Processes.** `sys.executable` is a Python with the packages of the plugin, so `subprocess.run([sys.executable, "-c", ...])`
+  and `ProcessPoolExecutor` work. Before Python 3.14 a pool of processes needs
+  `mp_context=multiprocessing.get_context("spawn")`: the default there copies the running plugin with the locks its threads
+  hold.
 - **Life.** The instance is made when it is started or first asked, so a failure in `__init__` fails the start with its
   text. Calls can come before `start` is done and after `stop`.
 - **Configuration.** `self.configuration` has every field the manifest declares: an `int` for an `Integer`, a `bool` for a

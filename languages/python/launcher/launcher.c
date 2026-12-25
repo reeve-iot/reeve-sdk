@@ -66,7 +66,6 @@ static void find_packages(const char *build, const char *minor, char *path, size
 }
 
 int main(int count, char **values) {
-  (void)count;
   const char *home = getenv(HOME_VARIABLE);
   if (home == NULL) {
     fail(HOME_VARIABLE " is not set", "the plugin needs a Reeve that runs Python plugins and a manifest with \"python\"");
@@ -102,6 +101,6 @@ int main(int count, char **values) {
   setenv("PYTHONPATH", packages, 1);
   setenv("PYTHONDONTWRITEBYTECODE", "1", 1);
   setenv("PYTHONUNBUFFERED", "1", 1);
-  char *arguments[] = {values[0], "-s", script, NULL};
-  return run(3, arguments);
+  char *start[] = {values[0], "-s", script, NULL};
+  return count > 1 ? run(count, values) : run(3, start);
 }

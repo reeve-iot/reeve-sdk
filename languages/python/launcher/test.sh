@@ -68,16 +68,16 @@ run() {
   local home="$1" build="$2"
   status=0
   env -u PYTHONHOME -u PYTHONPATH LD_LIBRARY_PATH="$work/host" REEVE_PYTHON_HOME="$home" \
-    "$build/python-plugin" > "$work/output" 2> "$work/errors" || status=$?
+    timeout 60 "$build/python-plugin" "${@:3}" > "$work/output" 2> "$work/errors" || status=$?
 }
 
 starts_with_path() {
-  local build="$1" path="$2"
-  run "$home" "$build"
+  local build="$1" path="$2" arguments=("${@:3}")
+  run "$home" "$build" "${arguments[@]}"
+  [[ ${#arguments[@]} -gt 0 ]] || arguments=(-s "$build/main.py")
   [[ "$status" == 7 ]] || fail "the launcher ended with $status instead of the 7 of the interpreter: $(cat "$work/errors")"
   diff - "$work/output" <<END || fail "the interpreter was started in another way"
-argument -s
-argument $build/main.py
+$(printf 'argument %s\n' "${arguments[@]}")
 PYTHONHOME $home
 PYTHONPATH $path
 PYTHONDONTWRITEBYTECODE 1
@@ -100,6 +100,9 @@ cc -std=c17 -Wall -Wextra -Werror -shared -fPIC -o "$home/lib/libpython3.14.so.1
 build="$(new_build one-version packages)"
 starts_with_path "$build" "$build/packages"
 echo "PASS: the launcher starts main.py with packages on the path"
+
+starts_with_path "$build" "$build/packages" -c "print('a b')" --more ""
+echo "PASS: with arguments the launcher is the interpreter"
 
 build="$(new_build several-versions packages packages-cp313 packages-cp314 packages-cp315)"
 starts_with_path "$build" "$build/packages-cp314:$build/packages"
@@ -138,6 +141,7 @@ echo 'origin = "packages"' | tee "$build/packages/pure.py" > "$build/packages/bo
 echo "origin = \"$own\"" > "$build/$own/both.py"
 cat > "$build/main.py" <<'END'
 import ctypes
+import subprocess
 import sys
 
 import both
@@ -145,9 +149,53 @@ import pure
 
 ctypes.CDLL("libreeve.so.1").reeve_sdk_version
 print(f"{sys.version_info.major}.{sys.version_info.minor}", sys.prefix, pure.origin, both.origin)
+subprocess.run([sys.executable, "-c", "import both, sys; print(sys.argv[1:], both.origin)", "child"], check=True)
 sys.exit(3)
 END
 run "$real_home" "$build"
 [[ "$status" == 3 ]] || fail "Python $real_version ended with $status instead of the 3 of main.py: $(cat "$work/errors")"
-diff - "$work/output" <<< "$real_version $real_home packages $own" || fail "Python $real_version ran main.py in another way"
-echo "PASS: Python $real_version runs main.py with the packages of its version first"
+diff - "$work/output" <<END || fail "Python $real_version ran main.py in another way"
+$real_version $real_home packages $own
+['child'] $own
+END
+echo "PASS: Python $real_version runs main.py, and a child Python, with the packages of its version first"
+
+cc -std=gnu17 -Wall -Wextra -Werror -shared -fPIC -pthread -Wl,-soname,libreeve.so.1 -I "$launcher/../../../native/include" \
+  -o "$work/host/libreeve.so.1" "$launcher/../tests/stand_in.c"
+build="$(new_build workers packages)"
+cp -r "$launcher/../reeve" "$build/packages/"
+echo '{"pluginTypeId": "workers", "declared": {"factory": null, "parts": {}}}' > "$build/reeve-native.json"
+cat > "$build/main.py" <<'END'
+import asyncio
+import multiprocessing
+from concurrent.futures import ProcessPoolExecutor
+
+import reeve
+
+
+def square(number):
+    return number * number
+
+
+class Workers(reeve.Plugin):
+    @classmethod
+    async def block_execute(cls, host, request):
+        outputs = {}
+        for method in ("spawn", "forkserver"):
+            with ProcessPoolExecutor(1, multiprocessing.get_context(method)) as workers:
+                outputs[method] = await asyncio.get_running_loop().run_in_executor(workers, square, 7)
+        return {"outputs": outputs}
+
+
+if __name__ == "__main__":
+    reeve.run(Workers)
+END
+mkfifo "$work/events"
+{
+  printf 'work\x1f\x1fblock.execute\x1f{}\x1e'
+  while IFS= read -r -d $'\x1e' event && [[ "$event" != ok* && "$event" != fail* ]]; do :; done
+  tr '\037' ' ' <<< "$event" > "$work/answer"
+} < "$work/events" | STAND_IN_EVENTS=3 run "$real_home" "$build" 3> "$work/events"
+grep -qF '{"outputs": {"spawn": 49, "forkserver": 49}}' "$work/answer" ||
+  fail "the processes that a plugin starts did not work: $(cat "$work/answer" "$work/errors")"
+echo "PASS: a plugin on Python $real_version has work done in processes of its own"
