@@ -1,0 +1,32 @@
+from collections.abc import Mapping
+from typing import Any
+
+FAILED = "FAILED"
+
+
+class PluginError(Exception):
+    """A failure the plugin answers with: a message for people and a code for programs.
+
+    `code` is one of `errorCodes` in `native/operations.json` or one of the plugin's own, in capitals. `details` is an
+    object with more about the failure, such as the `BlockFailureDetails` of a failed block.
+    """
+
+    def __init__(self, message: str, code: str = FAILED, details: Mapping[str, object] | None = None) -> None:
+        super().__init__(message)
+        self.message = message
+        self.code = code
+        self.details = details
+
+
+class HostError(Exception):
+    """Reeve refused or failed what the plugin asked.
+
+    `code` is one of `errorCodes` in `native/operations.json`; `details` is there for failures that have more to say.
+    A handler that lets it out fails with the same code, message and details.
+    """
+
+    def __init__(self, message: str, code: str = FAILED, details: Mapping[str, Any] | None = None) -> None:
+        super().__init__(message)
+        self.message = message
+        self.code = code
+        self.details = details

@@ -1,0 +1,46 @@
+[project]
+name = "reeve-plugin"
+version = "1.14.1"
+description = "Write Reeve plugins in Python"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["reeve", "smart-home", "plugin", "asyncio"]
+classifiers = [
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Home Automation",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/reeve-iot/reeve-sdk"
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pyright", "pytest>=9", "ruff"]
+
+[tool.uv.build-backend]
+module-name = "reeve"
+module-root = ""
+
+[tool.pytest.ini_options]
+filterwarnings = ["error"]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.pyright]
+include = ["reeve", "tests", "example"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "E", "F", "I", "RUF", "SIM", "UP", "W"]

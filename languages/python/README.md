@@ -14,6 +14,27 @@ The build of a plugin holds:
 | `main.py` | The plugin. It ends with `reeve.run(...)` |
 | `packages/` | The package `reeve` and everything else the plugin imports |
 
-The plugin runs in a pool whose setting Python gives it such a version. All callbacks run on one event loop, so a call
-that blocks holds up every instance of the plugin; use `asyncio.to_thread` for one. What the plugin prints or logs is in
-the log of the pool.
+The plugin runs in a pool whose setting Python gives it such a version.
+
+## How a plugin behaves
+
+- **Operations.** A plugin answers the methods of its class that are marked with `reeve.operation("health.get")`. Each gets
+  the `Host` of the call and the request, a dictionary, and returns the answer or `None` for an empty one. Operations that
+  Reeve asks without an instance, such as `block.execute` or `config_flow.start`, are class methods.
+- **One event loop.** All of it runs on one asyncio event loop, so a call that blocks holds up every instance of the
+  plugin; use `asyncio.to_thread` for one. A call that Reeve gives up is cancelled as an asyncio task.
+- **Life.** The instance is made when it is started or first asked, so a failure in `__init__` fails the start with its
+  text. Calls can come before `start` is done and after `stop`.
+- **Configuration.** `self.configuration` has every field the manifest declares: an `int` for an `Integer`, a `bool` for a
+  `Boolean`, text for the others, and `None` for a field that was left empty.
+- **Failures.** `reeve.PluginError(message, code, details)` is an answer for people and programs. Any other exception is
+  the code `FAILED` with the type and the text of the exception, and a traceback in the log. `reeve.HostError` has the
+  code, the message and the details of what Reeve refused; a method that lets it out fails with the same ones.
+- **Log.** Use `logging`. A line has the level and the instance it was written for, whose log level applies. Tasks and
+  `asyncio.to_thread` keep the instance; a thread that a library starts by itself does not. Such lines, and what the
+  plugin prints, are in the log of the pool, which leaves lines out when there are many.
+
+## Work on the package
+
+`ruff check .`, `ruff format --check .`, `pyright` and `pytest` run in this directory. The tests need a C compiler: they
+start plugins against a small library that plays `libreeve.so.1`.
