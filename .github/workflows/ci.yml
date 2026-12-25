@@ -392,16 +392,16 @@ jobs:
             test "$(sed -n 's/^version = "\(.*\)"$/\1/p' "$project")" = "$version"
           done
       - name: The generated part of the package is up to date
-        run: uv run --locked python codegen check
+        run: uv run --locked --no-build python codegen check
       - name: Lint and check the types of both packages
         run: |
           set -euo pipefail
           for project in . dev; do
             (
               cd "$project"
-              uv run --locked ruff check .
-              uv run --locked ruff format --check .
-              uv run --locked pyright
+              uv run --locked --no-build ruff check .
+              uv run --locked --no-build ruff format --check .
+              uv run --locked --no-build pyright
             )
           done
       - name: Test both packages on every Python they support
@@ -410,14 +410,16 @@ jobs:
           for project in . dev; do
             for python in 3.12 3.13 3.14 3.15; do
               echo "::group::$project on Python $python"
-              (cd "$project" && uv run --locked --isolated --python "$python" pytest)
+              (cd "$project" && uv run --locked --no-build --isolated --python "$python" pytest)
               echo "::endgroup::"
             done
           done
       - name: The launcher starts plugins, and is built for both platforms
         run: |
           set -euo pipefail
-          launcher/test.sh "$(uv run --no-project --managed-python --python 3.15 python -c 'import sys; print(sys.base_prefix)')"
+          uv python install 3.15
+          python="$(uv python find --no-project --managed-python 3.15)"
+          launcher/test.sh "${python%/bin/*}"
       - name: Build the wheels
         run: |
           set -euo pipefail
@@ -431,27 +433,28 @@ jobs:
         working-directory: languages/python/example
         run: |
           set -euo pipefail
+          uv sync --locked --no-build --no-install-package reeve-plugin
           uv run --locked ruff check .
           uv run --locked ruff format --check .
           uv run --locked pyright
           for python in 3.12 3.13 3.14 3.15; do
             uv run --locked --isolated --python "$python" pytest
           done
-          uvx --from "$RUNNER_TEMP"/wheels/reeve_plugin_dev-*.whl reeve-python build --out "$RUNNER_TEMP/example"
+          uvx --no-build --from "$RUNNER_TEMP"/wheels/reeve_plugin_dev-*.whl reeve-python build --out "$RUNNER_TEMP/example"
           dotnet run --project ../../../src/Reeve.PluginDev -c Release -- pack \
             --build linux-x64="$RUNNER_TEMP/example/linux-x64" --build linux-arm64="$RUNNER_TEMP/example/linux-arm64" \
             --out "$RUNNER_TEMP/example-package" --unsigned
       - name: Make a new plugin, check it, build it and pack it
         run: |
           set -euo pipefail
-          uvx --from "$RUNNER_TEMP"/wheels/reeve_plugin_dev-*.whl reeve-python new "$RUNNER_TEMP/acme-lamp" \
+          uvx --no-build --from "$RUNNER_TEMP"/wheels/reeve_plugin_dev-*.whl reeve-python new "$RUNNER_TEMP/acme-lamp" \
             --packages "$RUNNER_TEMP/wheels"
           cd "$RUNNER_TEMP/acme-lamp"
-          uv run --locked ruff check .
-          uv run --locked ruff format --check .
-          uv run --locked pyright
-          uv run --locked pytest
-          uv run --locked reeve-python build
+          uv run --locked --no-build ruff check .
+          uv run --locked --no-build ruff format --check .
+          uv run --locked --no-build pyright
+          uv run --locked --no-build pytest
+          uv run --locked --no-build reeve-python build
           dotnet run --project "$GITHUB_WORKSPACE/src/Reeve.PluginDev" -c Release -- pack \
             --build linux-x64=build/linux-x64 --build linux-arm64=build/linux-arm64 --unsigned
 

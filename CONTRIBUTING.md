@@ -156,6 +156,7 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   | `S7503` (Python) | `languages/python/tests` | The handlers of a plugin are coroutines by contract, also those that wait for nothing. |
   | `S1186` (Python) | `languages/python/tests` | A handler that does nothing is what the test needs, and the rule asks for a comment. |
   | `S5778` (Python) | `languages/python/tests` | The expected text or code says what failed, and a failure at the end of `async with Harness` needs the whole block inside `pytest.raises`. |
+  | `S8541` (GitHub Actions) | `ci.yml` | `uv run --no-build` refuses the example, which builds `reeve-plugin` from this repository. The `uv sync --no-build` before it installs everything else; every other `uv run` has `--no-build`. |
   | `CA1068` | `IDeviceService.cs` | The shipped signatures are frozen; reordering the parameters breaks every plugin. |
   | `CA1873` | `src/Reeve.PluginDev` | The CLI logs at `Information` to the console, where those messages are always on. |
   | `CA2101`, `SYSLIB1054` | `tests/Shared/TestTempRoot.cs` | The test-only `setenv` import marshals UTF-8 explicitly. |

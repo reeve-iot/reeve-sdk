@@ -303,12 +303,14 @@ jobs:
         run: |
           set -euo pipefail
           for project in . dev; do
-            (cd "$project" && uv run --locked pytest)
+            (cd "$project" && uv run --locked --no-build pytest)
           done
       - name: The launcher starts plugins, and is built for both platforms
         run: |
           set -euo pipefail
-          launcher/test.sh "$(uv run --no-project --managed-python --python 3.15 python -c 'import sys; print(sys.base_prefix)')"
+          uv python install 3.15
+          python="$(uv python find --no-project --managed-python 3.15)"
+          launcher/test.sh "${python%/bin/*}"
       - name: Pack the wheels and the launcher for both platforms
         env:
           VERSION: ${{ needs.verify.outputs.version }}

@@ -60,7 +60,8 @@ build-from-source = ["some-package"]
 ```
 
 `uv` then builds it with the tools the package asks for, which are not in the lock. A package from a directory or from
-Git has no wheel either and is named in the same way.
+Git has no wheel either and is named in the same way. The workflow that `new` writes runs `uv` with `--no-build`, so that no
+package runs code of its own while it is installed; a plugin with such a package takes the option out.
 
 ## What a build holds
 

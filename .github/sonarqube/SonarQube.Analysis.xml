@@ -8,7 +8,7 @@
   <Property Name="sonar.python.version">3.12, 3.13, 3.14, 3.15</Property>
   <Property Name="sonar.scanner.socketTimeout">600</Property>
   <Property Name="sonar.scanner.responseTimeout">600</Property>
-  <Property Name="sonar.issue.ignore.multicriteria">ssdp,uuidv5,devpath,nodepath,emptyblock,linqloop,nestedternary,makestatic,flagsenum,forcounter,publicexception,hardcodedpath,emptyclass,testassertion,callerinfo,catchlogging,parameters,tsnestedternary,pyexit,pynote,pytesthandler,pytestempty,pytestraises</Property>
+  <Property Name="sonar.issue.ignore.multicriteria">ssdp,uuidv5,devpath,nodepath,emptyblock,linqloop,nestedternary,makestatic,flagsenum,forcounter,publicexception,hardcodedpath,emptyclass,testassertion,callerinfo,catchlogging,parameters,tsnestedternary,pyexit,pynote,pytesthandler,pytestempty,pytestraises,examplebuild</Property>
   <Property Name="sonar.issue.ignore.multicriteria.ssdp.ruleKey">csharpsquid:S1313</Property>
   <Property Name="sonar.issue.ignore.multicriteria.ssdp.resourceKey">src/Reeve.PluginAbstractions/Discovery/LanDiscoveryHelper.cs</Property>
   <Property Name="sonar.issue.ignore.multicriteria.uuidv5.ruleKey">csharpsquid:S4790</Property>
@@ -55,4 +55,6 @@
   <Property Name="sonar.issue.ignore.multicriteria.pytestempty.resourceKey">languages/python/tests/**/*</Property>
   <Property Name="sonar.issue.ignore.multicriteria.pytestraises.ruleKey">python:S5778</Property>
   <Property Name="sonar.issue.ignore.multicriteria.pytestraises.resourceKey">languages/python/tests/**/*</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.examplebuild.ruleKey">githubactions:S8541</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.examplebuild.resourceKey">.github/workflows/ci.yml</Property>
 </SonarQubeAnalysisProperties>

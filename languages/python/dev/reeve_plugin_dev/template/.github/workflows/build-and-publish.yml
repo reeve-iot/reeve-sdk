@@ -29,17 +29,17 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
-      - run: uv run --locked ruff check .
-      - run: uv run --locked ruff format --check .
-      - run: uv run --locked pyright
+      - run: uv run --locked --no-build ruff check .
+      - run: uv run --locked --no-build ruff format --check .
+      - run: uv run --locked --no-build pyright
       - name: Test on every Python the plugin runs on
         run: |
           set -euo pipefail
           for python in 3.12 3.13 3.14 3.15; do
-            uv run --locked --isolated --python "$python" pytest
+            uv run --locked --no-build --isolated --python "$python" pytest
           done
       - name: Build for both platforms
-        run: uv run --locked reeve-python build
+        run: uv run --locked --no-build reeve-python build
       - name: Restore the tools
         run: dotnet tool restore
       - name: Pack without a signature
