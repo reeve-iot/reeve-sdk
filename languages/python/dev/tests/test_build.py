@@ -1,5 +1,6 @@
 import os
 import sys
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -159,6 +160,20 @@ def test_a_named_package_is_built_from_its_source_although_it_has_wheels(plugin:
     assert "packages/sourced/__init__.py" in plugin.files("linux-x64")
 
 
+def test_a_package_that_is_edited_in_its_directory_goes_into_the_build_whole(plugin: PluginProject) -> None:
+    add_source(plugin.index, "sourced", "py3-none-any")
+    with tarfile.open(plugin.index / "sourced/sourced-1.0.tar.gz") as archive:
+        archive.extractall(plugin.root.parent, filter="data")
+    more = '[tool.reeve]\nbuild-from-source = ["sourced"]\n'
+    more += '[tool.uv.sources]\nsourced = { path = "../sourced-1.0", editable = true }\n'
+    plugin.write(MINIMUM, "sourced", more=more)
+    plugin.lock()
+
+    plugin.build()
+
+    assert "packages/sourced/__init__.py" in plugin.files("linux-x64")
+
+
 def test_a_package_locked_in_two_versions_is_taken_in_the_one_for_the_python(plugin: PluginProject) -> None:
     for version in ("1.0", "2.0"):
         for tag in (f"cp313-cp313-{X64}", f"cp313-cp313-{ARM64}", "py3-none-any"):
@@ -294,6 +309,15 @@ def test_a_package_without_a_wheel_for_a_target_is_refused(
     assert f"fast has no wheel for {missing}" in plugin.refusal()
 
 
+def test_a_file_built_for_one_version_is_refused_beside_a_minimum(plugin: PluginProject) -> None:
+    add_wheel(plugin.index, "fast", "cp314-cp314-manylinux_2_17_x86_64")
+    [wheel] = (plugin.index / "fast").glob("*.whl")
+    plugin.write(MINIMUM, "fast", more=f'[tool.uv.sources]\nfast = {{ path = "{wheel}" }}\n')
+    plugin.lock()
+
+    assert "fast is built for each version of Python" in plugin.refusal()
+
+
 def test_builds_too_large_for_a_layer_are_refused(plugin: PluginProject, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(build, "LAYER_LIMIT", 1024 * 1024)
     add_wheel(plugin.index, "heavy", "py3-none-any", {"heavy/__init__.py": "", "heavy/data.bin": bytes(600 * 1024)})
@@ -365,6 +389,13 @@ def test_a_manifest_that_names_no_python_is_refused(plugin: PluginProject, pytho
     plugin.write(python)
 
     assert "does not say which Python the plugin needs" in plugin.refusal()
+
+
+def test_a_manifest_that_is_not_json_is_refused(plugin: PluginProject) -> None:
+    plugin.write(MINIMUM)
+    (plugin.root / "reeve-plugin.json").write_text("{")
+
+    assert "reeve-plugin.json is not JSON" in plugin.refusal()
 
 
 def test_a_directory_without_a_plugin_is_refused(plugin: PluginProject) -> None:

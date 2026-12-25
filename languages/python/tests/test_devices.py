@@ -1,10 +1,31 @@
+import asyncio
+
 import pytest
 
 import reeve
-from reeve.devices import channel_of, values_of
-from reeve.records import ColorValue
+from reeve._contract import check
+from reeve.devices import Device, channel_of, enum, values_of
+from reeve.records import ColorValue, DiscoveredVacuumDevice, VacuumDevice
 
 RED: ColorValue = {"red": 255, "green": 0, "blue": 0}
+
+
+class Vacuum(Device):
+    def description(self) -> DiscoveredVacuumDevice:
+        return {"deviceKind": "vacuum", **self.identity, "activity": enum("mode", "Activity", ("Docked", "Cleaning"))}
+
+    def state(self) -> VacuumDevice:
+        return {"type": "Vacuum", **self.identity, "online": True, "activity": "Docked"}
+
+
+def test_a_device_of_a_choice_of_values_is_described_as_reeve_reads_it() -> None:
+    check({"$ref": "#/$defs/DiscoveredVacuumDevice"}, Vacuum("vacuum", "Vacuum").description())
+
+
+def test_a_device_without_commands_refuses_them() -> None:
+    with pytest.raises(reeve.PluginError, match=r"^Vacuum takes no commands\.$") as refused:
+        asyncio.run(Vacuum("vacuum", "Vacuum").command({"vacuum.command": "start"}))
+    assert refused.value.code == "NOT_SUPPORTED"
 
 
 def test_the_values_of_a_command_are_python_values_by_their_kind() -> None:
