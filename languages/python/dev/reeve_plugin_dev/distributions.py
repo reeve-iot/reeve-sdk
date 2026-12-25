@@ -1,4 +1,6 @@
+import base64
 import csv
+import hashlib
 import re
 import shutil
 from dataclasses import dataclass
@@ -6,6 +8,8 @@ from email.message import Message
 from email.parser import Parser
 from functools import cached_property
 from pathlib import Path, PurePosixPath
+
+from .debugging import without_debug_information
 
 _ABOUT_THE_INSTALLATION = {"INSTALLER", "REQUESTED", "direct_url.json", "uv_build.json", "uv_cache.json"}
 
@@ -47,17 +51,35 @@ class Distribution:
 
 
 def read_distributions(root: Path) -> dict[str, Distribution]:
-    """Reads what is installed in a directory, without programs, tests, type stubs and notes about the installation."""
+    """Reads what is installed in a directory, without programs, tests, type stubs and notes about the installation.
+
+    The compiled modules lose their debug information, and the `RECORD` of the package states what they are then.
+    """
     return {information.name: _read(root, information) for information in sorted(root.glob("*.dist-info"))}
 
 
 def _read(root: Path, information: Path) -> Distribution:
     record = information / "RECORD"
     with record.open(encoding="utf-8", newline="") as file:
-        rows = [row for row in csv.reader(file) if row and _is_needed(PurePosixPath(row[0]))]
+        rows = [
+            _without_debug_information(root, row)
+            for row in csv.reader(file)
+            if row and _is_needed(PurePosixPath(row[0]))
+        ]
     with record.open("w", encoding="utf-8", newline="") as file:
         csv.writer(file, lineterminator="\n").writerows(rows)
     return Distribution(root, information, [row[0] for row in rows])
+
+
+def _without_debug_information(root: Path, row: list[str]) -> list[str]:
+    file = root / row[0]
+    content = file.read_bytes()
+    smaller = without_debug_information(content)
+    if smaller == content:
+        return row
+    file.write_bytes(smaller)
+    digest = base64.urlsafe_b64encode(hashlib.sha256(smaller).digest()).rstrip(b"=").decode()
+    return [row[0], f"sha256={digest}", str(len(smaller))]
 
 
 def fits_later_versions(tag: str) -> bool:

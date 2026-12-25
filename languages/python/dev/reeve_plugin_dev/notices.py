@@ -9,7 +9,7 @@ NOTICES = "THIRD-PARTY-NOTICES.txt"
 _LICENCE_FILES = ("LICENSE*", "LICENCE*", "COPYING*", "NOTICE*", "AUTHORS*", "licenses/**/*")
 _INTRODUCTION = (
     "This plugin contains the packages below, each under its own licence.\n"
-    "Their tests, type stubs and command line programs are left out. Nothing else is changed.\n"
+    "Their tests, type stubs, command line programs and debug information are left out. Nothing else is changed.\n"
 )
 
 

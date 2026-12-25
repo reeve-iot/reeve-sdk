@@ -16,7 +16,7 @@ class PluginProject:
         self.root = root / "plugin"
         self.index = root / "wheels"
         self.out = self.root / "build"
-        self._capture = capture
+        self.capture = capture
         self.root.mkdir()
         self.index.mkdir()
         (self.root / "main.py").write_text("import lamp\n")
@@ -33,12 +33,12 @@ class PluginProject:
         subprocess.run(["uv", "lock", "--quiet"], cwd=self.root, check=True)
 
     def build(self) -> None:
-        assert main(["build", "--project", str(self.root), "--out", str(self.out)]) == 0, self._capture.readouterr().err
+        assert main(["build", "--project", str(self.root), "--out", str(self.out)]) == 0, self.capture.readouterr().err
 
     def refusal(self) -> str:
         assert main(["build", "--project", str(self.root), "--out", str(self.out)]) == 1
         assert not (self.out / "linux-x64").exists()
-        return self._capture.readouterr().err
+        return self.capture.readouterr().err
 
     def files(self, platform: str) -> set[str]:
         directory = self.out / platform

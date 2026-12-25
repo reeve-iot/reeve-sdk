@@ -15,7 +15,7 @@ change.
   in a test without a pool.
 - The package `reeve-plugin-dev` with the command `reeve-python`. `reeve-python new` makes a plugin in Python with tests and a
   GitHub workflow that checks, packs and publishes it. `reeve-python build` builds one for `linux-x64` and `linux-arm64` from
-  its `uv.lock`.
+  its `uv.lock`, without the debug information of compiled packages.
 - A release carries the wheels of `reeve-plugin` and `reeve-plugin-dev`, and `reeve-python-<version>.tar.gz` with the program
   that starts a Python plugin for both platforms.
 - The manifest of a native plugin and `reeve-native.json` can say which Python the plugin needs, in the member `python`:

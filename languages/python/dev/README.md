@@ -69,6 +69,10 @@ programs, and `THIRD-PARTY-NOTICES.txt` with the licences the packages state. Bo
 builds together must stay below 50 MiB. A `.pth` file of a package goes along, but Python does not run it in a plugin, so a
 package that needs one does not work.
 
+Compiled modules come without their debug information and symbol table, which only debuggers read. What a process loads stays
+the same, byte for byte, and `RECORD` states the hash and the size of the smaller file. A module that is laid out in an
+unusual way stays as it is.
+
 ## The launcher
 
 The package holds the launcher of both platforms, which is not in the repository. Build it before the wheel, with
