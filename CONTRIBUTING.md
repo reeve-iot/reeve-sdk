@@ -25,6 +25,9 @@ a change to the operations or records in `Reeve.PluginNative`, to the documentat
 `native/example/plugin.c`. `native/test.sh` checks the library that native plugins link against and compiles the example,
 also with nothing but the archive that `native/pack.sh` makes for a release; it needs `clang`, `lld` and `readelf`.
 
+The types of the Python package are generated from `native/operations.json`. After it changed, run `python codegen generate`
+in `languages/python` and commit `reeve/records.py` and `reeve/operations.py`.
+
 The unit test projects run without a database or a container; `Reeve.PluginDev.IntegrationTests` needs network access
 to nuget.org:
 
