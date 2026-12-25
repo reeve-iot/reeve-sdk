@@ -1,0 +1,109 @@
+name: Build and publish plugin
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_VERSION: 11.0.x
+  UV_VERSION: 0.14.0
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked pyright
+      - name: Test on every Python the plugin runs on
+        run: |
+          set -euo pipefail
+          for python in 3.12 3.13 3.14 3.15; do
+            uv run --locked --isolated --python "$python" pytest
+          done
+      - name: Build for both platforms
+        run: uv run --locked reeve-python build
+      - name: Restore the tools
+        run: dotnet tool restore
+      - name: Pack without a signature
+        run: dotnet tool run reeve-plugindev pack --build linux-x64=build/linux-x64 --build linux-arm64=build/linux-arm64 --unsigned
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: build
+          path: build
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build
+          path: build
+      - name: Restore the tools
+        run: dotnet tool restore
+      - name: Pack
+        env:
+          SIGNING_KEY: ${{ secrets.REEVE_PLUGIN_SIGNING_KEY }}
+          SIGNED_BY: ${{ vars.REEVE_PLUGIN_SIGNED_BY }}
+          ALLOW_UNSIGNED: ${{ vars.ALLOW_UNSIGNED }}
+        run: |
+          set -euo pipefail
+          if [ -n "$SIGNING_KEY" ]; then
+            : "${SIGNED_BY:?set the REEVE_PLUGIN_SIGNED_BY variable to the label of your trusted signing key}"
+            KEY_FILE="$(mktemp)"; printf '%s\n' "$SIGNING_KEY" > "$KEY_FILE"
+            set -- --key "$KEY_FILE" --signed-by "$SIGNED_BY"
+          elif [ "$ALLOW_UNSIGNED" = "true" ]; then
+            set -- --unsigned
+          else
+            echo "No REEVE_PLUGIN_SIGNING_KEY secret; set the ALLOW_UNSIGNED variable to true to release without a signature." >&2
+            exit 1
+          fi
+          dotnet tool run reeve-plugindev pack --build linux-x64=build/linux-x64 --build linux-arm64=build/linux-arm64 --version "${GITHUB_REF_NAME#v}" "$@"
+      - name: Publish the OCI artifact
+        env:
+          ORAS_VERSION: 1.4.0
+          ORAS_SHA256: d8e1dce2fd8ce996f1d901845b688eb0cf505a6082897606f053825bb47935d1
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSLo "$RUNNER_TEMP/oras.tar.gz" "https://github.com/oras-project/oras/releases/download/v${ORAS_VERSION}/oras_${ORAS_VERSION}_linux_amd64.tar.gz"
+          echo "$ORAS_SHA256  $RUNNER_TEMP/oras.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/oras.tar.gz" -C "$RUNNER_TEMP" oras
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$REGISTRY_TOKEN" | "$RUNNER_TEMP/oras" login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          cd reeve-plugin-pack
+          "$RUNNER_TEMP/oras" push "$IMAGE:${GITHUB_REF_NAME#v}" \
+            --config reeve-plugin.json:application/vnd.reeve.plugin.config.v1+json \
+            layer.tar:application/vnd.reeve.plugin.layer.v1.tar

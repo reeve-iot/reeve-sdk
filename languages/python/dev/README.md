@@ -1,8 +1,25 @@
 # reeve-plugin-dev
 
-The command `reeve-python` builds [Reeve](https://github.com/reeve-iot/reeve) plugins written in Python. It needs
+The command `reeve-python` makes and builds [Reeve](https://github.com/reeve-iot/reeve) plugins written in Python. It needs
 [`uv`](https://docs.astral.sh/uv/) 0.14 or newer and no compiler. One computer
 builds for `linux-x64` and `linux-arm64`.
+
+## A new plugin
+
+```bash
+reeve-python new acme-lamp
+```
+
+`new` makes the directory with a plugin that passes its checks: code, manifest, tests, `uv.lock` and a GitHub workflow. The
+name of the directory becomes the `pluginTypeId`, so it has lower-case letters, digits and single hyphens. A directory
+that is not empty is refused.
+
+The plugin takes `reeve-plugin` and `reeve-plugin-dev` at the version of the command from the index of `uv`. When they are not
+there, `--packages` names the place with both wheels, a directory or an address such as
+`https://github.com/reeve-iot/reeve-sdk/releases/download/v1.15.0`. A plugin that others build needs an address, because a
+directory goes into `pyproject.toml` and `uv.lock` with its path on this computer.
+
+## A build
 
 ```bash
 uv lock
@@ -54,3 +71,9 @@ The package holds the launcher of both platforms, which is not in the repository
 languages/python/build-launcher.sh languages/python/dev/reeve_plugin_dev/launcher
 uv build --wheel languages/python/dev
 ```
+
+## The template
+
+`reeve_plugin_dev/template` holds what `new` copies. Its code, manifest and settings are links to the files of the
+[example](https://github.com/reeve-iot/reeve-sdk/tree/main/languages/python/example), from which `new` takes out the workflow
+block in `kelvin.py`; only the workflow file is its own.

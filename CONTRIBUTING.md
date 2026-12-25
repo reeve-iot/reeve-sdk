@@ -102,7 +102,7 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   equals `<Version>`, the files generated from `native/operations.json` are up to date, `ruff` and `pyright` pass, and so does
   `pytest` on each Python from 3.12 to 3.15. It builds the launcher for `linux-x64` and `linux-arm64`, runs
   `launcher/test.sh` with a real Python, and builds both wheels. With them it checks, builds and packs the example in
-  `languages/python/example`. It runs on `ubuntu-24.04`, so that the launcher needs no
+  `languages/python/example` and a plugin that `reeve-python new` makes. It runs on `ubuntu-24.04`, so that the launcher needs no
   newer glibc than that.
 - `sonar`: runs when a path in the `dotnet` or the `node` list, in `.github/sonarqube/` or `release.yml` changed, builds
   `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with

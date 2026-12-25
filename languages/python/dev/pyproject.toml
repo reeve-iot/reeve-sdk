@@ -38,10 +38,12 @@ testpaths = ["tests"]
 
 [tool.pyright]
 include = ["reeve_plugin_dev", "tests"]
+exclude = ["reeve_plugin_dev/template"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 
 [tool.ruff]
+extend-exclude = ["reeve_plugin_dev/template"]
 line-length = 120
 target-version = "py312"
 

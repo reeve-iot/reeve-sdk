@@ -13,8 +13,9 @@ change.
   with the Python of its pool, and an example. Its module `reeve.polling` keeps the devices of a plugin that polls up to
   date, `reeve.flows` makes the steps and answers of config, repair and action flows, and `reeve.testing` runs a plugin
   in a test without a pool.
-- The package `reeve-plugin-dev` with the command `reeve-python build` builds plugins in Python for `linux-x64` and
-  `linux-arm64` from their `uv.lock`.
+- The package `reeve-plugin-dev` with the command `reeve-python`. `reeve-python new` makes a plugin in Python with tests and a
+  GitHub workflow that checks, packs and publishes it. `reeve-python build` builds one for `linux-x64` and `linux-arm64` from
+  its `uv.lock`.
 - A release carries the wheels of `reeve-plugin` and `reeve-plugin-dev`, and `reeve-python-<version>.tar.gz` with the program
   that starts a Python plugin for both platforms.
 - The manifest of a native plugin and `reeve-native.json` can say which Python the plugin needs, in the member `python`:

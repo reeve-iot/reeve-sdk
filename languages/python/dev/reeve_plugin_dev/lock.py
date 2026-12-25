@@ -30,7 +30,7 @@ class Lock:
         self._later_versions_fit = later_versions_fit
         if not (project / _LOCK).is_file():
             raise BuildError(f"There is no {_LOCK} in {project}. Run uv lock in the directory of the plugin.")
-        exported = _uv(
+        exported = uv(
             project,
             "export",
             "--quiet",
@@ -60,7 +60,7 @@ class Lock:
             for name in sorted(self._names)
         ]
         try:
-            _uv(
+            uv(
                 self._project,
                 "pip",
                 "install",
@@ -162,7 +162,8 @@ class _UvError(BuildError):
         self.text = text
 
 
-def _uv(project: Path, *arguments: str, refusal: str) -> str:
+def uv(project: Path, *arguments: str, refusal: str) -> str:
+    """Runs `uv` in the directory of a plugin and returns what it prints."""
     try:
         result = subprocess.run(["uv", *arguments], cwd=project, capture_output=True, text=True, check=False)
     except FileNotFoundError as error:

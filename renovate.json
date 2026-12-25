@@ -158,7 +158,7 @@
       "customType": "regex",
       "description": "The uv version that the workflows build and test the Python packages with.",
       "managerFilePatterns": [
-        "/^\\.github\\/workflows\\/.+\\.ya?ml$/"
+        "/(^|\\/)\\.github\\/workflows\\/.+\\.ya?ml$/"
       ],
       "matchStrings": [
         "UV_VERSION: (?<currentValue>\\d+(?:\\.\\d+)+)"

@@ -440,6 +440,19 @@ jobs:
           dotnet run --project ../../../src/Reeve.PluginDev -c Release -- pack \
             --build linux-x64="$RUNNER_TEMP/example/linux-x64" --build linux-arm64="$RUNNER_TEMP/example/linux-arm64" \
             --out "$RUNNER_TEMP/example-package" --unsigned
+      - name: Make a new plugin, check it, build it and pack it
+        run: |
+          set -euo pipefail
+          uvx --from "$RUNNER_TEMP"/wheels/reeve_plugin_dev-*.whl reeve-python new "$RUNNER_TEMP/acme-lamp" \
+            --packages "$RUNNER_TEMP/wheels"
+          cd "$RUNNER_TEMP/acme-lamp"
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+          uv run --locked pyright
+          uv run --locked pytest
+          uv run --locked reeve-python build
+          dotnet run --project "$GITHUB_WORKSPACE/src/Reeve.PluginDev" -c Release -- pack \
+            --build linux-x64=build/linux-x64 --build linux-arm64=build/linux-arm64 --unsigned
 
   sonar:
     name: SonarQube Cloud analysis

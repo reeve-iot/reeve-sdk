@@ -2,28 +2,21 @@
 
 `reeve` is a small asyncio package for [Reeve](https://github.com/reeve-iot/reeve) plugins. A plugin in Python is a
 [native plugin](../../native/README.md) whose program loads the interpreter of the pool it runs in, so the plugin brings
-its code and packages but no Python. [`example`](example) is a complete one: a lamp on the local network with a config flow
-and a workflow block. Start with a copy of it.
+its code and packages but no Python. The command `reeve-python new` makes one to start from: a lamp on the local network
+with a config flow. [`example`](example) is the same plugin with a workflow block.
 
 ## From an empty directory to a package
 
-You need Linux, Git, [`uv`](https://docs.astral.sh/uv/) 0.14 or newer, the .NET 11 SDK for the packing tool, and `gcc` for
-x86-64 and for arm64 (`gcc` and `gcc-aarch64-linux-gnu` on Debian and Ubuntu, on an x86-64 computer).
+You need Linux, [`uv`](https://docs.astral.sh/uv/) 0.14 or newer and the .NET 11 SDK for the packing tool.
 
-**Get the SDK** and make the build tool from it:
-
-```bash
-git clone https://github.com/reeve-iot/reeve-sdk
-reeve-sdk/languages/python/build-launcher.sh reeve-sdk/languages/python/dev/reeve_plugin_dev/launcher
-uv build --wheel --out-dir tools reeve-sdk/languages/python/dev
-```
-
-**Copy the example** and say where the package `reeve-plugin` is now:
+**Make the plugin.** Its directory gets the name of its `pluginTypeId`. The packages are files of each [release of the
+SDK](https://github.com/reeve-iot/reeve-sdk/releases), from 1.15.0 on:
 
 ```bash
-cp -r reeve-sdk/languages/python/example my-lamp
-cd my-lamp
-uv add ../reeve-sdk/languages/python
+version=1.15.0
+release=https://github.com/reeve-iot/reeve-sdk/releases/download/v$version
+uvx --from $release/reeve_plugin_dev-$version-py3-none-any.whl reeve-python new acme-lamp --packages $release
+cd acme-lamp
 ```
 
 **Check and test it.** The simulator in `tests` plays the lamp, and no Reeve is needed:
@@ -40,13 +33,19 @@ uv run pytest
 **Build and pack it** for both platforms:
 
 ```bash
-uvx --from ../tools/reeve_plugin_dev-*.whl reeve-python build
-dotnet run --project ../reeve-sdk/src/Reeve.PluginDev -c Release -- pack \
+uv run reeve-python build
+dotnet tool restore
+dotnet tool run reeve-plugindev pack \
     --build linux-x64=build/linux-x64 --build linux-arm64=build/linux-arm64 --unsigned
 ```
 
-The package is in `reeve-plugin-pack`. [The guide of
-`reeve-plugindev`](../../docs/plugin-dev-cli.md#signing-is-not-optional) says how to sign and publish it.
+The package is in `reeve-plugin-pack`.
+
+**Publish it** from GitHub. The workflow of the plugin does all of the above for `main` and for each pull request. A tag such
+as `v1.0.0` also packs that version and pushes it to `ghcr.io` under the name of the repository. It signs with the key in the
+secret `REEVE_PLUGIN_SIGNING_KEY` and the label in the variable `REEVE_PLUGIN_SIGNED_BY`; without a key it stops, unless the
+variable `ALLOW_UNSIGNED` is `true`. The guide of `reeve-plugindev` says [how to make a
+key](../../docs/plugin-dev-cli.md#pack-publish-one-build-per-target-framework).
 
 ## The files of a plugin
 
@@ -57,9 +56,11 @@ The package is in `reeve-plugin-pack`. [The guide of
 | `pyproject.toml` | The packages the plugin needs. Add one with `uv add` |
 | `uv.lock` | Their exact versions, for every platform. Commit it: the build takes nothing else |
 | `tests/` | The tests and the simulator, which stay out of the build |
+| `.config/dotnet-tools.json` | The version of `reeve-plugindev`. Keep it at the one of `reeve-plugin` and `reeve-plugin-dev` in `pyproject.toml` |
+| `.github/workflows/` | The workflow that checks and publishes the plugin. It lists the versions of Python the tests run on |
 
-For a plugin of your own change `pluginTypeId`, the names and the descriptions in the manifest. It also says what the
-plugin has: the fields of its configuration, a config flow in `supportsConfigFlow`, and each block with its ports.
+The manifest has the names and the descriptions that people see. It also says what the plugin has: the fields of its
+configuration, a config flow in `supportsConfigFlow`, and each block with its ports.
 
 ## Python versions and compiled packages
 
@@ -214,7 +215,7 @@ configuration of `request["pluginInstanceId"]` with `host.settings_config_get`, 
 **An action** of an instance, which `menu_get` names, has the same steps in `action_flow_start` and `action_flow_submit`.
 
 **A block** finds its values in `request["inputs"]` by the name of the port, see `block_execute` in the
-[example](example/main.py). The code of a `PluginError`, or of the `HostError` that a block lets out, is the code that the
+[example](example/kelvin.py). The code of a `PluginError`, or of the `HostError` that a block lets out, is the code that the
 workflow can match in its error handling. A plugin with several blocks tells them apart by `request["blockTypeId"]`.
 
 **An alert subscriber** needs all of `alert_subscribe`, `alert_deliver` and `alert_unsubscribe`. The `Host` of

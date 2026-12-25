@@ -40,7 +40,7 @@ def add_wheel(
         **({f"{information}/entry_points.txt": programs} if programs else {}),
     }
     record = "".join(f"{file},sha256={_hash(value)},{len(_bytes(value))}\n" for file, value in content.items())
-    path = index / name / f"{name}-{version}-{tag}.whl"
+    path = index / name.replace("_", "-") / f"{name}-{version}-{tag}.whl"
     path.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(path, "w") as wheel:
         for file, value in {**content, f"{information}/RECORD": f"{record}{information}/RECORD,,\n"}.items():
