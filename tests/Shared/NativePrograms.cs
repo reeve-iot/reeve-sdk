@@ -60,7 +60,7 @@ internal static class NativePrograms
     private static byte[] Compile(string runtimeIdentifier, string source, string[] arguments)
     {
         var key = string.Join(' ', arguments.Where(argument => argument.StartsWith('-')).Append(runtimeIdentifier).Append(source));
-        return Built.GetOrAdd(key, _ => new Lazy<byte[]>(() => Run(runtimeIdentifier, source, arguments))).Value;
+        return Built.GetOrAdd(key, _ => new Lazy<byte[]>(() => Run(runtimeIdentifier, source, arguments))).Value.ToArray();
     }
 
     private static byte[] Run(string runtimeIdentifier, string source, string[] arguments)
