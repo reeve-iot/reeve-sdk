@@ -36,7 +36,7 @@ from ._errors import HostError, PluginError
 from ._host import Host
 from ._json import json_of
 from ._plugin import Plugin
-from ._rules import refuse_plugin, refuse_scope, refuse_use
+from ._rules import refuse_answer, refuse_plugin, refuse_scope, refuse_use
 
 __all__ = ["Answer", "Harness", "Instance", "Value"]
 
@@ -233,7 +233,9 @@ class _Reeve:
             self._subscriptions[content["subscriptionId"]] = caller
         elif operation == "alert.unsubscribe" and content["subscriptionId"] in self._subscriptions:
             self._subscriptions.pop(content["subscriptionId"]).has_ended = True
-        return _read(contract["response"], json.loads(answer or b"{}"), f"The plugin's answer to {operation}")
+        response = _read(contract["response"], json.loads(answer or b"{}"), f"The plugin's answer to {operation}")
+        refuse_answer(operation, response)
+        return response
 
     async def ask(self, caller: "_Caller", operation: str, request: Mapping[str, object] | None) -> Any:
         content = _copy(request or {})

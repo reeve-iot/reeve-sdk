@@ -4,7 +4,7 @@ import queue
 import subprocess
 import sys
 import threading
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Collection, Iterator, Mapping
 from pathlib import Path
 from typing import NamedTuple
 
@@ -63,8 +63,11 @@ class Pool:
         self._process.stdin.flush()
 
     def wait(self, kind: str, name: str | None = None) -> Event:
+        return self.wait_for_one([kind], name)
+
+    def wait_for_one(self, kinds: Collection[str], name: str | None = None) -> Event:
         def fits(event: Event) -> bool:
-            return event.kind == kind and name in (None, event.name)
+            return event.kind in kinds and name in (None, event.name)
 
         found = next(filter(fits, self.seen), None)
         while found is None:

@@ -115,6 +115,93 @@ if __name__ == "__main__":
 
 `reeve.devices` works without `reeve.polling` too: `values_of(request["command"])` gives the values of a command.
 
+## Flows, blocks and alerts
+
+They are operations like the others. For flows, `from reeve import flows` has functions that make the steps and answers.
+
+**A config flow** gives its first step in `config_flow_start` and says in `config_flow_submit` what follows a step. This
+one asks for an address, waits for the button of a bridge and ends in the configuration:
+
+```python
+@classmethod
+async def config_flow_start(cls, host: reeve.Host, request: Empty) -> ConfigFlowStep:
+    return flows.form("user", "Bridge", [flows.field("address", "Address")])
+
+
+@classmethod
+async def config_flow_submit(cls, host: reeve.Host, request: ConfigFlowSubmitRequest) -> FlowSubmitResponse:
+    if request["stepId"] == "user":
+        return flows.next_step(flows.polling("link", "Press the button on the bridge", 2))
+    address = request["priorStepAnswers"]["user"]["address"]
+    key = await pair(address)
+    if key is None:
+        return flows.poll("link", 2)
+    return flows.finish({"address": address, "key": key})
+```
+
+| Step | |
+|---|---|
+| `form` | Fields to fill in, each a `field` |
+| `info` | A text and a button to go on |
+| `polling` | Waits: it is submitted without answers after each interval |
+| `validate` | Is submitted by itself, once, for a short check |
+| `oauth2` | A sign-in with the vendor |
+
+| Answer | |
+|---|---|
+| `next_step` | Another step. One with the same id takes the place of the current one, for example to show progress |
+| `poll` | Nothing yet, ask again |
+| `retry` | The answers are wrong: the same step with a message |
+| `finish` | The end, for a config flow with the configuration |
+| `error` | The end, with a failure that people read |
+
+- The start of a config flow cannot ask Reeve for anything, a submit can.
+- Keep nothing between two steps but what is in their answers. The next one can reach another process of the plugin, and
+  the same one can come twice.
+
+**A repair flow** has the same steps. The class names its flows in `facts`, and an issue points at one:
+
+```python
+SIGN_IN = "sign-in"
+
+
+class Bridge(reeve.Plugin):
+    facts: ClassVar[NativePluginFacts] = {"repairFlowIds": [SIGN_IN]}
+
+    async def ask_for_a_key(self) -> None:
+        issue: IssueReport = {
+            "code": "KEY",
+            "severity": "Error",
+            "message": "The key is wrong.",
+            "repairFlowId": SIGN_IN,
+        }
+        await self.host.issue_raise(issue)
+```
+
+Reeve starts only the flows that `facts` names, so a plugin with one need not look at `request["repairFlowId"]`. When a
+repair finishes, Reeve takes the issue back, but changes no configuration. A repair that asks for a new key reads the
+configuration of `request["pluginInstanceId"]` with `host.settings_config_get`, saves all of it with the new key with
+`host.settings_config_save`, and hands the key to the instance when there is one.
+
+**An action** of an instance, which `menu_get` names, has the same steps in `action_flow_start` and `action_flow_submit`.
+
+**A block** finds its values in `request["inputs"]` by the name of the port. The code of a `PluginError`, or of the
+`HostError` that a block lets out, is the code that the workflow can match in its error handling:
+
+```python
+@classmethod
+async def block_execute(cls, host: reeve.Host, request: BlockExecuteRequest) -> BlockExecuteResponse:
+    mired: float = request["inputs"]["Mired"]
+    if mired <= 0:
+        raise reeve.PluginError("Mired must be more than 0.", "NO_COLOR_TEMPERATURE")
+    return {"outputs": {"Kelvin": 1_000_000 / mired}}
+```
+
+A plugin with several blocks tells them apart by `request["blockTypeId"]`.
+
+**An alert subscriber** needs all of `alert_subscribe`, `alert_deliver` and `alert_unsubscribe`. The `Host` of
+`alert_subscribe` can be kept until `alert_unsubscribe`. A subscriber that needs only the alerts leaves the other two empty.
+
 ## Tests
 
 `reeve.testing` has a Reeve for tests. `Harness` makes the plugin from its class and its manifest, and the test asks it what
@@ -166,6 +253,7 @@ class LampTests(IsolatedAsyncioTestCase):
 - Each record, of the plugin and of the test, is checked against `operations.json`. A wrong one of the plugin is refused as
   Reeve does it, and also fails the test when the plugin passes over that. The check is stricter in one thing: it refuses
   a member that the contract does not have, which Reeve would ignore.
+- An answer to a step of a flow that lacks what belongs to its kind, such as `Next` without `step`, is refused as well.
 - A report needs no answer. Any other question that the test has no answer to fails the test.
 - `Harness` refuses what Reeve refuses, with the same codes: operations that belong together and are not all answered, an
   operation it does not know, one that does not go with the kind of its `Host`, and a `Host` used after its call.
