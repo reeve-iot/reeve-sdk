@@ -20,6 +20,7 @@ env:
   DOTNET_VERSION: 11.0.x
   NODE_VERSION: "26"
   RUST_VERSION: 1.100.1
+  UV_VERSION: 0.14.0
 
 jobs:
   changes:
@@ -36,6 +37,7 @@ jobs:
       dotnet: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.dotnet == 'true' }}
       node: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.node == 'true' }}
       native: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.native == 'true' }}
+      python: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.python == 'true' }}
       sonar: ${{ env.ALL == 'true' || steps.base.outputs.all == 'true' || steps.filter.outputs.sonar == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -104,6 +106,13 @@ jobs:
               - 'languages/rust/**'
               - 'samples/native-c/**'
               - 'tests/Reeve.PluginNative.Tests/Examples/**'
+            python:
+              - *workflows
+              - 'Directory.Build.props'
+              - 'languages/python/**'
+              - 'native/operations.json'
+              - 'native/include/**'
+              - 'native/stub/**'
             sonar:
               - *dotnet
               - *node
@@ -347,6 +356,71 @@ jobs:
             | jq -r '.packages[] | select(.name == "reeve-plugin") | .rust_version')
           rustup toolchain install "$oldest" --profile minimal
           cargo "+$oldest" check --locked -p reeve-plugin --all-features
+
+  python-plugins:
+    name: Python plugins (package, build tool and launcher)
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: languages/python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Install the compiler for arm64
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: The packages carry the SDK version
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' ../../Directory.Build.props)
+          test -n "$version"
+          for project in pyproject.toml dev/pyproject.toml; do
+            test "$(sed -n 's/^version = "\(.*\)"$/\1/p' "$project")" = "$version"
+          done
+      - name: The generated part of the package is up to date
+        run: uv run --locked python codegen check
+      - name: Lint and check the types of both packages
+        run: |
+          set -euo pipefail
+          for project in . dev; do
+            (
+              cd "$project"
+              uv run --locked ruff check .
+              uv run --locked ruff format --check .
+              uv run --locked pyright
+            )
+          done
+      - name: Test both packages on every Python they support
+        run: |
+          set -euo pipefail
+          for project in . dev; do
+            for python in 3.12 3.13 3.14 3.15; do
+              echo "::group::$project on Python $python"
+              (cd "$project" && uv run --locked --isolated --python "$python" pytest)
+              echo "::endgroup::"
+            done
+          done
+      - name: The launcher starts plugins, and is built for both platforms
+        run: |
+          set -euo pipefail
+          launcher/test.sh "$(uv run --no-project --managed-python --python 3.15 python -c 'import sys; print(sys.base_prefix)')"
+      - name: Build the wheels
+        run: |
+          set -euo pipefail
+          ./build-launcher.sh dev/reeve_plugin_dev/launcher
+          uv build --wheel --out-dir "$RUNNER_TEMP/wheels" .
+          uv build --wheel --out-dir "$RUNNER_TEMP/wheels" dev
 
   sonar:
     name: SonarQube Cloud analysis

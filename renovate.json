@@ -13,8 +13,14 @@
     "github-actions",
     "custom.regex",
     "npm",
-    "cargo"
+    "cargo",
+    "pep621"
   ],
+  "pep621": {
+    "lockFileMaintenance": {
+      "enabled": true
+    }
+  },
   "ignorePaths": [
     "**/node_modules/**",
     "**/bower_components/**",
@@ -61,6 +67,13 @@
         "cargo"
       ],
       "groupName": "Rust dependencies"
+    },
+    {
+      "description": "The dependencies of the Python packages land in one pull request.",
+      "matchManagers": [
+        "pep621"
+      ],
+      "groupName": "Python dependencies"
     },
     {
       "description": "Later versions of uuid need a newer Rust than the rust-version of the crate in languages/rust/Cargo.toml.",
@@ -140,6 +153,18 @@
       ],
       "depNameTemplate": "rust-lang/rust",
       "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
+      "description": "The uv version that the workflows build and test the Python packages with.",
+      "managerFilePatterns": [
+        "/^\\.github\\/workflows\\/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "UV_VERSION: (?<currentValue>\\d+(?:\\.\\d+)+)"
+      ],
+      "depNameTemplate": "astral-sh/uv",
+      "datasourceTemplate": "github-releases"
     }
   ]
 }
