@@ -48,6 +48,8 @@ class Lock:
         self._refuse_unhashed()
         settings: dict[str, Any] = _read_toml(project / "pyproject.toml").get("tool", {}).get("reeve", {})
         self._built_from_source = {canonicalize_name(name) for name in settings.get("build-from-source", [])}
+        self._notices = {canonicalize_name(name): project / file for name, file in settings.get("notices", {}).items()}
+        self._refuse_lost_notices()
         for package in self._packages:
             self._prepare(package)
 
@@ -100,6 +102,11 @@ class Lock:
                     return f"{public}@{place['commit-id']}" if "commit-id" in place else public
         return None
 
+    def notice_of(self, distribution: Distribution) -> str | None:
+        """The text the plugin adds to the licences a package brings."""
+        file = self._notices.get(canonicalize_name(distribution.name))
+        return None if file is None else file.read_text(encoding="utf-8").strip()
+
     def _named(self, name: str) -> list[dict[str, Any]]:
         return [package for package in self._packages if canonicalize_name(package["name"]) == canonicalize_name(name)]
 
@@ -114,6 +121,16 @@ class Lock:
                     f"{_LOCK} has no hash for the package {package['name']}, so a changed file would go unnoticed. "
                     "Take the package from an index that states hashes, or name its file by path or URL."
                 )
+
+    def _refuse_lost_notices(self) -> None:
+        for name, file in self._notices.items():
+            if name not in self._names:
+                raise BuildError(
+                    f"[tool.reeve.notices] in pyproject.toml has a text for {name}, but the plugin does not need the "
+                    f"package {name}. Correct the name or take the entry out."
+                )
+            if not file.is_file():
+                raise BuildError(f"There is no {file}, which [tool.reeve.notices] in pyproject.toml names for {name}.")
 
     def _prepare(self, package: dict[str, Any]) -> None:
         for place in [*_places(package), *package.get("wheels", [])]:

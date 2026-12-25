@@ -65,13 +65,34 @@ Git has no wheel either and is named in the same way.
 ## What a build holds
 
 The launcher `python-plugin`, the plugin, its packages without their `tests` directories, type stubs and command line
-programs, and `THIRD-PARTY-NOTICES.txt` with the licences the packages state. Both
+programs, and `THIRD-PARTY-NOTICES.txt`, see [licences](#licences). Both
 builds together must stay below 50 MiB. A `.pth` file of a package goes along, but Python does not run it in a plugin, so a
 package that needs one does not work.
 
 Compiled modules come without their debug information and symbol table, which only debuggers read. What a process loads stays
 the same, byte for byte, and `RECORD` states the hash and the size of the smaller file. A module that is laid out in an
 unusual way stays as it is.
+
+## Licences
+
+`THIRD-PARTY-NOTICES.txt` has the licence of every package, the address of its source and the licence texts in its
+`dist-info`. A compiled module often contains other libraries too:
+
+- When the package lists them in a CycloneDX file in `dist-info/sboms`, the notices name each with its version and licence, without
+  those that were only needed to build it. Such a list has no licence texts.
+- When it has no list, the notices say so. A list in another format is named but not read.
+
+Many licences ask for their text and the copyright line, so look at what the notices of a build say. What is missing you
+write into a file of the plugin and name it in `pyproject.toml`:
+
+```toml
+[tool.reeve.notices]
+some-package = "notices/some-package.txt"
+```
+
+The text follows the licences of that package. The path is relative to `pyproject.toml`, and several plugins can share a file.
+A name that is no package of the plugin and a file that is not there are refused. Whether a text is complete the build
+cannot know, and it does not refuse a package without one.
 
 ## The launcher
 
