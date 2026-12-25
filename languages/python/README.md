@@ -1,24 +1,89 @@
 # Plugins in Python
 
-`reeve` is a small asyncio package over `libreeve.so.1`. A plugin in Python is a [native plugin](../../native/README.md)
-whose program loads the interpreter of the pool it runs in, so the plugin brings its code and packages but no Python.
-The operations and their JSON are the ones of [`operations.json`](../../native/operations.json). [`example`](example)
-is a complete plugin.
+`reeve` is a small asyncio package for [Reeve](https://github.com/reeve-iot/reeve) plugins. A plugin in Python is a
+[native plugin](../../native/README.md) whose program loads the interpreter of the pool it runs in, so the plugin brings
+its code and packages but no Python. [`example`](example) is a complete one: a lamp on the local network with a config flow
+and a workflow block. Start with a copy of it.
 
-The build of a plugin holds:
+## From an empty directory to a package
+
+You need Linux, Git, [`uv`](https://docs.astral.sh/uv/) 0.14 or newer, the .NET 11 SDK for the packing tool, and `gcc` for
+x86-64 and for arm64 (`gcc` and `gcc-aarch64-linux-gnu` on Debian and Ubuntu, on an x86-64 computer).
+
+**Get the SDK** and make the build tool from it:
+
+```bash
+git clone https://github.com/reeve-iot/reeve-sdk
+reeve-sdk/languages/python/build-launcher.sh reeve-sdk/languages/python/dev/reeve_plugin_dev/launcher
+uv build --wheel --out-dir tools reeve-sdk/languages/python/dev
+```
+
+**Copy the example** and say where the package `reeve-plugin` is now:
+
+```bash
+cp -r reeve-sdk/languages/python/example my-lamp
+cd my-lamp
+uv add ../reeve-sdk/languages/python
+```
+
+**Check and test it.** The simulator in `tests` plays the lamp, and no Reeve is needed:
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run pyright
+uv run pytest
+```
+
+`uv run --isolated --python 3.14 pytest` runs the tests on another Python.
+
+**Build and pack it** for both platforms:
+
+```bash
+uvx --from ../tools/reeve_plugin_dev-*.whl reeve-python build
+dotnet run --project ../reeve-sdk/src/Reeve.PluginDev -c Release -- pack \
+    --build linux-x64=build/linux-x64 --build linux-arm64=build/linux-arm64 --unsigned
+```
+
+The package is in `reeve-plugin-pack`. [The guide of
+`reeve-plugindev`](../../docs/plugin-dev-cli.md#signing-is-not-optional) says how to sign and publish it.
+
+## The files of a plugin
 
 | File | |
 |---|---|
-| `python-plugin` | The program, the `executable` of the manifest. `build-launcher.sh <output directory>` builds it for the machine it runs on |
-| `reeve-python.json` | The Python the plugin needs: `{ "python": ">=3.12" }` for that version and every later one, or `{ "python": "3.14" }` for that version only, which a compiled package usually needs |
-| `main.py` | The plugin. It ends with `reeve.run(...)` |
-| `packages/` | The package `reeve` and everything else the plugin imports |
+| `main.py` | The plugin. It ends with `reeve.run(...)`. Other modules and packages beside it go into the build too |
+| `reeve-plugin.json` | [The manifest](../../docs/plugin-dev-cli.md#pack-for-a-native-plugin). `executable` is always `python-plugin`, and `minSdkVersion` is 1.15.0 or newer |
+| `pyproject.toml` | The packages the plugin needs. Add one with `uv add` |
+| `uv.lock` | Their exact versions, for every platform. Commit it: the build takes nothing else |
+| `tests/` | The tests and the simulator, which stay out of the build |
 
-The plugin runs in a pool whose setting Python gives it such a version.
+For a plugin of your own change `pluginTypeId`, the names and the descriptions in the manifest. It also says what the
+plugin has: the fields of its configuration, a config flow in `supportsConfigFlow`, and each block with its ports.
 
-[`reeve-python build`](dev/README.md) builds a plugin and its packages for both platforms.
+## Python versions and compiled packages
+
+The member `python` of the manifest says which Python the plugin runs on. A pool whose setting Python gives it another one
+does not run it.
+
+| | Use it when |
+|---|---|
+| `"python": { "minimum": "3.12" }` | Every package is pure Python or built for the stable ABI. The plugin runs on this version and every later one |
+| `"python": { "versions": ["3.14", "3.15"] }` | A package is built for each version of Python. The plugin runs on these and no other |
+
+`requires-python` in `pyproject.toml` has to allow the same versions. Start with `minimum`: the build names a package that
+does not fit it.
+
+- A compiled package needs a wheel for x86-64 and one for arm64 that run with glibc 2.40 or older.
+- The builds of both platforms together, with all packages, must stay below 50 MiB.
+- A package without a wheel must be pure Python and named in `build-from-source`, as the example does with `reeve-plugin`,
+  which it takes from a directory.
+
+[`dev`](dev/README.md) has the details of the build.
 
 ## How a plugin behaves
+
+The operations and their JSON are the ones of [`operations.json`](../../native/operations.json).
 
 - **Operations of the plugin.** `reeve.Plugin` has a method for each, `health_get` for `health.get`. A plugin answers those
   that its class overrides. Each gets the `Host` of the call and the request, and returns the answer or `None` for an
@@ -44,6 +109,39 @@ The plugin runs in a pool whose setting Python gives it such a version.
 - **Log.** Use `logging`. A line has the level and the instance it was written for, whose log level applies. Tasks and
   `asyncio.to_thread` keep the instance; a thread that a library starts by itself does not. Such lines, and what the
   plugin prints, are in the log of the pool, which leaves lines out when there are many.
+
+## Devices that are polled
+
+Most plugins ask a device or a service for its state again and again. `reeve.polling` does what they all repeat, and
+the plugin says how to connect, how to refresh, and what its devices are. [`main.py`](example/main.py) of the example is
+such a plugin. With a library and an HTTP session it looks like this:
+
+```python
+class Lamps(PollingPlugin):
+    interval = 10
+
+    async def connect(self) -> None:
+        session = await self.resources.enter_async_context(ClientSession())
+        self.bridge = await Bridge.connect(session, self.configuration["address"])
+        self.devices = [Lamp(lamp) for lamp in self.bridge.lamps]
+
+    async def refresh(self) -> None:
+        await self.bridge.update()
+```
+
+- **Start.** `connect` and the first refresh are part of it, so a failure there fails the start with its text.
+- **Failures.** When a later refresh raises, all devices go offline and `health.get` answers `Degraded` with the reason. The
+  next one that succeeds brings them back. Raise a `reeve.PluginError` for a text that people understand.
+- **Reports.** A state is reported when it changed, and otherwise every five minutes. A device whose state has `online`
+  false goes offline by itself. `input.resync` describes and reports all of them again.
+- **Commands.** `Device.command` gets a Python value for each key. A refresh follows, so the result shows at once.
+  `channel_of("switch.channels[1].isOn")` is `("switch.channels[].isOn", 1)`.
+- **Devices that come and go.** Set `self.devices` in `refresh`. One that is missing goes offline.
+- **Closing.** What is in `self.resources`, an `AsyncExitStack`, is closed by the stop and by a start that fails.
+- **Libraries that push.** Call `await self.report()` when there are new values and `await self.update()` when the
+  connection changed. Let `refresh` raise while there is no connection.
+
+`reeve.devices` works without `reeve.polling` too: `values_of(request["command"])` gives the values of a command.
 
 ## Flows, blocks and alerts
 
@@ -115,19 +213,9 @@ configuration of `request["pluginInstanceId"]` with `host.settings_config_get`, 
 
 **An action** of an instance, which `menu_get` names, has the same steps in `action_flow_start` and `action_flow_submit`.
 
-**A block** finds its values in `request["inputs"]` by the name of the port. The code of a `PluginError`, or of the
-`HostError` that a block lets out, is the code that the workflow can match in its error handling:
-
-```python
-@classmethod
-async def block_execute(cls, host: reeve.Host, request: BlockExecuteRequest) -> BlockExecuteResponse:
-    mired: float = request["inputs"]["Mired"]
-    if mired <= 0:
-        raise reeve.PluginError("Mired must be more than 0.", "NO_COLOR_TEMPERATURE")
-    return {"outputs": {"Kelvin": 1_000_000 / mired}}
-```
-
-A plugin with several blocks tells them apart by `request["blockTypeId"]`.
+**A block** finds its values in `request["inputs"]` by the name of the port, see `block_execute` in the
+[example](example/main.py). The code of a `PluginError`, or of the `HostError` that a block lets out, is the code that the
+workflow can match in its error handling. A plugin with several blocks tells them apart by `request["blockTypeId"]`.
 
 **An alert subscriber** needs all of `alert_subscribe`, `alert_deliver` and `alert_unsubscribe`. The `Host` of
 `alert_subscribe` can be kept until `alert_unsubscribe`. A subscriber that needs only the alerts leaves the other two empty.
@@ -135,37 +223,24 @@ A plugin with several blocks tells them apart by `request["blockTypeId"]`.
 ## Tests
 
 `reeve.testing` has a Reeve for tests. `Harness` makes the plugin from its class and its manifest, and the test asks it what
-Reeve would ask, on its own event loop and without a pool:
+Reeve would ask, on its own event loop and without a pool. This is one of the [tests of the
+example](example/tests/test_main.py):
 
 ```python
-from pathlib import Path
-from unittest import IsolatedAsyncioTestCase
-
-import pytest
-import reeve
-from reeve.testing import Harness
-
-from main import Lamp
-from simulator import Simulator
-
-MANIFEST = Path(__file__).parents[1] / "reeve-plugin.json"
-
-
 class LampTests(IsolatedAsyncioTestCase):
-    async def test_the_lamp_is_switched_on(self) -> None:
-        async with Simulator() as device, Harness(Lamp, MANIFEST) as harness:
-            lamp = harness.create(address=device.address)
+    async def test_a_command_reaches_the_lamp(self) -> None:
+        async with Simulator() as device, Harness(LampPlugin, MANIFEST) as harness:
+            lamp = harness.create(address="127.0.0.1", port=device.port)
             await lamp.start()
-            assert harness.devices["lamp"]["friendlyName"] == "Lamp"
-            await lamp.command("lamp", {"light.isOn": True})
-            assert device.is_on
-            assert harness.states["lamp"]["isOn"] is True
-
-    async def test_a_lamp_that_is_away_fails_the_start(self) -> None:
-        async with Harness(Lamp, MANIFEST) as harness:
-            with pytest.raises(reeve.PluginError, match="does not answer"):
-                await harness.create(address="127.0.0.1:1").start()
+            assert harness.devices["4c1f"]["friendlyName"] == "Desk lamp"
+            assert harness.states["4c1f"]["isOn"] is False
+            await lamp.command("4c1f", {"light.isOn": True, "light.brightness": 40})
+            assert (device.state["on"], device.state["brightness"]) == (True, 40)
+            assert (harness.states["4c1f"]["isOn"], harness.states["4c1f"]["brightness"]) == (True, 40)
 ```
+
+Test with the real library of the device against a simulator that speaks its protocol over a socket. A stand-in for a class
+of the library hides where the library behaves differently.
 
 | To | use |
 |---|---|
@@ -175,6 +250,7 @@ class LampTests(IsolatedAsyncioTestCase):
 | See what it reported | `harness.devices`, `harness.states` and `harness.online` by source id, `harness.asked("device.event")` for the requests of any operation |
 | Answer what it asks | `harness.answer("cache.get", {"value": "on"})`, with a record, a `reeve.HostError`, or a function that gets the request and returns or raises one |
 | Wait for what it does by itself | `await harness.until(lambda: harness.states["lamp"]["isOn"])` |
+| Let time pass for `reeve.polling` | `await harness.advance(300)`. It returns when the refreshes of that time are done; without it none happens after the start |
 | Give a call up, as Reeve does | cancel the task that waits for it |
 
 - A failure of the plugin is a `reeve.PluginError` with the code, message and details that Reeve would get. The exception
@@ -190,12 +266,17 @@ class LampTests(IsolatedAsyncioTestCase):
 - As in Reeve, a state that is reported before its device is lost, and a report of a state makes the device reachable
   again, whatever the member `online` of the state says.
 - At the end of the block the instances that were started are stopped. An answer that takes longer than ten seconds
-  fails the test; `Harness(Lamp, MANIFEST, patience=30)` waits longer.
+  fails the test; `Harness(LampPlugin, MANIFEST, patience=30)` waits longer.
 
 ## Work on the package
 
 `ruff check .`, `ruff format --check .`, `pyright` and `pytest` run in this directory. The tests need a C compiler: they
-start plugins against a small library that plays `libreeve.so.1`.
+start plugins against a small library that plays `libreeve.so.1`. The example is a project of its own: run its four checks
+in `example`, with `uv run --locked`.
 
-`reeve/records.py`, `reeve/operations.py` and `reeve/_contract.json` are generated from `operations.json`. After a
-change to it run `python codegen generate` and commit the result; `python codegen check` says whether they are up to date.
+`reeve/records.py`, `reeve/operations.py` and `reeve/_contract.json` are generated from
+[`operations.json`](../../native/operations.json). After a change to it run `python codegen generate` and commit the
+result; `python codegen check` says whether they are up to date.
+
+The lock of the example holds the version and the dependency groups of the package. After a change to one of them run
+`uv lock` in `example`.
