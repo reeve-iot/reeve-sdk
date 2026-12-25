@@ -1,4 +1,4 @@
-"""Writes the typed part of the package `reeve` from `native/operations.json`.
+"""Writes the types of the package `reeve`, and what `reeve.testing` checks, from `native/operations.json`.
 
 `python codegen generate` writes the files. `python codegen check` only says whether they are up to date.
 """
@@ -22,6 +22,7 @@ INDENT = "    "
 EMPTY = "Empty"
 QUOTES = '"""'
 EITHER = {"instance", "type"}
+FOR_PEOPLE = {"description", "x-enumDescriptions"}
 SCOPES = {
     ("instance",): " It needs the host of an instance.",
     ("run",): " It needs the host of a run of a block.",
@@ -200,6 +201,35 @@ def method(
     return f"\n{head}\n{docstring(about, 2 * INDENT)}{2 * INDENT}{body}\n"
 
 
+def contract(document: Schema) -> str:
+    parts = {
+        "operations": {operation["name"]: rules(operation) for operation in document["operations"]},
+        "errorDetails": document["errorDetails"],
+        "$defs": {name: shape(schema) for name, schema in document["$defs"].items()},
+    }
+    return f"{{\n{',\n'.join(f'{compact(name)}: {{\n{lines(entries)}\n}}' for name, entries in parts.items())}\n}}\n"
+
+
+def rules(operation: Schema) -> Schema:
+    kept = ["direction", "scopes", "request", "response", "errorDetails"]
+    return {name: operation[name] for name in kept if name in operation}
+
+
+def shape(schema: Schema) -> Schema:
+    kept = {name: value for name, value in schema.items() if name not in FOR_PEOPLE}
+    if "properties" in kept:
+        kept["properties"] = {name: shape(member) for name, member in kept["properties"].items()}
+    return kept
+
+
+def lines(entries: Schema) -> str:
+    return ",\n".join(f"{compact(name)}: {compact(entry)}" for name, entry in entries.items())
+
+
+def compact(value: object) -> str:
+    return json.dumps(value, separators=(",", ":"))
+
+
 def docstring(about: str, margin: str = "") -> str:
     if not about:
         return ""
@@ -214,13 +244,14 @@ def docstring(about: str, margin: str = "") -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="codegen", description="Writes the typed part of the package reeve.")
+    parser = argparse.ArgumentParser(prog="codegen", description="Writes the generated files of the package reeve.")
     parser.add_argument("command", choices=["generate", "check"])
     command = parser.parse_args().command
     document = json.loads(SOURCE.read_text(encoding="utf-8"))
     files = {
         PYTHON / "reeve" / "records.py": records(document["$defs"]),
         PYTHON / "reeve" / "operations.py": operations(document["operations"]),
+        PYTHON / "reeve" / "_contract.json": contract(document),
     }
     if command == "generate":
         for path, text in files.items():

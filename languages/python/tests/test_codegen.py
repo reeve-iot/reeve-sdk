@@ -13,7 +13,7 @@ def python(tmp_path: Path) -> Path:
     python = tmp_path / "languages" / "python"
     shutil.copytree(PYTHON / "codegen", python / "codegen", ignore=shutil.ignore_patterns("__pycache__"))
     (python / "reeve").mkdir()
-    for name in ["records.py", "operations.py"]:
+    for name in ["records.py", "operations.py", "_contract.json"]:
         shutil.copy(PYTHON / "reeve" / name, python / "reeve")
     (tmp_path / "native").mkdir()
     shutil.copy(NATIVE / "operations.json", tmp_path / "native")
@@ -37,6 +37,7 @@ def test_the_check_fails_until_the_files_follow_the_contract(python: Path) -> No
     status, errors = codegen(python, "check")
     assert status == 1
     assert "records.py is out of date" in errors
+    assert "_contract.json is out of date" in errors
     assert "operations.py" not in errors
     assert codegen(python, "generate") == (0, "")
     assert codegen(python, "check") == (0, "")

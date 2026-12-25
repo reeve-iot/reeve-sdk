@@ -64,8 +64,9 @@ def test_a_plugin_that_overrides_nothing_answers_nothing(pool_of: Callable[[str]
     assert all(event.kind != "answers" for event in pool.seen)
 
 
-def test_the_records_are_loaded_only_by_a_plugin_that_imports_them() -> None:
-    script = "import reeve, sys; sys.exit('reeve.records' in sys.modules)"
+@pytest.mark.parametrize("module", ["reeve.records", "reeve.testing", "reeve._contract"])
+def test_a_plugin_loads_only_what_it_imports(module: str) -> None:
+    script = f"import reeve, sys; sys.exit('{module}' in sys.modules)"
     subprocess.run([sys.executable, "-c", script], cwd=PYTHON, check=True)
 
 

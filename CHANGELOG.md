@@ -10,7 +10,7 @@ change.
 ### Added
 
 - Plugins can be written in Python: `languages/python` has the package `reeve` for asyncio, the program that starts a plugin
-  with the Python of its pool, and an example.
+  with the Python of its pool, and an example. Its module `reeve.testing` runs a plugin in a test without a pool.
 - The package `reeve-plugin-dev` with the command `reeve-python build` builds plugins in Python for `linux-x64` and
   `linux-arm64` from their `uv.lock`.
 - The manifest of a native plugin and `reeve-native.json` can say which Python the plugin needs, in the member `python`:

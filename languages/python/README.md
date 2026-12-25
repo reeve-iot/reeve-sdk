@@ -45,10 +45,69 @@ The plugin runs in a pool whose setting Python gives it such a version.
   `asyncio.to_thread` keep the instance; a thread that a library starts by itself does not. Such lines, and what the
   plugin prints, are in the log of the pool, which leaves lines out when there are many.
 
+## Tests
+
+`reeve.testing` has a Reeve for tests. `Harness` makes the plugin from its class and its manifest, and the test asks it what
+Reeve would ask, on its own event loop and without a pool:
+
+```python
+from pathlib import Path
+from unittest import IsolatedAsyncioTestCase
+
+import pytest
+import reeve
+from reeve.testing import Harness
+
+from main import Lamp
+from simulator import Simulator
+
+MANIFEST = Path(__file__).parents[1] / "reeve-plugin.json"
+
+
+class LampTests(IsolatedAsyncioTestCase):
+    async def test_the_lamp_is_switched_on(self) -> None:
+        async with Simulator() as device, Harness(Lamp, MANIFEST) as harness:
+            lamp = harness.create(address=device.address)
+            await lamp.start()
+            assert harness.devices["lamp"]["friendlyName"] == "Lamp"
+            await lamp.command("lamp", {"light.isOn": True})
+            assert device.is_on
+            assert harness.states["lamp"]["isOn"] is True
+
+    async def test_a_lamp_that_is_away_fails_the_start(self) -> None:
+        async with Harness(Lamp, MANIFEST) as harness:
+            with pytest.raises(reeve.PluginError, match="does not answer"):
+                await harness.create(address="127.0.0.1:1").start()
+```
+
+| To | use |
+|---|---|
+| Make an instance | `harness.create(address="192.0.2.10", port=80)`, with the fields as Python values, then `await lamp.start()` |
+| Ask it | `await lamp.call("health.get")`, `await lamp.command("lamp", {"light.brightness": 40})` |
+| Ask without an instance | `await harness.call("config_flow.start")` |
+| See what it reported | `harness.devices`, `harness.states` and `harness.online` by source id, `harness.asked("device.event")` for the requests of any operation |
+| Answer what it asks | `harness.answer("cache.get", {"value": "on"})`, with a record, a `reeve.HostError`, or a function that gets the request and returns or raises one |
+| Wait for what it does by itself | `await harness.until(lambda: harness.states["lamp"]["isOn"])` |
+| Give a call up, as Reeve does | cancel the task that waits for it |
+
+- A failure of the plugin is a `reeve.PluginError` with the code, message and details that Reeve would get. The exception
+  behind it is its `__cause__`.
+- Each record, of the plugin and of the test, is checked against `operations.json`. A wrong one of the plugin is refused as
+  Reeve does it, and also fails the test when the plugin passes over that. The check is stricter in one thing: it refuses
+  a member that the contract does not have, which Reeve would ignore.
+- A report needs no answer. Any other question that the test has no answer to fails the test.
+- `Harness` refuses what Reeve refuses, with the same codes: operations that belong together and are not all answered, an
+  operation it does not know, one that does not go with the kind of its `Host`, and a `Host` used after its call.
+  It does not look at permissions.
+- As in Reeve, a state that is reported before its device is lost, and a report of a state makes the device reachable
+  again, whatever the member `online` of the state says.
+- At the end of the block the instances that were started are stopped. An answer that takes longer than ten seconds
+  fails the test; `Harness(Lamp, MANIFEST, patience=30)` waits longer.
+
 ## Work on the package
 
 `ruff check .`, `ruff format --check .`, `pyright` and `pytest` run in this directory. The tests need a C compiler: they
 start plugins against a small library that plays `libreeve.so.1`.
 
-`reeve/records.py` and `reeve/operations.py` are generated from `operations.json`. After a change to it run
-`python codegen generate` and commit the result; `python codegen check` says whether they are up to date.
+`reeve/records.py`, `reeve/operations.py` and `reeve/_contract.json` are generated from `operations.json`. After a
+change to it run `python codegen generate` and commit the result; `python codegen check` says whether they are up to date.
