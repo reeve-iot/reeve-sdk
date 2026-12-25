@@ -81,9 +81,11 @@ def test_every_listed_version_has_its_directory_when_one_needs_it(plugin: Plugin
     assert "packages/pure/__init__.py" in files
 
 
-def test_pure_packages_need_no_directory_per_version(plugin: PluginProject) -> None:
+@pytest.mark.parametrize("python", [MINIMUM, VERSIONS])
+def test_pure_packages_need_no_directory_per_version(plugin: PluginProject, python: dict[str, object]) -> None:
     add_wheel(plugin.index, "pure", "py3-none-any")
-    plugin.write(VERSIONS, "pure")
+    add_wheel(plugin.index, "older", "py2.py3-none-any")
+    plugin.write(python, "pure", "older")
     plugin.lock()
 
     plugin.build()

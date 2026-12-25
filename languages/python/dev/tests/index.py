@@ -3,6 +3,7 @@ import hashlib
 import io
 import tarfile
 import zipfile
+from itertools import product
 from pathlib import Path
 
 BACKEND = """
@@ -34,7 +35,8 @@ def add_wheel(
     content: dict[str, str | bytes] = {
         **(files if files is not None else {f"{name}/__init__.py": ""}),
         f"{information}/METADATA": f"Metadata-Version: 2.4\nName: {name}\nVersion: {version}\n{metadata}",
-        f"{information}/WHEEL": f"Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: {tag}\n",
+        f"{information}/WHEEL": "Wheel-Version: 1.0\nRoot-Is-Purelib: true\n"
+        + "".join(f"Tag: {each}\n" for each in _expanded(tag)),
         **({f"{information}/entry_points.txt": programs} if programs else {}),
     }
     record = "".join(f"{file},sha256={_hash(value)},{len(_bytes(value))}\n" for file, value in content.items())
@@ -72,6 +74,10 @@ def write_page(directory: Path) -> None:
         for file in files
     )
     (directory / "index.html").write_text("\n".join(links))
+
+
+def _expanded(tag: str) -> list[str]:
+    return ["-".join(parts) for parts in product(*(part.split(".") for part in tag.split("-")))]
 
 
 def _bytes(value: str | bytes) -> bytes:
