@@ -7,6 +7,9 @@ from typing import Any
 from .errors import BuildError
 
 MANIFEST = "reeve-plugin.json"
+LAST_MINOR = 999
+
+_MAX_VERSIONS = 8
 
 
 @dataclass(frozen=True)
@@ -39,8 +42,14 @@ def read_requirement(project: Path) -> PythonRequirement:
             'Add "python": { "minimum": "3.13" }, or "python": { "versions": ["3.14", "3.15"] } '
             "when it needs packages built for one version of Python."
         )
+    minors = [int(version.removeprefix("3.")) for version in requirement.versions]
+    if minors != sorted(set(minors)) or len(minors) > _MAX_VERSIONS:
+        raise BuildError(
+            f"{path} has {', '.join(requirement.versions)} in python.versions. "
+            f"List one to {_MAX_VERSIONS} versions in ascending order, each once."
+        )
     return requirement
 
 
 def _is_version(value: object) -> bool:
-    return isinstance(value, str) and re.fullmatch(r"3\.[1-9][0-9]*", value) is not None
+    return isinstance(value, str) and re.fullmatch(r"3\.(0|[1-9][0-9]{0,2})", value) is not None

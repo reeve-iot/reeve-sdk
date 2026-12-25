@@ -319,7 +319,46 @@ def test_a_version_the_lock_does_not_cover_is_refused(plugin: PluginProject) -> 
 
 
 @pytest.mark.parametrize(
-    "python", [{}, {"versions": []}, {"minimum": "3.13", "versions": ["3.14"]}, {"minimum": "4.0"}, {"minimum": 3.13}]
+    ("requires", "left_out"), [(">=3.8,<3.90", "3.90"), (">=3.8,!=3.90.*", "3.90"), (">=3.8,<4", None)]
+)
+def test_a_lock_that_leaves_out_a_later_version_is_refused_beside_a_minimum(
+    plugin: PluginProject, requires: str, left_out: str | None
+) -> None:
+    plugin.write(MINIMUM, requires=requires)
+    plugin.lock()
+
+    if left_out is None:
+        plugin.build()
+    else:
+        refusal = plugin.refusal()
+        assert f"leaves out Python {left_out}" in refusal
+        assert "python.versions" in refusal
+
+
+@pytest.mark.parametrize("versions", [["3.15", "3.14"], ["3.14", "3.14"], [f"3.{n}" for n in range(14, 23)]])
+def test_versions_that_reeve_would_not_read_are_refused(plugin: PluginProject, versions: list[str]) -> None:
+    plugin.write({"versions": versions})
+    plugin.lock()
+
+    assert "one to 8 versions in ascending order" in plugin.refusal()
+
+
+@pytest.mark.parametrize(
+    "python",
+    [
+        {},
+        {"versions": []},
+        {"versions": "3.14"},
+        {"versions": ["3.14", ["3.15"]]},
+        {"versions": ["3.014"]},
+        {"minimum": "3.13", "versions": ["3.14"]},
+        {"minimum": None, "versions": ["3.14"]},
+        {"minimum": "4.0"},
+        {"minimum": "3.1000"},
+        {"minimum": "3.14\n"},
+        {"minimum": 3.13},
+        {"minimum": ["3.13"]},
+    ],
 )
 def test_a_manifest_that_names_no_python_is_refused(plugin: PluginProject, python: dict[str, object]) -> None:
     plugin.write(python)

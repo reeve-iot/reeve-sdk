@@ -6,6 +6,7 @@ import tomllib
 from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
+from urllib.parse import urlsplit
 
 from packaging.specifiers import SpecifierSet
 from packaging.utils import canonicalize_name
@@ -13,6 +14,7 @@ from packaging.version import Version
 
 from .distributions import Distribution, fits_later_versions, read_distributions
 from .errors import BuildError
+from .manifest import LAST_MINOR
 
 PLATFORMS = {"linux-x64": "x86_64-manylinux_2_40", "linux-arm64": "aarch64-manylinux_2_40"}
 
@@ -86,14 +88,16 @@ class Lock:
         return installed
 
     def source_of(self, distribution: Distribution) -> str | None:
-        """The public address a package comes from, its source if there is one."""
+        """The public address a package comes from, its source if there is one, without a user and a password."""
         for package in self._named(distribution.name):
             if Version(package.get("version", distribution.version)) != Version(distribution.version):
                 continue
             for place in [*_places(package), *package.get("wheels", [])]:
-                address: str = place.get("url", "")
-                if address.startswith("https://"):
-                    return f"{address}@{place['commit-id']}" if "commit-id" in place else address
+                url: str = place.get("url", "")
+                address = urlsplit(url)
+                if address.scheme == "https":
+                    public = address._replace(netloc=address.netloc.rpartition("@")[2]).geturl()
+                    return f"{public}@{place['commit-id']}" if "commit-id" in place else public
         return None
 
     def _named(self, name: str) -> list[dict[str, Any]]:
@@ -130,6 +134,12 @@ class Lock:
             raise BuildError(
                 f"The manifest names Python {version}, but uv.lock holds packages for {locked} only. "
                 "Change requires-python in pyproject.toml, or the manifest, and run uv lock."
+            )
+        if self._later_versions_fit and (left_out := _first_left_out(locked, version)) is not None:
+            raise BuildError(
+                f"The manifest has python.minimum, so the plugin runs on every version from {version} on, but "
+                f"requires-python in pyproject.toml, {locked}, leaves out Python {left_out}. "
+                "Take the limit out and run uv lock, or list the versions in python.versions."
             )
 
     def _explained(self, error: "_UvError", platform: str, version: str) -> BuildError:
@@ -175,6 +185,12 @@ def uv(project: Path, *arguments: str, refusal: str) -> str:
 
 def _read_toml(path: Path) -> dict[str, Any]:
     return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def _first_left_out(specifiers: str, minimum: str) -> str | None:
+    allowed = SpecifierSet(specifiers)
+    later = (f"3.{minor}" for minor in range(int(minimum.removeprefix("3.")), LAST_MINOR + 1))
+    return next((version for version in later if not allowed.contains(f"{version}.99")), None)
 
 
 def _places(package: dict[str, Any]) -> list[dict[str, Any]]:
