@@ -45,6 +45,76 @@ The plugin runs in a pool whose setting Python gives it such a version.
   `asyncio.to_thread` keep the instance; a thread that a library starts by itself does not. Such lines, and what the
   plugin prints, are in the log of the pool, which leaves lines out when there are many.
 
+## Devices that are polled
+
+`reeve.polling` holds what every plugin repeats that asks a device or a service for its state. The plugin says how to
+connect, how to refresh, and what its devices are:
+
+```python
+from collections.abc import Mapping
+
+import reeve
+from aiohttp import ClientSession
+from lamp_library import Bridge
+from reeve.devices import Device, Value, number, toggle
+from reeve.polling import PollingPlugin
+from reeve.records import DiscoveredLightDevice, LightDevice
+
+
+class Lamp(Device):
+    def __init__(self, lamp) -> None:
+        super().__init__(lamp.id, lamp.name)
+        self.lamp = lamp
+
+    def description(self) -> DiscoveredLightDevice:
+        power = toggle("on", "Power", controllable=True)
+        level = number("level", "Brightness", controllable=True, minimum=0, maximum=100, unit="percent")
+        return {"deviceKind": "light", **self.identity, "state": power, "brightness": level}
+
+    def state(self) -> LightDevice:
+        return {"type": "Light", **self.identity, "online": True, "isOn": self.lamp.on, "brightness": self.lamp.level}
+
+    async def command(self, values: Mapping[str, Value]) -> None:
+        for key, value in values.items():
+            match key, value:
+                case "light.isOn", bool(is_on):
+                    await self.lamp.switch(is_on)
+                case "light.brightness", int(level) | float(level):
+                    await self.lamp.dim(round(level))
+                case _:
+                    raise self.cannot_set(key)
+
+
+class Lamps(PollingPlugin):
+    interval = 10
+
+    async def connect(self) -> None:
+        session = await self.resources.enter_async_context(ClientSession())
+        self.bridge = await Bridge.connect(session, self.configuration["address"])
+        self.devices = [Lamp(lamp) for lamp in self.bridge.lamps]
+
+    async def refresh(self) -> None:
+        await self.bridge.update()
+
+
+if __name__ == "__main__":
+    reeve.run(Lamps)
+```
+
+- **Start.** `connect` and the first refresh are part of it, so a failure there fails the start with its text.
+- **Failures.** When a later refresh raises, all devices go offline and `health.get` answers `Degraded` with the reason. The
+  next one that succeeds brings them back. Raise a `reeve.PluginError` for a text that people understand.
+- **Reports.** A state is reported when it changed, and otherwise every five minutes. A device whose state has `online`
+  false goes offline by itself. `input.resync` describes and reports all of them again.
+- **Commands.** `Device.command` gets a Python value for each key. A refresh follows, so the result shows at once.
+  `channel_of("switch.channels[1].isOn")` is `("switch.channels[].isOn", 1)`.
+- **Devices that come and go.** Set `self.devices` in `refresh`. One that is missing goes offline.
+- **Closing.** What is in `self.resources`, an `AsyncExitStack`, is closed by the stop and by a start that fails.
+- **Libraries that push.** Call `await self.report()` when there are new values and `await self.update()` when the
+  connection changed. Let `refresh` raise while there is no connection.
+
+`reeve.devices` works without `reeve.polling` too: `values_of(request["command"])` gives the values of a command.
+
 ## Tests
 
 `reeve.testing` has a Reeve for tests. `Harness` makes the plugin from its class and its manifest, and the test asks it what
@@ -88,6 +158,7 @@ class LampTests(IsolatedAsyncioTestCase):
 | See what it reported | `harness.devices`, `harness.states` and `harness.online` by source id, `harness.asked("device.event")` for the requests of any operation |
 | Answer what it asks | `harness.answer("cache.get", {"value": "on"})`, with a record, a `reeve.HostError`, or a function that gets the request and returns or raises one |
 | Wait for what it does by itself | `await harness.until(lambda: harness.states["lamp"]["isOn"])` |
+| Let time pass for `reeve.polling` | `await harness.advance(300)`. It returns when the refreshes of that time are done; without it none happens after the start |
 | Give a call up, as Reeve does | cancel the task that waits for it |
 
 - A failure of the plugin is a `reeve.PluginError` with the code, message and details that Reeve would get. The exception

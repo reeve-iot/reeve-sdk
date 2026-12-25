@@ -33,3 +33,10 @@ class HostError(Exception):
         self.message = message
         self.code = code
         self.details = details
+
+
+def reason_of(error: Exception) -> str:
+    if isinstance(error, PluginError | HostError):
+        return error.message
+    kind, text = type(error).__name__, str(error)
+    return f"{kind}: {text}" if text else kind

@@ -19,6 +19,7 @@ of the package; what Reeve refuses, such as an operation it does not know or one
 """
 
 import asyncio
+import contextvars
 import json
 from collections.abc import Callable, Coroutine, Mapping, Sequence
 from os import PathLike
@@ -26,6 +27,7 @@ from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
 
+from ._clock import ManualClock, clock
 from ._configuration import declared_fields
 from ._contract import ERROR_DETAILS, FACTS, OPERATIONS, Mismatch, Schema, check
 from ._dispatch import Dispatcher, answer_of
@@ -113,6 +115,14 @@ class Harness:
         """
         await self._reeve.until(condition)
 
+    async def advance(self, seconds: float) -> None:
+        """Lets this time pass for the instances of `reeve.polling`, whose clock stands still otherwise.
+
+        They refresh as often as they would in that time, and are done with it when this returns. Nothing else goes by
+        this clock, such as `asyncio.sleep` or the time limits of a library.
+        """
+        await self._reeve.advance(seconds)
+
 
 class Instance:
     """An instance of the plugin under test. `Harness.create` makes it.
@@ -165,6 +175,7 @@ class _Reeve:
         self._subscriptions: dict[str, _Caller] = {}
         self._mistakes: list[Exception] = []
         self._has_ended = False
+        self._clock = ManualClock()
         facts = _read(FACTS, _copy(plugin.facts), "facts_json")
         refuse_plugin(self._dispatcher.operations, facts, manifest["declared"])
 
@@ -265,6 +276,13 @@ class _Reeve:
             message = f"The condition did not hold within {self._patience:g} s. The plugin asked for {asked}."
             raise AssertionError(message) from None
 
+    async def advance(self, seconds: float) -> None:
+        try:
+            async with asyncio.timeout(self._patience):
+                await self._clock.advance(seconds)
+        except TimeoutError:
+            raise AssertionError(f"The plugin did not finish a refresh within {self._patience:g} s.") from None
+
     def type_of(self, source_id: str) -> str:
         if source_id not in self.devices:
             raise ValueError(f"The plugin has reported no device '{source_id}'.")
@@ -272,7 +290,9 @@ class _Reeve:
         return kind[0].upper() + kind[1:]
 
     async def _run(self, name: str, work: Coroutine[Any, Any, object]) -> bytes | None:
-        task = asyncio.create_task(work, name=name)
+        context = contextvars.copy_context()
+        context.run(clock.set, self._clock)
+        task = asyncio.create_task(work, name=name, context=context)
         try:
             await asyncio.wait([task], timeout=self._patience)
             if not task.done():

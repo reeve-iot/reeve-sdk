@@ -5,7 +5,7 @@ from functools import cached_property
 from inspect import ismethod
 
 from ._configuration import typed
-from ._errors import HostError, PluginError
+from ._errors import HostError, PluginError, reason_of
 from ._host import Host
 from ._json import json_of
 from ._logging import log
@@ -65,5 +65,4 @@ def answer_of(name: str, work: asyncio.Task[object]) -> bytes | None:
         raise PluginError(error.message, error.code, error.details) from error
     except Exception as error:
         log.error("%s failed", name, exc_info=error)
-        kind, text = type(error).__name__, str(error)
-        raise PluginError(f"{kind}: {text}" if text else kind) from error
+        raise PluginError(reason_of(error)) from error

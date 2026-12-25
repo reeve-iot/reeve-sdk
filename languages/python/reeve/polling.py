@@ -1,0 +1,200 @@
+"""A plugin that asks its devices for their state again and again.
+
+`PollingPlugin` reports the devices of the plugin and brings them their commands. The plugin says how to connect, how to
+refresh, and what its devices are:
+
+    class Lamps(PollingPlugin):
+        interval = 10
+
+        async def connect(self) -> None:
+            session = await self.resources.enter_async_context(ClientSession())
+            self.bridge = Bridge(session, self.configuration["address"])
+            self.devices = [Lamp(self.bridge, name) for name in await self.bridge.lamps()]
+
+        async def refresh(self) -> None:
+            await self.bridge.update()
+
+- The first refresh is part of `start`. If it fails, the start fails with its text.
+- When a later one fails, all devices go offline and the health is `Degraded` with the reason, until one succeeds.
+- A state is reported when it changed, and otherwise every five minutes, which shows Reeve that it is still true.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from abc import abstractmethod
+from collections.abc import Mapping, Sequence
+from contextlib import AsyncExitStack
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+from ._clock import clock
+from ._errors import PluginError, reason_of
+from ._plugin import Plugin
+from .devices import Device, values_of
+
+if TYPE_CHECKING:
+    from ._host import Host
+    from .records import CanonicalDevice, Empty, HealthReport, InputCommandRequest, TypedDiscoveredDevice
+
+__all__ = ["PollingPlugin"]
+
+_REPEAT_SECONDS = 300
+
+_log = logging.getLogger(__name__)
+
+
+@dataclass
+class _Known:
+    description: TypedDiscoveredDevice
+    state: CanonicalDevice | None = None
+    at: float | None = None
+
+
+class PollingPlugin(Plugin):
+    """An instance that keeps its devices up to date. It answers `health.get`, `input.command` and `input.resync`.
+
+    A subclass that overrides `start` or `stop` calls the one of this class too.
+    """
+
+    interval: float = 30
+    """The seconds between the end of a refresh and the next one."""
+
+    devices: Sequence[Device] = ()
+    """The devices there are now. `connect` sets them, or `refresh` when they come and go.
+
+    A device that is new, or has another description than before, is described to Reeve. One that is not among them any
+    more goes offline; if it is gone for good, ask for `self.host.device_removed` as well.
+    """
+
+    trouble: str | None = None
+    """Why the last refresh failed, or `None`."""
+
+    def __init__(self, host: Host, configuration: Mapping[str, Any]) -> None:
+        super().__init__(host, configuration)
+        self.resources = AsyncExitStack[bool | None]()
+        """What to close when the instance stops or its start fails. `connect` puts sessions and connections here, with
+        `await self.resources.enter_async_context(...)` or `self.resources.push_async_callback(...)`.
+        """
+        self._polling: asyncio.Task[None] | None = None
+        self._known: dict[str, _Known] = {}
+        self._clock = clock.get()
+        self._updating = asyncio.Lock()
+        self._reporting = asyncio.Lock()
+
+    async def connect(self) -> None:
+        """Connects to the device or the service, as the first part of `start`."""
+
+    @abstractmethod
+    async def refresh(self) -> None:
+        """Gets the newest values, from which `Device.state` is made then.
+
+        Any exception means that the devices cannot be reached. The text of a `PluginError` is shown as it is. It has to
+        come to an end by itself, so give a library that has no time limit one with `asyncio.timeout`.
+        """
+
+    async def start(self) -> None:
+        try:
+            await self.connect()
+            await self.refresh()
+            await self.report()
+        except BaseException:
+            await self.resources.aclose()
+            raise
+        self._polling = asyncio.create_task(self._poll())
+
+    async def stop(self) -> None:
+        if self._polling is not None:
+            self._polling.cancel()
+            await asyncio.wait([self._polling])
+            self._polling = None
+        await self.resources.aclose()
+
+    async def update(self) -> None:
+        """Refreshes and reports now, not after the interval. The failure of a refresh is `trouble` and not raised."""
+        async with self._updating:
+            try:
+                await self.refresh()
+                records = self._records()
+            except Exception as error:
+                await self._fail(error)
+                return
+            if self.trouble is not None:
+                self.trouble = None
+                _log.info("The devices can be reached again")
+            await self._report(records)
+
+    async def report(self) -> None:
+        """Reports what changed, without a refresh. Call it when a library says that it has new values.
+
+        While there is `trouble` it does nothing: only a refresh that succeeds brings the devices back.
+        """
+        if self.trouble is None:
+            await self._report(self._records())
+
+    async def health_get(self, host: Host, request: Empty, /) -> HealthReport:
+        if self.trouble is not None:
+            return {"status": "Degraded", "message": self.trouble}
+        return {"status": "Unknown" if self._polling is None else "Healthy"}
+
+    async def input_command(self, host: Host, request: InputCommandRequest, /) -> None:
+        source_id = request["sourceId"]
+        device = next((device for device in self.devices if device.source_id == source_id), None)
+        if device is None:
+            raise PluginError(f"There is no device '{source_id}'.", "INVALID_OPERATION")
+        await device.command(values_of(request["command"]))
+        await self.update()
+
+    async def input_resync(self, host: Host, request: Empty, /) -> None:
+        async with self._reporting:
+            for known in list(self._known.values()):
+                await self._tell(await self._describe(known.description), known.state)
+
+    async def _poll(self) -> None:
+        while True:
+            await self._clock.sleep(self.interval)
+            try:
+                await self.update()
+            except Exception:
+                _log.exception("The devices could not be reported")
+
+    async def _fail(self, error: Exception) -> None:
+        is_new = self.trouble is None
+        self.trouble = reason_of(error)
+        if is_new:
+            trace = None if isinstance(error, PluginError) else error
+            _log.warning("The devices cannot be reached: %s", self.trouble, exc_info=trace)
+        async with self._reporting:
+            for known in self._known.values():
+                await self._tell(known, None)
+
+    def _records(self) -> list[tuple[TypedDiscoveredDevice, CanonicalDevice]]:
+        return [(device.description(), device.state()) for device in self.devices]
+
+    async def _report(self, records: list[tuple[TypedDiscoveredDevice, CanonicalDevice]]) -> None:
+        async with self._reporting:
+            for description, state in records:
+                known = self._known.get(description["sourceId"])
+                if known is None or known.description != description:
+                    known = await self._describe(description)
+                await self._tell(known, state if state["online"] else None)
+            for source_id in self._known.keys() - {description["sourceId"] for description, _ in records}:
+                await self._tell(self._known[source_id], None)
+                del self._known[source_id]
+
+    async def _describe(self, description: TypedDiscoveredDevice) -> _Known:
+        await self.host.device_discovered({"device": description})
+        self._known[description["sourceId"]] = known = _Known(description)
+        return known
+
+    async def _tell(self, known: _Known, state: CanonicalDevice | None) -> None:
+        now, source_id = self._clock.now(), known.description["sourceId"]
+        is_due = known.at is None or (state is not None and now - known.at >= _REPEAT_SECONDS)
+        if known.state == state and not is_due:
+            return
+        if state is None:
+            await self.host.device_availability({"sourceId": source_id, "online": False})
+        else:
+            await self.host.device_state({"sourceId": source_id, "state": state})
+        known.state, known.at = state, now
