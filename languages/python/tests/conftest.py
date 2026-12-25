@@ -37,6 +37,7 @@ class Pool:
                 "PYTHONPATH": str(PYTHON),
                 "PYTHONDONTWRITEBYTECODE": "1",
                 "STAND_IN_EVENTS": str(writing),
+                **{name: value for name, value in os.environ.items() if name.startswith("COVERAGE_")},
             },
             stdin=subprocess.PIPE,
             stderr=subprocess.PIPE,

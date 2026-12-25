@@ -28,7 +28,7 @@ also with nothing but the archive that `native/pack.sh` makes for a release; it 
 The generated files of the Python package come from `native/operations.json`. After it changed, run `python codegen generate`
 in `languages/python` and commit `reeve/records.py`, `reeve/_operations.py` and `reeve/_contract.json`.
 
-`languages/python` and `languages/python/dev` each have a `uv.lock` with the versions of `ruff`, `pyright` and `pytest`. With
+`languages/python` and `languages/python/dev` each have a `uv.lock` with the versions of `ruff`, `pyright`, `pytest` and `coverage`. With
 [`uv`](https://docs.astral.sh/uv/) 0.14 and a C compiler, run in both:
 
 ```bash
@@ -104,10 +104,13 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   `launcher/test.sh` with a real Python, and builds both wheels. With them it checks, builds and packs the example in
   `languages/python/example` and a plugin that `reeve-python new` makes. It runs on `ubuntu-24.04`, so that the launcher needs no
   newer glibc than that.
-- `sonar`: runs when a path in the `dotnet` or the `node` list, in `.github/sonarqube/` or `release.yml` changed, builds
+- `sonar`: runs when a path in the `dotnet`, the `node` or the `python` list, in `.github/sonarqube/` or `release.yml` changed, builds
   `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
   `dotnet-sonarscanner`. It also runs the Node.js client tests (Vitest, LCOV report at `node/coverage/lcov.info`, written
-  with paths relative to the repository root) with coverage and reads the report through the settings file. The job needs
+  with paths relative to the repository root) with coverage and reads the report through the settings file. The tests of both
+  Python packages run under `coverage`, also what a plugin does in a process of its own, and `coverage xml` runs in the
+  repository root, so that the paths in `languages/python/coverage.xml` and `languages/python/dev/coverage.xml` are relative
+  to it too. The job needs
   the repository or organisation secret `SONAR_TOKEN`; every step is skipped while it is missing. No other job depends
   on it. The project uses the built-in **Sonar way comprehensive** quality profile for every language, and everything else lives in
   `.github/sonarqube/SonarQube.Analysis.xml`, which the scanner reads through `/s:`. The settings exclude the throwaway
@@ -148,6 +151,11 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   | `S4790` | `DeploySpecBuilder.cs` | SHA-1 derives a name-based (version 5) UUID, not a security digest. |
   | `S4036` (C#) | `src/Reeve.PluginDev` | `reeve-plugindev` runs the author's `dotnet` from `PATH`, as the `dotnet` CLI does. |
   | `S4036` (TypeScript) | `node/tests` | The wire-conformance tests run `dotnet` from `PATH`. |
+  | `S5754` (Python) | `languages/python/reeve/_dispatch.py` | A `sys.exit` in a plugin would end every instance of its process, so it becomes the failure of that one call. |
+  | `S108` (Python) | `languages/python/reeve/testing.py` | `pyright` asks a `match` that leaves cases out for `case _: pass`. |
+  | `S7503` (Python) | `languages/python/tests` | The handlers of a plugin are coroutines by contract, also those that wait for nothing. |
+  | `S1186` (Python) | `languages/python/tests` | A handler that does nothing is what the test needs, and the rule asks for a comment. |
+  | `S5778` (Python) | `languages/python/tests` | The expected text or code says what failed, and a failure at the end of `async with Harness` needs the whole block inside `pytest.raises`. |
   | `CA1068` | `IDeviceService.cs` | The shipped signatures are frozen; reordering the parameters breaks every plugin. |
   | `CA1873` | `src/Reeve.PluginDev` | The CLI logs at `Information` to the console, where those messages are always on. |
   | `CA2101`, `SYSLIB1054` | `tests/Shared/TestTempRoot.cs` | The test-only `setenv` import marshals UTF-8 explicitly. |

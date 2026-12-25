@@ -106,7 +106,7 @@ jobs:
               - 'languages/rust/**'
               - 'samples/native-c/**'
               - 'tests/Reeve.PluginNative.Tests/Examples/**'
-            python:
+            python: &python
               - *workflows
               - *build
               - 'analyzers/**'
@@ -118,6 +118,7 @@ jobs:
             sonar:
               - *dotnet
               - *node
+              - *python
               - '.github/sonarqube/**'
               - '.github/workflows/release.yml'
 
@@ -522,6 +523,23 @@ jobs:
           set -euo pipefail
           npm ci --ignore-scripts
           npm test -- --coverage
+      - if: ${{ env.SONAR_TOKEN != '' }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - if: ${{ env.SONAR_TOKEN != '' }}
+        name: Test the Python packages with coverage
+        run: |
+          set -euo pipefail
+          for project in languages/python languages/python/dev; do
+            (
+              cd "$project"
+              uv run --locked --no-build coverage run -m pytest
+              uv run --locked --no-build coverage combine
+            )
+            uv run --project "$project" --locked --no-build coverage xml --rcfile "$project/pyproject.toml" \
+              --data-file "$project/.coverage" -o "$project/coverage.xml"
+          done
       - if: ${{ success() && env.SONAR_TOKEN != '' }}
         name: End the analysis
         run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"

@@ -11,4 +11,6 @@ TestResults/
 node_modules/
 node/dist/
 node/coverage/
+languages/python/**/.coverage*
+languages/python/**/coverage.xml
 *.tsbuildinfo
