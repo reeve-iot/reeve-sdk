@@ -7,14 +7,8 @@ dependencies = ["reeve-plugin"]
 [dependency-groups]
 dev = ["pyright", "pytest>=9", "ruff"]
 
-[tool.reeve]
-build-from-source = ["reeve-plugin"]
-
 [tool.uv]
 package = false
-
-[tool.uv.sources]
-reeve-plugin = { path = ".." }
 
 [tool.pytest]
 filterwarnings = ["error"]
@@ -31,3 +25,9 @@ src = [".", "tests"]
 
 [tool.ruff.lint]
 select = ["ASYNC", "B", "E", "F", "I", "RUF", "SIM", "UP", "W"]
+
+[tool.reeve]
+build-from-source = ["reeve-plugin"]
+
+[tool.uv.sources]
+reeve-plugin = { path = ".." }

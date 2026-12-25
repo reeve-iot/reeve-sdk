@@ -1,4 +1,4 @@
-"""A lamp on the local network, a config flow that finds out whether it answers, and a workflow block."""
+"""A lamp on the local network and a config flow that finds out whether it answers."""
 
 from collections.abc import Mapping
 
@@ -7,8 +7,6 @@ from reeve import flows
 from reeve.devices import Device, Value, number, toggle
 from reeve.polling import PollingPlugin
 from reeve.records import (
-    BlockExecuteRequest,
-    BlockExecuteResponse,
     ConfigFlowStep,
     ConfigFlowSubmitRequest,
     DiscoveredLightDevice,
@@ -17,6 +15,7 @@ from reeve.records import (
     LightDevice,
 )
 
+from kelvin import KelvinBlock
 from lamp import Connection
 
 
@@ -51,7 +50,7 @@ class Lamp(Device):
                     raise self.cannot_set(key)
 
 
-class LampPlugin(PollingPlugin):
+class LampPlugin(KelvinBlock, PollingPlugin):
     interval = 10
 
     async def connect(self) -> None:
@@ -76,13 +75,6 @@ class LampPlugin(PollingPlugin):
         except reeve.PluginError as error:
             return flows.retry(error.message)
         return flows.finish({"address": answers["address"], "port": answers["port"]})
-
-    @classmethod
-    async def block_execute(cls, host: reeve.Host, request: BlockExecuteRequest) -> BlockExecuteResponse:
-        mired: float = request["inputs"]["Mired"]
-        if mired <= 0:
-            raise reeve.PluginError("Mired must be more than 0.", "NO_COLOR_TEMPERATURE")
-        return {"outputs": {"Kelvin": 1_000_000 / mired}}
 
 
 if __name__ == "__main__":
