@@ -10,12 +10,12 @@ with a config flow. [`example`](example) is the same plugin with a workflow bloc
 You need Linux, [`uv`](https://docs.astral.sh/uv/) 0.14 or newer and the .NET 11 SDK for the packing tool.
 
 **Make the plugin.** Its directory gets the name of its `pluginTypeId`. The packages are files of each [release of the
-SDK](https://github.com/reeve-iot/reeve-sdk/releases), from 1.15.0 on:
+SDK](https://github.com/reeve-iot/reeve-sdk/releases), from 1.15.0 on, and in no package index:
 
 ```bash
 version=1.15.0
 release=https://github.com/reeve-iot/reeve-sdk/releases/download/v$version
-uvx --from $release/reeve_plugin_dev-$version-py3-none-any.whl reeve-python new acme-lamp --packages $release
+uvx --from $release/reeve_plugin_dev-$version-py3-none-any.whl reeve-python new acme-lamp
 cd acme-lamp
 ```
 
@@ -52,8 +52,8 @@ key](../../docs/plugin-dev-cli.md#pack-publish-one-build-per-target-framework).
 | File | |
 |---|---|
 | `main.py` | The plugin. It ends with `reeve.run(...)`. Other modules and packages beside it go into the build too |
-| `reeve-plugin.json` | [The manifest](../../docs/plugin-dev-cli.md#pack-for-a-native-plugin). `executable` is always `python-plugin`, and `minSdkVersion` is 1.15.0 or newer |
-| `pyproject.toml` | The packages the plugin needs. Add one with `uv add` |
+| `reeve-plugin.json` | [The manifest](../../docs/plugin-dev-cli.md#pack-for-a-native-plugin). `executable` is always `python-plugin`. `minSdkVersion` is the SDK version of the newest operation or value the plugin uses, and at least 1.15.0. The documentation of each method names the version, and so does the column *Since* of [the operations](../../native/README.md#versions) |
+| `pyproject.toml` | The packages the plugin needs. Add one with `uv add`. The versions of `reeve-plugin` and `reeve-plugin-dev` and the addresses of their release are here too |
 | `uv.lock` | Their exact versions, for every platform. Commit it: the build takes nothing else |
 | `tests/` | The tests and the simulator, which stay out of the build |
 | `.config/dotnet-tools.json` | The version of `reeve-plugindev`. Keep it at the one of `reeve-plugin` and `reeve-plugin-dev` in `pyproject.toml` |

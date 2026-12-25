@@ -16,7 +16,8 @@ def main(arguments: list[str] | None = None) -> int:
     new_command.add_argument(
         "--packages",
         metavar="PLACE",
-        help="the directory or address with the wheels of reeve-plugin and reeve-plugin-dev (default: the index of uv)",
+        help="the directory or address with the wheels of reeve-plugin and reeve-plugin-dev "
+        "(default: the release of this version on GitHub)",
     )
     build_command = commands.add_parser("build", help="build the plugin for linux-x64 and linux-arm64 from its uv.lock")
     build_command.add_argument(

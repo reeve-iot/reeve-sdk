@@ -220,7 +220,9 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
 - `publish-pypi` runs after `publish-nuget`, and only while the repository variable `PUBLISH_TO_PYPI` is `true`; otherwise it is
   skipped. It publishes the wheels of `reeve-plugin` and `reeve-plugin-dev` with PyPI trusted publishing, each from an
   environment of its own, `pypi-reeve-plugin` and `pypi-reeve-plugin-dev`: PyPI accepts only one pending publisher per
-  workflow and environment.
+  workflow and environment. Until the project owns both names on PyPI, anybody can register them. Before that no document, no
+  template and no command may take the packages from there: `reeve-python new` writes the addresses of the GitHub release
+  into a plugin.
 - `github-release` creates the GitHub release with the notes of the version from `CHANGELOG.md`, the archives of
   `build-native` and `build-python` and the two wheels, once the publish jobs have succeeded. A skipped `publish-pypi` does
   not hold it up.

@@ -9,12 +9,17 @@ from .errors import BuildError
 from .lock import uv
 from .manifest import MANIFEST
 
+RELEASES = "https://github.com/reeve-iot/reeve-sdk/releases/download"
+
 _TEMPLATE = Path(__file__).parent / "template"
 _PLUGIN_TYPE_ID = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*")
 
 
 def new(directory: Path, packages: str | None) -> None:
-    """Makes a plugin in a new directory, whose name becomes its `pluginTypeId`."""
+    """Makes a plugin in a new directory, whose name becomes its `pluginTypeId`.
+
+    `packages` is the directory or address with the wheels of Reeve, by default the release of this version.
+    """
     plugin_type_id = directory.name
     if _PLUGIN_TYPE_ID.fullmatch(plugin_type_id) is None:
         raise BuildError(
@@ -24,19 +29,20 @@ def new(directory: Path, packages: str | None) -> None:
     if directory.exists() and (not directory.is_dir() or any(directory.iterdir())):
         raise BuildError(f"{directory} is not empty. Name a new directory.")
     release = version("reeve-plugin-dev")
+    place = packages or f"{RELEASES}/v{release}"
     with tempfile.TemporaryDirectory(prefix="reeve-python-") as temporary:
         work = Path(temporary) / plugin_type_id
         shutil.copytree(_TEMPLATE, work)
         (work / "gitignore").rename(work / ".gitignore")
         _name(work, plugin_type_id)
-        _choose_packages(work / "pyproject.toml", plugin_type_id, release, packages)
+        _choose_packages(work / "pyproject.toml", plugin_type_id, release, place)
         _choose_packing_tool(work / ".config", release)
         uv(
             work,
             "lock",
             "--quiet",
-            refusal=f"The packages of the plugin cannot be locked. When no index has reeve-plugin {release}, "
-            "say with --packages where its wheel is",
+            refusal=f"The packages of the plugin cannot be locked. The wheels of reeve-plugin and reeve-plugin-dev "
+            f"{release} have to be in {place}; name another place with --packages",
         )
         shutil.copytree(work, directory, dirs_exist_ok=True)
     print(f"made {directory}")
@@ -56,18 +62,17 @@ def _name(work: Path, plugin_type_id: str) -> None:
         file.write_text(text.replace("LampPlugin", f"{''.join(words)}Plugin"), encoding="utf-8")
 
 
-def _choose_packages(path: Path, plugin_type_id: str, release: str, packages: str | None) -> None:
+def _choose_packages(path: Path, plugin_type_id: str, release: str, packages: str) -> None:
     text = path.read_text(encoding="utf-8")
     text = text[: text.index("\n[tool.reeve]")]
     text = text.replace('name = "lamp"', f'name = "{plugin_type_id}"')
     text = text.replace('["reeve-plugin"]', f'["reeve-plugin=={release}"]')
     text = text.replace('"ruff"]', f'"reeve-plugin-dev=={release}", "ruff"]')
-    if packages is not None:
-        kind, place = ("url", packages) if "://" in packages else ("path", str(Path(packages).resolve()))
-        text += "\n[tool.uv.sources]\n" + "".join(
-            f'{name} = {{ {kind} = "{place}/{name.replace("-", "_")}-{release}-py3-none-any.whl" }}\n'
-            for name in ("reeve-plugin", "reeve-plugin-dev")
-        )
+    kind, place = ("url", packages) if "://" in packages else ("path", str(Path(packages).resolve()))
+    text += "\n[tool.uv.sources]\n" + "".join(
+        f'{name} = {{ {kind} = "{place}/{name.replace("-", "_")}-{release}-py3-none-any.whl" }}\n'
+        for name in ("reeve-plugin", "reeve-plugin-dev")
+    )
     path.write_text(text, encoding="utf-8")
 
 

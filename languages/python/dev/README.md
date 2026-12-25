@@ -7,23 +7,28 @@ builds for `linux-x64` and `linux-arm64`.
 ## A new plugin
 
 ```bash
-reeve-python new acme-lamp
+version=1.15.0
+release=https://github.com/reeve-iot/reeve-sdk/releases/download/v$version
+uvx --from $release/reeve_plugin_dev-$version-py3-none-any.whl reeve-python new acme-lamp
 ```
 
 `new` makes the directory with a plugin that passes its checks: code, manifest, tests, `uv.lock` and a GitHub workflow. The
 name of the directory becomes the `pluginTypeId`, so it has lower-case letters, digits and single hyphens. A directory
 that is not empty is refused.
 
-The plugin takes `reeve-plugin` and `reeve-plugin-dev` at the version of the command from the index of `uv`. When they are not
-there, `--packages` names the place with both wheels, a directory or an address such as
-`https://github.com/reeve-iot/reeve-sdk/releases/download/v1.15.0`. A plugin that others build needs an address, because a
-directory goes into `pyproject.toml` and `uv.lock` with its path on this computer.
+`reeve-plugin` and `reeve-plugin-dev` are files of a [release of the SDK](https://github.com/reeve-iot/reeve-sdk/releases) and
+in no package index, so never install them by their name alone. The plugin gets both from the release of the command:
+`pyproject.toml` has their versions and, in `[tool.uv.sources]`, their addresses. For a newer release change both and run
+`uv lock`. In the plugin the command is `uv run reeve-python`.
+
+`--packages` names another place with both wheels, a directory or an address. A plugin that others build needs an address,
+because a directory goes into `pyproject.toml` and `uv.lock` with its path on this computer.
 
 ## A build
 
 ```bash
 uv lock
-reeve-python build --out build
+uv run reeve-python build --out build
 reeve-plugindev pack --build linux-x64=build/linux-x64 --build linux-arm64=build/linux-arm64 ...
 ```
 
@@ -39,7 +44,8 @@ reeve-plugindev pack --build linux-x64=build/linux-x64 --build linux-arm64=build
 
 With `"python": { "minimum": "3.13" }` the plugin runs on every later version, so a package must be pure Python or built
 for the stable ABI. The packages are those the lock names for the minimum: one that only a later version needs is
-not among them. A plugin with such a package lists its versions.
+not among them. A plugin with such a package lists its versions. `requires-python` in `pyproject.toml` must not leave out a
+later version either.
 
 With `"python": { "versions": ["3.14", "3.15"] }` packages may be built for one version. A package whose
 wheel for the first version fits the later ones too lies once in `packages`, any other one in `packages-cp314` and
@@ -60,7 +66,8 @@ Git has no wheel either and is named in the same way.
 
 The launcher `python-plugin`, the plugin, its packages without their `tests` directories, type stubs and command line
 programs, and `THIRD-PARTY-NOTICES.txt` with the licences the packages state. Both
-builds together must stay below 50 MiB.
+builds together must stay below 50 MiB. A `.pth` file of a package goes along, but Python does not run it in a plugin, so a
+package that needs one does not work.
 
 ## The launcher
 
