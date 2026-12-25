@@ -48,6 +48,13 @@ internal sealed class ElfFile
             && BinaryPrimitives.ReadUInt16LittleEndian(file[18..]) == machine;
     }
 
+    public static byte[] StartOf(string path)
+    {
+        var start = new byte[HeaderSize];
+        using var stream = File.OpenRead(path);
+        return start[..stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false)];
+    }
+
     public static ElfFile? Read(byte[] file)
     {
         try { return new ElfFile(file); }

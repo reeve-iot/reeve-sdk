@@ -51,7 +51,7 @@ internal static class NativeBuilds
         return [.. builds.OrderBy(build => build.RuntimeIdentifier, StringComparer.Ordinal)];
     }
 
-    public static IReadOnlyList<PluginBuildFile> CheckedFiles(NativeBuildDirectory build, string executable)
+    public static IReadOnlyList<PluginBuildFile> CheckedFiles(NativeBuildDirectory build, string executable, PythonRequirement? python)
     {
         IReadOnlyList<PluginBuildFile> files;
         try { files = PluginBuildDigest.Files(build.Path); }
@@ -65,14 +65,16 @@ internal static class NativeBuilds
         if (files.FirstOrDefault(file => Path.GetFileName(file.RelativePath).Equals(ManifestName, StringComparison.OrdinalIgnoreCase)) is { } manifest)
             throw new NativeBuildException(
                 $"The {build.RuntimeIdentifier} build contains '{manifest.RelativePath}'. The host refuses a manifest inside a build; remove the file.");
-        return NativeBuildCheck.Refusal(files, executable, build.RuntimeIdentifier) is { } refusal
+        var problem = NativeBuildCheck.Refusal(files, executable, build.RuntimeIdentifier)
+            ?? (python is null ? null : PythonBuildCheck.Refusal(files, python, build.RuntimeIdentifier));
+        return problem is { } refusal
             ? throw new NativeBuildException(refusal)
             : files;
     }
 
-    public static IReadOnlyList<PluginBuildFile> SourceFiles(NativeBuildDirectory build, string executable)
+    public static IReadOnlyList<PluginBuildFile> SourceFiles(NativeBuildDirectory build, string executable, PythonRequirement? python)
     {
-        var files = CheckedFiles(build, executable);
+        var files = CheckedFiles(build, executable, python);
         return files.Any(file => file.RelativePath == NativePluginFile.FileName)
             ? throw new NativeBuildException($"The {build.RuntimeIdentifier} build contains '{NativePluginFile.FileName}', which pack writes. Remove the file.")
             : files;
@@ -106,12 +108,22 @@ internal static class NativeBuilds
             : declaration;
     }
 
+    public static PythonRequirement? Python(JsonObject manifest, SemVer floor)
+    {
+        PythonRequirement? python;
+        try { python = PythonRequirement.Read(JsonElement.Parse(manifest.ToJsonString())); }
+        catch (PluginManifestException ex) { throw new NativeBuildException($"{ex.Reason}: {ex.Message}"); }
+        return python is not null && PythonBuildCheck.FloorRefusal(floor) is { } refusal
+            ? throw new NativeBuildException(refusal)
+            : python;
+    }
+
     public static bool DeclaresNothing(PluginDeclaration declaration) =>
         declaration is { Factory: null, Parts: { Blocks.Count: 0, AlertSubscribers.Count: 0 } };
 
     public static void Stage(NativeBuildDirectory build, string target, NativePluginFile description)
     {
-        foreach (var file in SourceFiles(build, description.Executable))
+        foreach (var file in SourceFiles(build, description.Executable, description.Python))
         {
             var copy = Path.Combine(target, file.RelativePath);
             Directory.CreateDirectory(Path.GetDirectoryName(copy)!);

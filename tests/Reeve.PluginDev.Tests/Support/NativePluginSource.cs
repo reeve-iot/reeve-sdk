@@ -94,6 +94,19 @@ internal sealed class NativePluginSource
         File.WriteAllText(ManifestPath, manifest.ToJsonString());
     }
 
+    public void NeedsPython(string python, string floor = "1.15.0") => Edit(manifest =>
+    {
+        manifest["python"] = JsonNode.Parse(python);
+        manifest["minSdkVersion"] = floor;
+    });
+
+    public void Add(string platform, string path, byte[] content)
+    {
+        var file = Path.Combine(BuildOf(platform), path);
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllBytes(file, content);
+    }
+
     public Task<(int ExitCode, string Error)> PackAsync(params string[] signing) =>
         PackWithAsync([.. BothBuilds, .. signing.Length == 0 ? ["--unsigned"] : signing]);
 
