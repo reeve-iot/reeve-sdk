@@ -7,17 +7,15 @@ builds for `linux-x64` and `linux-arm64`.
 ## A new plugin
 
 ```bash
-version=1.15.0
-release=https://github.com/reeve-iot/reeve-sdk/releases/download/v$version
-uvx --from $release/reeve_plugin_dev-$version-py3-none-any.whl reeve-python new acme-lamp
+uvx --from reeve-plugin-dev reeve-python new acme-lamp
 ```
 
 `new` makes the directory with a plugin that passes its checks: code, manifest, tests, `uv.lock` and a GitHub workflow. The
 name of the directory becomes the `pluginTypeId`, so it has lower-case letters, digits and single hyphens. A directory
 that is not empty is refused.
 
-`reeve-plugin` and `reeve-plugin-dev` are files of a [release of the SDK](https://github.com/reeve-iot/reeve-sdk/releases) and
-in no package index, so never install them by their name alone. The plugin gets both from the release of the command:
+The plugin gets `reeve-plugin` and `reeve-plugin-dev` from the [release of the SDK](https://github.com/reeve-iot/reeve-sdk/releases)
+that the command belongs to:
 `pyproject.toml` has their versions and, in `[tool.uv.sources]`, their addresses. For a newer release change both and run
 `uv lock`. In the plugin the command is `uv run reeve-python`.
 

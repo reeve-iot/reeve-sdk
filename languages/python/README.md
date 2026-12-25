@@ -9,13 +9,12 @@ with a config flow. [`example`](example) is the same plugin with a workflow bloc
 
 You need Linux, [`uv`](https://docs.astral.sh/uv/) 0.14 or newer and the .NET 11 SDK for the packing tool.
 
-**Make the plugin.** Its directory gets the name of its `pluginTypeId`. The packages are files of each [release of the
-SDK](https://github.com/reeve-iot/reeve-sdk/releases), from 1.15.0 on, and in no package index:
+**Make the plugin.** Its directory gets the name of its `pluginTypeId`. The packages
+[`reeve-plugin`](https://pypi.org/project/reeve-plugin/) and [`reeve-plugin-dev`](https://pypi.org/project/reeve-plugin-dev/)
+are on PyPI and files of each [release of the SDK](https://github.com/reeve-iot/reeve-sdk/releases), from 1.15.0 on:
 
 ```bash
-version=1.15.0
-release=https://github.com/reeve-iot/reeve-sdk/releases/download/v$version
-uvx --from $release/reeve_plugin_dev-$version-py3-none-any.whl reeve-python new acme-lamp
+uvx --from reeve-plugin-dev reeve-python new acme-lamp
 cd acme-lamp
 ```
 

@@ -196,8 +196,8 @@ the two Python packages. It is `<Version>` in `Directory.Build.props`; `node/pac
 3. Merge to `main`, then push the tag `v<version>`. Before the first release of a new NuGet package, add its id to the
    trusted publishing policy of this repository on nuget.org: the policy lists every package by name, and a push of any
    other package is refused.
-4. Approve the `nuget` environment when the `publish-nuget` job waits for it. Only a `v*` tag can deploy to that
-   environment.
+4. Approve the `nuget` environment when the `publish-nuget` job waits for it, then `pypi-reeve-plugin` and
+   `pypi-reeve-plugin-dev`. Only a `v*` tag can deploy to these environments.
 5. After the release is on nuget.org, set `PackageValidationBaselineVersion` in `Directory.Build.targets` for the
    published libraries to that version, so that package validation compares the next packages against it, delete
    `ReeveNewPackage` from the projects that this release published for the first time, and delete
@@ -229,9 +229,7 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
 - `publish-pypi` runs after `publish-nuget`, and only while the repository variable `PUBLISH_TO_PYPI` is `true`; otherwise it is
   skipped. It publishes the wheels of `reeve-plugin` and `reeve-plugin-dev` with PyPI trusted publishing, each from an
   environment of its own, `pypi-reeve-plugin` and `pypi-reeve-plugin-dev`: PyPI accepts only one pending publisher per
-  workflow and environment. Until the project owns both names on PyPI, anybody can register them. Before that no document, no
-  template and no command may take the packages from there: `reeve-python new` writes the addresses of the GitHub release
-  into a plugin.
+  workflow and environment. `reeve-python new` writes the addresses of the GitHub release into a plugin.
 - `github-release` creates the GitHub release with the notes of the version from `CHANGELOG.md`, the archives of
   `build-native` and `build-python` and the two wheels, once the publish jobs have succeeded. A skipped `publish-pypi` does
   not hold it up.
