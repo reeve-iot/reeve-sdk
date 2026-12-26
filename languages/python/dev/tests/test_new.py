@@ -1,4 +1,7 @@
 import json
+import re
+import subprocess
+import sys
 import tomllib
 from collections.abc import Generator
 from contextlib import contextmanager
@@ -67,6 +70,13 @@ def builds(directory: Path) -> bool:
     return main(["build", "--project", str(directory), "--out", str(directory / "build")]) == 0
 
 
+def reported(tool: str, *arguments: str, directory: Path) -> set[Path]:
+    """The files named `wrong.py` that a check finds something in, run without Git around the plugin."""
+    command = [sys.executable, "-m", tool, *arguments, "."]
+    output = subprocess.run(command, cwd=directory, capture_output=True, text=True, check=False).stdout
+    return {directory / path for path in re.findall(r"[\w./-]*wrong\.py", output)}
+
+
 def origin(directory: Path) -> str:
     return (directory / "build/linux-x64/packages/reeve/__init__.py").read_text()
 
@@ -85,6 +95,20 @@ def test_a_new_plugin_is_named_after_its_directory_and_builds(tmp_path: Path) ->
     assert {path.name for path in built.glob("*.py")} == {"lamp.py", "main.py"}
     assert (built / f"packages/reeve_plugin-{VERSION}.dist-info").is_dir()
     assert not (built / "packages/reeve_plugin_dev").exists()
+
+
+@pytest.mark.usefixtures("releases")
+def test_the_checks_of_a_new_plugin_pass_over_what_it_built_and_packed(tmp_path: Path) -> None:
+    directory = tmp_path / "acme-lamp"
+    assert main(["new", str(directory)]) == 0
+    own = directory / "acme" / "build" / "wrong.py"
+    for file in (own, directory / "build/linux-x64/packages/wrong.py", directory / "reeve-plugin-pack/x64/wrong.py"):
+        file.parent.mkdir(parents=True)
+        file.write_text("import os\nnumber: int = ''\n")
+
+    assert reported("ruff", "check", "--output-format=concise", directory=directory) == {own}
+    assert reported("ruff", "format", "--check", directory=directory) == {own}
+    assert reported("pyright", directory=directory) == {own}
 
 
 @pytest.mark.usefixtures("releases")

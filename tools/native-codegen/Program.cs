@@ -18,6 +18,7 @@ var readme = await ReadAsync("README.md");
     ("include/reeve.h", CHeader.WithOperations(header)),
     ("stub/reeve.c", CHeader.EmitStub(header)),
     ("README.md", Readme.WithGeneratedParts(readme, await ReadAsync("example/plugin.c"))),
+    ("devices.md", Devices.WithKeys(await ReadAsync("devices.md"))),
 ];
 
 if (args[0] == "generate")
@@ -43,7 +44,7 @@ foreach (var (path, content) in files)
     }
 
     stale++;
-    await Console.Error.WriteLineAsync($"FAIL: native/{path} does not match its sources (Reeve.PluginNative, reeve.h and example/plugin.c). Run `dotnet run --project tools/native-codegen -c Release -- generate` and commit.");
+    await Console.Error.WriteLineAsync($"FAIL: native/{path} does not match its sources (Reeve.PluginNative, the device records of Reeve.Contracts, reeve.h and example/plugin.c). Run `dotnet run --project tools/native-codegen -c Release -- generate` and commit.");
 }
 
 return stale == 0 ? 0 : 1;

@@ -44,7 +44,8 @@
 //! that does not go with the kind of its host. It knows the operations of this version of the crate.
 //!
 //! A plugin in C runs in it too: build its sources into the test with `-Dmain=plugin_main` and start it with
-//! [`Harness::main`].
+//! [`Harness::main`]. A plugin in C++ also needs a function with a C name that calls `plugin_main`; the
+//! [sample in C++](https://github.com/reeve-iot/reeve-sdk/tree/main/samples/native-cpp#test) shows such a test.
 
 mod calls;
 mod exports;

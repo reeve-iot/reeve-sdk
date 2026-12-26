@@ -33,7 +33,7 @@ Four more packages are for the host and the tool, not for plugins:
 npm client share one version, set in [`Directory.Build.props`](Directory.Build.props).
 
 Plugins can also be written in Python: [`languages/python`](languages/python/README.md) has the packages and the guide.
-[`native/`](native/README.md) is the interface below them, for C, Rust and other compiled languages.
+[`native/`](native/README.md) is the interface below them, for C, C++, Rust and other compiled languages.
 
 ## Install
 
@@ -51,7 +51,7 @@ npm install @reeve-iot/workload-client@<version>
 |---|---|
 | `src/` | The packages above and the libraries behind the tool |
 | `tests/` | Unit tests, the plugin fixtures they build and the helpers they share |
-| `samples/` | `HelloWorldPlugin`, the plugin in C `native-c` and the sample plugins the TestKit tests load |
+| `samples/` | `HelloWorldPlugin`, the plugins in C and C++, `native-c` and `native-cpp`, and the sample plugins the TestKit tests load |
 | `templates/` | The `dotnet new` plugin template |
 | `native/` | The C header, the operations and the link library of native plugins, with a guide for their authors |
 | `languages/` | The packages for native plugins in Rust and in Python, each with an example |

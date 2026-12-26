@@ -2,12 +2,15 @@
 
 const SAMPLE: &str = "../../../samples/native-c";
 
+const SAMPLE_CPP: &str = "../../../samples/native-cpp";
+
 const EXAMPLES: &str = "../../../tests/Reeve.PluginNative.Tests/Examples";
 
 fn main() -> std::io::Result<()> {
     println!("cargo::rerun-if-changed=c");
     println!("cargo::rerun-if-changed=../../../native/include/reeve.h");
     println!("cargo::rerun-if-changed={SAMPLE}");
+    println!("cargo::rerun-if-changed={SAMPLE_CPP}");
     cc::Build::new()
         .include("../../../native/include")
         .include(format!("{SAMPLE}/vendor"))
@@ -18,6 +21,16 @@ fn main() -> std::io::Result<()> {
         .warnings_into_errors(true)
         .extra_warnings(true)
         .compile("sample");
+    cc::Build::new()
+        .cpp(true)
+        .include("../../../native/include")
+        .include(format!("{SAMPLE}/vendor"))
+        .files([format!("{SAMPLE_CPP}/plugin.cpp"), String::from("c/sample_cpp.cpp")])
+        .define("main", "plugin_main")
+        .std("c++20")
+        .warnings_into_errors(true)
+        .extra_warnings(true)
+        .compile("sample_cpp");
     cc::Build::new()
         .include("../../../native/include")
         .file("c/layout.c")

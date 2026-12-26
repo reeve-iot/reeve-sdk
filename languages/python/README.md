@@ -141,7 +141,8 @@ class Lamps(PollingPlugin):
   next one that succeeds brings them back. Raise a `reeve.PluginError` for a text that people understand.
 - **Reports.** A state is reported when it changed, and otherwise every five minutes. A device whose state has `online`
   false goes offline by itself. `input.resync` describes and reports all of them again.
-- **Commands.** `Device.command` gets a Python value for each key. A refresh follows, so the result shows at once.
+- **Commands.** `Device.command` gets a Python value for each key; [`devices.md`](../../native/devices.md) lists the keys of every
+  type of device. A refresh follows, so the result shows at once.
   `channel_of("switch.channels[1].isOn")` is `("switch.channels[].isOn", 1)`. For a device that goes on answering with its
   old state for a moment, `settle_time = 0.5` puts half a second before that refresh.
 - **Errors of the library in a command.** With `command_errors = BridgeError`, or a tuple of classes, such a command fails with
@@ -268,6 +269,7 @@ of the library hides where the library behaves differently.
 | Let time pass for `reeve.polling` | `await harness.advance(300)`. It returns when the refreshes of that time are done; without it none happens after the start, except the one that follows a command. A `settle_time` takes no real time |
 | Give a call up, as Reeve does | cancel the task that waits for it |
 
+- A text in a command says its kind: `await lamp.command("lamp", {"light.effect": {"kind": "OpenEnum", "textValue": "Sunset"}})`.
 - A failure of the plugin is a `reeve.PluginError` with the code, message and details that Reeve would get. The exception
   behind it is its `__cause__`.
 - Each record, of the plugin and of the test, is checked against `operations.json`. A wrong one of the plugin is refused as

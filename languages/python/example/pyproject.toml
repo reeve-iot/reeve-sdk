@@ -16,10 +16,12 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.pyright]
+exclude = ["**/.*", "**/__pycache__", "**/node_modules", "build", "reeve-plugin-pack"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 
 [tool.ruff]
+extend-exclude = ["build/**", "reeve-plugin-pack/**"]
 line-length = 120
 src = [".", "tests"]
 

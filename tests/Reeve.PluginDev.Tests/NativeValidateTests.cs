@@ -101,6 +101,7 @@ public sealed class NativeValidateTests
 
     [Theory]
     [InlineData("samples/native-c")]
+    [InlineData("samples/native-cpp")]
     [InlineData("languages/rust/example")]
     public async Task The_manifest_of_a_sample_is_valid(string sample)
     {

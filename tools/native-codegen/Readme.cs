@@ -1,4 +1,3 @@
-using System.Text;
 using Reeve.PluginNative;
 
 namespace Reeve.NativeCodegen;
@@ -9,10 +8,10 @@ internal static class Readme
     {
         var documentation = new Documentation();
         readme = Replace(readme, "example", $"```c\n{example}```\n");
-        readme = Replace(readme, "error-codes", Table(
+        readme = Replace(readme, "error-codes", Table.Of(
             ["Code", "When"],
             Constant.ErrorCodes(documentation).Select(code => new[] { $"`{code.Value}`", code.Description! })));
-        readme = Replace(readme, "services", Table(
+        readme = Replace(readme, "services", Table.Of(
             ["Service", "Operations"],
             Constant.Services(documentation).Select(service => new[] { $"`{service.Value}`", service.Description! })));
         readme = Replace(readme, "plugin-operations", Operations(NativeOperationDirection.Plugin));
@@ -22,7 +21,7 @@ internal static class Readme
     private static string Replace(string readme, string name, string content) =>
         Section.Replace(readme, $"<!-- <{name}> -->", $"<!-- </{name}> -->", content);
 
-    private static string Operations(NativeOperationDirection direction) => Table(
+    private static string Operations(NativeOperationDirection direction) => Table.Of(
         ["Operation", "`reeve_host`", "Request", "Answer", "Since", "What it does"],
         NativeOperations.All.Where(operation => operation.Direction == direction).Select(operation => new[]
         {
@@ -35,15 +34,4 @@ internal static class Readme
         }));
 
     private static string Record(Type type) => type == typeof(Empty) ? "`{}`" : $"`{type.Name}`";
-
-    private static string Table(string[] columns, IEnumerable<string[]> rows)
-    {
-        var table = new StringBuilder();
-        foreach (var row in rows.Prepend([.. columns.Select(_ => "---")]).Prepend(columns))
-        {
-            table.Append("| ").AppendJoin(" | ", row).Append(" |\n");
-        }
-
-        return table.ToString();
-    }
 }

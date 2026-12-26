@@ -7,6 +7,19 @@ change.
 
 ## Unreleased
 
+### Added
+
+- `native/devices.md` lists the keys of an `input.command`, such as `light.brightness`, for every type of device, with the kind,
+  the words and the limits of each value. It is in `reeve-native-<version>.tar.gz` too.
+- `samples/native-cpp`, a complete plugin in C++20 with its build and its tests. The guide for native plugins says how a program in C++
+  brings its C++ library.
+
+### Fixed
+
+- `ruff` and `pyright` in a plugin that `reeve-python new` made pass over what `reeve-python build` and `reeve-plugindev pack` wrote. For a
+  plugin made earlier add `exclude = ["**/.*", "**/__pycache__", "**/node_modules", "build", "reeve-plugin-pack"]` to
+  `[tool.pyright]` and `extend-exclude = ["build/**", "reeve-plugin-pack/**"]` to `[tool.ruff]`.
+
 ## 1.15.0 - 2026-12-25
 
 ### Added
