@@ -105,6 +105,7 @@ jobs:
               - 'native/**'
               - 'languages/rust/**'
               - 'samples/native-c/**'
+              - 'samples/native-cpp/**'
               - 'tests/Reeve.PluginNative.Tests/Examples/**'
             python: &python
               - *workflows
@@ -314,7 +315,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y clang lld gcc-aarch64-linux-gnu
+          sudo apt-get install -y clang lld gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
           rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy --component rustfmt \
             --target aarch64-unknown-linux-gnu
           rustup default "$RUST_VERSION"
@@ -350,8 +351,11 @@ jobs:
             cargo build --locked --release -p lamp --target "$target"
             readelf -d "target/$target/release/lamp" | grep -q 'NEEDED.*\[libreeve\.so\.1\]'
           done
-      - name: Build the sample in C for both architectures
-        run: make -C ../../samples/native-c
+      - name: Build the samples in C and C++ for both architectures
+        run: |
+          set -euo pipefail
+          make -C ../../samples/native-c
+          make -C ../../samples/native-cpp
       - name: The crate builds with the oldest Rust it names
         run: |
           set -euo pipefail

@@ -9,6 +9,7 @@ needs:
 |---|---|
 | [`include/reeve.h`](include/reeve.h) | The interface: the functions of the library, the callbacks of a plugin and the names of the operations |
 | [`operations.json`](operations.json) | Every operation with a JSON schema of its request and its answer, for people and for code generators |
+| [`devices.md`](devices.md) | The types of devices, and the keys and values of the commands they get |
 | [`example/plugin.c`](example/plugin.c) | A complete plugin in C |
 | [`stub/reeve.c`](stub/reeve.c), [`build-stub.sh`](build-stub.sh) | The library to link against, as source |
 
@@ -55,6 +56,11 @@ against glibc. The host runs plugins on `linux-x64` and `linux-arm64`.
 The host has glibc 2.43, the version of Ubuntu 26.04. A program runs on the glibc version it was built against and on newer
 ones, so build on a system with glibc 2.43 or older. `reeve-plugindev` and the host refuse a program, or a library beside
 it, that needs a newer one. `readelf -V <program>` lists the versions it needs as `GLIBC_<version>`.
+
+A plugin in C++ carries the C++ library in the program: link it with `-static-libstdc++ -static-libgcc`. Otherwise it can
+need a newer `libstdc++` than the host has, which `reeve-plugindev` does not check. The
+[sample in C++](https://github.com/reeve-iot/reeve-sdk/tree/main/samples/native-cpp) is a complete plugin with its build and
+its tests.
 
 [The guide of `reeve-plugindev`](https://github.com/reeve-iot/reeve-sdk/blob/main/docs/plugin-dev-cli.md#pack-for-a-native-plugin)
 describes the manifest and how to pack the program.
@@ -406,6 +412,8 @@ Your plugin brings its own HTTP client. Three things make it fit into the home:
 `operations.json` lists the values that an enum has in this version, and in `tokens` the words that states and events use, such as
 `button.singleClick` for an event. Both grow. When you generate code from the schemas, make it take a value and a kind that it does
 not know, and `null` for a member that is not required.
+
+The values of an `input.command` have keys such as `light.brightness`. [`devices.md`](devices.md) lists them for every type of device.
 
 ## What a native plugin cannot do
 
