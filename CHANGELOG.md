@@ -7,6 +7,8 @@ change.
 
 ## Unreleased
 
+## 1.16.0 - 2026-12-26
+
 ### Added
 
 - `native/devices.md` lists the keys of an `input.command`, such as `light.brightness`, for every type of device, with the kind,
