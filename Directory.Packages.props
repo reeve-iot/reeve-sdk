@@ -5,7 +5,7 @@
 
   <ItemGroup>
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
-    <PackageVersion Include="Corvus.Text.Json.Validator" Version="5.8.17" />
+    <PackageVersion Include="Corvus.Text.Json.Validator" Version="5.8.18" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="Geralt" Version="4.5.1" />
     <PackageVersion Include="JunitXml.TestLogger" Version="8.1.0" />
