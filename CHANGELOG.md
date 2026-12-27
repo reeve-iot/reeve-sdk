@@ -7,6 +7,15 @@ change.
 
 ## Unreleased
 
+## 1.17.0 - 2026-12-27
+
+### Added
+
+- The device event `dial.rotated` (`DeviceEventTypeTokens.DialRotated`) reports that a dial or scroll wheel of a remote
+  was turned, and is sent while it turns. `DeviceEventPayload.Steps` has the detents since the previous event of that dial,
+  positive clockwise; `ButtonIndex` says which dial. A dial is a channel of a scene controller with `dial.rotated` in its
+  `AvailableEventTypes`, and may list button events for its push.
+
 ## 1.16.0 - 2026-12-26
 
 ### Added

@@ -1,0 +1,14 @@
+{
+  "sourceId": "100137b2",
+  "event": {
+    "deviceId": "6f1c2a34-0b5d-4e6f-8a7b-9c0d1e2f3a4b",
+    "eventType": "dial.rotated",
+    "payload": {
+      "buttonIndex": 2,
+      "steps": -3
+    },
+    "occurredAtUtc": "2026-01-02T03:04:05+00:00"
+  },
+  "rawPayload": "{\"rotate\":-3}",
+  "observedAtUtc": "2026-01-02T03:04:05+00:00"
+}
