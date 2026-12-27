@@ -65,7 +65,7 @@ from the folder it loads the plugin from.
 - `StartAsync(path, config, host, instanceId?, ct)` loads the factory, calls `Create` and `StartAsync`, and returns the
   running `IReevePlugin`.
 - `RemoveInstanceAsync(plugin, ct)` ends a plugin `StartAsync` returned the way the host does when an operator deletes its
-  instance: it stops it, calls its `IInstanceRemovalHandler` and disposes it. What the handler throws reaches the test.
+  instance: it calls its `IInstanceRemovalHandler`, stops it and disposes it. What the handler throws reaches the test.
 - Disposing the harness stops and disposes every plugin `StartAsync` created, also one whose start threw, ignores
   exceptions they throw, and unloads every load context.
 

@@ -145,7 +145,7 @@ public sealed class PluginHarnessTests
     }
 
     [Fact]
-    public async Task Removing_an_instance_calls_its_handler_between_stop_and_dispose()
+    public async Task Removing_an_instance_calls_its_handler_before_it_stops_and_disposes_it()
     {
         using var host = new FakePluginHostServices();
         await using var harness = new PluginHarness();
@@ -153,7 +153,7 @@ public sealed class PluginHarnessTests
 
         await harness.RemoveInstanceAsync(plugin, TestContext.Current.CancellationToken);
 
-        Actions(host).Should().Equal("sample.started", "sample.stopped", "sample.removing", "sample.disposed");
+        Actions(host).Should().Equal("sample.started", "sample.removing", "sample.stopped", "sample.disposed");
     }
 
     [Fact]
@@ -168,12 +168,12 @@ public sealed class PluginHarnessTests
 
         await harness.DisposeAsync();
 
-        Actions(removedHost).Should().Equal("sample.started", "sample.stopped", "sample.removing", "sample.disposed");
+        Actions(removedHost).Should().Equal("sample.started", "sample.removing", "sample.stopped", "sample.disposed");
         Actions(keptHost).Should().Equal("sample.started", "sample.stopped", "sample.disposed");
     }
 
     [Fact]
-    public async Task Removing_an_instance_whose_stop_throws_still_calls_its_handler()
+    public async Task Removing_an_instance_whose_stop_throws_still_disposes_it()
     {
         using var host = new FakePluginHostServices();
         await using var harness = new PluginHarness();
@@ -181,11 +181,11 @@ public sealed class PluginHarnessTests
 
         await harness.RemoveInstanceAsync(plugin, TestContext.Current.CancellationToken);
 
-        Actions(host).Should().Equal("sample.started", "sample.stopped", "sample.removing", "sample.disposed");
+        Actions(host).Should().Equal("sample.started", "sample.removing", "sample.stopped", "sample.disposed");
     }
 
     [Fact]
-    public async Task Removing_an_instance_passes_on_what_its_handler_throws_and_disposes_it()
+    public async Task Removing_an_instance_passes_on_what_its_handler_throws_after_stopping_and_disposing_it()
     {
         using var host = new FakePluginHostServices();
         await using var harness = new PluginHarness();
@@ -194,7 +194,7 @@ public sealed class PluginHarnessTests
         var removal = () => harness.RemoveInstanceAsync(plugin, TestContext.Current.CancellationToken);
 
         await removal.Should().ThrowAsync<InvalidOperationException>().WithMessage("Removal failed.");
-        host.AuditWriter.AssertEntry("sample.disposed");
+        Actions(host).Should().Equal("sample.started", "sample.removing", "sample.stopped", "sample.disposed");
     }
 
     [Fact]

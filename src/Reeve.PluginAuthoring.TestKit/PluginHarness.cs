@@ -107,10 +107,10 @@ public sealed class PluginHarness : IAsyncDisposable
     }
 
     /// <summary>
-    /// Ends a plugin <see cref="StartAsync"/> created the way the host does when an operator deletes its instance: stops it,
-    /// calls <see cref="IInstanceRemovalHandler.OnInstanceRemovingAsync"/> on the same object and disposes it. What the
-    /// handler throws reaches the test after the plugin is disposed; the host records it and deletes the instance all
-    /// the same. The host's time limit does not apply here.
+    /// Ends a plugin <see cref="StartAsync"/> created the way the host does when an operator deletes its instance: calls
+    /// <see cref="IInstanceRemovalHandler.OnInstanceRemovingAsync"/> while it runs, then stops and disposes it. What the
+    /// handler throws reaches the test after the plugin is disposed; the host records it, and it does not stop the
+    /// deletion. The host's time limit does not apply here.
     /// </summary>
     /// <param name="plugin">A running plugin that <see cref="StartAsync"/> of this harness returned.</param>
     /// <param name="cancellationToken">Passed to the handler.</param>
@@ -129,13 +129,13 @@ public sealed class PluginHarness : IAsyncDisposable
         }
 
         startedPlugins.Remove(plugin);
-        await StopQuietlyAsync(plugin).ConfigureAwait(false);
         try
         {
             await handler.OnInstanceRemovingAsync(cancellationToken).ConfigureAwait(false);
         }
         finally
         {
+            await StopQuietlyAsync(plugin).ConfigureAwait(false);
             await DisposeQuietlyAsync(plugin).ConfigureAwait(false);
         }
     }

@@ -15,17 +15,16 @@ or retries it.
 ## When the instance is deleted
 
 A plugin that registered something outside Reeve, such as a client at a vendor or a pairing with a device, implements
-`IInstanceRemovalHandler`. When an operator deletes the instance, the host stops it, calls `OnInstanceRemovingAsync` on the
-same object and then disposes it:
+`IInstanceRemovalHandler`. When an operator deletes an instance that runs, the host calls `OnInstanceRemovingAsync` and then
+stops and disposes the instance:
 
-- The configuration, stored secrets and granted network access still work. Keep the client the release needs usable
-  until `DisposeAsync`, because `StopAsync` has already run.
-- A connection lease and the instance's sidecar workloads may be gone. Devices, state and health are no longer reported.
-- The call has 15 s. After that it is cancelled and no longer waited for. A failure is recorded, and the instance is
-  deleted all the same.
+- The instance still runs during the call, so settings, stored secrets and granted network access work as usual.
+- The plugin ends its own background work first and registers nothing again.
+- The call has 15 s. After that it is cancelled and no longer waited for. A failure is recorded and does not stop the
+  deletion.
 - It is not called when the instance is stopped, disabled, reloaded, updated or moved to another pool, nor when the
-  deleted instance was not running.
-- The host does not retry it, and it can run again for the same instance. What is already gone counts as released.
+  deleted instance does not run.
+- It is called at most once per deletion, but a deletion can be repeated. What is already gone counts as released.
 
 `DescribeInstanceRemoval` returns one sentence for the delete dialog, for example that the accessory is unpaired.
 
