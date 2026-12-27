@@ -15,6 +15,9 @@ change.
   was turned, and is sent while it turns. `DeviceEventPayload.Steps` has the detents since the previous event of that dial,
   positive clockwise; `ButtonIndex` says which dial. A dial is a channel of a scene controller with `dial.rotated` in its
   `AvailableEventTypes`, and may list button events for its push.
+- The read-only property `scenecontroller.lastUsedDial` (`SceneControllerDevice.LastUsedDial` and
+  `DiscoveredSceneControllerDevice.LastUsedDial`): the dial last turned or pressed, counted from 1 among the dials of the
+  remote in the order of its channels. A remote may change its selected dial without reporting it.
 
 ## 1.16.0 - 2026-12-26
 

@@ -1,0 +1,29 @@
+{
+  "device": {
+    "deviceKind": "sceneController",
+    "sourceId": "100137b2",
+    "friendlyName": "Desk remote",
+    "availableEventTypes": [
+      "dial.rotated",
+      "button.singleClick"
+    ],
+    "channels": [
+      {
+        "index": 0,
+        "name": "Upper dial",
+        "availableEventTypes": [
+          "dial.rotated",
+          "button.singleClick"
+        ]
+      }
+    ],
+    "lastUsedDial": {
+      "stateKey": "dial",
+      "displayName": "Last used dial",
+      "isControllable": false,
+      "minValue": 1,
+      "maxValue": 1,
+      "step": 1
+    }
+  }
+}

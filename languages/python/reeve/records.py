@@ -2434,6 +2434,11 @@ class DiscoveredSceneControllerDevice(TypedDict):
     batteryLevel: NotRequired[DiscoveredNumericFeature | None]
     batteryLow: NotRequired[DiscoveredToggleFeature | None]
     channels: NotRequired[list[DiscoveredSceneControllerChannel] | None]
+    lastUsedDial: NotRequired[DiscoveredNumericFeature | None]
+    """The dial last turned or pressed, as its position, counted from 1, among the channels that are dials, in the
+    order of `channels`. Read-only, and declared only by a remote with dials. It is the last used dial, not the
+    selected one: a remote may change its selected dial without reporting it.
+    """
     sourceId: str
     friendlyName: str
     sourceTopic: NotRequired[str | None]
@@ -3713,6 +3718,11 @@ class SceneControllerDevice(TypedDict):
     batteryLevel: NotRequired[float | None]
     batteryLow: NotRequired[bool | None]
     buttons: NotRequired[list[ButtonChannel] | None]
+    lastUsedDial: NotRequired[int | None]
+    """The dial last turned or pressed, as its position, counted from 1, among the channels of the remote that are
+    dials, in the order of the channel list. `null` until a dial is used and on a remote without dials. It is the
+    last used dial, not the selected one: a remote may change its selected dial without reporting it.
+    """
     id: NotRequired[str]
     """Left out, it is `00000000-0000-0000-0000-000000000000`."""
     sourceId: str

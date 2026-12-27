@@ -8108,6 +8108,10 @@
             "$ref": "#/$defs/DiscoveredSceneControllerChannel"
           }
         },
+        "lastUsedDial": {
+          "$ref": "#/$defs/DiscoveredNumericFeature",
+          "description": "The dial last turned or pressed, as its position, counted from 1, among the channels that are dials, in the order of `channels`. Read-only, and declared only by a remote with dials. It is the last used dial, not the selected one: a remote may change its selected dial without reporting it."
+        },
         "sourceId": {
           "type": "string"
         },
@@ -11511,6 +11515,11 @@
           "items": {
             "$ref": "#/$defs/ButtonChannel"
           }
+        },
+        "lastUsedDial": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The dial last turned or pressed, as its position, counted from 1, among the channels of the remote that are dials, in the order of the channel list. `null` until a dial is used and on a remote without dials. It is the last used dial, not the selected one: a remote may change its selected dial without reporting it."
         },
         "id": {
           "type": "string",

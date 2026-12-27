@@ -9348,6 +9348,11 @@ pub struct DiscoveredSceneControllerDevice {
     /// `channels`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub channels: Option<Vec<DiscoveredSceneControllerChannel>>,
+    /// The dial last turned or pressed, as its position, counted from 1, among the channels that are dials, in the
+    /// order of `channels`. Read-only, and declared only by a remote with dials. It is the last used dial, not the
+    /// selected one: a remote may change its selected dial without reporting it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_used_dial: Option<DiscoveredNumericFeature>,
     /// Source/channel mappings applied when this discovery replaces an earlier source model.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replacements: Option<Vec<SourceChannelReplacement>>,
@@ -9374,6 +9379,7 @@ impl DiscoveredSceneControllerDevice {
             battery_level: None,
             battery_low: None,
             channels: None,
+            last_used_dial: None,
             replacements: None,
             source_topic: None,
             unmapped_properties: None,
@@ -9398,6 +9404,13 @@ impl DiscoveredSceneControllerDevice {
     #[must_use]
     pub fn with_channels(mut self, channels: impl IntoIterator<Item = DiscoveredSceneControllerChannel>) -> Self {
         self.channels = Some(channels.into_iter().collect());
+        self
+    }
+
+    /// Sets [`last_used_dial`](Self::last_used_dial).
+    #[must_use]
+    pub fn with_last_used_dial(mut self, last_used_dial: DiscoveredNumericFeature) -> Self {
+        self.last_used_dial = Some(last_used_dial);
         self
     }
 
@@ -15459,6 +15472,11 @@ pub struct SceneControllerDevice {
     /// `lastUpdateUtc`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_update_utc: Option<Timestamp>,
+    /// The dial last turned or pressed, as its position, counted from 1, among the channels of the remote that are
+    /// dials, in the order of the channel list. `null` until a dial is used and on a remote without dials. It is the
+    /// last used dial, not the selected one: a remote may change its selected dial without reporting it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_used_dial: Option<i32>,
     /// `unmappedProperties`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unmapped_properties: Option<Vec<CanonicalUnmappedProperty>>,
@@ -15477,6 +15495,7 @@ impl SceneControllerDevice {
             buttons: None,
             id: None,
             last_update_utc: None,
+            last_used_dial: None,
             unmapped_properties: None,
         }
     }
@@ -15513,6 +15532,13 @@ impl SceneControllerDevice {
     #[must_use]
     pub fn with_last_update_utc(mut self, last_update_utc: Timestamp) -> Self {
         self.last_update_utc = Some(last_update_utc);
+        self
+    }
+
+    /// Sets [`last_used_dial`](Self::last_used_dial).
+    #[must_use]
+    pub fn with_last_used_dial(mut self, last_used_dial: i32) -> Self {
+        self.last_used_dial = Some(last_used_dial);
         self
     }
 

@@ -66,6 +66,11 @@ word of an `Enum` that is only reported, such as `jammed` of a lock, when the de
 Describe `boost` and `boostDuration` of a water heater together: Reeve turns a boost on only with its duration in the same
 command.
 
+`scenecontroller.lastUsedDial` can only be read. A dial is a channel with `dial.rotated` in its `availableEventTypes`, and
+the value is the position of the dial last turned or pressed, counted from 1 among those channels in the order of the list.
+Leave it out until a dial is used, and do not describe it for a remote without dials. It is the last used dial, not the
+selected one: a remote may change its selected dial without reporting it.
+
 Refuse a key that your plugin does not handle with `NOT_SUPPORTED`. After a command, report the new state with
 `device.state`: the answer `{}` says that the command was taken, and changes nothing in Reeve.
 
@@ -402,6 +407,7 @@ Described with `deviceKind` `sceneController` as `DiscoveredSceneControllerDevic
 | --- | --- | --- |
 | `scenecontroller.batteryLevel` | `Number` | 0 to 100, `percent` |
 | `scenecontroller.batteryLow` | `Toggle` |  |
+| `scenecontroller.lastUsedDial` | `Number` | 1 to 2147483647, in steps of 1 |
 
 ### Sensor
 
