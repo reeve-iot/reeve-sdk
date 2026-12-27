@@ -1086,7 +1086,7 @@ impl fmt::Debug for BlockSecretResponse {
     }
 }
 
-/// One physical button of a multi-button `SceneControllerDevice`. STATELESS — its interaction is momentary events
+/// One physical button or dial of a `SceneControllerDevice`. STATELESS — its interaction is momentary events
 /// tagged with `index` as the ButtonIndex (plugin-assigned stable number, no +1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -4952,6 +4952,10 @@ pub struct DeviceEventPayload {
     /// camera.listening). A label the detector read, never a class seen in frame.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sound_class: Option<String>,
+    /// How many detents the dial moved since the previous event of the same dial (dial.rotated). Positive is clockwise,
+    /// negative counter-clockwise. An event with no movement is not sent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub steps: Option<i32>,
     /// `zone`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zone: Option<String>,
@@ -4973,6 +4977,7 @@ impl DeviceEventPayload {
             raw: None,
             scene_id: None,
             sound_class: None,
+            steps: None,
             zone: None,
         }
     }
@@ -5051,6 +5056,13 @@ impl DeviceEventPayload {
     #[must_use]
     pub fn with_sound_class(mut self, sound_class: impl Into<String>) -> Self {
         self.sound_class = Some(sound_class.into());
+        self
+    }
+
+    /// Sets [`steps`](Self::steps).
+    #[must_use]
+    pub fn with_steps(mut self, steps: i32) -> Self {
+        self.steps = Some(steps);
         self
     }
 
@@ -9273,8 +9285,9 @@ impl DiscoveredOutletDevice {
     }
 }
 
-/// One physical button of a scene controller. Stateless; `index` is the plugin-assigned opaque ButtonIndex used on
-/// that button's events.
+/// One physical button or dial of a scene controller. Stateless; `index` is the plugin-assigned opaque ButtonIndex
+/// used on that channel's events. A dial has `dial.rotated` in `availableEventTypes`, and may also list button
+/// events for its push.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
@@ -9315,7 +9328,7 @@ impl DiscoveredSceneControllerChannel {
 }
 
 /// A scene controller or button remote: momentary events only, no controllable state slots. A channel's `Index` is
-/// the 0-based ButtonIndex carried on that button's events.
+/// the 0-based ButtonIndex carried on the events of that button or dial.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
@@ -15419,7 +15432,8 @@ impl SceneActivation {
     }
 }
 
-/// A scene controller / button remote: no controllable state, only momentary events via `deviceEventOccurred`.
+/// A scene controller / button remote: no controllable state, only momentary events via `deviceEventOccurred`. A
+/// dial of the remote is one of the channels in `buttons`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]

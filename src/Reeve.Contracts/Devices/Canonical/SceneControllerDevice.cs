@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace Reeve.Contracts.Devices.Canonical;
 
 /// <summary>A scene controller / button remote: no controllable state, only momentary events via
-/// <c>deviceEventOccurred</c>.</summary>
+/// <c>deviceEventOccurred</c>. A dial of the remote is one of the channels in <c>Buttons</c>.</summary>
 public sealed record SceneControllerDevice(
     Guid Id,
     string SourceId,

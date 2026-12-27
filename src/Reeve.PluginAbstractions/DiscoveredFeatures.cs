@@ -69,8 +69,9 @@ public sealed record DiscoveredChannelMember(
         new(Member, IsControllable, MinValue, MaxValue, Step, AllowedValues?.ToList());
 }
 
-/// <summary>One physical button of a scene controller. Stateless; <see cref="Index"/> is the plugin-assigned opaque
-/// ButtonIndex used on that button's events.</summary>
+/// <summary>One physical button or dial of a scene controller. Stateless; <see cref="Index"/> is the plugin-assigned
+/// opaque ButtonIndex used on that channel's events. A dial has <c>dial.rotated</c> in
+/// <see cref="AvailableEventTypes"/>, and may also list button events for its push.</summary>
 public sealed record DiscoveredSceneControllerChannel(int Index, string Name, IReadOnlyList<string> AvailableEventTypes)
 {
     /// <summary>Stable identity within the button list, used to match this button across re-descriptions.</summary>

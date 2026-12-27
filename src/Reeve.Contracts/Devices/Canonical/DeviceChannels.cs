@@ -9,7 +9,7 @@ public sealed record SwitchChannel(
     bool IsOn,
     string? Label = null);
 
-/// <summary>One physical button of a multi-button <see cref="SceneControllerDevice"/>. STATELESS — its
+/// <summary>One physical button or dial of a <see cref="SceneControllerDevice"/>. STATELESS — its
 /// interaction is momentary events tagged with <see cref="Index"/> as the ButtonIndex (plugin-assigned stable number, no +1).</summary>
 public sealed record ButtonChannel(
     int Index,

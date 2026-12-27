@@ -294,6 +294,8 @@ Reeve.Contracts.DeviceEventPayload.SceneId.get -> string?
 Reeve.Contracts.DeviceEventPayload.SceneId.init -> void
 Reeve.Contracts.DeviceEventPayload.SoundClass.get -> string?
 Reeve.Contracts.DeviceEventPayload.SoundClass.init -> void
+Reeve.Contracts.DeviceEventPayload.Steps.get -> int?
+Reeve.Contracts.DeviceEventPayload.Steps.init -> void
 Reeve.Contracts.DeviceEventPayload.Zone.get -> string?
 Reeve.Contracts.DeviceEventPayload.Zone.init -> void
 Reeve.Contracts.DeviceEventTypeTokens
@@ -1814,6 +1816,7 @@ const Reeve.Contracts.DeviceEventTypeTokens.CameraObjectDetected = "camera.objec
 const Reeve.Contracts.DeviceEventTypeTokens.CameraPlateRecognized = "camera.plateRecognized" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.CameraSoundDetected = "camera.soundDetected" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.CameraZoneStopped = "camera.zoneStopped" -> string!
+const Reeve.Contracts.DeviceEventTypeTokens.DialRotated = "dial.rotated" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.Raw = "raw" -> string!
 const Reeve.Contracts.DeviceEventTypeTokens.SceneControllerScene = "sceneController.scene" -> string!
 const Reeve.Contracts.DeviceTypes.AirPurifier = "AirPurifier" -> string!

@@ -270,6 +270,20 @@ public sealed class DiscoveredDeviceWireTests
         read.Should().BeOfType<DiscoveredCameraDevice>().Which.Should().BeEquivalentTo(camera);
     }
 
+    [Theory]
+    [InlineData(-3)]
+    [InlineData(5)]
+    [InlineData(null)]
+    public void A_device_event_keeps_the_steps_of_a_dial_across_the_wire(int? steps)
+    {
+        var payload = new DeviceEventPayload(ButtonIndex: 1) { Steps = steps };
+
+        var json = JsonSerializer.Serialize(payload, JsonSerializerOptions.Web);
+        var read = JsonSerializer.Deserialize<DeviceEventPayload>(json, JsonSerializerOptions.Web);
+
+        read.Should().Be(payload);
+    }
+
     [Fact]
     public void A_camera_keeps_its_light_across_the_wire()
     {

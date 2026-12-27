@@ -657,7 +657,7 @@ class BlockSecretResponse(TypedDict):
 
 
 class ButtonChannel(TypedDict):
-    """One physical button of a multi-button `SceneControllerDevice`. STATELESS — its interaction is momentary events
+    """One physical button or dial of a `SceneControllerDevice`. STATELESS — its interaction is momentary events
     tagged with `index` as the ButtonIndex (plugin-assigned stable number, no +1).
     """
 
@@ -1425,6 +1425,10 @@ class DeviceEventPayload(TypedDict):
     soundClass: NotRequired[str | None]
     """What the camera heard, as the classifier names it — `bark`, `crying`, `fire_alarm` (camera.soundDetected,
     camera.listening). A label the detector read, never a class seen in frame.
+    """
+    steps: NotRequired[int | None]
+    """How many detents the dial moved since the previous event of the same dial (dial.rotated). Positive is
+    clockwise, negative counter-clockwise. An event with no movement is not sent.
     """
 
 
@@ -2408,8 +2412,9 @@ class DiscoveredOutletDevice(TypedDict):
 
 
 class DiscoveredSceneControllerChannel(TypedDict):
-    """One physical button of a scene controller. Stateless; `index` is the plugin-assigned opaque ButtonIndex used
-    on that button's events.
+    """One physical button or dial of a scene controller. Stateless; `index` is the plugin-assigned opaque
+    ButtonIndex used on that channel's events. A dial has `dial.rotated` in `availableEventTypes`, and may also
+    list button events for its push.
     """
 
     index: int
@@ -2421,7 +2426,7 @@ class DiscoveredSceneControllerChannel(TypedDict):
 
 class DiscoveredSceneControllerDevice(TypedDict):
     """A scene controller or button remote: momentary events only, no controllable state slots. A channel's `Index`
-    is the 0-based ButtonIndex carried on that button's events.
+    is the 0-based ButtonIndex carried on the events of that button or dial.
     """
 
     deviceKind: Literal["sceneController"]
@@ -3700,7 +3705,9 @@ class SceneActivation(TypedDict):
 
 
 class SceneControllerDevice(TypedDict):
-    """A scene controller / button remote: no controllable state, only momentary events via `deviceEventOccurred`."""
+    """A scene controller / button remote: no controllable state, only momentary events via `deviceEventOccurred`. A
+    dial of the remote is one of the channels in `buttons`.
+    """
 
     type: Literal["SceneController"]
     batteryLevel: NotRequired[float | None]

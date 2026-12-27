@@ -334,7 +334,7 @@ public sealed record DiscoveredAlarmControlPanelDevice(
     : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
 
 /// <summary>A scene controller or button remote: momentary events only, no controllable state slots. A
-/// channel's <c>Index</c> is the 0-based ButtonIndex carried on that button's events.</summary>
+/// channel's <c>Index</c> is the 0-based ButtonIndex carried on the events of that button or dial.</summary>
 public sealed record DiscoveredSceneControllerDevice(
     string SourceId, string FriendlyName, string? SourceTopic,
     IReadOnlyList<string> AvailableEventTypes,

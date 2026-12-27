@@ -13,6 +13,10 @@ public static class DeviceEventTypeTokens
     public const string ButtonRelease = "button.release";
     public const string SceneControllerScene = "sceneController.scene";
 
+    /// <summary>A dial or scroll wheel on a remote was turned. Carries <c>ButtonIndex</c> (which dial) and
+    /// <c>Steps</c>. Sent while the dial is turning, not only when it stops.</summary>
+    public const string DialRotated = "dial.rotated";
+
     /// <summary>A camera recognised something in frame. Carries <c>ObjectClass</c>, the <c>Zone</c> it was seen
     /// in and the detector's <c>Confidence</c>.</summary>
     public const string CameraObjectDetected = "camera.objectDetected";
@@ -65,6 +69,7 @@ public static class DeviceEventTypeTokens
         ButtonHold,
         ButtonRelease,
         SceneControllerScene,
+        DialRotated,
         CameraObjectDetected,
         CameraZoneStopped,
         CameraDoorbellPressed,
@@ -87,6 +92,7 @@ public static class DeviceEventTypeTokens
         ButtonHold,
         ButtonRelease,
         SceneControllerScene,
+        DialRotated,
         CameraObjectDetected,
         CameraZoneStopped,
         CameraDoorbellPressed,
@@ -147,6 +153,10 @@ public sealed record DeviceEventPayload(
     /// <summary>What the camera heard, as the classifier names it — <c>bark</c>, <c>crying</c>, <c>fire_alarm</c>
     /// (camera.soundDetected, camera.listening). A label the detector read, never a class seen in frame.</summary>
     public string? SoundClass { get; init; }
+
+    /// <summary>How many detents the dial moved since the previous event of the same dial (dial.rotated). Positive is
+    /// clockwise, negative counter-clockwise. An event with no movement is not sent.</summary>
+    public int? Steps { get; init; }
 }
 
 /// <summary>A stateless momentary device event. NOT a state change — there is no current value to persist or
