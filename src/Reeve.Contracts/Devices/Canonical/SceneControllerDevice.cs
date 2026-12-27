@@ -20,6 +20,6 @@ public sealed record SceneControllerDevice(
     /// are dials, in the order of the channel list. <see langword="null"/> until a dial is used and on a remote without
     /// dials. It is the last used dial, not the selected one: a remote may change its selected dial without reporting
     /// it.</summary>
-    [Range(1, int.MaxValue), CanonicalStep(1)]
+    [CanonicalUnit(CanonicalUnits.Index), Range(1, int.MaxValue), CanonicalStep(1)]
     public int? LastUsedDial { get; init; }
 }
