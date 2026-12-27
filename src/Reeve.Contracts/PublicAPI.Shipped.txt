@@ -1143,6 +1143,8 @@ Reeve.Contracts.Devices.Canonical.SceneControllerDevice.Buttons.get -> System.Co
 Reeve.Contracts.Devices.Canonical.SceneControllerDevice.Buttons.init -> void
 Reeve.Contracts.Devices.Canonical.SceneControllerDevice.Deconstruct(out System.Guid Id, out string! SourceId, out string! FriendlyName, out bool Online, out System.DateTimeOffset? LastUpdateUtc, out System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties, out double? BatteryLevel, out bool? BatteryLow, out System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.ButtonChannel!>? Buttons) -> void
 Reeve.Contracts.Devices.Canonical.SceneControllerDevice.Equals(Reeve.Contracts.Devices.Canonical.SceneControllerDevice? other) -> bool
+Reeve.Contracts.Devices.Canonical.SceneControllerDevice.LastUsedDial.get -> int?
+Reeve.Contracts.Devices.Canonical.SceneControllerDevice.LastUsedDial.init -> void
 Reeve.Contracts.Devices.Canonical.SceneControllerDevice.SceneControllerDevice(System.Guid Id, string! SourceId, string! FriendlyName, bool Online, System.DateTimeOffset? LastUpdateUtc, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.CanonicalUnmappedProperty!>? UnmappedProperties = null, double? BatteryLevel = null, bool? BatteryLow = null, System.Collections.Generic.IReadOnlyList<Reeve.Contracts.Devices.Canonical.ButtonChannel!>? Buttons = null) -> void
 Reeve.Contracts.Devices.Canonical.ScheduleWeekTokens
 Reeve.Contracts.Devices.Canonical.SensorDevice

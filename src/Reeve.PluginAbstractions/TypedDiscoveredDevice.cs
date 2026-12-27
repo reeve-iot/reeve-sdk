@@ -342,7 +342,13 @@ public sealed record DiscoveredSceneControllerDevice(
     DiscoveredNumericFeature? BatteryLevel = null,
     DiscoveredToggleFeature? BatteryLow = null,
     IReadOnlyList<DiscoveredSceneControllerChannel>? Channels = null)
-    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties);
+    : TypedDiscoveredDevice(SourceId, FriendlyName, SourceTopic, UnmappedProperties)
+{
+    /// <summary>The dial last turned or pressed, as its position, counted from 1, among the channels that are dials, in
+    /// the order of <see cref="Channels"/>. Read-only, and declared only by a remote with dials. It is the last used
+    /// dial, not the selected one: a remote may change its selected dial without reporting it.</summary>
+    public DiscoveredNumericFeature? LastUsedDial { get; init; }
+}
 
 public sealed record DiscoveredCoordinatorDevice(
     string SourceId, string FriendlyName, string? SourceTopic,
