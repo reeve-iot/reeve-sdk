@@ -7,6 +7,12 @@ change.
 
 ## Unreleased
 
+## 1.17.1 - 2026-12-27
+
+### Fixed
+
+- `scenecontroller.lastUsedDial` carries the unit `index`.
+
 ## 1.17.0 - 2026-12-27
 
 ### Added

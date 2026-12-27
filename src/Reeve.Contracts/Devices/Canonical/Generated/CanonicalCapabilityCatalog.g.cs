@@ -269,7 +269,7 @@ public static class CanonicalCapabilityCatalog
         new CanonicalCapabilityDescriptor("scenecontroller.batteryLevel", CapabilityKind.Number, "Battery level", Unit: "percent", Min: 0.0d, Max: 100.0d) { Role = CapabilityRole.Diagnostic },
         new CanonicalCapabilityDescriptor("scenecontroller.batteryLow", CapabilityKind.Toggle, "Battery low") { Role = CapabilityRole.Diagnostic },
         new CanonicalCapabilityDescriptor("scenecontroller.channels", CapabilityKind.Channel, "Buttons"),
-        new CanonicalCapabilityDescriptor("scenecontroller.lastUsedDial", CapabilityKind.Number, "Last used dial", Min: 1.0d, Max: 2147483647.0d, Step: 1.0d),
+        new CanonicalCapabilityDescriptor("scenecontroller.lastUsedDial", CapabilityKind.Number, "Last used dial", Unit: "index", Min: 1.0d, Max: 2147483647.0d, Step: 1.0d),
     };
 
     /// <summary>Canonical capabilities for <see cref="DeviceType.MediaPlayer"/> (11).</summary>

@@ -17,7 +17,7 @@ public sealed class SceneControllerAvailabilityTests
         declared.Kind.Should().Be(CapabilityKind.Number);
         declared.Controllable.Should().BeFalse();
         declared.Label.Should().Be("Last used dial");
-        (declared.Min, declared.Max, declared.Step, declared.Unit).Should().Be((1d, 3d, 1d, null));
+        (declared.Min, declared.Max, declared.Step, declared.Unit).Should().Be((1d, 3d, 1d, CanonicalUnits.Index));
     }
 
     [Fact]

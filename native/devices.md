@@ -407,7 +407,7 @@ Described with `deviceKind` `sceneController` as `DiscoveredSceneControllerDevic
 | --- | --- | --- |
 | `scenecontroller.batteryLevel` | `Number` | 0 to 100, `percent` |
 | `scenecontroller.batteryLow` | `Toggle` |  |
-| `scenecontroller.lastUsedDial` | `Number` | 1 to 2147483647, in steps of 1 |
+| `scenecontroller.lastUsedDial` | `Number` | 1 to 2147483647, in steps of 1, `index` |
 
 ### Sensor
 
