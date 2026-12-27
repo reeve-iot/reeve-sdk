@@ -8,6 +8,7 @@ namespace Reeve.PluginAuthoring.TestKit.Tests;
 public sealed class PluginHarnessTests
 {
     private static readonly string SampleDll = SamplePluginPath("Reeve.Plugins.Sample");
+    private static readonly string HelloWorldDll = SamplePluginPath("HelloWorldPlugin");
     private static readonly string TwoFactoriesDll = SamplePluginPath("Reeve.Plugins.TwoFactories");
 
     [Fact]
@@ -144,6 +145,86 @@ public sealed class PluginHarnessTests
     }
 
     [Fact]
+    public async Task Removing_an_instance_calls_its_handler_between_stop_and_dispose()
+    {
+        using var host = new FakePluginHostServices();
+        await using var harness = new PluginHarness();
+        var plugin = await harness.StartAsync(SampleDll, new Dictionary<string, string>(), host);
+
+        await harness.RemoveInstanceAsync(plugin, TestContext.Current.CancellationToken);
+
+        Actions(host).Should().Equal("sample.started", "sample.stopped", "sample.removing", "sample.disposed");
+    }
+
+    [Fact]
+    public async Task Disposing_the_harness_leaves_a_removed_instance_alone_and_does_not_report_the_others_as_removed()
+    {
+        using var removedHost = new FakePluginHostServices();
+        using var keptHost = new FakePluginHostServices();
+        var harness = new PluginHarness();
+        var removed = await harness.StartAsync(SampleDll, new Dictionary<string, string>(), removedHost);
+        await harness.StartAsync(SampleDll, new Dictionary<string, string>(), keptHost);
+        await harness.RemoveInstanceAsync(removed, TestContext.Current.CancellationToken);
+
+        await harness.DisposeAsync();
+
+        Actions(removedHost).Should().Equal("sample.started", "sample.stopped", "sample.removing", "sample.disposed");
+        Actions(keptHost).Should().Equal("sample.started", "sample.stopped", "sample.disposed");
+    }
+
+    [Fact]
+    public async Task Removing_an_instance_whose_stop_throws_still_calls_its_handler()
+    {
+        using var host = new FakePluginHostServices();
+        await using var harness = new PluginHarness();
+        var plugin = await harness.StartAsync(SampleDll, new Dictionary<string, string> { ["failStop"] = "true" }, host);
+
+        await harness.RemoveInstanceAsync(plugin, TestContext.Current.CancellationToken);
+
+        Actions(host).Should().Equal("sample.started", "sample.stopped", "sample.removing", "sample.disposed");
+    }
+
+    [Fact]
+    public async Task Removing_an_instance_passes_on_what_its_handler_throws_and_disposes_it()
+    {
+        using var host = new FakePluginHostServices();
+        await using var harness = new PluginHarness();
+        var plugin = await harness.StartAsync(SampleDll, new Dictionary<string, string> { ["failRemoval"] = "true" }, host);
+
+        var removal = () => harness.RemoveInstanceAsync(plugin, TestContext.Current.CancellationToken);
+
+        await removal.Should().ThrowAsync<InvalidOperationException>().WithMessage("Removal failed.");
+        host.AuditWriter.AssertEntry("sample.disposed");
+    }
+
+    [Fact]
+    public async Task Removing_a_plugin_without_a_handler_is_refused_and_keeps_it_started()
+    {
+        using var host = new FakePluginHostServices();
+        await using var harness = new PluginHarness();
+        var plugin = await harness.StartAsync(HelloWorldDll, new Dictionary<string, string>(), host);
+
+        var removal = () => harness.RemoveInstanceAsync(plugin, TestContext.Current.CancellationToken);
+
+        await removal.Should().ThrowAsync<InvalidOperationException>().WithMessage("*does not implement IInstanceRemovalHandler*");
+        await removal.Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [Fact]
+    public async Task Removing_an_instance_twice_is_refused()
+    {
+        using var host = new FakePluginHostServices();
+        await using var harness = new PluginHarness();
+        var plugin = await harness.StartAsync(SampleDll, new Dictionary<string, string>(), host);
+        await harness.RemoveInstanceAsync(plugin, TestContext.Current.CancellationToken);
+
+        var again = () => harness.RemoveInstanceAsync(plugin, TestContext.Current.CancellationToken);
+
+        await again.Should().ThrowAsync<ArgumentException>().WithParameterName("plugin");
+        host.AuditWriter.Entries.Count(entry => entry.Action == "sample.removing").Should().Be(1);
+    }
+
+    [Fact]
     public async Task LoadInstance_refuses_a_type_without_a_public_parameterless_constructor()
     {
         await using var harness = new PluginHarness();
@@ -197,6 +278,9 @@ public sealed class PluginHarnessTests
         harness.DisposeAsync().AsTask().GetAwaiter().GetResult();
         return context;
     }
+
+    private static IEnumerable<string> Actions(FakePluginHostServices host) =>
+        host.AuditWriter.Entries.Select(entry => entry.Action);
 
     private static string SamplePluginPath(string name)
     {

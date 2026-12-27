@@ -20,7 +20,7 @@ public sealed class SamplePluginFactory : IPluginFactory
 }
 
 public sealed class SamplePlugin(Guid instanceId, IReadOnlyDictionary<string, string> config, IPluginHostServices host)
-    : IInputPlugin
+    : IInputPlugin, IInstanceRemovalHandler
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {
@@ -35,6 +35,13 @@ public sealed class SamplePlugin(Guid instanceId, IReadOnlyDictionary<string, st
         await host.AuditSink.WriteAsync("sample.stopped", "plugin", instanceId, cancellationToken: cancellationToken);
         if (config.ContainsKey("failStop"))
             throw new InvalidOperationException("Stop failed.");
+    }
+
+    public async Task OnInstanceRemovingAsync(CancellationToken cancellationToken)
+    {
+        await host.AuditSink.WriteAsync("sample.removing", "plugin", instanceId, cancellationToken: cancellationToken);
+        if (config.ContainsKey("failRemoval"))
+            throw new InvalidOperationException("Removal failed.");
     }
 
     public PluginHealthReport GetHealth() => new(PluginHealthStatus.Healthy, "Ready.", DateTimeOffset.UtcNow);

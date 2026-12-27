@@ -7,6 +7,14 @@ change.
 
 ## Unreleased
 
+### Added
+
+- A plugin that implements `IInstanceRemovalHandler` is told when an operator deletes its instance, so that it can release
+  what it registered outside Reeve. `OnInstanceRemovingAsync` runs after `StopAsync` and before the plugin is disposed,
+  for at most 15 s, and `DescribeInstanceRemoval` supplies a sentence for the delete dialog. A native plugin has no
+  counterpart yet.
+- `PluginHarness.RemoveInstanceAsync` in the TestKit ends a started plugin the way the host does when its instance is deleted.
+
 ## 1.17.1 - 2026-12-27
 
 ### Fixed

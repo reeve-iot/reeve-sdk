@@ -107,6 +107,40 @@ public sealed class PluginHarness : IAsyncDisposable
     }
 
     /// <summary>
+    /// Ends a plugin <see cref="StartAsync"/> created the way the host does when an operator deletes its instance: stops it,
+    /// calls <see cref="IInstanceRemovalHandler.OnInstanceRemovingAsync"/> on the same object and disposes it. What the
+    /// handler throws reaches the test after the plugin is disposed; the host records it and deletes the instance all
+    /// the same. The host's time limit does not apply here.
+    /// </summary>
+    /// <param name="plugin">A running plugin that <see cref="StartAsync"/> of this harness returned.</param>
+    /// <param name="cancellationToken">Passed to the handler.</param>
+    /// <exception cref="ArgumentException">This harness did not start the plugin, or has already removed it.</exception>
+    /// <exception cref="InvalidOperationException">The plugin does not implement <see cref="IInstanceRemovalHandler"/>.</exception>
+    public async Task RemoveInstanceAsync(IReevePlugin plugin, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plugin);
+        if (!startedPlugins.Contains(plugin))
+        {
+            throw new ArgumentException("This harness did not start the plugin, or has already removed it.", nameof(plugin));
+        }
+        if (plugin is not IInstanceRemovalHandler handler)
+        {
+            throw new InvalidOperationException($"'{plugin.GetType().FullName}' does not implement {nameof(IInstanceRemovalHandler)}.");
+        }
+
+        startedPlugins.Remove(plugin);
+        await StopQuietlyAsync(plugin).ConfigureAwait(false);
+        try
+        {
+            await handler.OnInstanceRemovingAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            await DisposeQuietlyAsync(plugin).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
     /// Stops and then disposes every plugin <see cref="StartAsync"/> created, in the order they were created, and unloads
     /// every load context. Exceptions the plugins throw while stopping or disposing are ignored. Plugins a test created
     /// itself through a loaded factory are not tracked; stop and dispose them in the test.
@@ -115,8 +149,8 @@ public sealed class PluginHarness : IAsyncDisposable
     {
         foreach (var plugin in startedPlugins)
         {
-            try { await plugin.StopAsync(CancellationToken.None).ConfigureAwait(false); } catch { }
-            try { await plugin.DisposeAsync().ConfigureAwait(false); } catch { }
+            await StopQuietlyAsync(plugin).ConfigureAwait(false);
+            await DisposeQuietlyAsync(plugin).ConfigureAwait(false);
         }
         startedPlugins.Clear();
         foreach (var context in contexts)
@@ -124,6 +158,16 @@ public sealed class PluginHarness : IAsyncDisposable
             context.Unload();
         }
         contexts.Clear();
+    }
+
+    private static async Task StopQuietlyAsync(IReevePlugin plugin)
+    {
+        try { await plugin.StopAsync(CancellationToken.None).ConfigureAwait(false); } catch { }
+    }
+
+    private static async Task DisposeQuietlyAsync(IReevePlugin plugin)
+    {
+        try { await plugin.DisposeAsync().ConfigureAwait(false); } catch { }
     }
 
     [RequiresUnreferencedCode(UnreferencedCodeMessage)]
