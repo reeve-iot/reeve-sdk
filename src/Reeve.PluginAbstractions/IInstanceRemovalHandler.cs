@@ -13,6 +13,7 @@ public interface IInstanceRemovalHandler
     /// <summary>Releases what the instance registered. The instance still runs and everything granted to it works; it is
     /// stopped right after, so end your own background work first and register nothing again. Bounded by 15 s, then
     /// cancelled and abandoned. A failure is recorded and does not stop the deletion. Called at most once per deletion,
-    /// but a deletion can be repeated, so treat what is already gone as released.</summary>
+    /// but a deletion can be repeated, even while an earlier call still runs, so allow that and treat what is already gone
+    /// as released.</summary>
     Task OnInstanceRemovingAsync(CancellationToken cancellationToken);
 }

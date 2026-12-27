@@ -24,7 +24,8 @@ stops and disposes the instance:
   deletion.
 - It is not called when the instance is stopped, disabled, reloaded, updated or moved to another pool, nor when the
   deleted instance does not run.
-- It is called at most once per deletion, but a deletion can be repeated. What is already gone counts as released.
+- It is called at most once per deletion, but a deletion can be repeated, even while an earlier call still runs. What is
+  already gone counts as released.
 
 `DescribeInstanceRemoval` returns one sentence for the delete dialog, for example that the accessory is unpaired.
 
