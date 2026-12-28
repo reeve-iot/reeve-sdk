@@ -1,4 +1,1 @@
 #nullable enable
-Reeve.PluginAbstractions.IInstanceRemovalHandler
-Reeve.PluginAbstractions.IInstanceRemovalHandler.DescribeInstanceRemoval() -> string?
-Reeve.PluginAbstractions.IInstanceRemovalHandler.OnInstanceRemovingAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!

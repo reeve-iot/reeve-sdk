@@ -7,6 +7,8 @@ change.
 
 ## Unreleased
 
+## 1.17.2 - 2026-12-28
+
 ### Added
 
 - A plugin that implements `IInstanceRemovalHandler` is told when an operator deletes its instance, so that it can release
