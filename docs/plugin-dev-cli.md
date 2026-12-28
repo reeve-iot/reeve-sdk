@@ -2,7 +2,7 @@
 
 `reeve-plugindev` is a .NET tool for plugin authors. It rebuilds and reloads a plugin while you work, runs the
 pre-flight checks locally, validates and renders a deployment manifest, replays adapter frames against an
-observer, and packs a plugin for release, whether it is a .NET assembly or a native program. It is published on nuget.org as the `Reeve.PluginDev` dotnet tool, at the
+observer, and packs and signs a plugin for release, whether it is a .NET assembly or a native program. It is published on nuget.org as the `Reeve.PluginDev` dotnet tool, at the
 same version as the SDK packages.
 
 The tool is a thin wrapper around `dotnet build`, `dotnet test` and an HTTP client that drives the host's existing
@@ -408,34 +408,50 @@ In addition to the refusals for a native plugin, `pack` and `validate` refuse
   stable ABI or in pure Python, or list the versions;
 - an ELF file for another architecture below `packages` or `packages-cp3N`.
 
+### `sign`: sign what `pack` wrote
+
+```bash
+reeve-plugindev sign [--pack reeve-plugin-pack] --key <pem> [--signed-by <label>]
+```
+
+- It signs the output of `pack --unsigned` in place and writes what a signed `pack` writes: `signature` and
+  `manifestSha256` in each build, `signedBy`, and a new `layer.tar`. `--key` and `--signed-by` work as for `pack`.
+- It builds, restores and loads nothing of the plugin. It reads the files of the output and hashes them.
+- It refuses an output whose files are not exactly the ones in its `layer.tar`, whose entry file does not have the
+  `sha256` of the manifest, or that holds a file `pack` does not write; only regular files are accepted, no links. It refuses a number or a
+  repeated member name that a signed `pack` refuses.
+- It refuses an output that is signed already. To sign with another key, pack again with `--unsigned`.
+- A refusal exits with code 1 and leaves the output as it was.
+
 #### Signing is not optional
 
 `pack` refuses to run without `--key` unless `--unsigned` is passed, which it announces on stderr. It refuses `--key`
 without a signer label (`--signed-by`, or a `signedBy` already in the manifest), and it refuses `--unsigned` together
-with either. A release job therefore has to decide, and the recipe below decides in the open: it fetches the key first,
+with either. A release job therefore has to decide, and the recipe below decides in the open: it
 fails a release in your own repository when the key is missing, and checks the manifest it got back. Without those
 steps a release could go out unsigned, and every host that has verified the previous release raises
 `signature_dropped` and asks for confirmation.
 
-#### A release job
+#### A release in two jobs
+
+`pack` runs the build of the plugin, the build steps of its packages and the plugin's own code, so a key in the same job
+is within reach of every dependency. Pack in a job without the key, pass the output on as an artifact, and
+[sign](#sign-sign-what-pack-wrote) it in a second job that runs nothing of the plugin. Only the second job may write packages.
+Whoever controls the first job still decides what gets signed; the key itself stays out of its reach.
+The second job installs the tool by the tool manifest, `nuget.config` and `global.json` of the tagged commit, so whoever may
+merge a change to these files chooses the tool that runs beside the key. The tool manifest must pin a version that has `sign`.
 
 If the plugin has a sidecar, the image digest goes into a copy of the manifest before `pack`, because `pack` refuses a
 manifest the backend's manifest parser refuses, and a `sha256:REPLACED_BY_CI` digest is one.
 
-This is the shape of the GitHub Actions step in the plugin template. The repository secret
+This is the shape of the workflow in the plugin template. The repository secret
 `REEVE_PLUGIN_SIGNING_KEY` holds the ML-DSA-65 private key in PEM form, and the repository variable
 `REEVE_PLUGIN_SIGNED_BY` holds the label of your trusted signing key. A third-party publisher sets its own label. The
 `reeve` label belongs to the official key.
 
-```bash
-# 0. The signing key, before anything is built. A fork has no access to the secret.
-if [ -n "${SIGNING_KEY:-}" ]; then
-  : "${SIGNED_BY:?set the REEVE_PLUGIN_SIGNED_BY variable to the label of your trusted signing key}"
-  KEY_FILE="$(mktemp)"; printf '%s\n' "$SIGNING_KEY" > "$KEY_FILE"
-elif [ "${ALLOW_UNSIGNED:-}" != "true" ]; then
-  echo "ERROR: no signing key for release $GITHUB_REF_NAME"; exit 1
-fi
+The first job builds, tests and packs, and uploads `pack-out`:
 
+```bash
 VERSION="${GITHUB_REF_NAME##*/}"; VERSION="${VERSION#v}"
 
 # 1. Stamp what only the pipeline knows (a plugin with a sidecar; others skip this).
@@ -444,31 +460,39 @@ printf '%s' "$ADAPTER_IMAGE_DIGEST" | grep -Eq '^sha256:[0-9a-f]{64}$' && ! prin
 jq --arg d "$ADAPTER_IMAGE_DIGEST" '.deployment.workloads[0].image.digest=$d' \
    reeve-plugin.json > reeve-plugin.stamped.json
 
-# 2. Pack and sign.
-if [ -n "${KEY_FILE:-}" ]; then
-  set -- --key "$KEY_FILE" --signed-by "$SIGNED_BY"
-else
-  set -- --unsigned
-fi
+# 2. Pack.
 reeve-plugindev pack --project src/MyPlugin/MyPlugin.csproj --manifest reeve-plugin.stamped.json \
-    --out pack-out --version "$VERSION" "$@"
-
-# 3. Assert what the host will look for, on the manifest pack wrote.
-if [ -n "${KEY_FILE:-}" ]; then
-  jq -e --arg by "$SIGNED_BY" '(.builds | length > 0 and all(has("signature"))) and .signedBy == $by' \
-    pack-out/reeve-plugin.json > /dev/null || { echo "ERROR: the packed manifest is not signed as $SIGNED_BY"; exit 1; }
-fi
-
-# 4. Publish. pack names the layer layer.tar.
-cp pack-out/reeve-plugin.json reeve-plugin.json
-cp pack-out/layer.tar plugin-layer.tar
-oras push "$IMAGE:$VERSION" \
-    --config reeve-plugin.json:application/vnd.reeve.plugin.config.v1+json \
-    plugin-layer.tar:application/vnd.reeve.plugin.layer.v1.tar
+    --out pack-out --version "$VERSION" --unsigned
 ```
 
-`pack` signs inside, so nothing edits the manifest after it. The size check against the 50 MB extraction cap is also
-inside `pack`. Plugins without a sidecar skip step 1 and pass `--manifest reeve-plugin.json`.
+The second job downloads `pack-out`, installs the tool and does the rest. A fork has no access to the secret:
+
+```bash
+VERSION="${GITHUB_REF_NAME##*/}"; VERSION="${VERSION#v}"
+
+# 3. Sign, and assert what the host will look for.
+if [ -n "${SIGNING_KEY:-}" ]; then
+  : "${SIGNED_BY:?set the REEVE_PLUGIN_SIGNED_BY variable to the label of your trusted signing key}"
+  KEY_FILE="$(mktemp)"; trap 'rm -f "$KEY_FILE"' EXIT
+  printf '%s\n' "$SIGNING_KEY" > "$KEY_FILE"
+  reeve-plugindev sign --pack pack-out --key "$KEY_FILE" --signed-by "$SIGNED_BY"
+  jq -e --arg by "$SIGNED_BY" '(.builds | length > 0 and all(has("signature"))) and .signedBy == $by' \
+    pack-out/reeve-plugin.json > /dev/null || { echo "ERROR: the packed manifest is not signed as $SIGNED_BY"; exit 1; }
+elif [ "${ALLOW_UNSIGNED:-}" != "true" ]; then
+  echo "ERROR: no signing key for release $GITHUB_REF_NAME"; exit 1
+fi
+
+# 4. Publish, in a step of its own that does not have the key.
+cd pack-out
+oras push "$IMAGE:$VERSION" \
+    --config reeve-plugin.json:application/vnd.reeve.plugin.config.v1+json \
+    layer.tar:application/vnd.reeve.plugin.layer.v1.tar
+```
+
+Nothing edits the manifest after `sign`. The size check against the 50 MB extraction cap is
+inside `pack` and `sign`. Plugins without a sidecar skip step 1 and pass `--manifest reeve-plugin.json`. A repository
+with several plugins packs each into a directory of its own and signs each directory. Set
+`include-hidden-files: true` on the upload, because a build may hold hidden files and `sign` refuses an output that lacks one.
 
 `PluginBuildDigest` in `Reeve.PluginPackaging` holds the rule of the build's listing. `Files` returns the regular files
 of a build directory in the listing's order, without the two top-level files the host writes and refusing links and
@@ -513,7 +537,7 @@ prints that, any other prints the tool's. An unknown command is refused with exi
 | Code | Meaning |
 | --- | --- |
 | 0 | Success |
-| 1 | An unexpected error (written with its stack trace); a missing required flag (one line and the usage, no stack trace); a `pack` or `declare` refusal, a `pack` project, manifest or key file that does not exist included; a `validate` manifest that cannot be parsed; or a `deploy validate` or `deploy render` manifest that does not exist, cannot be read or is invalid |
+| 1 | An unexpected error (written with its stack trace); a missing required flag (one line and the usage, no stack trace); a `pack`, `sign` or `declare` refusal, a `pack` project, manifest or key file that does not exist included; a `validate` manifest that cannot be parsed; or a `deploy validate` or `deploy render` manifest that does not exist, cannot be read or is invalid |
 | 2 | No subcommand or an unknown one; a `watch` project directory, a `test` project's `tests` folder, a `validate` manifest, DLL or build directory, or a `declare` manifest that does not exist; a `--build` of `validate` that is not usable; `test` for a native plugin without a `Cargo.toml`; a missing `deploy` manifest argument or `deploy render` provider, or an unknown provider; or an `observe replay` that was refused its usage or could not certify anything |
 | 3 | Pre-flight validation rejected the candidate (`validate`), or an `observe replay` verdict of failure |
 
@@ -537,4 +561,4 @@ reach), `validate` does so unless `--metadata-only` is given, and `test` and `ob
 the plugin itself. `deploy` runs none, and `watch` runs none itself but builds the project, and a build can run any step
 the project defines. Run `declare`, `pack` and the default `validate` only on source you trust, in a disposable
 environment such as a CI job when the source is a third party's, and use `validate --metadata-only` to inspect an
-artifact without running it.
+artifact without running it. `sign` runs none of the plugin's code.

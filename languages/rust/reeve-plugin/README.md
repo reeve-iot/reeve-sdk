@@ -151,6 +151,9 @@ Run `cargo build --release` last, right before you pack: `cargo test --release` 
 the same program, which then does not run on the host.
 
 ```bash
-reeve-plugindev pack --build linux-x64=build/x64 --build linux-arm64=build/arm64 --key key.pem --signed-by me
+reeve-plugindev pack --build linux-x64=build/x64 --build linux-arm64=build/arm64 --unsigned
+reeve-plugindev sign --key key.pem --signed-by me
 ```
+
+In a release workflow, run `sign` in [a job of its own](https://github.com/reeve-iot/reeve-sdk/blob/main/docs/plugin-dev-cli.md#a-release-in-two-jobs), so that no build step can reach the key.
 

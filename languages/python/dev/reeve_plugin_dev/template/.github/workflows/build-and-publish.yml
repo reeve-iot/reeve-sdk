@@ -47,8 +47,8 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          name: build
-          path: build
+          name: reeve-plugin-pack
+          path: reeve-plugin-pack
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
@@ -64,16 +64,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: .config
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: build
-          path: build
       - name: Restore the tools
         run: dotnet tool restore
-      - name: Pack
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: reeve-plugin-pack
+          path: reeve-plugin-pack
+      - name: Sign
         env:
           SIGNING_KEY: ${{ secrets.REEVE_PLUGIN_SIGNING_KEY }}
           SIGNED_BY: ${{ vars.REEVE_PLUGIN_SIGNED_BY }}
@@ -82,15 +83,13 @@ jobs:
           set -euo pipefail
           if [ -n "$SIGNING_KEY" ]; then
             : "${SIGNED_BY:?set the REEVE_PLUGIN_SIGNED_BY variable to the label of your trusted signing key}"
-            KEY_FILE="$(mktemp)"; printf '%s\n' "$SIGNING_KEY" > "$KEY_FILE"
-            set -- --key "$KEY_FILE" --signed-by "$SIGNED_BY"
-          elif [ "$ALLOW_UNSIGNED" = "true" ]; then
-            set -- --unsigned
-          else
+            KEY_FILE="$(mktemp)"; trap 'rm -f "$KEY_FILE"' EXIT
+            printf '%s\n' "$SIGNING_KEY" > "$KEY_FILE"
+            dotnet tool run reeve-plugindev sign --key "$KEY_FILE" --signed-by "$SIGNED_BY"
+          elif [ "$ALLOW_UNSIGNED" != "true" ]; then
             echo "No REEVE_PLUGIN_SIGNING_KEY secret; set the ALLOW_UNSIGNED variable to true to release without a signature." >&2
             exit 1
           fi
-          dotnet tool run reeve-plugindev pack --build linux-x64=build/linux-x64 --build linux-arm64=build/linux-arm64 --version "${GITHUB_REF_NAME#v}" "$@"
       - name: Publish the OCI artifact
         env:
           ORAS_VERSION: 1.4.0

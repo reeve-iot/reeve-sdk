@@ -172,6 +172,34 @@ public sealed class PackCommandTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Signing_an_unsigned_pack_runs_nothing_of_the_plugin_and_verifies()
+    {
+        var trace = Path.Combine(root, "loaded.txt");
+        var mock = new MockPack(root, FixtureFramework)
+        {
+            EntryAssembly = DeclaredPlugin("fixture", "Traced",
+                members: $"static DeclaredFactory() => System.IO.File.AppendAllText({JsonSerializer.Serialize(trace)}, \"loaded\");"),
+        };
+        var (keyPath, publicKey) = await CreateKeyAsync("two-steps");
+        var output = Path.Combine(root, "two-steps-out");
+        var packed = await RunPackAsync(mock.Project, mock.Manifest, output, mock.Runner);
+        packed.ExitCode.Should().Be(0, packed.Error);
+        File.Exists(trace).Should().BeTrue("pack loads the build to describe it");
+        File.Delete(trace);
+        var calls = mock.Calls.Count;
+
+        var signed = await RunSignAsync(["--pack", output, "--key", keyPath, "--signed-by", "reeve"]);
+
+        signed.ExitCode.Should().Be(0, signed.Error);
+        File.Exists(trace).Should().BeFalse();
+        mock.Calls.Should().HaveCount(calls);
+        var manifestText = await File.ReadAllTextAsync(Path.Combine(output, "reeve-plugin.json"));
+        var build = JsonElement.Parse(manifestText).GetProperty("builds")[0];
+        var digest = PluginBuildDigest.Compute(Path.Combine(output, FixtureFramework), "FixturePlugin.dll").Digest;
+        PluginSignatureVerifier.VerifyBuild(publicKey, digest, manifestText, FixtureFramework, build.GetProperty("signature").GetString()!).IsValid.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task An_Ed25519_key_is_refused_with_the_command_that_makes_the_right_key_and_nothing_is_published()
     {
         var mock = new MockPack(root, FixtureFramework);
