@@ -30,12 +30,15 @@ internal static class PackHarness
         finally { Console.SetError(previous); }
     }
 
-    public static async Task<(int ExitCode, string Error)> RunSignAsync(string[] arguments)
+    public static Task<(int ExitCode, string Error)> RunSignAsync(string[] arguments) =>
+        CaptureErrorAsync(() => Program.Main(["sign", .. arguments]));
+
+    public static async Task<(int ExitCode, string Error)> CaptureErrorAsync(Func<Task<int>> run)
     {
         var previous = Console.Error;
         var captured = new StringWriter();
         Console.SetError(captured);
-        try { return (await Program.Main(["sign", .. arguments]), captured.ToString()); }
+        try { return (await run(), captured.ToString()); }
         finally { Console.SetError(previous); }
     }
 

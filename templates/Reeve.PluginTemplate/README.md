@@ -52,9 +52,8 @@ The `Reeve.PluginAuthoring.TestKit` package is published to nuget.org from this 
 ## Packaging a release
 
 A release is packed with `reeve-plugindev pack`, the `Reeve.PluginDev` dotnet tool, which is published on nuget.org and
-pinned in `.config/dotnet-tools.json`. On a tag the
-generated workflow packs in one job and signs and publishes in a second one, which has the key and runs nothing of the
-plugin. By hand:
+pinned in `.config/dotnet-tools.json`. On a tag the generated workflow packs in one job and signs and publishes in a
+second one, which has the key and runs nothing of the plugin. By hand:
 
 ```bash
 dotnet tool restore

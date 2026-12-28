@@ -418,7 +418,7 @@ reeve-plugindev sign [--pack reeve-plugin-pack] --key <pem> [--signed-by <label>
   `manifestSha256` in each build, `signedBy`, and a new `layer.tar`. `--key` and `--signed-by` work as for `pack`.
 - It builds, restores and loads nothing of the plugin. It reads the files of the output and hashes them.
 - It refuses an output whose files are not exactly the ones in its `layer.tar`, whose entry file does not have the
-  `sha256` of the manifest, or that holds anything `pack` does not write, a link included. It refuses a number or a
+  `sha256` of the manifest, or that holds a file `pack` does not write; only regular files are accepted, no links. It refuses a number or a
   repeated member name that a signed `pack` refuses.
 - It refuses an output that is signed already. To sign with another key, pack again with `--unsigned`.
 - A refusal exits with code 1 and leaves the output as it was.
@@ -438,6 +438,8 @@ steps a release could go out unsigned, and every host that has verified the prev
 is within reach of every dependency. Pack in a job without the key, pass the output on as an artifact, and
 [sign](#sign-sign-what-pack-wrote) it in a second job that runs nothing of the plugin. Only the second job may write packages.
 Whoever controls the first job still decides what gets signed; the key itself stays out of its reach.
+The second job installs the tool by the tool manifest, `nuget.config` and `global.json` of the tagged commit, so whoever may
+merge a change to these files chooses the tool that runs beside the key. The tool manifest must pin a version that has `sign`.
 
 If the plugin has a sidecar, the image digest goes into a copy of the manifest before `pack`, because `pack` refuses a
 manifest the backend's manifest parser refuses, and a `sha256:REPLACED_BY_CI` digest is one.

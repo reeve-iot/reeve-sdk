@@ -95,6 +95,86 @@ public sealed class SignCommandTests
     }
 
     [Fact]
+    public async Task A_file_that_changes_while_it_is_signed_is_refused()
+    {
+        plugin.Add("linux-x64", "lib/libextra.so", [1, 2, 3]);
+        (await plugin.PackAsync()).ExitCode.Should().Be(0);
+        var (keyPath, _) = await PackHarness.CreateKeyAsync(plugin.Root, "release");
+        var before = Snapshot();
+        var changed = Path.Combine("linux-x64", "lib", "libextra.so");
+
+        var result = await PackHarness.CaptureErrorAsync(() => SignCommand.RunAsync(["--pack", plugin.Output, "--key", keyPath, "--signed-by", "acme"], NullLogger.Instance,
+            readKey: async path =>
+            {
+                await File.WriteAllBytesAsync(Path.Combine(plugin.Output, changed), [9]);
+                return await File.ReadAllTextAsync(path);
+            }));
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("'linux-x64/lib/libextra.so' is not the file that was packed");
+        before[changed] = "09";
+        Snapshot().Should().BeEquivalentTo(before);
+    }
+
+    [Fact]
+    public async Task A_layer_that_cannot_be_replaced_leaves_the_output_as_it_was()
+    {
+        (await plugin.PackAsync()).ExitCode.Should().Be(0);
+        var (keyPath, _) = await PackHarness.CreateKeyAsync(plugin.Root, "release");
+        var before = Snapshot();
+
+        var result = await PackHarness.CaptureErrorAsync(() => SignCommand.RunAsync(["--pack", plugin.Output, "--key", keyPath, "--signed-by", "acme"], NullLogger.Instance,
+            move: (source, destination) =>
+            {
+                if (destination == LayerPath) throw new IOException("the disk is full");
+                File.Move(source, destination, overwrite: true);
+            }));
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("the disk is full");
+        Snapshot().Should().BeEquivalentTo(before);
+    }
+
+    [Fact]
+    public async Task A_pipe_in_a_build_is_refused_without_being_read()
+    {
+        (await plugin.PackAsync()).ExitCode.Should().Be(0);
+        using (var mkfifo = System.Diagnostics.Process.Start("mkfifo", Path.Combine(plugin.PackedBuildOf("linux-x64"), "pipe"))) await mkfifo.WaitForExitAsync();
+
+        var result = await SignAsync(await SomeKeyFileAsync(), "acme");
+
+        result.ExitCode.Should().Be(1);
+        result.Error.Should().Contain("'pipe' of the build 'linux-x64' is not a regular file");
+    }
+
+    [Theory]
+    [InlineData("reeve-plugin.json")]
+    [InlineData("layer.tar")]
+    public async Task A_manifest_or_layer_that_is_a_link_is_refused(string name)
+    {
+        (await plugin.PackAsync()).ExitCode.Should().Be(0);
+        var path = Path.Combine(plugin.Output, name);
+        File.Move(path, Path.Combine(plugin.Root, name + ".moved"));
+        File.CreateSymbolicLink(path, Path.Combine(plugin.Root, name + ".moved"));
+
+        await RefusesAsync("is not a regular file", await SomeKeyFileAsync());
+    }
+
+    [Fact]
+    public async Task A_layer_with_a_sparse_entry_is_refused()
+    {
+        (await plugin.PackAsync()).ExitCode.Should().Be(0);
+        var layer = await File.ReadAllBytesAsync(LayerPath);
+        layer[156] = (byte)'S';
+        "ustar  \0"u8.CopyTo(layer.AsSpan(257));
+        layer.AsSpan(148, 8).Fill((byte)' ');
+        System.Text.Encoding.ASCII.GetBytes(Convert.ToString(layer.Take(512).Sum(value => value), 8).PadLeft(6, '0') + "\0 ").CopyTo(layer, 148);
+        await File.WriteAllBytesAsync(LayerPath, layer);
+
+        await RefusesAsync("layer.tar", await SomeKeyFileAsync());
+    }
+
+    [Fact]
     public async Task A_link_in_a_build_is_refused()
     {
         (await plugin.PackAsync()).ExitCode.Should().Be(0);
@@ -114,6 +194,16 @@ public sealed class SignCommandTests
         (await plugin.PackAsync()).ExitCode.Should().Be(0);
 
         await RefusesAsync(member, keyPath);
+    }
+
+    [Fact]
+    public async Task A_packed_manifest_that_repeats_a_member_is_refused()
+    {
+        (await plugin.PackAsync()).ExitCode.Should().Be(0);
+        var text = await File.ReadAllTextAsync(ManifestPath);
+        await File.WriteAllTextAsync(ManifestPath, "{ \"note\": 1, \"note\": 2," + text[1..]);
+
+        await RefusesAsync("note", await SomeKeyFileAsync());
     }
 
     [Fact]
