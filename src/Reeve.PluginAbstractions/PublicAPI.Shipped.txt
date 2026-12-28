@@ -1441,6 +1441,9 @@ Reeve.PluginAbstractions.IInputPlugin.SendDeviceCommandAsync(string! deviceSourc
 Reeve.PluginAbstractions.IInputPlugin.SupportsRedescribe.get -> bool
 Reeve.PluginAbstractions.IInputPlugin.SupportsTypedCommands.get -> bool
 Reeve.PluginAbstractions.IInputPlugin.TriggerResyncAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Reeve.PluginAbstractions.IInstanceRemovalHandler
+Reeve.PluginAbstractions.IInstanceRemovalHandler.DescribeInstanceRemoval() -> string?
+Reeve.PluginAbstractions.IInstanceRemovalHandler.OnInstanceRemovingAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Reeve.PluginAbstractions.IIntegrationSettingsStore
 Reeve.PluginAbstractions.IIntegrationSettingsStore.DeleteInstanceConfigAsync(System.Guid instanceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Reeve.PluginAbstractions.IIntegrationSettingsStore.GetInstanceConfigAsync(System.Guid instanceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>!

@@ -100,6 +100,7 @@ Reeve.PluginAuthoring.TestKit.PluginHarness.DisposeAsync() -> System.Threading.T
 Reeve.PluginAuthoring.TestKit.PluginHarness.LoadFactory(string! assemblyPath) -> Reeve.PluginAbstractions.IPluginFactory!
 Reeve.PluginAuthoring.TestKit.PluginHarness.LoadInstance<TInterface>(string! assemblyPath) -> TInterface!
 Reeve.PluginAuthoring.TestKit.PluginHarness.PluginHarness() -> void
+Reeve.PluginAuthoring.TestKit.PluginHarness.RemoveInstanceAsync(Reeve.PluginAbstractions.IReevePlugin! plugin, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Reeve.PluginAuthoring.TestKit.PluginHarness.StartAsync(string! assemblyPath, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! config, Reeve.PluginAbstractions.IPluginHostServices! host, System.Guid? instanceId = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Reeve.PluginAbstractions.IReevePlugin!>!
 Reeve.PluginAuthoring.TestKit.RecordedAuditEntry
 Reeve.PluginAuthoring.TestKit.RecordedAuditEntry.<Clone>$() -> Reeve.PluginAuthoring.TestKit.RecordedAuditEntry!
