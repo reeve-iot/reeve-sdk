@@ -437,6 +437,7 @@ steps a release could go out unsigned, and every host that has verified the prev
 `pack` runs the build of the plugin, the build steps of its packages and the plugin's own code, so a key in the same job
 is within reach of every dependency. Pack in a job without the key, pass the output on as an artifact, and
 [sign](#sign-sign-what-pack-wrote) it in a second job that runs nothing of the plugin. Only the second job may write packages.
+Whoever controls the first job still decides what gets signed; the key itself stays out of its reach.
 
 If the plugin has a sidecar, the image digest goes into a copy of the manifest before `pack`, because `pack` refuses a
 manifest the backend's manifest parser refuses, and a `sha256:REPLACED_BY_CI` digest is one.
