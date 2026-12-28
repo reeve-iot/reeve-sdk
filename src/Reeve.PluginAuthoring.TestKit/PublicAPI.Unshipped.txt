@@ -1,1 +1,2 @@
 #nullable enable
+Reeve.PluginAuthoring.TestKit.PluginHarness.RemoveInstanceAsync(Reeve.PluginAbstractions.IReevePlugin! plugin, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!

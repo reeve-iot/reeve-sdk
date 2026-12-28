@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Reeve.PluginAuthoring.TestKit\Reeve.PluginAuthoring.TestKit.csproj" />
+    <ProjectReference Include="..\..\samples\HelloWorldPlugin\HelloWorldPlugin.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\samples\Reeve.Plugins.Sample\Reeve.Plugins.Sample.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\samples\Reeve.Plugins.TwoFactories\Reeve.Plugins.TwoFactories.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
