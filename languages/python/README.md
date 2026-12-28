@@ -41,8 +41,8 @@ dotnet tool run reeve-plugindev pack \
 The package is in `reeve-plugin-pack`.
 
 **Publish it** from GitHub. The workflow of the plugin does all of the above for `main` and for each pull request. A tag such
-as `v1.0.0` also packs that version and pushes it to `ghcr.io` under the name of the repository. It signs with the key in the
-secret `REEVE_PLUGIN_SIGNING_KEY` and the label in the variable `REEVE_PLUGIN_SIGNED_BY`; without a key it stops, unless the
+as `v1.0.0` also packs that version, and a second job signs it and pushes it to `ghcr.io` under the name of the repository.
+That job runs nothing of the plugin. It signs with the key in the secret `REEVE_PLUGIN_SIGNING_KEY` and the label in the variable `REEVE_PLUGIN_SIGNED_BY`; without a key it stops, unless the
 variable `ALLOW_UNSIGNED` is `true`. The guide of `reeve-plugindev` says [how to make a
 key](../../docs/plugin-dev-cli.md#pack-publish-one-build-per-target-framework).
 

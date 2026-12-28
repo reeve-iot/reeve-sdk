@@ -29,6 +29,7 @@ public static class Program
                 "validate" => Help(rest, UsageText) ?? await ValidateCommand.RunAsync(rest, log, loggerFactory),
                 "deploy" => Help(rest, UsageText, hasVerb: true) ?? await DeployCommand.RunAsync(rest, log),
                 "pack" => Help(rest, PackCommand.Usage) ?? await PackCommand.RunAsync(rest, log),
+                "sign" => Help(rest, SignCommand.Usage) ?? await SignCommand.RunAsync(rest, log),
                 "declare" => Help(rest, DeclareCommand.Usage) ?? await DeclareCommand.RunAsync(rest, log),
                 "observe" => Help(rest, ObserveCommand.Usage, hasVerb: true) ?? await ObserveCommand.RunAsync(rest, log),
                 "--help" or "-h" or "help" => PrintToolUsage(),
@@ -95,6 +96,8 @@ Usage:
                                Publish every evaluated target framework into an OCI layer.
   reeve-plugindev pack --build <linux-x64|linux-arm64>=<dir> [--build ...] [--manifest <path>] ...
                                Pack the builds of a native plugin into an OCI layer.
+  reeve-plugindev sign [--pack <dir>] --key <pem> [--signed-by <label>]
+                               Sign the output of `pack --unsigned` without building or loading anything of the plugin.
   reeve-plugindev declare --manifest <path>
                                Describe the plugin build beside the manifest (or every build under builds) the way the
                                plugin host would and write the result into the manifest's declared section.

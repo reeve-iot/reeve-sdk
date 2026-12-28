@@ -102,8 +102,9 @@ public sealed class ProgramFailureOutputTests : IDisposable
     [InlineData("declare", "--help", "reeve-plugindev declare --manifest <path>")]
     [InlineData("declare", "-h", "reeve-plugindev declare --manifest <path>")]
     [InlineData("pack", "--help", "reeve-plugindev pack --project <plugin.csproj>")]
+    [InlineData("sign", "--help", "reeve-plugindev sign [--pack <dir>] --key")]
     [InlineData("pack", "help", "reeve-plugindev pack --project <plugin.csproj>")]
-    public async Task Help_on_declare_and_pack_prints_their_own_usage(string command, string flag, string expected)
+    public async Task Help_on_a_command_with_a_usage_of_its_own_prints_that(string command, string flag, string expected)
     {
         var (exitCode, output, error) = await RunAsync(command, flag);
 

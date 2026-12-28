@@ -30,6 +30,15 @@ internal static class PackHarness
         finally { Console.SetError(previous); }
     }
 
+    public static async Task<(int ExitCode, string Error)> RunSignAsync(string[] arguments)
+    {
+        var previous = Console.Error;
+        var captured = new StringWriter();
+        Console.SetError(captured);
+        try { return (await Program.Main(["sign", .. arguments]), captured.ToString()); }
+        finally { Console.SetError(previous); }
+    }
+
     public static async Task<(string KeyPath, string PublicKey)> CreateKeyAsync(string directory, string name)
     {
         using var key = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);

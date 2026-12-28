@@ -52,25 +52,27 @@ The `Reeve.PluginAuthoring.TestKit` package is published to nuget.org from this 
 ## Packaging a release
 
 A release is packed with `reeve-plugindev pack`, the `Reeve.PluginDev` dotnet tool, which is published on nuget.org and
-pinned in `.config/dotnet-tools.json`. The generated workflow restores it and packs on a tag. By hand:
+pinned in `.config/dotnet-tools.json`. On a tag the
+generated workflow packs in one job and signs and publishes in a second one, which has the key and runs nothing of the
+plugin. By hand:
 
 ```bash
 dotnet tool restore
-dotnet tool run reeve-plugindev pack --project MyPlugin.csproj --out pack-out --version 1.0.0 \
+dotnet tool run reeve-plugindev pack --project MyPlugin.csproj --out pack-out --version 1.0.0 --unsigned
+dotnet tool run reeve-plugindev sign --pack pack-out \
     --key <ml-dsa-65-private-key.pem> --signed-by <label-of-your-trusted-key>
 ```
 
 The key is the PKCS#8 PEM that `openssl genpkey -algorithm ML-DSA-65 -out key.pem` writes (OpenSSL 3.5 or newer); keep it in
 the `REEVE_PLUGIN_SIGNING_KEY` secret. The workflow runs on `ubuntu-26.04`, because signing needs OpenSSL 3.5, which
 `ubuntu-24.04` does not have. A signature covers each build's files, its own entry in `builds` and every top-level
-field of the manifest, so edit `reeve-plugin.json` before `pack`, never after it. A signed `pack` refuses a number that
+field of the manifest, so edit `reeve-plugin.json` before `pack`, never after it. `sign` refuses a number that
 is not an integer within ±2^53 and a repeated member name. Signatures are hedged, so re-running a release for the same tag produces a different
 artefact digest.
 
 This writes `pack-out/reeve-plugin.json` and `pack-out/layer.tar` for `oras push`. The output declares `builds`, which
-only the OCI channel accepts: a host refuses it on a GitHub or GitLab release, so publish it to a registry. `pack`
-refuses to run without `--key` unless you pass `--unsigned` (the sample workflow passes it only when you set
-`ALLOW_UNSIGNED=true`). The tool needs the .NET 11 and ASP.NET Core 11 runtimes, and the `sdk:11.0` image has both. See
+only the OCI channel accepts: a host refuses it on a GitHub or GitLab release, so publish it to a registry. The
+workflow refuses a release without a key unless you set the `ALLOW_UNSIGNED` variable to `true`. The tool needs the .NET 11 and ASP.NET Core 11 runtimes, and the `sdk:11.0` image has both. See
 the [CLI reference](../../docs/plugin-dev-cli.md#install).
 
 ## Next steps

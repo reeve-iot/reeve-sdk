@@ -1,8 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Formats.Tar;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -10,7 +8,6 @@ using Microsoft.Extensions.Logging;
 using Reeve.PluginDev.Declare;
 using Reeve.PluginPackaging;
 using Reeve.PluginPackaging.Declarations;
-using Reeve.PluginPackaging.Hosts;
 
 namespace Reeve.PluginDev;
 
@@ -19,8 +16,6 @@ internal sealed class PackException(string message) : Exception(message);
 public static partial class PackCommand
 {
     public const long DefaultLayerCapBytes = 50L * 1024L * 1024L;
-    private const string ManifestFileName = "reeve-plugin.json";
-    private const string StagingPrefix = ".pack-staging-";
     public delegate Task<string> ProcessRunner(string file, IEnumerable<string> arguments, string workingDirectory);
 
     [GeneratedRegex(@"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$")]
@@ -85,9 +80,9 @@ public static partial class PackCommand
         var previousOutput = ClassifyOutput(options.Output, options.ManifestPath);
         var frameworks = options.Project is null ? [] : await ResolveFrameworksAsync(options.Project, processRunner);
 
-        using var signingKey = options.KeyPath is null ? null : ImportPrivateKey(await File.ReadAllTextAsync(options.KeyPath));
+        using var signingKey = options.KeyPath is null ? null : ReleaseSigning.ImportPrivateKey(await File.ReadAllTextAsync(options.KeyPath));
         workspace.CreatedOutput = !Directory.Exists(options.Output);
-        var staging = Path.Combine(options.Output, StagingPrefix + Guid.NewGuid().ToString("N"));
+        var staging = Path.Combine(options.Output, PackOutput.StagingPrefix + Guid.NewGuid().ToString("N"));
         workspace.Staging = staging;
         Directory.CreateDirectory(staging);
 
@@ -100,14 +95,13 @@ public static partial class PackCommand
         var declaration = BuildDeclaration.Same([.. built.Select(b => (b.Target, b.Declaration))]);
         var manifestJson = AssembleManifest(committed, options.SignedBy, built, declaration, signingKey);
         var manifestText = manifestJson + Environment.NewLine;
-        RefuseManifestTheBackendWouldRefuse(manifestJson, manifestText, declaration);
-        var stagedManifest = Path.Combine(staging, ManifestFileName);
+        PackOutput.RefuseManifestTheBackendWouldRefuse(manifestJson, manifestText, declaration);
+        var stagedManifest = Path.Combine(staging, PackOutput.ManifestFileName);
         await File.WriteAllTextAsync(stagedManifest, manifestText);
-        var stagedTar = Path.Combine(staging, "layer.tar");
-        await WriteLayerTarAsync(staging, targets, options.Project is null ? committed.EntryName : null, stagedManifest, stagedTar);
-        var cap = DefaultLayerCapBytes;
-        var tarSize = new FileInfo(stagedTar).Length;
-        if (tarSize >= cap) throw new PackException($"The plugin layer is {tarSize} bytes and exceeds the {cap} byte extraction cap of the backend.");
+        var stagedTar = Path.Combine(staging, PackOutput.LayerFileName);
+        var files = targets.SelectMany(target => Directory.EnumerateFiles(Path.Combine(staging, target), "*", SearchOption.AllDirectories)).Append(stagedManifest)
+            .Select(file => new PackedFile(Path.GetRelativePath(staging, file).Replace(Path.DirectorySeparatorChar, '/'), file));
+        await PackOutput.WriteLayerAsync(files, PackOutput.ProgramsOf(targets, options.Project is null ? committed.EntryName : null), stagedTar);
 
         ReplaceOutput(options.Output, staging, previousOutput, targets, stagedManifest, stagedTar);
         log.LogInformation("Packed {BuildCount} build(s) into {Output}", targets.Length, options.Output);
@@ -151,12 +145,12 @@ public static partial class PackCommand
             throw new PackException("--project publishes a .NET plugin and --build takes the builds of a native plugin; pass one of them.");
         var project = nativeBuilds.Count > 0 ? null : Path.GetFullPath(parsed.Require("project"));
         var manifestPath = Path.GetFullPath(parsed.GetValueOrDefault("manifest")
-            ?? Path.Combine(project is null ? "" : Path.GetDirectoryName(project)!, ManifestFileName));
+            ?? Path.Combine(project is null ? "" : Path.GetDirectoryName(project)!, PackOutput.ManifestFileName));
         var output = Path.GetFullPath(parsed.GetValueOrDefault("out") ?? "reeve-plugin-pack");
         var keyPath = parsed.GetValueOrDefault("key");
         var unsigned = parsed.ContainsKey("unsigned");
         if (unsigned && parsed["unsigned"] != "true") throw new PackException("--unsigned is a flag and takes no value.");
-        var signedBy = ResolveSignedBy(parsed.GetValueOrDefault("signed-by"));
+        var signedBy = ReleaseSigning.ResolveSignedBy(parsed.GetValueOrDefault("signed-by"));
         RefuseContradictorySigning(unsigned, keyPath, signedBy);
         if (project is not null && !File.Exists(project)) throw new PackException($"Project file not found: {project}");
         if (!File.Exists(manifestPath)) throw new PackException($"Plugin manifest not found: {manifestPath}");
@@ -175,7 +169,7 @@ public static partial class PackCommand
     {
         var manifest = JsonNode.Parse(await File.ReadAllTextAsync(options.ManifestPath))?.AsObject()
             ?? throw new PackException("The plugin manifest must be a JSON object.");
-        if (options.KeyPath is not null && options.SignedBy is null && !HasSignerLabel(manifest))
+        if (options.KeyPath is not null && options.SignedBy is null && !ReleaseSigning.HasSignerLabel(manifest))
             throw new PackException("--key needs --signed-by <label> (or a signedBy in the manifest): hosts flag a release whose signer label changed.");
         if (options.Unsigned) await Console.Error.WriteLineAsync("pack: WARNING producing an UNSIGNED release (--unsigned); hosts that require signatures will refuse it.");
         var version = ResolveVersion(parsed.GetValueOrDefault("version")
@@ -195,9 +189,6 @@ public static partial class PackCommand
             throw new PackException($"{entryField} must be a file name without directory components.");
         return new CommittedManifest(manifest, version, committedFloor, pluginTypeId, entryName);
     }
-
-    private static bool HasSignerLabel(JsonObject manifest) =>
-        manifest["signedBy"] is JsonValue label && label.TryGetValue<string>(out var committed) && !string.IsNullOrWhiteSpace(committed);
 
     private static async Task<string[]> ResolveFrameworksAsync(string project, ProcessRunner? processRunner)
     {
@@ -282,7 +273,7 @@ public static partial class PackCommand
             removed.Count, framework, string.Join(", ", removed));
         foreach (var path in Directory.EnumerateFiles(publishDir, "*", SearchOption.AllDirectories))
             if (sharedNames.Contains(Path.GetFileNameWithoutExtension(path)) || PluginReleaseFiles.IsDebugSymbols(path)) File.Delete(path);
-        foreach (var path in Directory.EnumerateFiles(publishDir, ManifestFileName, SearchOption.AllDirectories)) File.Delete(path);
+        foreach (var path in Directory.EnumerateFiles(publishDir, PackOutput.ManifestFileName, SearchOption.AllDirectories)) File.Delete(path);
         PackLayerStrip.VerifyClosure(publishDir, plugin, sharedNames, deps);
     }
 
@@ -303,40 +294,8 @@ public static partial class PackCommand
         if (signedBy is not null) manifest["signedBy"] = signedBy;
         manifest["builds"] = builds;
         manifest[PluginDeclarationSchema.Member] = PluginDeclarations.ToNode(declaration);
-        if (signingKey is not null) SignBuilds(manifest, built, signingKey);
+        if (signingKey is not null) ReleaseSigning.SignBuilds(manifest, built.ToDictionary(target => target.Target, target => target.Digest!), signingKey);
         return manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
-    }
-
-    private static void SignBuilds(JsonObject manifest, List<BuiltTarget> built, MLDsa signingKey)
-    {
-        var coveredText = manifest.ToJsonString();
-        foreach (var target in built)
-        {
-            var build = target.Build;
-            var manifestDigest = PluginManifestDigest.Compute(coveredText, target.Target);
-            build[PluginManifestDigest.DeclaredDigestMember] = manifestDigest;
-            build["signature"] = Convert.ToBase64String(
-                signingKey.SignData(Reeve.PluginPackaging.PluginBuildDigest.Payload(target.Digest!, manifestDigest)));
-        }
-    }
-
-    private static void RefuseManifestTheBackendWouldRefuse(string manifestJson, string manifestText, PluginDeclaration declaration)
-    {
-        if (Encoding.UTF8.GetByteCount(manifestText) > PluginManifestLimits.MaxManifestBytes)
-            throw new PackException($"manifest_too_large: the manifest pack writes exceeds the {PluginManifestLimits.MaxManifestBytes} byte limit of the backend.");
-        PluginManifestDocument written;
-        try { written = PluginManifestReader.Read(manifestJson, section => Reeve.PluginDeployment.PluginDeploymentRule.Refuse(section, out _)); }
-        catch (PluginManifestException ex)
-        {
-            throw new PackException($"The backend would refuse the written manifest ({ex.Reason}): {ex.Message}");
-        }
-        if (written.DeclaredProblem is { } declaredProblem)
-            throw new PackException($"{PluginManifestReasons.InvalidDeclaration}: {declaredProblem}");
-        if (!PluginConfigHostToken.AnyIn(written.Permissions.Hosts)) return;
-        var faults = PluginConfigHostToken.DeclaredFaults(declaration.Factory, written.PluginTypeId, written.Permissions.Hosts);
-        if (faults.Count > 0)
-            throw new PackException("The backend would refuse the build (invalid_manifest): Manifest 'hosts': "
-                + string.Join("; ", faults.Select(f => $"{f.Code}: {f.Message}")));
     }
 
     private static void ReplaceOutput(
@@ -345,8 +304,8 @@ public static partial class PackCommand
         foreach (var old in previousOutput)
             if (Directory.Exists(old)) Directory.Delete(old, recursive: true); else File.Delete(old);
         foreach (var target in targets) Directory.Move(Path.Combine(staging, target), Path.Combine(output, target));
-        File.Move(stagedManifest, Path.Combine(output, ManifestFileName));
-        File.Move(stagedTar, Path.Combine(output, "layer.tar"));
+        File.Move(stagedManifest, Path.Combine(output, PackOutput.ManifestFileName));
+        File.Move(stagedTar, Path.Combine(output, PackOutput.LayerFileName));
     }
 
     private static void TryDelete(string directory)
@@ -359,18 +318,18 @@ public static partial class PackCommand
     {
         if (File.Exists(output)) throw new PackException($"The output path is a file: {output}");
         if (!Directory.Exists(output)) return [];
-        if (string.Equals(Path.Combine(output, ManifestFileName), manifestPath, StringComparison.Ordinal))
+        if (string.Equals(Path.Combine(output, PackOutput.ManifestFileName), manifestPath, StringComparison.Ordinal))
             throw new PackException($"The output directory {output} holds the committed manifest; refusing to replace it.");
         var entries = Directory.GetFileSystemEntries(output);
         static bool Owned(string path)
         {
             var name = Path.GetFileName(path);
             return Directory.Exists(path)
-                ? FrameworkName().IsMatch(name) || PluginRuntimeIdentifiers.All.Contains(name) || name.StartsWith(StagingPrefix, StringComparison.Ordinal)
-                : name is ManifestFileName or "layer.tar";
+                ? FrameworkName().IsMatch(name) || PluginRuntimeIdentifiers.All.Contains(name) || name.StartsWith(PackOutput.StagingPrefix, StringComparison.Ordinal)
+                : name is PackOutput.ManifestFileName or PackOutput.LayerFileName;
         }
-        var onlyStaging = entries.All(path => Directory.Exists(path) && Path.GetFileName(path).StartsWith(StagingPrefix, StringComparison.Ordinal));
-        if (entries.Length > 0 && (!entries.All(Owned) || !(onlyStaging || File.Exists(Path.Combine(output, ManifestFileName)))))
+        var onlyStaging = entries.All(path => Directory.Exists(path) && Path.GetFileName(path).StartsWith(PackOutput.StagingPrefix, StringComparison.Ordinal));
+        if (entries.Length > 0 && (!entries.All(Owned) || !(onlyStaging || File.Exists(Path.Combine(output, PackOutput.ManifestFileName)))))
             throw new PackException($"The output directory {output} is not empty and does not hold a previous pack output; refusing to delete its content.");
         return [.. entries];
     }
@@ -388,18 +347,11 @@ public static partial class PackCommand
           reeve-build-v2:<build digest>:<manifest digest>, and the manifest digest is the SHA-256 of the RFC 8785 canonical
           form of reeve-plugin.json without its signature, with builds reduced to the signed build's own entry. A signed
           pack refuses a number that is not an integer within +-2^53 and a repeated member name.
+          pack runs the build and the code of the plugin. In a release job, pack with --unsigned and sign the output with
+          `reeve-plugindev sign` in a job of its own, so that nothing of the plugin runs where the key is.
           Make the key with: openssl genpkey -algorithm ML-DSA-65 -out key.pem (OpenSSL 3.5 or newer). The base64
           public key a host trusts is: openssl pkey -in key.pem -pubout -outform DER | tail -c 1952 | openssl base64 -A
         """;
-
-    private static string? ResolveSignedBy(string? raw)
-    {
-        if (raw is null) return null;
-        var label = raw.Trim();
-        if (label.Length == 0 || label == "true") throw new PackException("--signed-by requires a label.");
-        if (label.Length > 200 || label.Any(char.IsControl)) throw new PackException("--signed-by must be at most 200 characters without control characters.");
-        return label;
-    }
 
     private static string? ReleaseTagFromEnvironment() =>
         string.Equals(Environment.GetEnvironmentVariable("GITHUB_REF_TYPE"), "tag", StringComparison.Ordinal)
@@ -533,57 +485,4 @@ public static partial class PackCommand
 
     private static string RequiredString(JsonObject obj, string key) => obj[key]?.GetValue<string>() is { Length: > 0 } value
         ? value : throw new PackException($"The plugin manifest requires a non-empty '{key}'.");
-
-    private const string KeyAdvice = "Generate a signing key with: openssl genpkey -algorithm ML-DSA-65 -out key.pem (OpenSSL 3.5 or newer).";
-
-    private static MLDsa ImportPrivateKey(string pem)
-    {
-        if (!MLDsa.IsSupported)
-            throw new PackException("This platform's crypto provider has no ML-DSA-65, so pack cannot sign. Sign in CI on Linux with OpenSSL 3.5 or newer, for example on ubuntu-26.04, as the plugin template's release workflow does.");
-        if (PemEncoding.TryFind(pem, out var encrypted) && pem.AsSpan(encrypted.Label).SequenceEqual("ENCRYPTED PRIVATE KEY"))
-            throw new PackException("The --key file is an encrypted private key, and pack does not accept encrypted keys. Write an unencrypted copy with: openssl pkey -in encrypted.pem -out key.pem");
-        if (!PemEncoding.TryFind(pem, out var fields) || !pem.AsSpan(fields.Label).SequenceEqual("PRIVATE KEY"))
-            throw new PackException($"The --key file is not a PKCS#8 PEM private key. {KeyAdvice}");
-        MLDsa key;
-        try { key = MLDsa.ImportFromPem(pem); }
-        catch (Exception ex) when (ex is CryptographicException or ArgumentException)
-        {
-            throw new PackException($"The --key file is not an ML-DSA-65 private key in PKCS#8 PEM. {KeyAdvice}");
-        }
-        if (key.Algorithm != MLDsaAlgorithm.MLDsa65)
-        {
-            key.Dispose();
-            throw new PackException($"The --key file is an ML-DSA key of another parameter set; releases are signed with ML-DSA-65. {KeyAdvice}");
-        }
-        return key;
-    }
-
-    private static async Task WriteLayerTarAsync(string root, IReadOnlyList<string> targets, string? executable, string manifestPath, string tarPath)
-    {
-        const UnixFileMode Data = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead;
-        const UnixFileMode Program = Data | UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute;
-        var programs = executable is null ? [] : targets.Select(target => $"{target}/{executable}").ToHashSet(StringComparer.Ordinal);
-        var files = targets
-            .SelectMany(target => Directory.EnumerateFiles(Path.Combine(root, target), "*", SearchOption.AllDirectories))
-            .Append(manifestPath)
-            .Select(file => (Name: Path.GetRelativePath(root, file).Replace(Path.DirectorySeparatorChar, '/'), Path: file))
-            .OrderBy(file => file.Name, StringComparer.Ordinal);
-        await using var stream = File.Create(tarPath);
-        using var writer = new TarWriter(stream, TarEntryFormat.Ustar, leaveOpen: true);
-        foreach (var (name, path) in files)
-        {
-            await using var input = File.OpenRead(path);
-            var entry = new UstarTarEntry(TarEntryType.RegularFile, name)
-            {
-                DataStream = input,
-                ModificationTime = DateTimeOffset.UnixEpoch,
-                Mode = programs.Contains(name) ? Program : Data,
-                Uid = 0,
-                Gid = 0,
-                UserName = "",
-                GroupName = ""
-            };
-            await writer.WriteEntryAsync(entry);
-        }
-    }
 }
