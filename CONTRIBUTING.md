@@ -196,8 +196,8 @@ the two Python packages. It is `<Version>` in `Directory.Build.props`; `node/pac
 3. Merge to `main`, then push the tag `v<version>`. Before the first release of a new NuGet package, add its id to the
    trusted publishing policy of this repository on nuget.org: the policy lists every package by name, and a push of any
    other package is refused.
-4. Approve the `nuget` environment when the `publish-nuget` job waits for it, then `pypi-reeve-plugin` and
-   `pypi-reeve-plugin-dev`. Only a `v*` tag can deploy to these environments.
+4. Approve the `nuget` environment when the `publish-nuget` job waits for it. It is the only approval of a release: the
+   other publish jobs run after that job. Only a `v*` tag can deploy to this environment and to the two PyPI ones.
 5. After the release is on nuget.org, set `PackageValidationBaselineVersion` in `Directory.Build.targets` for the
    published libraries to that version, so that package validation compares the next packages against it, delete
    `ReeveNewPackage` from the projects that this release published for the first time, and delete
