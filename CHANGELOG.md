@@ -7,10 +7,17 @@ change.
 
 ## Unreleased
 
+## 1.18.0 - 2026-12-29
+
 ### Added
 
 - `reeve-plugindev sign` signs the output of `pack --unsigned` without building or loading the plugin, so that the signing
   key can stay in a job that runs none of the plugin's code. The workflows of the plugin templates pack and sign in two jobs.
+
+### Changed
+
+- The SDK packages accept `ReeveWorkflow.Abstractions` 3.x as well as 1.x and 2.x. They still build against 1.3.1, and 3.0.0 changes
+  nothing in that package, so a plugin changes nothing.
 
 ## 1.17.2 - 2026-12-28
 
