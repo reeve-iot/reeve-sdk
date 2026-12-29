@@ -16,8 +16,8 @@ change.
 
 ### Changed
 
-- The SDK packages accept `ReeveWorkflow.Abstractions` 3.x as well as 1.x and 2.x. They still build against 1.3.1, and 3.0.0 changes
-  nothing in that package, so a plugin changes nothing.
+- The SDK packages accept `ReeveWorkflow.Abstractions` 3.x as well as 1.x and 2.x. They still build against 1.3.1. 3.0.0 changes
+  nothing in that package since 2.1.1, so a plugin that loads in a host with 2.x loads in one with 3.x.
 
 ## 1.17.2 - 2026-12-28
 
