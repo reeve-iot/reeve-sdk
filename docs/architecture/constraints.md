@@ -172,7 +172,7 @@ stable version is published once; to correct a bad release, publish the next ver
 - The packages that depend on `Reeve.Workloads.*` and `ReeveWorkflow.Abstractions` take them as ranges bounded below by
   the version the SDK builds against, so a plugin repository can move `Reeve.Workloads.*` within the major version without
   a new SDK release. The range ends before the first major version the SDK is not known to work with: 2.0.0 for
-  `Reeve.Workloads.*` and 3.0.0 for `ReeveWorkflow.Abstractions`. `ReeveWorkflow.Abstractions` is shared with
+  `Reeve.Workloads.*` and 4.0.0 for `ReeveWorkflow.Abstractions`. `ReeveWorkflow.Abstractions` is shared with
   the plugin's load context, and a plugin built against a later minor version loads only in a host and a
   `reeve-plugindev` tool that carry that version or a later one. The tool ships the lower bound, so the plugin template
   pins the lower bound, and a plugin that needs a later version waits for an SDK release that raises it.

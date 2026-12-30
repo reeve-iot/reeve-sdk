@@ -198,7 +198,7 @@ wheels = [
 
 [[package]]
 name = "reeve-plugin"
-version = "1.17.2"
+version = "1.18.0"
 source = { editable = "." }
 
 [package.dev-dependencies]
