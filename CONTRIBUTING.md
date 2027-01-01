@@ -203,8 +203,9 @@ the two Python packages. It is `<Version>` in `Directory.Build.props`; `node/pac
    trusted publishing policy of this repository on nuget.org: the policy lists every package by name, and a push of any
    other package is refused. The first version of a new npm package is published by hand, signed in with two-factor
    authentication: from an empty folder with only a `package.json` that holds the name and a placeholder version such as
-   `0.0.0-stage`, run `npm publish --access public --tag latest`. A prerelease needs a tag, and provenance fails outside
-   CI, so the folder of the package itself is not published. Then, in the settings of the package
+   `0.0.0-placeholder`, run `npm publish --access public --tag latest`. npm
+   refuses the version `0.0.0-stage`. A prerelease needs a tag, and provenance fails outside CI, so the folder of the
+   package itself is not published. Then, in the settings of the package
    on npmjs.com, add the trusted publisher: GitHub Actions, `reeve-iot/reeve-sdk`, workflow `release.yml`, no
    environment, with direct publishing allowed (a new configuration allows only staged publishing). A configuration
    that has not published within 2 days expires.
