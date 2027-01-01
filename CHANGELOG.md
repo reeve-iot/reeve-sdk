@@ -12,8 +12,8 @@ change.
 ### Changed
 
 - The SDK packages accept `ReeveWorkflow.Abstractions` 4.x as well as 1.x, 2.x and 3.x. They still build against 1.3.1. 4.0.0
-  only adds a member to that package, a method with a default implementation on `IWorkflowBlockExpressions`, so a plugin
-  that loads in a host with 3.x loads in one with 4.x.
+  only adds to that package: the record `WorkflowExpressionReads` and the method `IWorkflowBlockExpressions.ReadsOf`, which
+  returns it and has a default implementation. A plugin that loads in a host with 3.x therefore loads in one with 4.x.
 
 ## 1.18.0 - 2026-12-29
 
