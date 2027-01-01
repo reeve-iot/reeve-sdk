@@ -69,8 +69,12 @@ export interface DeviceView {
   silent: boolean;
   /** Whether the person looking at the dashboard may control the device. */
   canControl: boolean;
+  /** May be empty while the device is offline. */
   capabilities: readonly DeviceCapability[];
-  /** By capability key. A capability without a value is not there, and a `TokenSet` never has an entry. */
+  /**
+   * By capability key. A capability without a value is not there, and a `TokenSet` never has an entry. May be empty
+   * while the device is offline.
+   */
   values: Readonly<Record<string, DeviceValue | undefined>>;
 }
 
