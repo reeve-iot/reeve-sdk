@@ -7,6 +7,8 @@ change.
 
 ## Unreleased
 
+## 1.20.0 - 2027-01-01
+
 ### Added
 
 - The npm package `@reeve-iot/widget-sdk`: the TypeScript types of the API that a custom widget gets in `window.reeve`

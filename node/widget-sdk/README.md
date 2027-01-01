@@ -75,6 +75,7 @@ window.reeve?.connect().then((widget) => {
 
 - The first snapshot of `watch` may already be `ready`. A sensor is `loading` until Reeve knows whether it reports.
 - A capability without a value is not in `values`, and a `TokenSet` never is.
+- `capabilities` and `values` of a device may both be empty while it is offline.
 - In `query`, `key` narrows `telemetry` only: `stateEvents` has every property. `range.limit` is a positive whole number
   and counts for each list.
 - A `ready` snapshot comes only when something in the view or `stale` changed, not with every report of a device. A

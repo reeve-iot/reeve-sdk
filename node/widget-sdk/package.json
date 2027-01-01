@@ -1,6 +1,6 @@
 {
   "name": "@reeve-iot/widget-sdk",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "description": "TypeScript types of the Reeve custom widget API, and a mock of it for widget tests.",
   "license": "MIT",
   "homepage": "https://github.com/reeve-iot/reeve-sdk/tree/main/node/widget-sdk#readme",
