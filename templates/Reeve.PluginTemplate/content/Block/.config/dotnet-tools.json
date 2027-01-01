@@ -3,7 +3,7 @@
   "isRoot": true,
   "tools": {
     "reeve.plugindev": {
-      "version": "1.18.0",
+      "version": "1.19.0",
       "commands": [
         "reeve-plugindev"
       ],

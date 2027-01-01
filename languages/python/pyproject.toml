@@ -1,6 +1,6 @@
 [project]
 name = "reeve-plugin"
-version = "1.18.0"
+version = "1.19.0"
 description = "Write Reeve plugins in Python"
 readme = "README.md"
 requires-python = ">=3.12"
