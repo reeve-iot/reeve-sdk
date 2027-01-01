@@ -29,8 +29,9 @@ Four more packages are for the host and the tool, not for plugins:
 | [`Reeve.PluginObservation`](src/Reeve.PluginObservation) | The host and the tool: observation capture and replay |
 | [`Reeve.PluginNative`](src/Reeve.PluginNative) | The host and the tool: the operations of a native plugin and their JSON records |
 
-`@reeve-iot/workload-client` on npm is the Node.js client in [`node/`](node). The packages, the tool, the template and the
-npm client share one version, set in [`Directory.Build.props`](Directory.Build.props).
+On npm there are `@reeve-iot/workload-client`, the Node.js client in [`node/`](node), and `@reeve-iot/widget-sdk` in
+[`node/widget-sdk/`](node/widget-sdk/README.md), the types of the custom widget API and a mock of it for tests. The
+packages, the tool, the template and the npm packages share one version, set in [`Directory.Build.props`](Directory.Build.props).
 
 Plugins can also be written in Python: [`languages/python`](languages/python/README.md) has the packages and the guide.
 [`native/`](native/README.md) is the interface below them, for C, C++, Rust and other compiled languages.
@@ -43,6 +44,7 @@ dotnet add package Reeve.PluginAuthoring.TestKit --version <version>
 dotnet tool install Reeve.PluginDev --version <version>
 dotnet new install Reeve.PluginTemplate::<version>
 npm install @reeve-iot/workload-client@<version>
+npm install --save-dev @reeve-iot/widget-sdk@<version>
 ```
 
 ## Repository layout
@@ -56,6 +58,7 @@ npm install @reeve-iot/workload-client@<version>
 | `native/` | The C header, the operations and the link library of native plugins, with a guide for their authors |
 | `languages/` | The packages for native plugins in Rust and in Python, each with an example |
 | `node/` | `@reeve-iot/workload-client`, a TypeScript port of the adapter session client |
+| `node/widget-sdk/` | `@reeve-iot/widget-sdk`, the types and the test mock of the custom widget API |
 | `analyzers/` | The analyzer configuration of the published libraries and the analyzer that refuses comments |
 | `schemas/` | JSON schemas of the sidecar deployment section and the Reeve extension |
 | `docs/` | The tool and TestKit references and the architecture constraints |

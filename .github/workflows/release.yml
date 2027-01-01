@@ -51,7 +51,7 @@ jobs:
             echo "::error::Tag version '$version' does not match <Version>$declared</Version> in Directory.Build.props."
             exit 1
           fi
-          for file in node/package.json node/package-lock.json; do
+          for file in node/package.json node/package-lock.json node/widget-sdk/package.json; do
             if [[ "$(jq -r .version "$file")" != "$version" ]]; then
               echo "::error::$file does not carry version $version."
               exit 1
@@ -118,12 +118,19 @@ jobs:
               *) echo "::error::nuget.org answered $code for $id $VERSION."; taken=1 ;;
             esac
           done
-          code="$(status "https://registry.npmjs.org/@reeve-iot%2Fworkload-client/$VERSION")"
-          case "$code" in
-            404) ;;
-            200) echo "::error::@reeve-iot/workload-client $VERSION is already on npm."; taken=1 ;;
-            *) echo "::error::The npm registry answered $code for $VERSION."; taken=1 ;;
-          esac
+          code="$(status "https://registry.npmjs.org/@reeve-iot%2Fwidget-sdk")"
+          if [[ "$code" != "200" ]]; then
+            echo "::error::The npm registry answered $code for @reeve-iot/widget-sdk. The first version of a package is published by hand."
+            taken=1
+          fi
+          for package in workload-client widget-sdk; do
+            code="$(status "https://registry.npmjs.org/@reeve-iot%2F$package/$VERSION")"
+            case "$code" in
+              404) ;;
+              200) echo "::error::@reeve-iot/$package $VERSION is already on npm."; taken=1 ;;
+              *) echo "::error::The npm registry answered $code for @reeve-iot/$package $VERSION."; taken=1 ;;
+            esac
+          done
           if ! versions="$(curl -sf --retry 3 https://index.crates.io/re/ev/reeve-plugin)"; then
             echo "::error::crates.io does not answer for reeve-plugin. The first version of a crate is published by hand."
             taken=1
@@ -204,7 +211,7 @@ jobs:
           retention-days: 7
 
   build-npm:
-    name: Build the npm package
+    name: Build the npm packages
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -228,11 +235,19 @@ jobs:
       - run: npm run build
       - name: Unit tests and .NET wire conformance
         run: npm run test:all
+      - name: Lint, build and test the widget SDK
+        working-directory: node/widget-sdk
+        run: |
+          set -euo pipefail
+          npm run lint
+          npm run build
+          npm test
       - name: Pack
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/npm"
           npm pack --pack-destination "$RUNNER_TEMP/npm"
+          (cd widget-sdk && npm pack --pack-destination "$RUNNER_TEMP/npm")
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: npm
@@ -360,7 +375,7 @@ jobs:
           --skip-duplicate
 
   publish-npm:
-    name: Publish the npm package
+    name: Publish the npm packages
     needs: [verify, build, build-npm, build-native, build-python, publish-nuget]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -386,7 +401,15 @@ jobs:
             *-*) tag=(--tag next) ;;
             *) tag=() ;;
           esac
-          npm publish ./npm/*.tgz --provenance --access public "${tag[@]}"
+          for package in ./npm/*.tgz; do
+            name="$(tar -xzOf "$package" package/package.json | jq -r .name)"
+            code="$(curl -s -o /dev/null -w '%{http_code}' --retry 3 "https://registry.npmjs.org/${name/\//%2F}/$VERSION")"
+            if [[ "$code" == "200" ]]; then
+              echo "$name $VERSION is already on npm."
+              continue
+            fi
+            npm publish "$package" --provenance --access public "${tag[@]}"
+          done
 
   publish-crate:
     name: Publish the Rust crate

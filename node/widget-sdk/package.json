@@ -1,0 +1,56 @@
+{
+  "name": "@reeve-iot/widget-sdk",
+  "version": "1.19.0",
+  "description": "TypeScript types of the Reeve custom widget API, and a mock of it for widget tests.",
+  "license": "MIT",
+  "homepage": "https://github.com/reeve-iot/reeve-sdk/tree/main/node/widget-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/reeve-iot/reeve-sdk/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/reeve-iot/reeve-sdk.git",
+    "directory": "node/widget-sdk"
+  },
+  "keywords": [
+    "reeve",
+    "home-automation",
+    "widget",
+    "dashboard",
+    "types",
+    "testing"
+  ],
+  "type": "commonjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/index.js",
+    "!dist/index.js.map",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "test": "vitest run",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run clean && npm run build"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

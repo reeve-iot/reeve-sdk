@@ -92,6 +92,7 @@ jobs:
               - 'node/tools/**'
               - 'node/package.json'
               - 'node/package-lock.json'
+              - 'node/widget-sdk/package.json'
             node: &node
               - *workflows
               - *build
@@ -139,7 +140,7 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
-      - name: The npm package carries the SDK version
+      - name: The npm packages carry the SDK version
         run: |
           set -euo pipefail
           version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
@@ -147,6 +148,7 @@ jobs:
           test "$(jq -r .version node/package.json)" = "$version"
           test "$(jq -r .version node/package-lock.json)" = "$version"
           test "$(jq -r '.packages[""].version' node/package-lock.json)" = "$version"
+          test "$(jq -r .version node/widget-sdk/package.json)" = "$version"
       - run: dotnet build Reeve.Sdk.slnx -c Release
       - name: Canonical capability catalog is up to date
         run: dotnet run --project tools/contracts-codegen -c Release --no-build -- check
@@ -292,6 +294,14 @@ jobs:
       - name: Unit tests and .NET wire conformance
         run: npm run test:all
       - run: npm pack --dry-run
+      - name: Lint, build, test and pack the widget SDK
+        working-directory: node/widget-sdk
+        run: |
+          set -euo pipefail
+          npm run lint
+          npm run build
+          npm test
+          npm pack --dry-run
 
   native-plugins:
     name: Native plugins (contract, crate and example)
@@ -530,6 +540,7 @@ jobs:
           set -euo pipefail
           npm ci --ignore-scripts
           npm test -- --coverage
+          (cd widget-sdk && npm test -- --coverage)
       - if: ${{ env.SONAR_TOKEN != '' }}
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
