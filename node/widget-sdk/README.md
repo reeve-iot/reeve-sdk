@@ -41,8 +41,12 @@ async function start(root: HTMLElement) {
   const id = widget.config.thermostat
 
   widget.watch({ kind: 'device', id }, (snapshot) => {
-    root.textContent =
-      snapshot.status === 'ready' ? String(snapshot.value.values['climate.targetTemperature']) : snapshot.status
+    if (snapshot.status !== 'ready') {
+      root.textContent = snapshot.status
+      return
+    }
+    const target = snapshot.value.values['climate.targetTemperature']
+    root.textContent = target === undefined ? 'No value' : String(target)
   })
 
   root.onclick = () => {
@@ -69,6 +73,10 @@ window.reeve?.connect().then((widget) => {
 
 ## Behaviour to plan for
 
+- The first snapshot of `watch` may already be `ready`.
+- A capability without a value is not in `values`, and a `TokenSet` never is.
+- In `query`, `key` narrows `telemetry` only: `stateEvents` has every property. `range.limit` is a positive whole number
+  and counts for each list.
 - `watch` calls the listener when something changed, not with every report of a device. A control that moves before the
   device confirms it, such as a slider, is put back by the widget when `act` rejects, and after a time without a new
   value.
@@ -102,20 +110,38 @@ await Promise.resolve()
 | Member | Does |
 |---|---|
 | `reeve` | What the widget gets |
-| `update(id, patch)` | Changes a device. `values` are merged, and a value of `undefined` removes the key |
+| `update(id, patch)` | Changes a device, or brings a removed one back. `values` are merged, and a value of `undefined` removes the key |
 | `remove(id)`, `fail(id, message)` | The watchers get `missing`, or `failed` |
 | `disconnect()`, `reconnect()` | `stale` on and off |
 | `commands`, `logs` | What was sent to a device, and what was logged |
 | `confirmCritical` | `true` by default. `false` is a resident who declines a critical command |
 | `failCommands(message?)` | The next commands reject, until it is called without a message |
 
-The option `history` is a function that answers `query`. Without it the history is empty.
+The option `history` is a function that answers `query`. Without it the history is empty. The mock hands out what it
+returns, without applying `key` or `range`.
 
-Like Reeve, the mock refuses a manifest without a semantic version in `minSdkVersion`, a capability that is not declared, a device that no
-`Device` or `DeviceList` binding of the settings names, a device that is not there, a person who may not control it, a
-key that cannot be controlled when the device lists capabilities, and a declined critical command. A refused command is
-not in `commands`. A listener is never called before the call that caused it returns, and a command changes no value:
-the test calls `update`, as a device would report. Unlike Reeve, the mock accepts any text as a device id.
+The mock refuses, as Reeve does:
+
+- a manifest without a semantic version in `minSdkVersion`;
+- a capability that the manifest does not declare;
+- a device that no `Device` or `DeviceList` binding of the settings names;
+- a device that is not there, and a person who may not control it;
+- a command without values, and a declined critical command;
+- a `range.limit` that is not a positive whole number;
+- when the device lists capabilities: a key that cannot be controlled, a value of the wrong type, a number outside
+  `min` and `max`, a token outside `allowedTokens`, and a channel member that takes no command.
+
+A refused command is not in `commands`. A listener is never called before the call that caused it returns, and a command
+changes no value: the test calls `update`, as a device would report.
+
+A command that the mock accepts can still be refused by Reeve. The mock does not check:
+
+- that a device id is a UUID: it accepts any text;
+- any key or value of a device that lists no capabilities;
+- the ranges and tokens that Reeve's device model sets beyond what the test lists;
+- whether a channel has a member besides `isOn`, or that member's own range and controllability;
+- the length and the characters of a text, the number of values and tokens, or the parts of a colour;
+- capabilities that are only accepted together, such as a water heater's boost and its duration.
 
 ## Versions
 

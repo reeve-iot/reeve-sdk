@@ -202,7 +202,9 @@ the two Python packages. It is `<Version>` in `Directory.Build.props`; `node/pac
 3. Merge to `main`, then push the tag `v<version>`. Before the first release of a new NuGet package, add its id to the
    trusted publishing policy of this repository on nuget.org: the policy lists every package by name, and a push of any
    other package is refused. The first version of a new npm package is published by hand, signed in with two-factor
-   authentication; a placeholder version such as `0.0.0-stage` is enough. Then, in the settings of the package
+   authentication: from an empty folder with only a `package.json` that holds the name and a placeholder version such as
+   `0.0.0-stage`, run `npm publish --access public --tag latest`. A prerelease needs a tag, and provenance fails outside
+   CI, so the folder of the package itself is not published. Then, in the settings of the package
    on npmjs.com, add the trusted publisher: GitHub Actions, `reeve-iot/reeve-sdk`, workflow `release.yml`, no
    environment, with direct publishing allowed (a new configuration allows only staged publishing). A configuration
    that has not published within 2 days expires.
@@ -234,8 +236,7 @@ The tag starts `.github/workflows/release.yml`, which publishes in this order:
   stopped halfway can be continued. `verify` has checked that none was there when the run started.
 - `publish-npm` runs after `publish-nuget`. It publishes `@reeve-iot/widget-sdk` and then
   `@reeve-iot/workload-client` with npm trusted publishing and provenance; a prerelease version goes to the `next` tag.
-  When the first fails, neither is published and the job can be run again. When only the second fails, a second run is
-  refused for the first, so the release is completed by the next version.
+  It skips a package that is already on npm at that version, so after a failure, run the failed job again.
 - `publish-crate` runs after `publish-nuget`. It publishes `reeve-plugin` with crates.io trusted publishing. With
   `--no-verify` Cargo does not build the crate beside the token; `build-native` has built and tested it.
 - `publish-pypi` runs after `publish-nuget`, and only while the repository variable `PUBLISH_TO_PYPI` is `true`; otherwise it is

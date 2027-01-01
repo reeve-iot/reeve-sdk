@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DeviceCapability, DeviceView, ReeveWidget, Snapshot } from '../src/index';
+import type { CommandValue, DeviceCapability, DeviceView, ReeveWidget, Snapshot } from '../src/index';
 import { createMockReeve, type MockOptions } from '../src/testing';
 
 const manifest = {
@@ -59,7 +59,7 @@ function ready(snapshot: Snapshot<DeviceView> | undefined) {
   return snapshot;
 }
 
-function command(values: Record<string, number | boolean>, deviceId = 'hall') {
+function command(values: Record<string, CommandValue>, deviceId = 'hall') {
   return { kind: 'deviceCommand', deviceId, values } as const;
 }
 
@@ -115,6 +115,19 @@ describe('watch', () => {
       capabilities: [],
       values: {},
     });
+  });
+
+  it('skips loading for a device that already has a watcher', async () => {
+    const widget = await mockOf().reeve.connect();
+    const first = await watching(widget);
+
+    const second = await watching(widget);
+    first.stop();
+    second.stop();
+    const third = await watching(widget);
+
+    expect(second.seen.map((snapshot) => snapshot.status)).toEqual(['ready']);
+    expect(third.seen.map((snapshot) => snapshot.status)).toEqual(['loading', 'ready']);
   });
 
   it('reports a bound device that is not there as missing', async () => {
@@ -202,6 +215,20 @@ describe('changes', () => {
     ]);
   });
 
+  it('brings a removed device back with an update', async () => {
+    const mock = mockOf();
+    const widget = await mock.reeve.connect();
+    const { seen } = await watching(widget);
+
+    mock.remove('hall');
+    expect(() => mock.fail('hall', 'no')).toThrow('hall');
+    mock.update('hall', { availability: 'Offline' });
+    await flush();
+
+    expect(seen.slice(2).map((snapshot) => snapshot.status)).toEqual(['missing', 'ready']);
+    expect(ready(seen.at(-1)).value).toMatchObject({ name: 'Hall', availability: 'Offline' });
+  });
+
   it('marks values stale while disconnected', async () => {
     const mock = mockOf();
     const widget = await mock.reeve.connect();
@@ -213,7 +240,7 @@ describe('changes', () => {
     await flush();
 
     expect(first.seen.slice(2).map((snapshot) => ready(snapshot).stale)).toEqual([true, false]);
-    expect(second.seen.slice(1).map((snapshot) => ready(snapshot).stale)).toEqual([true, false]);
+    expect(second.seen.map((snapshot) => ready(snapshot).stale)).toEqual([true, false]);
   });
 
   it('hands out copies', async () => {
@@ -224,7 +251,7 @@ describe('changes', () => {
     ready(seen[1]).value.name = 'Changed by the widget';
     const later = await watching(widget);
 
-    expect(ready(later.seen.at(-1)).value.name).toBe('Hall');
+    expect(ready(later.seen[0]).value.name).toBe('Hall');
   });
 
   it.each(['update', 'remove', 'fail'] as const)('throws when %s names an unknown device', (member) => {
@@ -333,6 +360,104 @@ describe('act', () => {
   });
 });
 
+describe('act, values of a listed capability', () => {
+  const capabilities = [
+    capability('level', { min: 10, max: 20 }),
+    capability('open', { kind: 'Toggle' }),
+    capability('mode', { kind: 'Enum', allowedTokens: ['heat', 'cool'] }),
+    capability('scene', { kind: 'OpenEnum' }),
+    capability('note', { kind: 'Text' }),
+    capability('areas', { kind: 'TokenSet', allowedTokens: ['kitchen', 'hall'] }),
+    capability('colour', { kind: 'Color' }),
+    ...['switch', 'outlet', 'appliance'].map((root) =>
+      capability(`${root}.channels`, {
+        kind: 'Channel',
+        channels: [{ number: 1, label: 'One', controllable: true }],
+      }),
+    ),
+    capability('heldback.channels', {
+      kind: 'Channel',
+      controllable: false,
+      channels: [{ number: 1, label: 'One', controllable: true }],
+    }),
+  ];
+
+  async function sending(key: string, value: unknown) {
+    const mock = mockOf({ devices: [{ id: 'hall', capabilities }] });
+    const widget = await mock.reeve.connect();
+    const sent = widget.act(command({ [key]: value as CommandValue }));
+    return { mock, sent };
+  }
+
+  it.each<[string, unknown]>([
+    ['level', 10],
+    ['level', 20],
+    ['level', ' 1.5e1 '],
+    ['open', false],
+    ['mode', 'cool'],
+    ['scene', 'anything'],
+    ['note', ''],
+    ['areas', []],
+    ['areas', ['hall', 'kitchen']],
+    ['colour', { red: 1, green: 2, blue: 3 }],
+    ['switch.channels[1].isOn', true],
+    ['outlet.channels[1].brightness', 100],
+    ['appliance.channels[1].targetTemperature', -18],
+    ['appliance.channels[1].temperatureLevel', 'high'],
+  ])('sends %s = %j', async (key, value) => {
+    const { mock, sent } = await sending(key, value);
+
+    await sent;
+
+    expect(mock.commands).toEqual([{ deviceId: 'hall', values: { [key]: value } }]);
+  });
+
+  it.each<[string, unknown]>([
+    ['level', 9.5],
+    ['level', 21],
+    ['level', true],
+    ['level', ''],
+    ['level', '0x10'],
+    ['level', NaN],
+    ['open', 'true'],
+    ['open', 1],
+    ['mode', 'auto'],
+    ['mode', 1],
+    ['scene', 1],
+    ['note', false],
+    ['areas', 'hall'],
+    ['areas', ['attic']],
+    ['areas', [1]],
+    ['colour', 'red'],
+    ['colour', [1, 2, 3]],
+    ['switch.channels', true],
+    ['switch.channels[1].isOn', 'on'],
+    ['switch.channels[1].brightness', 50],
+    ['switch.channels[01].isOn', true],
+    ['outlet.channels[1].brightness', 101],
+    ['appliance.channels[1].currentTemperature', 4],
+    ['heldback.channels[1].isOn', true],
+  ])('refuses %s = %j', async (key, value) => {
+    const { mock, sent } = await sending(key, value);
+
+    await expect(sent).rejects.toThrow(key);
+    expect(mock.commands).toEqual([]);
+  });
+
+  it.each([{}, { 'switch.isOn': undefined }])('refuses a command without a value', async (values) => {
+    const mock = mockOf();
+    mock.confirmCritical = false;
+    const widget = await mock.reeve.connect();
+
+    for (const deviceId of ['hall', 'lamp']) {
+      await expect(
+        widget.act(command(values as unknown as Record<string, CommandValue>, deviceId)),
+      ).rejects.toThrow('At least one capability value is required');
+    }
+    expect(mock.commands).toEqual([]);
+  });
+});
+
 describe('query', () => {
   it('answers with an empty history of the last 24 hours', async () => {
     const widget = await mockOf().reeve.connect();
@@ -352,14 +477,38 @@ describe('query', () => {
       history: ({ key }) => ({
         fromUtc: 'from',
         toUtc: 'to',
-        telemetry: [],
-        stateEvents: [{ occurredAtUtc: 'at', stateProperty: key ?? '', previousValue: null, newValue: 'true' }],
+        telemetry: [
+          {
+            recordedAtUtc: 'at',
+            metricName: key ?? '',
+            unit: null,
+            numericValue: 21,
+            textValue: null,
+            boolValue: null,
+          },
+        ],
+        stateEvents: [{ occurredAtUtc: 'at', stateProperty: 'lock.locked', previousValue: null, newValue: 'true' }],
       }),
     }).reeve.connect();
 
-    const answer = await widget.query({ kind: 'history', deviceId: 'hall', key: 'lock.locked' });
+    const answer = await widget.query({ kind: 'history', deviceId: 'hall', key: 'climate.temperature' });
 
+    expect(answer.telemetry.map((sample) => sample.metricName)).toEqual(['climate.temperature']);
     expect(answer.stateEvents.map((event) => event.stateProperty)).toEqual(['lock.locked']);
+  });
+
+  it.each([0, -1, 1.5, NaN])('refuses the limit %s before anything else', async (limit) => {
+    const widget = await mockOf({ manifest: { minSdkVersion: '1.20.0' } }).reeve.connect();
+
+    await expect(widget.query({ kind: 'history', deviceId: 'attic', range: { limit } })).rejects.toThrow(
+      'Malformed message',
+    );
+  });
+
+  it('accepts a positive whole limit', async () => {
+    const widget = await mockOf().reeve.connect();
+
+    await expect(widget.query({ kind: 'history', deviceId: 'hall', range: { limit: 5000 } })).resolves.toBeDefined();
   });
 
   it.each([

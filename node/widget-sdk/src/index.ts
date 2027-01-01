@@ -21,6 +21,7 @@ export interface DeviceColor {
 
 export type DeviceValue = boolean | number | string | DeviceColor;
 export type CommandValue = DeviceValue | readonly string[];
+/** New kinds may appear in any release. */
 export type CapabilityKind =
   | 'Toggle'
   | 'Number'
@@ -49,7 +50,10 @@ export interface DeviceCapability {
   max?: number | null;
   step?: number | null;
   allowedTokens?: readonly string[] | null;
-  /** Only for the kind `Channel`. The value of channel 1 of `switch.channels` is `values['switch.channels[1].isOn']`. */
+  /**
+   * Only for the kind `Channel`. The value of channel 1 of `switch.channels` is `values['switch.channels[1].isOn']`.
+   * A channel can also have other members in `values`, such as `brightness`.
+   */
   channels?: readonly DeviceChannel[] | null;
 }
 
@@ -66,8 +70,8 @@ export interface DeviceView {
   /** Whether the person looking at the dashboard may control the device. */
   canControl: boolean;
   capabilities: readonly DeviceCapability[];
-  /** By capability key. A capability without a value is not there. */
-  values: Readonly<Record<string, DeviceValue>>;
+  /** By capability key. A capability without a value is not there, and a `TokenSet` never has an entry. */
+  values: Readonly<Record<string, DeviceValue | undefined>>;
 }
 
 export interface DeviceCommand {
@@ -76,7 +80,10 @@ export interface DeviceCommand {
   values: Readonly<Record<string, CommandValue>>;
 }
 
-/** Without `key`, every metric. Default: the last 24 hours and 200 entries; at most 1000, the newest win. */
+/**
+ * `key` narrows `telemetry` only, and without it every metric is there; `stateEvents` has every property. Default: the
+ * last 24 hours and 200 entries in each list. `limit` counts for each list, at most 1000, and the newest win.
+ */
 export interface HistoryQuestion {
   kind: 'history';
   deviceId: string;
@@ -111,7 +118,10 @@ export interface HistoryAnswer {
 export interface ReeveWidget<Config = Record<string, unknown>> {
   /** The settings, with the bound device ids merged in by binding name. */
   readonly config: Config;
-  /** Needs the capability `realtime`. Never calls the listener before it returns. */
+  /**
+   * Needs the capability `realtime`. Never calls the listener before it returns. The first snapshot may already be
+   * `ready`.
+   */
   watch(ref: DeviceRef, listener: (snapshot: Snapshot<DeviceView>) => void): Stop;
   /** Needs `history-query`. */
   query(question: HistoryQuestion): Promise<HistoryAnswer>;

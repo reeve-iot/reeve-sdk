@@ -52,6 +52,7 @@ export interface MockReeve {
   readonly logs: readonly MockLog[];
   /** `false` is a resident who declines a critical command. */
   confirmCritical: boolean;
+  /** After `remove` it brings the device back. */
   update(id: string, patch: MockDevicePatch): void;
   remove(id: string): void;
   fail(id: string, message: string): void;
@@ -71,8 +72,23 @@ interface Watcher {
 const DAY_MS = 86_400_000;
 const SEMANTIC_VERSION =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$/;
-const CHANNEL_KEY = /^(.+)\[(\d+)\]\./;
+const CHANNEL_KEY = /^(.+)\[(0|[1-9]\d*)\]\.(\w+)$/;
+const DECIMAL = /^\s*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?\s*$/;
 const DECLINED = 'Not sent: the critical action was not confirmed.';
+
+type ValueRule = Pick<DeviceCapability, 'kind' | 'min' | 'max' | 'allowedTokens'>;
+type CommandRule = ValueRule & Pick<DeviceCapability, 'controllable' | 'isCritical'>;
+
+const IS_ON: ValueRule = { kind: 'Toggle' };
+const CHANNEL_COMMANDS: Readonly<Record<string, Readonly<Record<string, ValueRule>>>> = {
+  'switch.channels': { isOn: IS_ON },
+  'outlet.channels': { isOn: IS_ON, brightness: { kind: 'Number', min: 0, max: 100 } },
+  'appliance.channels': {
+    isOn: IS_ON,
+    targetTemperature: { kind: 'Number' },
+    temperatureLevel: { kind: 'OpenEnum' },
+  },
+};
 
 function copy<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
@@ -104,16 +120,55 @@ function boundValues(type: string, value: unknown): unknown[] {
   }
 }
 
-function capabilityOf(
-  device: DeviceView,
-  key: string,
-): Pick<DeviceCapability, 'controllable' | 'isCritical'> | undefined {
+function capabilityOf(device: DeviceView, key: string): CommandRule | undefined {
   const exact = device.capabilities.find((capability) => capability.key === key);
   if (exact) return exact;
-  const [, root, number] = CHANNEL_KEY.exec(key) ?? [];
-  const channels = device.capabilities.find((capability) => capability.key === root);
-  const channel = channels?.channels?.find((candidate) => candidate.number === Number(number));
-  return channels && channel && { controllable: channel.controllable, isCritical: channels.isCritical };
+  const [, root = '', number, name = ''] = CHANNEL_KEY.exec(key) ?? [];
+  const list = device.capabilities.find((capability) => capability.key === root);
+  const channel = list?.channels?.find((candidate) => candidate.number === Number(number));
+  const member = CHANNEL_COMMANDS[root]?.[name];
+  if (!list || !channel || !member) return undefined;
+  return { ...member, controllable: list.controllable && channel.controllable, isCritical: list.isCritical };
+}
+
+function fitsNumber({ min, max }: ValueRule, value: unknown): boolean {
+  if (typeof value !== 'number' && !(typeof value === 'string' && DECIMAL.test(value))) return false;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= (min ?? number) && number <= (max ?? number);
+}
+
+function isToken({ allowedTokens }: ValueRule, value: unknown): boolean {
+  return typeof value === 'string' && (allowedTokens?.includes(value) ?? true);
+}
+
+function fits(rule: ValueRule, value: unknown): boolean {
+  switch (rule.kind) {
+    case 'Toggle':
+      return typeof value === 'boolean';
+    case 'Number':
+      return fitsNumber(rule, value);
+    case 'Enum':
+      return isToken(rule, value);
+    case 'OpenEnum':
+    case 'Text':
+      return typeof value === 'string';
+    case 'TokenSet':
+      return Array.isArray(value) && value.every((token) => isToken(rule, token));
+    case 'Color':
+      return typeof value === 'object' && value !== null && !Array.isArray(value);
+    case 'Channel':
+      return false;
+  }
+}
+
+function refusedValue(device: DeviceView, key: string, value: unknown): string | undefined {
+  const rule = capabilityOf(device, key);
+  if (!rule?.controllable) return `Not a controllable capability: ${key}`;
+  return fits(rule, value) ? undefined : `Not a value that ${key} accepts: ${JSON.stringify(value)}`;
+}
+
+function isLimit(limit: number | undefined): boolean {
+  return limit === undefined || (Number.isSafeInteger(limit) && limit > 0);
 }
 
 function emptyHistory({ range }: HistoryQuestion): HistoryAnswer {
@@ -131,6 +186,7 @@ export function createMockReeve(options: MockOptions): MockReeve {
     (manifest.dataBindings ?? []).flatMap((binding) => boundValues(binding.type, config[binding.name])),
   );
   const devices = new Map((options.devices ?? []).map((device) => [device.id, deviceOf(device)]));
+  const removed = new Map<string, DeviceView>();
   const failures = new Map<string, string>();
   const watchers = new Set<Watcher>();
   const commands: MockCommand[] = [];
@@ -147,17 +203,19 @@ export function createMockReeve(options: MockOptions): MockReeve {
   const declined = (deviceId: string, keys: readonly string[]): string | undefined => {
     if (mock.confirmCritical) return undefined;
     const device = devices.get(deviceId);
-    const critical = !device || keys.some((key) => capabilityOf(device, key)?.isCritical);
+    const critical = keys.some((key) => !device || capabilityOf(device, key)?.isCritical);
     return critical ? DECLINED : undefined;
   };
 
-  const rejectedByServer = (deviceId: string, keys: readonly string[]): string | undefined => {
+  const rejectedByServer = (deviceId: string, values: DeviceCommand['values']): string | undefined => {
+    const entries = Object.entries(values);
+    if (entries.length === 0) return 'At least one capability value is required';
     const device = devices.get(deviceId);
     if (!device) return `Device not found: ${deviceId}`;
     if (!device.canControl) return `You may not control the device ${deviceId}`;
-    if (device.capabilities.length === 0) return commandFailure;
-    const key = keys.find((candidate) => !capabilityOf(device, candidate)?.controllable);
-    return key === undefined ? commandFailure : `Not a controllable capability: ${key}`;
+    const listed = device.capabilities.length > 0 ? entries : [];
+    const refused = listed.map(([key, value]) => refusedValue(device, key, value)).find(Boolean);
+    return refused ?? commandFailure;
   };
 
   const snapshotOf = (deviceId: string): Snapshot<DeviceView> => {
@@ -182,8 +240,7 @@ export function createMockReeve(options: MockOptions): MockReeve {
     }
   };
 
-  const known = (id: string): DeviceView => {
-    const device = devices.get(id);
+  const known = (id: string, device = devices.get(id)): DeviceView => {
     if (!device) throw new Error(`The mock has no device with the id ${id}`);
     return device;
   };
@@ -192,8 +249,9 @@ export function createMockReeve(options: MockOptions): MockReeve {
     const watcher: Watcher = { deviceId: id, listener, delivered: '', stopped: false };
     const message = refusal('realtime', id);
     if (message === undefined) {
+      const watched = [...watchers].some((other) => other.deviceId === id);
       watchers.add(watcher);
-      deliver(watcher, { status: 'loading' });
+      if (!watched) deliver(watcher, { status: 'loading' });
       deliver(watcher, snapshotOf(id));
     } else {
       deliver(watcher, { status: 'failed', message });
@@ -205,7 +263,8 @@ export function createMockReeve(options: MockOptions): MockReeve {
   };
 
   const query = async (question: HistoryQuestion): Promise<HistoryAnswer> => {
-    const { deviceId } = question;
+    const { deviceId, range } = question;
+    if (!isLimit(range?.limit)) throw new Error('Malformed message');
     const message = refusal('history-query', deviceId);
     if (message !== undefined) throw new Error(message);
     if (!devices.has(deviceId)) throw new Error(`Device not found: ${deviceId}`);
@@ -213,11 +272,13 @@ export function createMockReeve(options: MockOptions): MockReeve {
   };
 
   const act = ({ deviceId, values }: DeviceCommand): Promise<void> => {
-    const keys = Object.keys(values);
+    const sent = copy(values);
     const message =
-      refusal('action-execute', deviceId) ?? declined(deviceId, keys) ?? rejectedByServer(deviceId, keys);
+      refusal('action-execute', deviceId) ??
+      declined(deviceId, Object.keys(sent)) ??
+      rejectedByServer(deviceId, sent);
     if (message !== undefined) return Promise.reject(new Error(message));
-    commands.push(copy({ deviceId, values }));
+    commands.push({ deviceId, values: sent });
     return Promise.resolve();
   };
 
@@ -242,13 +303,14 @@ export function createMockReeve(options: MockOptions): MockReeve {
     logs,
     confirmCritical: true,
     update: (id, patch) => {
-      const device = known(id);
+      const device = known(id, devices.get(id) ?? removed.get(id));
+      removed.delete(id);
       devices.set(id, copy({ ...device, ...patch, values: { ...device.values, ...patch.values } }) as DeviceView);
       failures.delete(id);
       report(id);
     },
     remove: (id) => {
-      known(id);
+      removed.set(id, known(id));
       devices.delete(id);
       failures.delete(id);
       report(id);

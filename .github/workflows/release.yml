@@ -402,6 +402,12 @@ jobs:
             *) tag=() ;;
           esac
           for package in ./npm/*.tgz; do
+            name="$(tar -xzOf "$package" package/package.json | jq -r .name)"
+            code="$(curl -s -o /dev/null -w '%{http_code}' --retry 3 "https://registry.npmjs.org/${name/\//%2F}/$VERSION")"
+            if [[ "$code" == "200" ]]; then
+              echo "$name $VERSION is already on npm."
+              continue
+            fi
             npm publish "$package" --provenance --access public "${tag[@]}"
           done
 

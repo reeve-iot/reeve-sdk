@@ -1,4 +1,4 @@
-import type { DeviceView, ReeveWidget, Snapshot, Stop } from '../src/index';
+import type { DeviceValue, DeviceView, ReeveWidget, Snapshot, Stop } from '../src/index';
 
 interface Config {
   thermostat: string;
@@ -37,6 +37,12 @@ export async function refused(widget: ReeveWidget): Promise<void> {
   widget.watch({ kind: 'device', id: 'hall' }, (snapshot) => {
     // @ts-expect-error a view has no freshness
     if (snapshot.status === 'ready') widget.log('info', snapshot.value.freshness);
+  });
+  widget.watch({ kind: 'device', id: 'hall' }, (snapshot) => {
+    if (snapshot.status !== 'ready') return;
+    // @ts-expect-error a value may be missing
+    const value: DeviceValue = snapshot.value.values['climate.temperature'];
+    widget.log('info', String(value));
   });
   // @ts-expect-error a command resolves with nothing
   const result: object = await widget.act({ kind: 'deviceCommand', deviceId: 'hall', values: {} });
