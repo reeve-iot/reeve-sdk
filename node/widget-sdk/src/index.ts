@@ -120,7 +120,8 @@ export interface ReeveWidget<Config = Record<string, unknown>> {
   readonly config: Config;
   /**
    * Needs the capability `realtime`. Never calls the listener before it returns. The first snapshot may already be
-   * `ready`.
+   * `ready`, and a `ready` one comes only when something in the view or `stale` changed. A sensor is `loading` until
+   * Reeve knows whether it reports.
    */
   watch(ref: DeviceRef, listener: (snapshot: Snapshot<DeviceView>) => void): Stop;
   /** Needs `history-query`. */

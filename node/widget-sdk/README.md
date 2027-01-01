@@ -73,17 +73,17 @@ window.reeve?.connect().then((widget) => {
 
 ## Behaviour to plan for
 
-- The first snapshot of `watch` may already be `ready`.
+- The first snapshot of `watch` may already be `ready`. A sensor is `loading` until Reeve knows whether it reports.
 - A capability without a value is not in `values`, and a `TokenSet` never is.
 - In `query`, `key` narrows `telemetry` only: `stateEvents` has every property. `range.limit` is a positive whole number
   and counts for each list.
-- `watch` calls the listener when something changed, not with every report of a device. A control that moves before the
-  device confirms it, such as a slider, is put back by the widget when `act` rejects, and after a time without a new
-  value.
+- A `ready` snapshot comes only when something in the view or `stale` changed, not with every report of a device. A
+  control that moves before the device confirms it, such as a slider, is put back by the widget when `act` rejects, and
+  after a time without a new value.
 - A resolved `act` means that the command was sent. The new value arrives through `watch`.
 - The message of an error is text for people. It may change in any release.
-- For light and dark, set `document.documentElement.style.colorScheme = 'light dark'` and use `light-dark()` or system
-  colours.
+- For light and dark, use `light-dark()` or system colours, and do not set `color-scheme`. Reeve sets it on the `<html>`
+  of the widget, to `light` or `dark`, before `connect()` resolves and when the resident switches the theme.
 
 ## Testing
 
