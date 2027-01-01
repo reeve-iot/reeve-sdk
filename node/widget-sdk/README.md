@@ -84,7 +84,8 @@ window.reeve?.connect().then((widget) => {
 - A resolved `act` means that the command was sent. The new value arrives through `watch`.
 - The message of an error is text for people. It may change in any release.
 - For light and dark, use `light-dark()` or system colours, and do not set `color-scheme`. Reeve sets it on the `<html>`
-  of the widget, to `light` or `dark`, before `connect()` resolves and when the resident switches the theme.
+  of the widget, to `light` or `dark`, before `connect()` resolves and when the resident switches the theme. The
+  mock sets no `color-scheme`.
 
 ## Testing
 
