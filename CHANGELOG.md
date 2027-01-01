@@ -7,6 +7,12 @@ change.
 
 ## Unreleased
 
+### Added
+
+- The npm package `@reeve-iot/widget-sdk`: the TypeScript types of the API that a custom widget gets in `window.reeve`
+  when its manifest declares `minSdkVersion`, and in `@reeve-iot/widget-sdk/testing` a mock of that API for the tests of
+  the widget.
+
 ## 1.19.0 - 2027-01-01
 
 ### Changed

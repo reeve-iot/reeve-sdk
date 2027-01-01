@@ -2,7 +2,9 @@
 
 ## Building and testing
 
-You need the .NET 11 SDK. The Node.js client under `node/` additionally needs Node.js 26.
+You need the .NET 11 SDK. The npm packages under `node/`, the Node.js client, and `node/widget-sdk/`, the types and the
+test mock of the widget API, additionally need Node.js 26. The widget SDK has no dependencies and no lock file: after
+`npm ci` in `node/`, its `npm run lint`, `npm run build` and `npm test` find `tsc` and `vitest` in `node/node_modules`.
 
 ```bash
 dotnet build Reeve.Sdk.slnx -c Release
@@ -84,7 +86,8 @@ every job runs. A skipped job counts as passed, and the release workflow accepts
 concluded `success`; it does not call `ci.yml`. The jobs are:
 
 - `build-and-test`: runs on `ubuntu-26.04`, which has OpenSSL 3.5. It builds `Reeve.Sdk.slnx` in Release with .NET 11,
-  checks that the version of `node/package.json` and `node/package-lock.json` equals `<Version>`, checks that the
+  checks that the version of `node/package.json`, `node/package-lock.json` and `node/widget-sdk/package.json` equals
+  `<Version>`, checks that the
   canonical capability catalog and the files under `native/` are up to date, packs the packages and the template package, uploads them as the `nupkg`
   artifact and runs the .NET test projects.
 - `plugin-template`: needs `build-and-test` and runs under the same `dotnet` list. It restores the packed packages from a
@@ -93,7 +96,8 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   A template pin that differs from `<Version>` fails the job.
 - `node-client`: with Node.js 26 and .NET 11, runs `npm ci`, `npm run lint`, `npm run build` and `npm run test:all`,
   which includes the wire-conformance tests against `Reeve.Adapters.Protocol` and its mock gateway, and
-  `npm pack --dry-run`. A missing .NET SDK or protocol project fails the run.
+  `npm pack --dry-run`. A missing .NET SDK or protocol project fails the run. It then lints, builds, tests and dry-packs
+  `node/widget-sdk`.
 - `native-plugins`: with clang and a pinned Rust version, runs `native/test.sh`, which compiles the header as C11 and C++17
   and links the stub on both architectures, and checks the Rust crate in `languages/rust`: its version equals `<Version>`,
   its generated files are up to date, and `cargo fmt --check`, `cargo clippy`, `cargo doc` and `cargo test` pass. It builds
@@ -106,8 +110,9 @@ concluded `success`; it does not call `ci.yml`. The jobs are:
   the launcher needs no newer glibc than the pool has.
 - `sonar`: runs when a path in the `dotnet`, the `node` or the `python` list, in `.github/sonarqube/` or `release.yml` changed, builds
   `Reeve.Sdk.slnx` in Release, runs the unit test projects with OpenCover coverage and sends the result to SonarQube Cloud (project `reeve-iot_reeve-sdk`, organisation `reeve-iot`) with
-  `dotnet-sonarscanner`. It also runs the Node.js client tests (Vitest, LCOV report at `node/coverage/lcov.info`, written
-  with paths relative to the repository root) with coverage and reads the report through the settings file. The tests of both
+  `dotnet-sonarscanner`. It also runs the tests of both npm packages with coverage (Vitest, LCOV reports at
+  `node/coverage/lcov.info` and `node/widget-sdk/coverage/lcov.info`, written with paths relative to the repository root)
+  and reads the reports through the settings file. The tests of both
   Python packages run under `coverage`, also what a plugin does in a process of its own, and `coverage xml` runs in the
   repository root, so that the paths in `languages/python/coverage.xml` and `languages/python/dev/coverage.xml` are relative
   to it too. The job needs
@@ -174,14 +179,15 @@ hand together with the target framework.
 
 ## Releasing
 
-One version covers every package, the `reeve-plugindev` tool, the template package, the npm client, the Rust crate and
+One version covers every package, the `reeve-plugindev` tool, the template package, the npm packages, the Rust crate and
 the two Python packages. It is `<Version>` in `Directory.Build.props`; `node/package.json`, the root of
-`node/package-lock.json`, `languages/rust/Cargo.toml`, `languages/python/pyproject.toml` and
+`node/package-lock.json`, `node/widget-sdk/package.json`, `languages/rust/Cargo.toml`, `languages/python/pyproject.toml` and
 `languages/python/dev/pyproject.toml` carry the same value.
 
 1. Move the changes under a new `## <version>` heading in `CHANGELOG.md` and add an empty `## Unreleased` above it. Set
    `<Version>` in `Directory.Build.props`, `version` in `node/package.json` and the version of the root package in
-   `node/package-lock.json` to the same version. Set `version` in `languages/rust/Cargo.toml` too and run
+   `node/package-lock.json` to the same version, and `version` in `node/widget-sdk/package.json`. Set `version` in
+   `languages/rust/Cargo.toml` too and run
    `cargo update --workspace` in that folder. Set `version` in `languages/python/pyproject.toml` and
    `languages/python/dev/pyproject.toml` and run `uv lock` in both folders and in
    `languages/python/example`.
@@ -195,7 +201,11 @@ the two Python packages. It is `<Version>` in `Directory.Build.props`; `node/pac
    differs. Renovate does not update these pins; third-party pins under `templates/` stay with Renovate.
 3. Merge to `main`, then push the tag `v<version>`. Before the first release of a new NuGet package, add its id to the
    trusted publishing policy of this repository on nuget.org: the policy lists every package by name, and a push of any
-   other package is refused.
+   other package is refused. The first version of a new npm package is published by hand, signed in with two-factor
+   authentication; a placeholder version such as `0.0.0-stage` is enough. Then, in the settings of the package
+   on npmjs.com, add the trusted publisher: GitHub Actions, `reeve-iot/reeve-sdk`, workflow `release.yml`, no
+   environment, with direct publishing allowed (a new configuration allows only staged publishing). A configuration
+   that has not published within 2 days expires.
 4. Approve the `nuget` environment when the `publish-nuget` job waits for it. It is the only approval of a release: the
    other publish jobs run after that job. Only a `v*` tag can deploy to this environment and to the two PyPI ones.
 5. After the release is on nuget.org, set `PackageValidationBaselineVersion` in `Directory.Build.targets` for the
@@ -206,24 +216,26 @@ the two Python packages. It is `<Version>` in `Directory.Build.props`; `node/pac
 The tag starts `.github/workflows/release.yml`, which publishes in this order:
 
 - `verify` refuses the run unless the tag is `v` followed by a SemVer version, equals `v<Version>`, equals the version
-  of `node/package.json`, `node/package-lock.json`, `languages/rust/Cargo.toml` and both `pyproject.toml` files under
+  of `node/package.json`, `node/package-lock.json`, `node/widget-sdk/package.json`, `languages/rust/Cargo.toml` and both `pyproject.toml` files under
   `languages/python`, points at a commit on `main`, `CHANGELOG.md` has notes under
   `## <version>`, and a `ci.yml` run for the tagged commit concluded `success`. It also checks, before anything is
-  published, that no NuGet package of the SDK at that version is on nuget.org, that the npm version is not on npm and
-  that crates.io has the crate `reeve-plugin`, but not that version. When PyPI is switched on, neither Python package may be there
+  published, that no NuGet package of the SDK at that version is on nuget.org, that neither npm package is on npm at
+  that version, that npm has the package `@reeve-iot/widget-sdk`, and that crates.io has the crate `reeve-plugin`, but not that version. When PyPI is switched on, neither Python package may be there
   at that version.
   A heading in the changelog may carry a date after the version.
 - `build` builds `Reeve.Sdk.slnx`, checks the capability catalog, runs the .NET test projects that CI runs, and packs
   every NuGet package, with its symbol package, and the `Reeve.PluginTemplate` template package. `build-npm` lints,
-  builds and tests the Node.js client and packs it. `build-native` tests and packs the Rust crate, and packs the header,
+  builds and tests both npm packages and packs them. `build-native` tests and packs the Rust crate, and packs the header,
   the stubs and the guide for native plugins into `reeve-native-<version>.tar.gz`. `build-python` tests both Python packages,
   builds their wheels, and packs the launcher for both platforms into `reeve-python-<version>.tar.gz`. Nothing is published
   before all four succeed.
 - `publish-nuget` runs in the `nuget` environment, which requires a reviewer, and logs in to nuget.org with trusted
   publishing as the `NUGET_USER` repository variable. It skips a package that is already on nuget.org, so a run that
   stopped halfway can be continued. `verify` has checked that none was there when the run started.
-- `publish-npm` runs after `publish-nuget`. It publishes `@reeve-iot/workload-client` with npm trusted publishing and
-  provenance; a prerelease version goes to the `next` tag.
+- `publish-npm` runs after `publish-nuget`. It publishes `@reeve-iot/widget-sdk` and then
+  `@reeve-iot/workload-client` with npm trusted publishing and provenance; a prerelease version goes to the `next` tag.
+  When the first fails, neither is published and the job can be run again. When only the second fails, a second run is
+  refused for the first, so the release is completed by the next version.
 - `publish-crate` runs after `publish-nuget`. It publishes `reeve-plugin` with crates.io trusted publishing. With
   `--no-verify` Cargo does not build the crate beside the token; `build-native` has built and tested it.
 - `publish-pypi` runs after `publish-nuget`, and only while the repository variable `PUBLISH_TO_PYPI` is `true`; otherwise it is

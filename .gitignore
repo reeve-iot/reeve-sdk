@@ -14,3 +14,5 @@ node/coverage/
 languages/python/**/.coverage*
 languages/python/**/coverage.xml
 *.tsbuildinfo
+node/widget-sdk/dist/
+node/widget-sdk/coverage/
